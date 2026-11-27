@@ -19,7 +19,7 @@ use Tests\TestCase;
  * Reprise d'une pièce déjà fournie par la même personne dans un autre dossier (2026-08-11).
  *
  * Signalé à l'usage sur `SOC-2026-0013` : le dossier réclamait CNI, certificat de résidence et
- * deuxième photo à un souscripteur qui les avait déjà toutes déposées lors de la constitution de la
+ * photos d'identité à un souscripteur qui les avait déjà toutes déposées lors de la constitution de la
  * même société. Une pièce d'identité est un attribut de la **personne**, pas du dossier.
  */
 class PiecesReprisesTest extends TestCase

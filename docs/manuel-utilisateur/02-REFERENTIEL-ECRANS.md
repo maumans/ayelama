@@ -252,7 +252,7 @@ Pièces requises, par rôle de la personne :
 
 | Rôle | Pièces exigées |
 |---|---|
-| Associé, associé unique, cédant, cessionnaire, souscripteur, gérant, gérant entrant (personne **physique**) | CNI / Passeport · Certificat de résidence · Deuxième photo d'identité |
+| Associé, associé unique, cédant, cessionnaire, souscripteur, gérant, gérant entrant (personne **physique**) | CNI / Passeport · Certificat de résidence · Deux photos d'identité |
 | Associé personne **morale** | Statuts · Déclaration RCCM · PV de l'assemblée générale autorisant la participation · CNI/passeport du représentant légal |
 | Gérant sortant, président de séance, secrétaire de séance | *aucune* — ces personnes sont mentionnées à l'acte, elles n'y apportent rien |
 

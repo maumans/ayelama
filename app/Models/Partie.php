@@ -127,7 +127,7 @@ class Partie extends Model
         'associe_physique' => [
             'cni'                  => 'CNI / Passeport',
             'certificat_residence' => 'Certificat de résidence',
-            'photo_secondaire'     => 'Deuxième photo d\'identité',
+            'photo_secondaire'     => 'Deux photos d\'identité',
         ],
         // Règle 6 du CR de juillet 2026 : quand une personne morale est associée, « le PV
         // de l'assemblée générale de la société associée est OBLIGATOIRE ». L'entrée
@@ -143,13 +143,13 @@ class Partie extends Model
         'gerant' => [
             'cni'                  => 'CNI / Passeport',
             'certificat_residence' => 'Certificat de résidence',
-            'photo_secondaire'     => 'Deuxième photo d\'identité',
+            'photo_secondaire'     => 'Deux photos d\'identité',
         ],
 
         // ── Représentation (2026-09-24) ──────────────────────────────────────
 
         // Le représentant comparaît, il n'est **pas** partie à l'acte : on vérifie qui il est,
-        // rien de plus. Ni certificat de résidence ni deuxième photo — ceux-là attestent du
+        // rien de plus. Ni certificat de résidence ni photos d'identité — ceux-là attestent du
         // rattachement d'une partie à l'acte, et il n'en est pas une.
         'mandataire' => [
             'cni' => 'CNI / Passeport du représentant',
@@ -505,7 +505,7 @@ class Partie extends Model
      * Pièces requises **manquantes ici** que cette même personne a déjà fournies ailleurs.
      *
      * Signalé à l'usage : un dossier de modification réclamait CNI, certificat de résidence et
-     * deuxième photo à un souscripteur qui les avait déjà déposées lors de la constitution de la
+     * photos d'identité à un souscripteur qui les avait déjà déposées lors de la constitution de la
      * même société. Une pièce d'identité est un attribut de la **personne**, pas du dossier.
      *
      * Le rapprochement se fait sur `client_id` **exclusivement** : c'est le seul lien fiable entre
