@@ -25,7 +25,9 @@ périmètre**, sans qu'il faille le demander :
 
 | Si vous touchez… | Vérifiez aussi |
 |---|---|
-| un champ de questionnaire (type, contrôle, affichage) | `ChampQuestionnaire.jsx`, utilisé par `Dossiers/Create`, le modal de `Dossiers/Show` et `Intake/Show` |
+| un champ de questionnaire (type, contrôle, affichage) | `ChampQuestionnaire.jsx`, utilisé par `Dossiers/Create`, le modal de `Dossiers/Show` et `Intake/Show` — mais il **délègue** `repeatable` et `checkbox_group` : voir la ligne suivante |
+| le **rendu d'un champ de ligne** d'un bloc répétable | `RepeatableGroup.jsx` porte sa **propre** chaîne de `f.type === …`, que `ChampQuestionnaire` n'alimente pas : un type ajouté là ne s'y rend pas. Il n'avait aucune branche `checkbox`, et les six `est_represente` des blocs tombaient sur le repli `<Input type="text">` — valeur en chaîne, `showIf: { equals: true }` en échec, champ dépendant jamais affiché, et un refus serveur incorrigible à l'écran. Lancer `node tools/verifier-sections-questionnaire.mjs`, contrôle N |
+| un champ **obligatoire** à l'intérieur d'un bloc répétable | `blocantsEtape()` ne vérifiait que le **nombre** de lignes : les 72 champs `required` des 13 blocs ne bloquaient rien, et seul celui que `StoreDossierRequest` couvre d'un `required_with` revenait — en 422. Même outil, contrôle M |
 | l'identité projetée dans `donnees` | `clientFields.js` **et** `ClientProjectionService.php` — miroirs assumés |
 | la fiche société projetée dans `donnees` | `resources/js/lib/societeFields.js` **et** `Societe::versQuestionnaire()` / `depuisQuestionnaire()` / `completerDepuisQuestionnaire()` — **les deux sens** ; `PariteProjectionSocieteTest` verrouille la correspondance |
 | une liste fermée (formes, régimes, situations) | la constante PHP **et** son miroir dans `questionnaires.js`, plus le test de parité |
