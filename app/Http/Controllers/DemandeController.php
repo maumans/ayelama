@@ -157,7 +157,7 @@ class DemandeController extends Controller
             'notes'         => ['nullable', 'string', 'max:2000'],
             'donnees'       => ['nullable', 'array'],
             ...StoreDossierRequest::partiesRules(),
-        ]);
+        ], StoreDossierRequest::partiesMessages());
 
         // Troisième appelant de `partiesRules()`, et le seul qui n'héritait pas du contrôle de
         // cohérence des liens de représentation — celui-ci ne s'exprime pas champ par champ, il
@@ -172,6 +172,7 @@ class DemandeController extends Controller
         $verificateur = \Illuminate\Support\Facades\Validator::make(
             $request->all(),
             StoreDossierRequest::partiesRules(),
+            StoreDossierRequest::partiesMessages(),
         );
         StoreDossierRequest::validerRepresentations($verificateur);
         if ($verificateur->errors()->isNotEmpty()) {

@@ -1056,6 +1056,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                                         ) => (
                                                             <RepeatableGroup
                                                                 fieldDef={f}
+                                                                motifs={blocantsParChamp}
                                                                 value={
                                                                     formValues[
                                                                         f.id

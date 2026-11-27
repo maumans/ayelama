@@ -55,6 +55,41 @@ class StoreDossierRequest extends FormRequest
             'objet.min'              => 'L\'objet doit contenir au moins 10 caractères.',
             'notaire_id.required'    => 'Le notaire en charge est obligatoire.',
             'echeance.after'         => 'L\'échéance doit être une date future.',
+            ...self::partiesMessages(),
+        ];
+    }
+
+    /**
+     * Messages du tableau `parties`, partagés comme `partiesRules()` l'est.
+     *
+     * **Pourquoi ils existent.** Un refus de représentation revenait à l'étude sous la forme
+     * « Le champ parties.2.representation_motif est obligatoire quand parties.2.represente_par_cle
+     * est présent » — l'index du tableau, le nom de la colonne, et rien qui dise quoi faire. Le
+     * clerc qui l'a vu le 2026-11-27 ne pouvait pas savoir qu'il s'agissait du troisième associé,
+     * ni que « À quel titre » était le champ à remplir.
+     *
+     * Le blocage en amont (branche `repeatable` de `blocantsEtape.js`) fait que ce message ne
+     * devrait plus se voir depuis un formulaire à jour. Il reste la dernière ligne pour un
+     * brouillon restauré, un payload forgé ou un écran en retard : un refus illisible finit en
+     * appel téléphonique.
+     *
+     * Déclarés ici et non dans chaque appelant : `partiesRules()` a trois appelants, et le
+     * commentaire de `DossierController::updateQuestionnaire()` dit déjà pourquoi une recopie
+     * divergerait.
+     *
+     * @return array<string, string>
+     */
+    public static function partiesMessages(): array
+    {
+        return [
+            'parties.*.nom.required_with' => 'Chaque personne du dossier doit porter un nom.',
+            'parties.*.representation_motif.required_with' =>
+                'Dites à quel titre le mandataire représente cette personne — le champ « À quel titre » '
+                . "de sa carte : procuration, représentation légale, ou représentant légal d'une personne morale.",
+            'parties.*.representation_motif.enum' =>
+                "Le titre de représentation choisi n'est pas reconnu.",
+            'parties.*.cle_locale.distinct' =>
+                'Deux personnes portent la même clé de représentation dans cet envoi.',
         ];
     }
 

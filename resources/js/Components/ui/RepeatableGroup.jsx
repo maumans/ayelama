@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, Plus, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -66,7 +66,7 @@ function MentionRegistre({ item }) {
     );
 }
 
-export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = false, personnesDuDossier = [], onClientCreated, partiesById = {}, piecesRequises = {}, stagedPieces = {}, onStagedPieceChange, piecesBrouillon = {}, onRetirerPieceBrouillon, stagedPiecesRepr = {}, onStagedPieceReprChange, piecesBrouillonRepr = {}, onRetirerPieceBrouillonRepr, onLigneRetiree, onPersonneChangee, reprisePour, optionsDynamiques = {} }) {
+export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = false, motifs = null, personnesDuDossier = [], onClientCreated, partiesById = {}, piecesRequises = {}, stagedPieces = {}, onStagedPieceChange, piecesBrouillon = {}, onRetirerPieceBrouillon, stagedPiecesRepr = {}, onStagedPieceReprChange, piecesBrouillonRepr = {}, onRetirerPieceBrouillonRepr, onLigneRetiree, onPersonneChangee, reprisePour, optionsDynamiques = {} }) {
     const { fields = [], min = 1, max = 10, label, clientRole } = fieldDef;
 
     /**
@@ -314,7 +314,59 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                         const grille = (
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {champsAffichables(item).map(f => (
-                                <div key={f.id} className={f.type === 'select' ? '' : ''}>
+                                /*
+                                 * `id` et `data-champ` : l'ancre d'un champ de ligne.
+                                 *
+                                 * Aucun champ de ce rendu n'en portait — les lignes étaient le
+                                 * seul endroit du questionnaire où `allerAuBlocant()` n'avait
+                                 * rien à viser. Depuis que `blocantsEtape` énumère les champs
+                                 * obligatoires des lignes (2026-11-27), le panneau doit pouvoir y
+                                 * défiler : la clé est la même des deux côtés, `bloc.index.champ`.
+                                 */
+                                <div key={f.id} id={`${fieldDef.id}.${idx}.${f.id}`} data-champ>
+                                    {/*
+                                      * ⚠️ Une case à cocher, et non le repli `<Input type="text">`.
+                                      *
+                                      * `RepeatableGroup` ne connaissait aucune branche `checkbox` : les six
+                                      * `est_represente` des blocs répétables (SARL, SAS, SNC, et les cédants,
+                                      * cessionnaires et souscripteurs d'une modification) tombaient sur le repli
+                                      * texte. Le résultat avait l'air d'un champ normal, et il était **sans
+                                      * issue** : la valeur devenait une chaîne, `showIf: { equals: true }`
+                                      * échouait donc, « À quel titre » et l'identité du mandataire ne
+                                      * s'affichaient jamais — alors que `item.est_represente &&` plus bas, qui
+                                      * lit la véracité JavaScript, ouvrait bien la fiche du représentant. Une
+                                      * fiche rattachée là suffisait à faire partir `represente_par_cle` sans son
+                                      * motif, et le serveur refusait en 422 un formulaire que rien à l'écran ne
+                                      * permettait de corriger. C'est le mur qu'a rencontré l'étude le
+                                      * 2026-11-27.
+                                      *
+                                      * Aucune donnée à reprendre : au 2026-11-27, aucune ligne en base ne porte
+                                      * `est_represente` — la représentation dans un bloc répétable n'avait
+                                      * jamais pu aboutir.
+                                      */}
+                                    {f.type === 'checkbox' ? (
+                                        <div className="flex items-start gap-2.5 pt-1">
+                                            <input
+                                                type="checkbox"
+                                                id={`${fieldDef.id}.${idx}.${f.id}.case`}
+                                                checked={!!item[f.id]}
+                                                disabled={!!f.readonly}
+                                                onChange={e => updateItem(idx, f.id, e.target.checked)}
+                                                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-seal focus:ring-seal"
+                                            />
+                                            <label
+                                                htmlFor={`${fieldDef.id}.${idx}.${f.id}.case`}
+                                                className="cursor-pointer text-sm leading-snug text-slate-700"
+                                            >
+                                                {f.label}
+                                                {f.required && <span className="ml-1 text-danger">*</span>}
+                                                {f.note && (
+                                                    <span className="mt-0.5 block text-xs font-normal text-slate-500">{f.note}</span>
+                                                )}
+                                            </label>
+                                        </div>
+                                    ) : (
+                                    <>
                                     <Label className="mb-1 block text-xs text-gray-600">
                                         {f.label}
                                         {f.required && <span className="ml-1 text-red-500">*</span>}
@@ -425,6 +477,9 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                                             className={`text-sm ${f.mono ? 'font-ref' : ''} ${f.readonly ? 'bg-slate-50 text-slate-500' : ''}`}
                                         />
                                     )}
+                                    </>
+                                    )}
+                                    <MotifLigne motif={motifs?.get(`${fieldDef.id}.${idx}.${f.id}`)} />
                                 </div>
                             ))}
                         </div>
@@ -657,5 +712,20 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                 </>
             )}
         </div>
+    );
+}
+
+/**
+ * Le motif de blocage sous un champ de ligne — même forme que `Motif` dans
+ * `ChampQuestionnaire`, qui ne rend pas les blocs répétables (il les délègue).
+ */
+function MotifLigne({ motif }) {
+    if (!motif) return null;
+
+    return (
+        <p className="mt-1 flex items-center gap-1 text-xs text-danger">
+            <AlertCircle className="h-3 w-3 shrink-0" />
+            {motif}
+        </p>
     );
 }

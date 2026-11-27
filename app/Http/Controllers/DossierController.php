@@ -991,7 +991,7 @@ class DossierController extends Controller
             // contournerait la protection.
             'managedRoles.*'  => ['string', 'max:100', Rule::notIn([MotifRepresentation::ROLE])],
             ...StoreDossierRequest::partiesRules(),
-        ]);
+        ], StoreDossierRequest::partiesMessages());
 
         // La cohérence des liens de représentation ne s'exprime pas champ par champ : il faut
         // voir le tableau entier. Branchée ici comme dans StoreDossierRequest, par le même
@@ -999,6 +999,7 @@ class DossierController extends Controller
         $verificateur = \Illuminate\Support\Facades\Validator::make(
             $request->all(),
             StoreDossierRequest::partiesRules(),
+            StoreDossierRequest::partiesMessages(),
         );
         StoreDossierRequest::validerRepresentations($verificateur);
         if ($verificateur->errors()->isNotEmpty()) {

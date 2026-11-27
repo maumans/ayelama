@@ -12,6 +12,8 @@
  *   J. Une fiche complète ne se voit rien réclamer par le modal (manquantsPourFiche).
  *   K. Les cases qui déplient une section sont toutes reconnues (champsDepliantLaSection).
  *   L. Le payload porte le `partie_id` des sections scalaires (sinon le serveur les recrée).
+ *   M. Les champs obligatoires **des lignes** d'un bloc répétable bloquent bien l'étape.
+ *   N. Aucun type de champ de ligne ne tombe sur le repli texte de RepeatableGroup.
  *
  * **Le défaut que ce contrôle attrape.** `groupFieldsBySection()` ouvre une carte au **premier**
  * champ portant `section`. Un champ déclaré avant ce marqueur tombe donc dans la carte
@@ -70,6 +72,8 @@ const urlQuestionnaires = copier('resources/js/data/questionnaires.js', (t) => t
     'const anneePremierExercice = () => new Date().getFullYear();',
 ));
 const urlParties = copier('resources/js/lib/partiesPayload.js');
+copier('resources/js/lib/coherenceDates.js');
+const urlBlocants = copier('resources/js/lib/blocantsEtape.js');
 
 const { QUESTIONNAIRES, getVisibleFields } = await import(urlQuestionnaires);
 const { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, rolesARattacherDoffice,
@@ -79,6 +83,7 @@ const { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, role
         reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche,
         roleRepresentant, personnesDesignees } = await import(urlParties);
 const { suffixesIdentite, mapClientToPrefixedFields, mapClientToRepeatableItem } = await import(urlChampsClient);
+const { blocantsEtape } = await import(urlBlocants);
 
 fs.rmSync(tmp, { recursive: true, force: true });
 
@@ -843,3 +848,115 @@ if (sansId.length > 0) {
 }
 
 console.log(`L. ${sectionsL} personne(s) de section scalaire — toutes emportent leur partie_id.`);
+
+// ── M. Les champs obligatoires des lignes bloquent l'étape ──────────────────────────────
+//
+// **Le défaut, signalé par l'étude le 2026-11-27.** Constitution de SARL : la case « se fait
+// représenter » cochée sur le troisième associé, le nom du mandataire saisi, « À quel titre »
+// laissé vide. Rien ne s'allumait, « Créer » restait actif — et la soumission revenait en 422
+// avec la phrase brute de Laravel, « The parties.2.representation_motif field is required when
+// parties.2.represente_par_cle is present ».
+//
+// `blocantsEtape()` ne regardait des blocs répétables que le **nombre** de lignes. Les 72 champs
+// `required` déclarés à l'intérieur des 13 blocs des 12 questionnaires ne bloquaient rien. Seul
+// `representation_motif` parlait, et seulement parce que `StoreDossierRequest` porte un
+// `required_with` dessus : les 62 autres partaient à NULL, en silence.
+//
+// Ce contrôle est le pendant de L : il ne relit pas la règle, il la **mesure**. Pour chaque bloc,
+// une ligne vide doit produire au moins un blocant, et la saisie de l'étude doit faire apparaître
+// « À quel titre ». Un test PHPUnit ne pourrait rien en dire — la règle vit dans le schéma JS.
+const BASE_M = { step: 1, categorie: 'societe', typeActe: { code: 'X' }, objet: 'Un objet de dossier assez long', notaireId: '1' };
+const muetsM = [];
+let blocsM = 0;
+let requisM = 0;
+
+for (const [nom, champs] of Object.entries(QUESTIONNAIRES)) {
+    for (const bloc of champs.filter((f) => f.type === 'repeatable')) {
+        const requis = (bloc.fields ?? []).filter((f) => f.required);
+        if (requis.length === 0) continue;
+
+        blocsM++;
+        requisM += requis.length;
+
+        // Une ligne vide : tout ce qui est requis **et visible** sur une ligne nue doit parler.
+        const vus = blocantsEtape({ ...BASE_M, visibleFields: champs, formValues: { [bloc.id]: [{}] } })
+            .filter((b) => b.cle.startsWith(`${bloc.id}.0.`));
+
+        if (vus.length === 0) {
+            muetsM.push(`  ${nom} → ${bloc.id} : ${requis.length} champ(s) requis, aucun blocant sur une ligne vide`);
+        }
+
+        // Et la saisie exacte de l'étude, là où le bloc porte la représentation.
+        if (!requis.some((f) => f.id === 'representation_motif')) continue;
+
+        const ligne = { est_represente: true, repr_prenom_nom: 'Mamadou BAH' };
+        const surMotif = blocantsEtape({ ...BASE_M, visibleFields: champs, formValues: { [bloc.id]: [ligne] } })
+            .some((b) => b.cle === `${bloc.id}.0.representation_motif`);
+
+        if (!surMotif) {
+            muetsM.push(`  ${nom} → ${bloc.id} : « se fait représenter » coché sans motif ne bloque pas (422 à la soumission)`);
+        }
+    }
+}
+
+if (muetsM.length > 0) {
+    console.error(
+        `\n${muetsM.length} bloc(s) répétable(s) laissent passer un champ obligatoire vide :\n\n` +
+        `${muetsM.join('\n')}\n\n` +
+        `Le serveur ne dira rien — sauf sur representation_motif, qui porte un required_with et\n` +
+        `revient en 422 dans la langue de Laravel. Voir la branche repeatable de blocantsEtape().`,
+    );
+    process.exit(1);
+}
+
+console.log(`M. ${blocsM} bloc(s) répétable(s), ${requisM} champ(s) requis — tous énumérés quand ils manquent.`);
+
+// ── N. Aucun type de champ de ligne ne tombe sur le repli texte ─────────────────────────
+//
+// **Le défaut, trouvé en vérifiant M à l'écran le 2026-11-27.** `RepeatableGroup` rend les champs
+// d'une ligne avec sa propre chaîne de `f.type === …` — un **troisième** moteur de rendu, que le
+// tableau des points de contrôle du CLAUDE.md nomme déjà. Il n'avait aucune branche `checkbox` :
+// les six `est_represente` des blocs répétables tombaient sur le repli `<Input type="text">`.
+//
+// Le champ avait l'air normal. Mais la valeur devenait une **chaîne**, et
+// `showIf: { equals: true }` échouait : « À quel titre » et l'identité du mandataire ne
+// s'affichaient jamais. Pendant ce temps `{item.est_represente && …}`, qui lit la véracité
+// JavaScript, ouvrait bien la fiche du représentant — une fiche rattachée là suffisait à faire
+// partir `represente_par_cle` sans son motif, et le serveur refusait en 422 un formulaire que
+// rien à l'écran ne permettait de corriger.
+//
+// Ni `vite build` ni le contrôle M ne pouvaient le voir : le schéma est juste, le rendu se charge,
+// et le champ obligatoire est bien énuméré — simplement, il n'était pas atteignable. Ce contrôle
+// lit les branches du composant et les confronte aux types réellement déclarés dans les blocs.
+const SOURCE_RG = fs.readFileSync(path.join(RACINE, 'resources/js/Components/ui/RepeatableGroup.jsx'), 'utf8');
+const BRANCHES = new Set([...SOURCE_RG.matchAll(/f\.type === '([a-z_]+)'/g)].map((m) => m[1]));
+// Le repli final est un `<Input type="text">` : ces deux-là s'y rendent correctement.
+BRANCHES.add('text');
+BRANCHES.add('textarea');
+
+const replis = [];
+let champsN = 0;
+
+for (const [nom, champs] of Object.entries(QUESTIONNAIRES)) {
+    for (const bloc of champs.filter((f) => f.type === 'repeatable')) {
+        for (const sous of bloc.fields ?? []) {
+            champsN++;
+            const type = sous.type ?? 'text';
+            if (!BRANCHES.has(type)) {
+                replis.push(`  ${nom} → ${bloc.id}.${sous.id} : type « ${type} », rendu en <input type="text">`);
+            }
+        }
+    }
+}
+
+if (replis.length > 0) {
+    console.error(
+        `\n${replis.length} champ(s) de ligne tombent sur le repli texte :\n\n` +
+        `${replis.join('\n')}\n\n` +
+        `Le champ s'affichera, mais sa valeur sera une chaîne : tout showIf qui attend un booléen\n` +
+        `ou une valeur typée échouera en silence. Ajouter la branche dans RepeatableGroup.jsx.`,
+    );
+    process.exit(1);
+}
+
+console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus, aucun repli texte involontaire.`);

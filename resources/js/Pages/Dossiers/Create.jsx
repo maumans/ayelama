@@ -1422,6 +1422,7 @@ export default function DossierCreate() {
                                                                             rendreRepeatable={(f) => (
                                                                                 <RepeatableGroup
                                                                                     fieldDef={f}
+                                                                                    motifs={validationTentee ? blocantsParChamp : null}
                                                                                     value={formValues[f.id] ?? []}
                                                                                     onChange={val => setFormValues(prev => ({ ...prev, [f.id]: val }))}
                                                                                     personnesDuDossier={personnesDuDossier}

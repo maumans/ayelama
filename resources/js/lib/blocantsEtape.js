@@ -10,7 +10,8 @@
 // langage que la fiche.
 
 import { groupFieldsBySection } from '@/lib/partiesPayload';
-import { CONTRAINTES_DATES, PAIRES_DATES, PLAFONDS, roleGeo } from '@/data/questionnaires';
+import { CONTRAINTES_DATES, PAIRES_DATES, PLAFONDS, getVisibleFields, roleGeo } from '@/data/questionnaires';
+import { estChampIdentite, personneDuChamp } from '@/lib/clientFields';
 import { incoherenceOrdre, incoherencePassee, incoherencesTriplet } from '@/lib/coherenceDates';
 
 export const OBJET_LONGUEUR_MIN = 10;
@@ -209,7 +210,8 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
         for (const field of groupe.fields) {
             if (field.type === 'repeatable') {
                 const min = field.min ?? 1;
-                const nb = formValues[field.id]?.length ?? 0;
+                const items = formValues[field.id] ?? [];
+                const nb = items.length;
 
                 if (nb < min) {
                     blocants.push({
@@ -222,6 +224,60 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                         ancre: field.id,
                     });
                 }
+
+                /*
+                 * Les champs obligatoires **à l'intérieur** des lignes.
+                 *
+                 * Ce contrôle n'existait pas : seul le *nombre* de lignes était vérifié, et les
+                 * 72 champs `required` déclarés dans les 13 blocs répétables des 12
+                 * questionnaires ne bloquaient rien. L'étude a buté dessus le 2026-11-27, sur une
+                 * constitution de SARL : la case « se fait représenter » cochée sur le troisième
+                 * associé, le nom du mandataire saisi, mais « À quel titre » laissé vide. Rien ne
+                 * s'allumait, « Créer » restait actif, et la soumission revenait en 422 avec la
+                 * phrase brute de Laravel — « The parties.2.representation_motif field is required
+                 * when parties.2.represente_par_cle is present ». Le seul champ dont l'oubli parle,
+                 * parce que `StoreDossierRequest` porte un `required_with` dessus ; les 62 autres
+                 * partaient simplement à NULL, sans un mot.
+                 *
+                 * L'astérisque rouge était pourtant déjà à l'écran, posée par `RepeatableGroup` :
+                 * c'est l'énumération qui manquait, pas la déclaration.
+                 *
+                 * `getVisibleFields(field.fields, item)` et non `field.fields` : dans une ligne,
+                 * les clés sont **à plat** (`repr_titre_date`) et les `showIf` s'évaluent contre
+                 * l'item — exactement ce que fait `champsAffichables()` dans `RepeatableGroup`.
+                 * Réclamer la forme d'un titre de procuration à qui n'a coché aucune
+                 * représentation serait pire que le silence d'avant.
+                 */
+                for (const [idx, item] of items.entries()) {
+                    const fiches = {
+                        partie: item?.client ?? null,
+                        representant: item?.representant_client ?? null,
+                    };
+
+                    for (const sous of getVisibleFields(field.fields ?? [], item ?? {})) {
+                        if (!sous.required || estRempli(item?.[sous.id])) continue;
+
+                        // Même masquage qu'à l'écran : une fiche rattachée retire les champs
+                        // d'identité de **sa** personne (la ligne ou son représentant, pas les
+                        // deux). Le champ bloque toujours — mais on ne peut pas y renvoyer, il
+                        // n'est plus affiché : on renvoie alors vers la carte, comme pour une
+                        // section scalaire.
+                        const masque = estChampIdentite(sous.id) && !!fiches[personneDuChamp(sous.id)];
+                        const ancre = `${field.id}.${idx}.${sous.id}`;
+
+                        blocants.push({
+                            cle: ancre,
+                            section,
+                            label: `${field.label} ${idx + 1} — ${sous.label}`,
+                            raison: masque
+                                ? 'Absent de la fiche liée — à compléter sur la fiche'
+                                : raisonChampVide(sous),
+                            ancre: masque ? ancreSection(groupe.name) : ancre,
+                            roleClient: masque ? (field.clientRole ?? null) : null,
+                        });
+                    }
+                }
+
                 continue;
             }
 
