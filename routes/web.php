@@ -140,6 +140,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/factures/{facture}/entete', [FactureController::class, 'updateEntete'])->name('factures.entete');
     Route::post('/factures/{facture}/lignes', [FactureController::class, 'storeLigne'])->name('factures.lignes.store');
     Route::patch('/lignes/{ligne}', [FactureController::class, 'updateLigne'])->name('lignes.update');
+    // Monter / descendre une ligne d'un rang sur la note. Une direction, pas une liste
+    // réordonnée : l'échange se décide côté serveur (voir FactureController::deplacerLigne).
+    Route::patch('/lignes/{ligne}/deplacer', [FactureController::class, 'deplacerLigne'])->name('lignes.deplacer');
     Route::delete('/lignes/{ligne}', [FactureController::class, 'destroyLigne'])->name('lignes.destroy');
 
     // Demandes externes (générer un lien, consulter, convertir en dossier)
@@ -269,6 +272,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/baremes', [ParametresController::class, 'baremes'])->name('baremes');
         Route::post('/baremes', [ParametresController::class, 'storeBareme'])->name('baremes.store');
         Route::patch('/baremes/{bareme}', [ParametresController::class, 'updateBareme'])->name('baremes.update');
+        Route::patch('/baremes/{bareme}/deplacer', [ParametresController::class, 'deplacerBareme'])->name('baremes.deplacer');
         Route::delete('/baremes/{bareme}', [ParametresController::class, 'destroyBareme'])->name('baremes.destroy');
         // Les routes /cloture et /cloture/bulk ont été supprimées le 2026-08-04 :
         // l'inventaire de clôture est désormais dérivé du workflow, il n'y a plus rien à

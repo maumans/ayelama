@@ -44,6 +44,8 @@ import {
     Building2,
     CopyCheck,
     AlertCircle,
+    ArrowUp,
+    ArrowDown,
 } from "lucide-react";
 import {
     STATUT_META as FORMALITE_STATUT_META,
@@ -4513,6 +4515,17 @@ function CarteFacture({ dossier, can, facture }) {
     // déjà effectués (même verrou que côté backend, voir FactureController).
     const lignesModifiables = peutGerer && paiements.length === 0;
 
+    // Monter / descendre une ligne d'un rang. On n'envoie qu'une direction : le voisin se décide
+    // côté serveur, sur l'état réel de la base — une liste réordonnée depuis une page périmée
+    // placerait de travers des lignes qui partent au client.
+    const deplacerLigne = (ligne, direction) => {
+        router.patch(
+            `/lignes/${ligne.id}/deplacer`,
+            { direction },
+            { preserveScroll: true, onError: notifyValidationError },
+        );
+    };
+
     return (
         <div className="space-y-5">
             <ModalLigneFacture
@@ -4834,7 +4847,7 @@ function CarteFacture({ dossier, can, facture }) {
                                         Total (GNF)
                                     </th>
                                     {lignesModifiables && (
-                                        <th className="px-4 py-2 font-medium text-right w-16"></th>
+                                        <th className="px-4 py-2 font-medium text-right w-32"></th>
                                     )}
                                 </tr>
                             </thead>
@@ -4897,6 +4910,43 @@ function CarteFacture({ dossier, can, facture }) {
                                         {lignesModifiables && (
                                             <td className="px-4 py-3 text-right">
                                                 <div className="flex items-center justify-end gap-1">
+                                                    {/* L'ordre des lignes est celui de la note
+                                                        remise au client. Il est porté par la
+                                                        ligne : réordonner un barème ensuite ne
+                                                        réécrit pas une note déjà établie. */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon-sm"
+                                                        disabled={i === 0}
+                                                        className="h-7 w-7 text-slate-300 hover:text-ink disabled:opacity-30"
+                                                        title="Monter cette ligne"
+                                                        onClick={() =>
+                                                            deplacerLigne(
+                                                                ligne,
+                                                                "haut",
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowUp className="h-3.5 w-3.5" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon-sm"
+                                                        disabled={
+                                                            i ===
+                                                            (facture.lignes?.length ?? 0) - 1
+                                                        }
+                                                        className="h-7 w-7 text-slate-300 hover:text-ink disabled:opacity-30"
+                                                        title="Descendre cette ligne"
+                                                        onClick={() =>
+                                                            deplacerLigne(
+                                                                ligne,
+                                                                "bas",
+                                                            )
+                                                        }
+                                                    >
+                                                        <ArrowDown className="h-3.5 w-3.5" />
+                                                    </Button>
                                                     <Button
                                                         variant="ghost"
                                                         size="icon-sm"

@@ -20,6 +20,7 @@ use App\Support\VariantesTypeActe;
 use Database\Seeders\ReglesGestionDocumentsSeeder;
 use Database\Seeders\ReglesGestionOperationsSeeder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -856,6 +857,12 @@ class ParametresController extends Controller
         foreach ($typeActeIds as $typeActeId) {
             Bareme::create(array_merge($data, [
                 'type_acte_id' => $typeActeId,
+                // En dernier dans son type d'acte. Sans cela, tout barème créé depuis l'écran
+                // naissait à `ordre = 0` et se rangeait **avant** ceux des seeders, donc en tête
+                // de la note de frais. `updateBareme()` acceptait pourtant `ordre` de longue
+                // date : c'est la création — et elle seule — qui l'oubliait, et aucun écran ne
+                // l'offrait, si bien que l'ordre n'était réglable par personne.
+                'ordre'        => (int) Bareme::where('type_acte_id', $typeActeId)->max('ordre') + 1,
             ]));
         }
 
@@ -901,6 +908,76 @@ class ParametresController extends Controller
         $bareme->update($data);
 
         return back()->with('success', 'Barème mis à jour.');
+    }
+
+    /**
+     * Monte ou descend un barème **d'un rang** dans son type d'acte.
+     *
+     * L'ordre des barèmes est celui des lignes de la note de frais : déplacer ici, c'est déplacer
+     * sur la facture à venir.
+     *
+     * ⚠️ **On renumérote toute la liste, on n'échange pas deux rangs.** Les `ordre` en base ne
+     * sont ni contigus ni uniques — les seeders les posent par paquets (1, 2, 3… puis 10, 11…) et
+     * rien n'empêchait jusqu'ici deux barèmes de partager le même. Un simple échange sur une
+     * paire ex æquo faisait alors sauter **deux** rangs d'un clic : constaté à l'écran le
+     * 2026-11-30 sur « Honoraires Forfaitaires », qui passait de la 3ᵉ à la 1ʳᵉ place. Après un
+     * déplacement, la liste est donc renumérotée 1..n et le problème ne peut plus revenir.
+     *
+     * L'ordre de référence est **celui de l'écran** (`ordre`, puis `organisme`, voir
+     * `baremes()`) : déplacer ce qu'on voit, et non une autre liste que le serveur aurait triée
+     * autrement. Le client n'envoie qu'une direction — une liste réordonnée depuis une page
+     * périmée serait fausse.
+     */
+    public function deplacerBareme(Request $request, Bareme $bareme)
+    {
+        $data = $request->validate(['direction' => ['required', 'in:haut,bas']]);
+
+        $liste = Bareme::where('type_acte_id', $bareme->type_acte_id)
+            ->orderBy('ordre')->orderBy('organisme')->orderBy('id')
+            ->get();
+
+        $this->reordonner($liste, $bareme->id, $data['direction']);
+
+        return back();
+    }
+
+    /**
+     * Échange un élément avec son voisin dans `$liste`, puis renumérote `ordre` de 1 à n.
+     *
+     * Partagé par les barèmes et les lignes de facture : les deux listes se réordonnent de la
+     * même façon, et deux implémentations auraient fini par diverger sur le cas des ex æquo —
+     * celui-là même qui a motivé la renumérotation.
+     *
+     * Sans effet si l'élément est déjà en bout de liste : un bouton de bord ne doit pas produire
+     * d'erreur.
+     *
+     * @param  \Illuminate\Support\Collection<int, \Illuminate\Database\Eloquent\Model>  $liste  dans l'ordre affiché
+     */
+    public static function reordonner($liste, int $id, string $direction): void
+    {
+        $items = $liste->values();
+        $index = $items->search(fn ($item) => $item->id === $id);
+
+        if ($index === false) {
+            return;
+        }
+
+        $cible = $direction === 'haut' ? $index - 1 : $index + 1;
+
+        if ($cible < 0 || $cible >= $items->count()) {
+            return;
+        }
+
+        $ordonnes = $items->all();
+        [$ordonnes[$index], $ordonnes[$cible]] = [$ordonnes[$cible], $ordonnes[$index]];
+
+        DB::transaction(function () use ($ordonnes) {
+            foreach ($ordonnes as $rang => $item) {
+                // `updateQuietly` : renuméroter n'est pas une modification métier, et les modèles
+                // concernés (lignes de facture) ont un hook de création à ne pas réveiller.
+                $item->updateQuietly(['ordre' => $rang + 1]);
+            }
+        });
     }
 
     public function destroyBareme(Bareme $bareme)

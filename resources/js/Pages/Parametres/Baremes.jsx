@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import {
     Scale, Plus, Trash2, ChevronDown, ChevronUp,
     Percent, X, ClipboardCheck, Pencil, AlertTriangle, Search,
+    ArrowUp, ArrowDown,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -498,6 +499,18 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
         router.patch(`/parametres/baremes/${bareme.id}`, { actif: !bareme.actif }, { preserveScroll: true });
     };
 
+    // L'ordre des barèmes est celui des lignes de la note de frais : le monter, c'est le faire
+    // remonter sur la facture. On n'envoie qu'une direction — le voisin se décide côté serveur,
+    // sur l'état réel de la base et non sur une page peut-être périmée.
+    const deplacer = (bareme, direction) => {
+        router.patch(`/parametres/baremes/${bareme.id}/deplacer`, { direction }, { preserveScroll: true });
+    };
+
+    // ⚠️ Sous un filtre, la liste affichée n'est pas la liste réelle : le voisin d'un barème peut
+    // être masqué, et le bouton semblerait alors ne rien faire. Plutôt qu'un déplacement qui
+    // saute des lignes invisibles — ou un bouton muet —, on les désactive en le disant.
+    const reordonnable = !filtreActif;
+
     const supprimer = (bareme) => setConfirmState({
         title: `Supprimer "${bareme.libelle}" ?`,
         description: 'Ce barème sera définitivement supprimé.',
@@ -580,7 +593,7 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
                                 </tr>
                             </thead>
                             <tbody>
-                                {visibles.map(b => (
+                                {visibles.map((b, i) => (
                                     <tr key={b.id} className={!b.actif ? 'opacity-50' : ''}>
                                         <td>
                                             <span className={cn('inline-flex text-xs px-2 py-0.5 rounded-full font-medium', ORGANISME_COLORS[b.organisme] ?? 'bg-slate-100 text-slate-600')}>
@@ -641,6 +654,30 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
                                         </td>
                                         <td>
                                             <div className="flex items-center gap-0.5">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon-sm"
+                                                    disabled={!reordonnable || i === 0}
+                                                    className="text-slate-300 hover:text-ink disabled:opacity-30"
+                                                    title={reordonnable
+                                                        ? 'Monter — change aussi la place de la ligne sur la note de frais'
+                                                        : 'Retirez le filtre pour réordonner : la liste affichée n’est pas la liste complète'}
+                                                    onClick={() => deplacer(b, 'haut')}
+                                                >
+                                                    <ArrowUp className="h-3.5 w-3.5" />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon-sm"
+                                                    disabled={!reordonnable || i === visibles.length - 1}
+                                                    className="text-slate-300 hover:text-ink disabled:opacity-30"
+                                                    title={reordonnable
+                                                        ? 'Descendre — change aussi la place de la ligne sur la note de frais'
+                                                        : 'Retirez le filtre pour réordonner : la liste affichée n’est pas la liste complète'}
+                                                    onClick={() => deplacer(b, 'bas')}
+                                                >
+                                                    <ArrowDown className="h-3.5 w-3.5" />
+                                                </Button>
                                                 <Button
                                                     variant="ghost"
                                                     size="icon-sm"

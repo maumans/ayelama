@@ -407,6 +407,44 @@ class FactureController extends Controller
         return back()->with('success', 'Ligne ajoutée.');
     }
 
+    /**
+     * Monte ou descend une ligne **d'un rang** sur sa note.
+     *
+     * Même mécanique que pour les barèmes, et elle est partagée
+     * (`ParametresController::reordonner()`) : on échange avec le voisin dans l'ordre **affiché**,
+     * puis on renumérote la note de 1 à n. Les rangs restent ainsi contigus et uniques, et un
+     * clic déplace toujours d'exactement une place — ce que l'échange de deux `ordre` ne
+     * garantissait pas sur des valeurs ex æquo.
+     *
+     * Le client n'envoie qu'une direction, jamais une liste réordonnée : une page périmée en
+     * produirait une fausse, et ces lignes partent au client.
+     *
+     * Soumis à `assertLignesModifiables()` comme l'édition et la suppression : une note déjà
+     * payée ne se réorganise pas plus qu'elle ne se corrige.
+     */
+    public function deplacerLigne(Request $request, LigneFacture $ligne)
+    {
+        $facture = $ligne->facture;
+        $this->authorize('gererFacturation', $facture->dossier);
+        $this->assertLignesModifiables($facture);
+
+        $data = $request->validate(['direction' => ['required', 'in:haut,bas']]);
+
+        \App\Http\Controllers\ParametresController::reordonner(
+            $facture->lignes()->get(),
+            $ligne->id,
+            $data['direction'],
+        );
+
+        JournalActivite::enregistrer(
+            $facture->dossier,
+            "Ligne de facture déplacée vers le {$data['direction']} : {$ligne->designation}",
+            'facturation',
+        );
+
+        return back();
+    }
+
     public function updateLigne(Request $request, LigneFacture $ligne)
     {
         $facture = $ligne->facture;

@@ -52,9 +52,17 @@ class Facture extends Model
         return $this->belongsTo(Dossier::class);
     }
 
+    /**
+     * Les lignes **dans l'ordre de la note**, et non dans celui de leur creation.
+     *
+     * Le tri est porte par la relation plutot que par chaque appelant : `FactureGeneratorService`,
+     * `FacturePdfService`, l'ecran du dossier et les totaux lisent tous `$facture->lignes`, et
+     * quatre tris a tenir d'accord auraient diverge. `id` en second depart les ex aequo d'une
+     * note anterieure a la reprise.
+     */
     public function lignes()
     {
-        return $this->hasMany(LigneFacture::class);
+        return $this->hasMany(LigneFacture::class)->orderBy('ordre')->orderBy('id');
     }
 
     public function paiements()

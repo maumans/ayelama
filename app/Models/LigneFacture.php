@@ -13,6 +13,10 @@ class LigneFacture extends Model
     protected $fillable = [
         'facture_id',
         'bareme_id',
+        // Rang de la ligne sur la note. Porte par la ligne et non relu du bareme a l'affichage :
+        // une note est un document emis, reordonner un bareme ne doit pas reecrire une note
+        // deja etablie. Voir la migration `ordonner_les_lignes_de_facture`.
+        'ordre',
         'designation',
         // Honoraire ou débours — copiée du barème à la génération (2026-11-23).
         'nature',
@@ -23,9 +27,31 @@ class LigneFacture extends Model
         'remise_valeur',
     ];
 
+    /**
+     * Une ligne naît **en dernier** sur sa note, sauf rang explicite.
+     *
+     * Posé ici et non sur les trois appels de `LigneFacture::create()` — la generation depuis les
+     * baremes, la facture complementaire d'une formalite, l'ajout a la main depuis l'ecran du
+     * dossier — parce qu'un quatrieme appel finirait par oublier le rang, et que des lignes a
+     * `ordre = 0` se classeraient alors toutes ensemble, en tete, dans l'ordre de leur `id`.
+     * C'est le genre de defaut qu'on ne voit qu'une fois la note sous les yeux du client.
+     *
+     * La generation depuis les baremes les cree dans l'ordre des baremes (`orderBy('ordre')`) :
+     * le `max + 1` reproduit donc exactement cet ordre, sans que le service ait a le dire.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $ligne) {
+            if (! $ligne->ordre) {
+                $ligne->ordre = (int) static::where('facture_id', $ligne->facture_id)->max('ordre') + 1;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
+            'ordre'         => 'integer',
             'quantite'      => 'integer',
             'montant'       => 'decimal:2',
             'remise_autorisee' => 'boolean',
