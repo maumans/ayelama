@@ -240,6 +240,52 @@ class BaremeSeeder extends Seeder
             ]);
         }
 
+        // ═════════════════════════════════════════════════════════════════
+        // SUCCURSALE (SOC-SUC) — 2026-11-30
+        // ═════════════════════════════════════════════════════════════════
+        //
+        // Hors de la boucle de constitution ci-dessus, qui ne tourne que pour les types dont
+        // `FormeSociete::depuisCodeTypeActe()` rend une forme : une succursale n'en est pas une,
+        // et elle n'a donc hérité d'aucun tarif de constitution. C'est voulu.
+        //
+        // Le questionnaire succursale de l'étude (2026-11-30) annonce au client : « Les frais et
+        // honoraires sont de cinq millions cinq-cents mille (5.500.000) Francs Guinéens + Débours
+        // (à déterminer) ».
+        //
+        // **Une seule ligne, et c'est délibéré.** Le montant est donné *global* : l'étude ne dit
+        // pas comment il se répartit entre honoraires, frais APIP/RCCM et insertion au JAL.
+        // Reprendre la ventilation des constitutions (4 500 000 / 390 000 / 250 000) donnerait un
+        // total faux de 360 000 GNF ; en inventer une qui tombe juste serait une grille que
+        // l'étude n'a jamais communiquée. La ligne porte donc `a_confirmer` — facturable, elle
+        // totalise juste, et elle dit à l'écran Barèmes qu'elle attend un arbitrage.
+        //
+        // ⚠️ Le libellé n'est **pas** « Honoraires Forfaitaires », et ce n'est pas un détail :
+        // ce libellé-là figure dans `GRILLE_CONSTITUTION`, que
+        // `desactiverGrilleConstitutionHorsPerimetre()` éteint justement sur les types de société
+        // qui ne constituent rien — `SOC-SUC` en fait partie. La ligne aurait été créée puis
+        // désactivée dans la même exécution, sans un mot. Le libellé retenu suit d'ailleurs celui
+        // de l'étude (« Les frais et honoraires sont de… »).
+        //
+        // ⚠️ Pas de ligne de **débours** : celui des constitutions se calcule par tranche de
+        // capital, et une succursale n'en a pas. L'étude écrit « à déterminer » — il reste donc à
+        // ajouter à la main sur la note, plutôt que déduit d'une donnée qui n'existe pas.
+        if ($succursale = TypeActe::where('code', 'SOC-SUC')->first()) {
+            $this->creerBaremes($succursale->id, [
+                [
+                    'organisme'    => 'Notaire',
+                    'libelle'      => "Frais et honoraires d'ouverture de succursale",
+                    'montant_fixe' => 5500000.00,
+                    'base_calcul'  => 'montant_fixe',
+                    'source'       => "Questionnaire succursale de l'étude, 2026-11-30",
+                    'a_confirmer'  => true,
+                    'description'  => 'Montant global annoncé au client (5 500 000 GNF + débours à '
+                        . "déterminer). La répartition entre honoraires, frais APIP/RCCM et insertion "
+                        . "au JAL n'a pas été communiquée : à ventiler quand l'étude l'aura tranchée.",
+                    'ordre'        => 1,
+                ],
+            ]);
+        }
+
         $this->desactiverLibellesRetires();
         $this->desactiverGrilleConstitutionHorsPerimetre();
 

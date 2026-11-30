@@ -933,9 +933,34 @@ class ActesGeneratorService
     /** Balises mises en gras dans un acte de constitution — retour R15, déclarées ici seulement. */
     private const BALISES_EN_GRAS_CONSTITUTION = [
         'soc.denomination', 'soc.sigle', 'soc.siege', 'soc.siege_quartier', 'soc.siege_commune', 'soc.siege_ville',
+        // Succursale (2026-11-30) : sur le formulaire RCCM, la « personne morale » est la societe
+        // mere, et c'est sa denomination qui occupe la case que l'etude met en gras.
+        'mere.denomination',
     ];
 
     /** Un dossier de constitution de société — le type d'acte désigne une forme (SARLU, SAS…). */
+    /**
+     * Ce dossier ecrit-il l'identite de la societe **en capitales** dans ses actes ?
+     *
+     * Distinct de `estConstitution()`, et c'est le point : la regle R15 (« la denomination d'une
+     * societe constituee s'ecrit en majuscules ») decrivait une forme typographique par la
+     * qualite juridique du dossier. Les deux coincidaient tant que seules des constitutions
+     * produisaient ces documents. Une succursale ne constitue rien, et pourtant elle remplit le
+     * **meme formulaire RCCM**, dont l'etude ecrit les cases DENOMINATION et ADRESSE DU SIEGE en
+     * capitales (releve du 2026-11-30 sur les deux dossiers de `docs/ACTES/`). Laisser la regle
+     * sur `estConstitution()` aurait produit « Nongo, COMMUNE DE Ratoma » au milieu d'un imprime
+     * que l'etude remplit « NONGO CONTEYAH, COMMUNE DE LAMBANYI ».
+     *
+     * ⚠️ Lu sur le formulaire des **societes**, l'etude n'ayant fourni aucun RCCM de succursale :
+     * a confirmer avec elle (`docs/kit-modeles/08`).
+     */
+    private function ecritIdentiteEnCapitales(Dossier $dossier): bool
+    {
+        $dossier->loadMissing('typeActe');
+
+        return $this->estConstitution($dossier) || $dossier->typeActe?->code === 'SOC-SUC';
+    }
+
     private function estConstitution(Dossier $dossier): bool
     {
         $dossier->loadMissing('typeActe');
@@ -965,7 +990,7 @@ class ActesGeneratorService
         // Retour R15 (2026-11-16) : dans un acte de **constitution**, la dénomination, le sigle et
         // le siège sont en gras — appliqué ici plutôt que fichier par fichier, les onze gabarits
         // actifs étant incohérents (voir GabaritWord). Avant le remplissage : on repère les balises.
-        if ($this->estConstitution($dossier)) {
+        if ($this->ecritIdentiteEnCapitales($dossier)) {
             $tp->mettreEnGras(self::BALISES_EN_GRAS_CONSTITUTION);
         }
 
@@ -1226,8 +1251,11 @@ class ActesGeneratorService
             // de l'étude l'écrivent en capitales partout — en-tête, article 4, DNSV, insertion,
             // RCCM (« NONGO CONTEYAH, COMMUNE DE LAMBANYI »). Saisi « Dixinn », il sortait
             // « SIÈGE SOCIAL : Dixinn, COMMUNE DE Dixinn » au milieu d'une ligne en capitales.
-            if (in_array($cle, ['soc.denomination', 'soc.siege_quartier', 'soc.siege_commune', 'soc.siege_ville'], true)
-                && is_string($valeur) && $this->estConstitution($dossier)) {
+            // `mere.*` : la succursale ecrit la societe mere dans les cases que le formulaire
+            // RCCM reserve a la personne morale -- memes cases, meme casse.
+            if (in_array($cle, ['soc.denomination', 'soc.siege_quartier', 'soc.siege_commune', 'soc.siege_ville',
+                                'mere.denomination', 'mere.siege', 'mere.pays'], true)
+                && is_string($valeur) && $this->ecritIdentiteEnCapitales($dossier)) {
                 $valeur = mb_strtoupper($valeur, 'UTF-8');
             }
 
@@ -1236,6 +1264,15 @@ class ActesGeneratorService
             // occurrences sur les deux dossiers finaux). Comme ci-dessus, seul l'acte est
             // transformé — la fiche et le questionnaire gardent la saisie. Rien n'est deviné :
             // `nomNotarial()` ne compose que si `prenoms` et `nom_famille` sont tous deux là.
+            // Le **nom de famille seul** suit la meme regle que dans `prenom_nom` : l'etude
+            // l'ecrit en capitales partout, y compris dans la case NOM du formulaire RCCM, que
+            // `${ger.nom_famille}` remplit (releve du 2026-11-30). La fiche client expose deja
+            // `nom_famille_majuscule` pour cet usage, signe que la balise brute ne l'etait pas :
+            // les gabarits employaient l'une ou l'autre au hasard de leur balisage.
+            if (preg_match('/(?:^|\.)nom_famille$/', $cle) && is_string($valeur)) {
+                $valeur = mb_strtoupper($valeur, 'UTF-8');
+            }
+
             if (preg_match('/(?:^|\.)prenom_nom$/', $cle) && is_string($valeur)) {
                 $prefixe  = str_contains($cle, '.') ? substr($cle, 0, strrpos($cle, '.') + 1) : '';
                 $notarial = \App\Support\VariantesRedaction::nomNotarial(

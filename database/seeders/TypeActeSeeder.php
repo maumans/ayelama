@@ -19,6 +19,16 @@ class TypeActeSeeder extends Seeder
             ['categorie' => CategorieActe::Societe, 'code' => 'SOC-SASU',  'label' => 'Constitution SASU',              'prefixe_reference' => 'SOC', 'delai_jours' => 30, 'description' => 'Acte de constitution de SASU (associé unique)'],
             ['categorie' => CategorieActe::Societe, 'code' => 'SOC-SNC',   'label' => 'Constitution SNC',               'prefixe_reference' => 'SOC', 'delai_jours' => 20, 'description' => 'Acte de constitution de société en nom collectif'],
             ['categorie' => CategorieActe::Societe, 'code' => 'SOC-GIE',   'label' => 'Constitution GIE',               'prefixe_reference' => 'SOC', 'delai_jours' => 30, 'description' => "Acte de constitution de groupement d'intérêt économique"],
+            // Une succursale **n'est pas une forme de société** : pas de capital, pas d'associés,
+            // pas de statuts. C'est l'établissement en Guinée d'une personne morale étrangère, et
+            // le formulaire RCCM du greffe le dit lui-même en toutes lettres — « DECLARATION DE
+            // CONSTITUTION DE PERSONNE MORALE **- OU D'OUVERTURE D'UNE SUCCURSALE D'UNE PERSONNE
+            // MORALE ETRANGERE** ». `FormeSociete::depuisCodeTypeActe()` rend donc `null` pour ce
+            // code, comme pour `SOC-MOD` et `SOC-DIS` : capital minimum, associé unique et
+            // commissaire aux comptes n'ont pas de sens ici, et les y forcer aurait demandé une
+            // dixième entrée à l'enum des formes pour une chose qui n'en est pas une.
+            // Champs et pièces relevés sur `docs/ACTES/QUESTIONNAIRE SUCCURSALE Etude MAB.doc`.
+            ['categorie' => CategorieActe::Societe, 'code' => 'SOC-SUC',   'label' => 'Ouverture de succursale',        'prefixe_reference' => 'SOC', 'delai_jours' => 30, 'description' => "Ouverture en Guinée d'une succursale d'une société étrangère (immatriculation RCCM, insertion au JAL)"],
             ['categorie' => CategorieActe::Societe, 'code' => 'SOC-DIS',   'label' => 'Dissolution de société',         'prefixe_reference' => 'SOC', 'delai_jours' => 30, 'description' => 'Acte de dissolution et liquidation de société'],
             // « Modification de société » et non « de statuts » : parmi les sept résolutions,
             // le **changement de gérant non statutaire** ne touche pas les statuts — seul le RCCM

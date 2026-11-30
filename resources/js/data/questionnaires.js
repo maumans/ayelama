@@ -709,6 +709,59 @@ const LOC_PRENEUR = [
 // QUESTIONNAIRES
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ── Succursale d'une société étrangère (SOC-SUC) ────────────────────────
+//
+// Relevé champ par champ sur `docs/ACTES/QUESTIONNAIRE SUCCURSALE Etude MAB.doc` : l'étude y
+// demande exactement six choses (dénomination, adresse du siège, email, objet social « en accord
+// avec les activités de la société mère », représentant légal, publication au JAL) et deux
+// informations complémentaires (régime fiscal de faveur, ouverture de compte). Rien d'autre n'est
+// ajouté ici.
+//
+// ⚠️ **`soc.*` désigne la succursale, pas la société mère.** C'est la succursale que l'étude
+// immatricule et suit : elle a le siège en Guinée, l'objet, le RCCM, et c'est elle qui devient la
+// fiche société du dossier. Tout l'outillage existant la sert alors sans rien apprendre — la mise
+// en capitales du siège et de la dénomination dans les actes, le triplet géographique, le
+// registre des sociétés. La société mère vit sous son propre préfixe `mere.*`, le seul nouveau.
+//
+// ⚠️ Le représentant légal garde le préfixe **`ger.`**, sous un libellé qui dit « représentant
+// légal ». Ce n'est pas une approximation : le formulaire RCCM range ses coordonnées sous
+// « RENSEIGNEMENTS RELATIFS AUX DIRIGEANTS — Gérants, Administrateurs **ou associés ayant le
+// pouvoir d'engager la personne morale** », et la déclaration sur l'honneur, qui ne parle que de
+// la personne, s'applique mot pour mot. Un préfixe de plus aurait obligé chaque miroir
+// (projection d'identité, pièces, représentation, dérivation des dates) à l'apprendre, pour la
+// même personne au même endroit des mêmes documents.
+const SUCCURSALE_REPRESENTANT = GER_FIELDS.map((f, i) => ({
+    ...f,
+    ...(i === 0
+        ? { label: 'Civilité du représentant légal', section: 'Représentant légal', clientRole: 'gerant' }
+        : {}),
+}));
+
+const SOCIETE_MERE_FIELDS = [
+    // `clientRole: 'societe_mere'` → jeu de pièces `associe_morale`, qui est **exactement** la
+    // liste de l'étude pour la société mère : Statuts, RCCM, Procès-Verbal, pièce d'identité du
+    // représentant légal. Mesuré, pas supposé — les quatre entrées coïncident une à une.
+    { id: 'mere.denomination', label: 'Dénomination de la société mère', type: 'text', placeholder: 'Ex : KOUMI INVESTMENTS LTD', required: true, section: 'Société mère', clientRole: 'societe_mere' },
+    { id: 'mere.forme_juridique', label: 'Forme juridique', type: 'text', placeholder: 'Ex : Limited Company', required: true },
+    // « SUCCURSALE D'UNE PERSONNE MORALE **ETRANGERE** » : le pays est ce qui fait la succursale.
+    // Texte libre et non une liste : le référentiel de lieux de ce dépôt ne couvre que la Guinée,
+    // et inventer une liste de pays serait une contrainte de plus sans source.
+    { id: 'mere.pays', label: 'Pays de la société mère', type: 'text', placeholder: 'Ex : Sierra Leone', required: true },
+    { id: 'mere.siege', label: 'Adresse du siège social (société mère)', type: 'text', placeholder: 'Ville, pays', required: true },
+    // Les trois suivants ne servent qu'au formulaire RCCM, qui les réclame dans sa première
+    // section (« RENSEIGNEMENTS RELATIFS A LA PERSONNE MORALE » = la société mère) :
+    // N° R.C.C.M. DU SIEGE, CAPITAL SOCIAL, DUREE. Facultatifs : ils viennent de documents
+    // étrangers que le client n'a pas toujours sous la main à l'ouverture du dossier, et leur
+    // absence est consignée au journal à la génération plutôt que de bloquer la saisie.
+    { id: 'mere.rccm', label: 'N° RCCM de la société mère', type: 'text', placeholder: 'Registre du siège', required: false, mono: true },
+    { id: 'mere.capital_chiffres', label: 'Capital social de la société mère', type: 'number', placeholder: '100000000', required: false, mono: true },
+    { id: 'mere.duree', label: 'Durée (années)', type: 'number', placeholder: '99', required: false },
+    // Demandés par le tableau « PIECES A FOURNIR OBLIGATOIREMENT » du questionnaire de l'étude,
+    // colonne « POUR LA SOCIETE MERE » : « N° de tél » et « Email de la société ».
+    { id: 'mere.telephone', label: 'Téléphone de la société mère', type: 'tel', placeholder: '+232 XX XX XX XX', required: false },
+    { id: 'mere.email', label: 'Email de la société mère', type: 'email', placeholder: 'contact@societe.com', required: false },
+];
+
 export const QUESTIONNAIRES = {
 
     // ── SARLU — Associé unique ──────────────────────────────────────────────
@@ -751,6 +804,38 @@ export const QUESTIONNAIRES = {
             fields: GERANT_SCHEMA,
         },
         ...SOC_COMMISSAIRES,
+    ],
+
+    // ── Succursale — établissement d'une société étrangère ────────────────────
+    //
+    // Pas de `SOC_BASE` : il porte le capital, le nombre de parts et la valeur nominale, qu'une
+    // succursale n'a pas — elle n'émet rien et ne libère rien. Les champs communs réellement
+    // partagés (siège, objet, email, régime fiscal) sont redéclarés ici, aux libellés de
+    // l'étude. Pas de `SOC_COMMISSAIRES` non plus : le commissaire aux comptes est une
+    // obligation de la société, pas de son établissement.
+    creation_succursale: [
+        { id: 'soc.denomination', label: 'Dénomination de la succursale', type: 'text', placeholder: 'Ex : KOUMI INVESTMENTS LTD — Succursale de Guinée', required: true, section: 'Succursale', publicIntake: true },
+        { id: 'soc.siege_ville', label: 'Ville du siège', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
+        { id: 'soc.siege_commune', label: 'Commune du siège', type: 'text', placeholder: 'Ratoma', required: true, publicIntake: true },
+        { id: 'soc.siege_quartier', label: 'Quartier du siège', type: 'text', placeholder: 'Nongo', required: true, publicIntake: true },
+        { id: 'soc.email_societe', label: 'Email de la succursale', type: 'email', placeholder: 'contact@succursale.com', required: false, publicIntake: true },
+        { id: 'soc.telephone_societe', label: 'Téléphone de la succursale', type: 'tel', placeholder: '622 XX XX XX', required: false, publicIntake: true },
+        // « en accord avec les activités de la société mère » : la mention est de l'étude, elle
+        // est reprise telle quelle plutôt que transformée en contrôle — rien ne permet de
+        // vérifier automatiquement cet accord, et un blocage inventé coûterait plus qu'il ne
+        // vaut. L'objet alimente `soc.activites` (une puce par ligne), comme pour une société.
+        { id: 'soc.objet_social', label: 'Objet social (en accord avec les activités de la société mère)', type: 'textarea', placeholder: 'Une activité par ligne', required: true, publicIntake: true },
+        // Réclamée par le formulaire RCCM (« Date de début »), facultative comme pour les
+        // sociétés — retour R17.
+        { id: 'soc.date_debut_activite', label: "Date de début d'activité", type: 'date', placeholder: '01/01/2027', required: false, publicIntake: true },
+        // « INFORMATIONS COMPLEMENTAIRES ET DIVERS » du questionnaire de l'étude : « Si vous
+        // bénéficiez d'un régime fiscal de faveur, veuillez produire le décret ou l'arrêté
+        // d'agrément. »
+        { id: 'soc.regime_fiscal_faveur', label: "Bénéficie d'un régime fiscal de faveur", type: 'checkbox', required: false, publicIntake: true },
+        { id: 'soc.regime_fiscal_reference', label: "Référence du décret/arrêté d'agrément", type: 'text', placeholder: 'Décret n° … du …', required: false, showIf: { field: 'soc.regime_fiscal_faveur' }, publicIntake: true },
+
+        ...SOCIETE_MERE_FIELDS,
+        ...SUCCURSALE_REPRESENTANT,
     ],
 
     // ── SA — Société Anonyme ────────────────────────────────────────────────
@@ -1651,6 +1736,7 @@ export const TYPE_ACTE_CODE_MAP = {
     'SOC-SASU': 'creation_sasu',
     'SOC-SNC': 'creation_snc',
     'SOC-GIE': 'creation_gie',
+    'SOC-SUC': 'creation_succursale',
     'SOC-DIS': 'dissolution',
     // Vente
     'VTE-IMM': 'vente_immeuble',

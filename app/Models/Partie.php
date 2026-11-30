@@ -217,6 +217,15 @@ class Partie extends Model
         // l'information, et un mandataire servant à la fois un associé et un cédant n'aurait
         // aucune valeur cohérente.
         'mandataire'     => 'mandataire',
+        // Succursale (2026-11-30) : la societe mere apporte **exactement** les quatre pieces du
+        // jeu `associe_morale` -- Statuts, Declaration RCCM, PV de l'assemblee, piece d'identite
+        // du representant legal. Mesure sur le questionnaire succursale de l'etude, dont la
+        // colonne « POUR LA SOCIETE MERE » liste « Statuts / RCCM / Proces-Verbal / P.I
+        // representant legal » : les quatre entrees coincident une a une. Pas de cinquieme jeu.
+        // Elle figure aussi dans ROLES_ADMETTANT_PERSONNE_MORALE : une societe mere est une
+        // personne morale par definition, et les deux chemins de resolution (`moraleParRole`
+        // puis `parRole`) donnent alors le meme jeu, quelle que soit la nature transmise.
+        'societe_mere'   => 'associe_morale',
     ];
 
     /**
@@ -229,6 +238,8 @@ class Partie extends Model
      */
     private const ROLES_ADMETTANT_PERSONNE_MORALE = [
         'associe', 'associe_unique', 'cedant', 'cessionnaire', 'souscripteur',
+        // Toujours morale, jamais physique -- voir JEU_PAR_ROLE.
+        'societe_mere',
     ];
 
     /**

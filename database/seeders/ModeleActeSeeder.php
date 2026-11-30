@@ -34,6 +34,37 @@ class ModeleActeSeeder extends Seeder
         $mappings = [
 
             // ════════════════════════════════════════════════════════════════
+            // SUCCURSALE (SOC-SUC) — 2026-11-30
+            //
+            // Deux gabarits seulement, et c'est voulu : ce sont les deux que les documents de
+            // l'étude permettent de produire **sans inventer de texte d'acte**.
+            //
+            //   • la déclaration sur l'honneur est une **copie conforme** de celle de la SARLU —
+            //     son corps ne parle que de la personne (« Je soussigné …, déclare n'être frappé
+            //     d'aucune des interdictions suivantes »), pas de la forme sociale ;
+            //   • le RCCM est le **même formulaire officiel**, qui prévoit lui-même le cas
+            //     (« - OU D'OUVERTURE D'UNE SUCCURSALE D'UNE PERSONNE MORALE ETRANGERE ») : seules
+            //     les cases changent de source — la « personne morale » devient la société mère
+            //     (`mere.*`), l'« établissement créé » la succursale (`soc.*`).
+            //
+            // ⚠️ Manquent l'**acte principal**, la **page de garde** et l'**insertion au JAL** :
+            // l'étude n'a fourni aucun acte de succursale, et leur rédaction relève du droit
+            // guinéen, qu'on ne devine pas. Voir `docs/kit-modeles/08`.
+            // ════════════════════════════════════════════════════════════════
+            [
+                'code' => 'SOC-SUC', 'type_document' => 'declaration_honneur', 'version' => '1.0',
+                'nom'  => "Déclaration sur l'honneur Succursale",
+                'src'  => 'Modèles succursale 2026-11-30/declaration-honneur-succursale.docx',
+                'dest' => 'modeles/societe/declaration-honneur-succursale.docx',
+            ],
+            [
+                'code' => 'SOC-SUC', 'type_document' => 'rccm', 'version' => '1.0',
+                'nom'  => 'RCCM Succursale',
+                'src'  => 'Modèles succursale 2026-11-30/rccm-succursale.docx',
+                'dest' => 'modeles/societe/rccm-succursale.docx',
+            ],
+
+            // ════════════════════════════════════════════════════════════════
             // SARLU
             // ════════════════════════════════════════════════════════════════
             [
