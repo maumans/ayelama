@@ -24,6 +24,31 @@ class VariantesRedactionTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * La forme des **noms** dans les actes de l'étude : « Monsieur Ousman JALLOH », « Monsieur
+     * Thierno Diafar DIALLO » — nom de famille en capitales, prénoms en casse de saisie (dix
+     * occurrences relevées le 2026-11-30 sur les deux dossiers de `docs/ACTES/`, aucun
+     * contre-exemple).
+     */
+    public function test_le_nom_de_famille_sort_en_capitales_quand_il_est_connu(): void
+    {
+        $this->assertSame('Michel OLIANO', VariantesRedaction::nomNotarial('Michel', 'Oliano'));
+        $this->assertSame('Thierno Diafar DIALLO', VariantesRedaction::nomNotarial('Thierno Diafar', 'DIALLO'));
+    }
+
+    /**
+     * Ce qui interdit de **deviner** : sans les deux champs, on ne découpe pas `prenom_nom`
+     * (l'ordre des noms varie en Guinée). La valeur saisie sort inchangée.
+     */
+    public function test_le_nom_nest_jamais_decoupe_faute_des_deux_champs(): void
+    {
+        $this->assertNull(VariantesRedaction::nomNotarial('Michel Oliano', null));
+        $this->assertNull(VariantesRedaction::nomNotarial(null, 'OLIANO'));
+        $this->assertNull(VariantesRedaction::nomNotarial('  ', 'OLIANO'));
+        // Personne morale : ni prénoms ni nom de famille, seulement une dénomination.
+        $this->assertNull(VariantesRedaction::nomNotarial(null, null));
+    }
+
     public function test_la_civilite_donne_la_forme_longue_et_les_accords(): void
     {
         $v = VariantesRedaction::racine(['pp.civilite' => 'Mme', 'ger.civilite' => 'M.']);

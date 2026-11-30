@@ -77,7 +77,13 @@ class NombreEnLettres
         if ($n < 1000000) {
             $m = (int) floor($n / 1000);
             $r = $n % 1000;
-            $res = ($m == 1) ? 'mille' : self::convertirEntier($m) . ' mille';
+            // « cinq cent mille », jamais « cinq cents mille » : `cent` et `quatre-vingt` ne
+            // prennent le pluriel que **en fin de nombre**, et `mille` est invariable — il ne
+            // compte donc pas comme le nom qui le sauverait (« deux cents millions », lui,
+            // garde son « s »). Le `s` ne peut se trouver qu'en fin du rendu de $m.
+            // Mesuré le 2026-11-30 sur la base : six valeurs nominales de parts en base le
+            // déclenchaient, dont « UN MILLION CINQ CENTS MILLE » à l'article 7 des statuts.
+            $res = ($m == 1) ? 'mille' : self::sansPluriel(self::convertirEntier($m)) . ' mille';
             if ($r > 0) $res .= ' ' . self::convertirEntier($r);
             return $res;
         }
@@ -101,6 +107,33 @@ class NombreEnLettres
         }
         
         return (string) $n; // Fallback pour très grands nombres
+    }
+
+    /**
+     * Retire le pluriel de `cent` / `quatre-vingt` **en fin de nombre**, pour les positions où la
+     * grammaire l'interdit : devant `mille` (invariable) et dans un millésime.
+     */
+    private static function sansPluriel(string $lettres): string
+    {
+        // Insensible à la casse : `convertirEntier()` l'appelle sur du texte en minuscules,
+        // `millesime()` sur la sortie de `convertir()`, qui est déjà en capitales.
+        return preg_replace('/(vingt|cent)s$/ui', '$1', $lettres);
+    }
+
+    /**
+     * Un **millésime** en lettres capitales — « MILLE NEUF CENT QUATRE-VINGT », jamais
+     * « …QUATRE-VINGTS ».
+     *
+     * Une année est invariable : `cent` et `quatre-vingt` y perdent leur `s`, à la différence du
+     * même nombre employé comme quantité (« quatre-vingts parts »). La règle vivait à **un seul**
+     * des six endroits qui écrivent une année en lettres (`VariantesRedaction::dateRedigee`) :
+     * une naissance en 1980 sortait « mille neuf cent quatre-vingt » dans la comparution des
+     * statuts et « MILLE NEUF CENT QUATRE-VINGTS » dans la variante `_lettres` du même acte.
+     * Déclarée ici, elle vaut pour les six.
+     */
+    public static function millesime(int|string|float $annee): string
+    {
+        return self::sansPluriel(self::convertir((float) $annee, ''));
     }
 
     /**
@@ -132,6 +165,6 @@ class NombreEnLettres
     /** Date complète en lettres — « VINGT-QUATRE SEPTEMBRE DEUX MILLE VINGT-SIX ». */
     public static function dateComplete(\DateTimeInterface $date): string
     {
-        return self::dateJourMois($date) . ' ' . self::convertir((float) $date->format('Y'), '');
+        return self::dateJourMois($date) . ' ' . self::millesime($date->format('Y'));
     }
 }

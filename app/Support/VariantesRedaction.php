@@ -144,6 +144,38 @@ final class VariantesRedaction
     }
 
     /**
+     * « Michel OLIANO » — prénoms en casse de saisie, **nom de famille en capitales**, la façon
+     * dont l'étude écrit toute personne physique dans ses actes.
+     *
+     * Mesuré le 2026-11-30 sur les deux dossiers finaux de `docs/ACTES/` : dix occurrences
+     * (« Monsieur Ousman JALLOH », « Monsieur Thierno Diafar DIALLO », « Monsieur Boubacar
+     * DIALLO »), aucune contre-exemple. Le moteur écrivait `${pp.prenom_nom}` tel quel, soit
+     * « Michel Oliano » quand le clerc n'avait pas tapé le nom en capitales — ce qui dépendait
+     * de la saisie et non de la règle.
+     *
+     * ⚠️ **Jamais de découpage.** `prenom_nom` n'est pas scindé : l'ordre des noms varie en
+     * Guinée (voir `BalisesGabaritsActifsTest::MANQUES_CONNUS`). La composition n'a lieu que
+     * lorsque `prenoms` **et** `nom_famille` sont tous deux connus — c'est-à-dire quand une
+     * fiche client est liée, ou que le questionnaire les porte (5 questionnaires sur 33,
+     * mesuré le 2026-11-30). Sinon, la valeur saisie sort inchangée : une supposition de plus
+     * serait pire qu'une capitale manquante.
+     *
+     * Une personne morale n'est pas concernée : sa `prenom_nom` est la dénomination, et elle
+     * n'a ni `prenoms` ni `nom_famille`.
+     */
+    public static function nomNotarial(mixed $prenoms, mixed $nomFamille): ?string
+    {
+        $prenoms = is_string($prenoms) ? trim($prenoms) : '';
+        $nom     = is_string($nomFamille) ? trim($nomFamille) : '';
+
+        if ($prenoms === '' || $nom === '') {
+            return null;
+        }
+
+        return $prenoms . ' ' . mb_strtoupper($nom, 'UTF-8');
+    }
+
+    /**
      * Une date JJ/MM/AAAA rédigée comme l'étude l'écrit dans une comparution :
      * « quinze Février mille neuf cent quatre-vingt », « premier Mars deux mille ».
      * Distincte de `_lettres` (capitales), qui sert les formules de date d'acte.
@@ -165,8 +197,10 @@ final class VariantesRedaction
 
         // L'année s'écrit sans le « s » final de vingt et cent : « mille neuf cent
         // quatre-vingt », comme dans les actes de l'étude (DNSV et statuts KOUMI). Le pluriel
-        // de `convertir()` est juste pour un montant, pas pour un millésime.
-        $annee = preg_replace('/(vingt|cent)s$/u', '$1', $minuscules($date->year));
+        // de `convertir()` est juste pour un montant, pas pour un millésime. La règle est
+        // déclarée dans `NombreEnLettres::millesime()` — elle valait ici seule, et les cinq
+        // autres endroits qui écrivent une année rendaient « QUATRE-VINGTS » (2026-11-30).
+        $annee = mb_strtolower(NombreEnLettres::millesime($date->year), 'UTF-8');
 
         return ($jour === 1 ? 'premier' : $minuscules($jour))
             . ' ' . self::MOIS[(int) $date->month]

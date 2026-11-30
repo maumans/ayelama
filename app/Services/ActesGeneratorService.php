@@ -748,7 +748,7 @@ class ActesGeneratorService
 
                 $tp->setValue($cle, $date->format('d/m/Y'));
                 $tp->setValue($cle . '_jma', $date->format('d/m/Y'));
-                $tp->setValue($cle . '_lettres', $this->dateJourMoisEnLettres($date) . ' ' . NombreEnLettres::convertir((float) $date->year, ''));
+                $tp->setValue($cle . '_lettres', $this->dateJourMoisEnLettres($date) . ' ' . NombreEnLettres::millesime($date->year));
 
                 continue;
             }
@@ -1065,7 +1065,11 @@ class ActesGeneratorService
         $tp->setValue('office.titre',      'Notaire');
         $tp->setValue('office.charge',     'n°21');
         $tp->setValue('office.residence',  'Ratoma');
-        $tp->setValue('office.adresse',    'Nongo, 3ᵉ étage, Immeuble VISTA BANK');
+        // « 3ème Etage », et non « 3ᵉ étage » : c'est ainsi que l'étude l'écrit dans les quatre
+        // actes finaux qui portent l'adresse (statuts et DNSV des deux dossiers de `docs/ACTES/`,
+        // relevé du 2026-11-30 — quatre occurrences, aucune en exposant). L'exposant typographique
+        // rendait l'en-tête du notaire visiblement différent de celui des actes de l'étude.
+        $tp->setValue('office.adresse',    'Nongo, 3ème Etage, Immeuble VISTA BANK');
         $tp->setValue('office.bp',         'BP 2668/2868');
         $tp->setValue('office.commune',    'Commune de Ratoma/Lambanyi');
         $tp->setValue('office.ville',      'Conakry');
@@ -1082,9 +1086,9 @@ class ActesGeneratorService
         $tp->setValue('acte.reference',        $referenceActe ?? '');
         $tp->setValue('dossier.objet',         $dossier->objet ?? '');
         $tp->setValue('date_acte_jma',              $now->format('d/m/Y'));
-        $tp->setValue('annee_lettres',               NombreEnLettres::convertir((float) $now->year, ''));
+        $tp->setValue('annee_lettres',               NombreEnLettres::millesime($now->year));
         $tp->setValue('date_acte_lettres',           $this->dateJourMoisEnLettres($now));
-        $tp->setValue('date_acte_lettres_complete',  $this->dateJourMoisEnLettres($now) . ' ' . NombreEnLettres::convertir((float) $now->year, ''));
+        $tp->setValue('date_acte_lettres_complete',  $this->dateJourMoisEnLettres($now) . ' ' . NombreEnLettres::millesime($now->year));
         // « Conakry, le 19 Novembre 2026 » — attestation de dépôt, déclaration sur l'honneur.
         $tp->setValue('date_acte_court',             \App\Support\VariantesRedaction::dateCourte($now));
         // Le nombre de pages ne peut être déterminé qu'après génération : laisser vide
@@ -1162,7 +1166,7 @@ class ActesGeneratorService
                     try {
                         $date = \Illuminate\Support\Carbon::createFromFormat('d/m/Y', $valeur);
                         $tp->setValue($cleLettres, $this->dateJourMoisEnLettres($date)
-                            . ' ' . NombreEnLettres::convertir((float) $date->year, ''));
+                            . ' ' . NombreEnLettres::millesime($date->year));
                     } catch (\Exception) {
                         // Date non interprétable : la balise `_lettres` reste vide plutôt que
                         // de faire échouer la génération de tout l'acte pour une saisie douteuse.
@@ -1225,6 +1229,22 @@ class ActesGeneratorService
             if (in_array($cle, ['soc.denomination', 'soc.siege_quartier', 'soc.siege_commune', 'soc.siege_ville'], true)
                 && is_string($valeur) && $this->estConstitution($dossier)) {
                 $valeur = mb_strtoupper($valeur, 'UTF-8');
+            }
+
+            // Même règle, pour le **nom d'une personne physique** : l'étude écrit « Monsieur
+            // Michel OLIANO », nom de famille en capitales (relevé du 2026-11-30, dix
+            // occurrences sur les deux dossiers finaux). Comme ci-dessus, seul l'acte est
+            // transformé — la fiche et le questionnaire gardent la saisie. Rien n'est deviné :
+            // `nomNotarial()` ne compose que si `prenoms` et `nom_famille` sont tous deux là.
+            if (preg_match('/(?:^|\.)prenom_nom$/', $cle) && is_string($valeur)) {
+                $prefixe  = str_contains($cle, '.') ? substr($cle, 0, strrpos($cle, '.') + 1) : '';
+                $notarial = \App\Support\VariantesRedaction::nomNotarial(
+                    $donnees["{$prefixe}prenoms"] ?? null,
+                    $donnees["{$prefixe}nom_famille"] ?? null,
+                );
+                if ($notarial !== null) {
+                    $valeur = $notarial;
+                }
             }
 
             $tp->setValue($cle, htmlspecialchars((string) $valeur, ENT_XML1 | ENT_COMPAT, 'UTF-8'));
@@ -1401,6 +1421,17 @@ class ActesGeneratorService
                 }
             }
 
+            // Nom de famille en capitales, comme à la racine : un associé de SARL est écrit
+            // « Monsieur Boubacar DIALLO » dans les statuts de l'étude. Posé sur l'item avant
+            // la boucle, pour que `${associes.prenom_nom}` en bénéficie sans dépendre de
+            // l'ordre des clés.
+            if (($notarial = \App\Support\VariantesRedaction::nomNotarial(
+                $item['prenoms'] ?? null,
+                $item['nom_famille'] ?? null,
+            )) !== null) {
+                $item['prenom_nom'] = $notarial;
+            }
+
             foreach ($item as $champ => $valeur) {
                 // Un item de bloc répétable peut porter des valeurs non scalaires : la fiche client
                 // complète sous la clé `client` (déposée par le sélecteur de client, et utilisée par
@@ -1426,7 +1457,7 @@ class ActesGeneratorService
                     try {
                         $date = \Illuminate\Support\Carbon::createFromFormat('d/m/Y', $valeur);
                         $variantes["{$champ}_lettres"] = $this->dateJourMoisEnLettres($date)
-                            . ' ' . NombreEnLettres::convertir((float) $date->year, '');
+                            . ' ' . NombreEnLettres::millesime($date->year);
                     } catch (\Exception) {
                         // Même tolérance qu'à la racine : variante vide, acte produit.
                     }
