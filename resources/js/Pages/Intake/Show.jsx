@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import GuestPublicLayout from '@/Layouts/GuestPublicLayout';
 import { QUESTIONNAIRES, TYPE_ACTE_CODE_MAP, getVisibleFields } from '@/data/questionnaires';
 import { getPublicIntakeFields, groupFieldsBySection } from '@/lib/partiesPayload';
 import { buildPartieFields } from '@/lib/clientFields';
+import { appliquerCalculs, CHAMPS_SOURCES_VALEUR_NOMINALE, valeurNominaleCalculee } from '@/lib/calculsSociete';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Button } from '@/Components/ui/button';
@@ -80,6 +81,19 @@ export default function IntakeShow() {
     // `brouillon` non nul suspend l'enregistrement : le dossier n'est « en attente de réponse »
     // que tant qu'il l'est, et `reprendre()` / `oublier()` le relancent tous deux.
     const brouillonAProposer = brouillon && Object.keys(brouillon.valeur?.formValues ?? {}).length > 0;
+
+    // ── Valeur nominale d'une part ───────────────────────────────────────────
+    // ⚠️ **Le champ était mort dans ce formulaire.** Il est `readonly` *et* `publicIntake` dans
+    // les six questionnaires de création, et `required` dans deux d'entre eux : le client voyait
+    // une case grisée, vide, marquée obligatoire, qu'il ne pouvait ni remplir ni faire remplir —
+    // le calcul n'existait que dans l'assistant de l'étude. Troisième moteur de rendu, troisième
+    // oubli (voir CLAUDE.md). Même module que les deux autres.
+    useEffect(
+        () => {
+            setFormValues(prev => appliquerCalculs(prev, valeurNominaleCalculee(prev)));
+        },
+        CHAMPS_SOURCES_VALEUR_NOMINALE.map(cle => formValues[cle]),
+    );
 
     const questionnaireKey = demande ? TYPE_ACTE_CODE_MAP[demande.typeActe.code] : null;
     const questionnaire = questionnaireKey ? (QUESTIONNAIRES[questionnaireKey] ?? []) : [];

@@ -66,7 +66,32 @@ function MentionRegistre({ item }) {
     );
 }
 
-export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = false, motifs = null, personnesDuDossier = [], onClientCreated, partiesById = {}, piecesRequises = {}, stagedPieces = {}, onStagedPieceChange, piecesBrouillon = {}, onRetirerPieceBrouillon, stagedPiecesRepr = {}, onStagedPieceReprChange, piecesBrouillonRepr = {}, onRetirerPieceBrouillonRepr, onLigneRetiree, onPersonneChangee, reprisePour, optionsDynamiques = {} }) {
+/**
+ * Ne garde d'un apport extérieur que les clés que ce bloc déclare, et qui sont libres.
+ *
+ * Même prudence que pour l'identité : on complète une ligne vide, on n'écrase une valeur déjà
+ * posée que si l'on **remplace** la personne — sinon changer de titulaire laisserait les parts
+ * du précédent.
+ */
+function filtrerAuxChamps(valeurs, fieldIds, item, remplacement) {
+    if (!valeurs) return {};
+
+    const declares = new Set(fieldIds);
+    const retenu = {};
+
+    for (const [cle, valeur] of Object.entries(valeurs)) {
+        if (!declares.has(cle)) continue;
+
+        const dejaPose = item?.[cle] !== undefined && item?.[cle] !== '';
+        if (dejaPose && !remplacement) continue;
+
+        retenu[cle] = valeur;
+    }
+
+    return retenu;
+}
+
+export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = false, motifs = null, personnesDuDossier = [], onClientCreated, partiesById = {}, piecesRequises = {}, stagedPieces = {}, onStagedPieceChange, piecesBrouillon = {}, onRetirerPieceBrouillon, stagedPiecesRepr = {}, onStagedPieceReprChange, piecesBrouillonRepr = {}, onRetirerPieceBrouillonRepr, onLigneRetiree, onPersonneChangee, reprisePour, optionsDynamiques = {}, valeursRegistre = null }) {
     const { fields = [], min = 1, max = 10, label, clientRole } = fieldDef;
 
     /**
@@ -143,8 +168,12 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
         if (remplacement) onPersonneChangee?.(idx, 'partie');
         const fieldIds = fields.map(f => f.id);
         const mapped = mapClientToRepeatableItem(client, fieldIds, '', { remplacement });
+        // Ce que le registre sait déjà de cette personne — ses parts, aujourd'hui. Ce module
+        // n'en connaît ni le nom ni le sens : l'écran fournit la lecture, et on ne retient que
+        // les clés que ce bloc déclare (voir valeursDuRegistrePour).
+        const duRegistre = filtrerAuxChamps(valeursRegistre?.(client), fieldIds, value[idx], remplacement);
         const next = value.map((item, i) =>
-            i === idx ? { ...item, ...mapped, client, client_id: client.id, __saisieLibre: false } : item
+            i === idx ? { ...item, ...mapped, ...duRegistre, client, client_id: client.id, __saisieLibre: false } : item
         );
         onChange(next);
     };

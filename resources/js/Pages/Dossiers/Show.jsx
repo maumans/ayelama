@@ -111,12 +111,15 @@ import {
     optionsDynamiques,
     personnesDesignees,
     personnesPouvantRepresenter,
+    valeursDuRegistrePour,
     reappliquerFiche,
     remplacerFicheDansLiens,
     manquantsPourFiche,
 } from "@/lib/partiesPayload";
 import {
     capitauxApresModification,
+    CHAMPS_SOURCES_VALEUR_NOMINALE,
+    valeurNominaleCalculee,
     appliquerCalculs,
     CHAMPS_SOURCES_CAPITAL,
     pourcentagesRepartition,
@@ -622,6 +625,19 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
         CHAMPS_SOURCES_CAPITAL.map((cle) => formValues[cle]),
     );
 
+    // ── Valeur nominale d'une part ───────────────────────────────────────────
+    // ⚠️ **Ce calcul manquait ici aussi**, et pour la même raison : il vivait en dur dans
+    // l'assistant de création. Le champ y est `readonly` dans les six questionnaires de
+    // création, et restait saisissable dans celui de modification — même champ, même formule.
+    useEffect(
+        () => {
+            setFormValues((prev) =>
+                appliquerCalculs(prev, valeurNominaleCalculee(prev)),
+            );
+        },
+        CHAMPS_SOURCES_VALEUR_NOMINALE.map((cle) => formValues[cle]),
+    );
+
     // Les personnes que le dossier connaît. ⚠️ `societe` est une **prop** de cette modale, pas
     // un `usePage()` : la lire deux fois avait déjà causé une erreur de portée ici.
     const listesDynamiques = useMemo(
@@ -661,6 +677,14 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
      * Le premier rattachement complète une identité ; un changement de titulaire la remplace.
      * Seul le second doit effacer ce que la nouvelle fiche ne porte pas.
      */
+    /**
+     * Ce que le registre sait déjà de la personne qu'on rattache à une ligne — ses parts.
+     *
+     * Miroir de `Dossiers/Create` : le bloc répétable ne connaît ni la société du dossier ni le
+     * sens de ses champs. ⚠️ `societe` est une **prop** de cette modale, pas un `usePage()`.
+     */
+    const valeursRegistre = (client) => valeursDuRegistrePour(societe?.etat, client);
+
     const estUnAutreTitulaire = (role, client) => {
         const ancien = clientLinks[role];
         return !!ancien?.id && ancien.id !== client?.id;
@@ -1221,6 +1245,9 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                                                 }
                                                                 optionsDynamiques={
                                                                     listesDynamiques
+                                                                }
+                                                                valeursRegistre={
+                                                                    valeursRegistre
                                                                 }
                                                             />
                                                         )}

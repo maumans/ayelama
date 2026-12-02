@@ -31,22 +31,39 @@ Autrement dit : dans une modification de société, les parts détenues par chaq
 
 ## A — Le mécanisme existe déjà, mais n'est branché qu'à un endroit
 
-Ce ne sont pas des fonctionnalités à écrire : ce sont des branchements manquants. C'est la
-divergence habituelle des trois moteurs de rendu (voir `CLAUDE.md`, règle 1).
+> ⚠️ **Correction du 2026-12-02, après lecture du code.** Ce chapitre annonçait trois
+> « branchements manquants, aucun arbitrage ». C'était faux pour deux d'entre eux : A1 et A2 sont
+> **délibérés**, et le dépôt le dit en toutes lettres. Les laisser dans la liste des défauts
+> aurait conduit à défaire une décision prise, ce qui est exactement ce que ce recensement doit
+> éviter. Seul A3 était un vrai défaut — et il s'est révélé plus large que décrit.
 
-| # | Ce qui existe | Où c'est branché | Où ça manque |
-|---|---|---|---|
-| A1 | `defaut` et `defautDepuis` (valeur initiale d'un champ, éventuellement tirée d'un autre) | `Dossiers/Create` **seulement** | la modale « Modifier le questionnaire », le formulaire public |
-| A2 | `lignesDeRepartitionDepuisRegistre()` — la répartition pré-remplie depuis le registre, avec la mention « depuis le registre » et « modifié — 100 au registre » | `Dossiers/Create` **seulement** | la modale de modification |
-| A3 | `readonly` sur `soc.valeur_nominale_chiffres` (= capital ÷ nombre de parts) | les **6** questionnaires de création | **absent de `modification`** — même champ, même formule, saisissable là et pas ailleurs |
+| # | Ce qui existe | Verdict |
+|---|---|---|
+| A1 | `defaut` et `defautDepuis` (valeur initiale d'un champ, éventuellement tirée d'un autre), appliqués dans `Dossiers/Create` seulement | **Délibéré — décision #108.** La modale de modification et le formulaire public ouvrent un **instantané** : « y poser le défaut cocherait d'office une case que la personne avait laissée vide, et l'acte changerait sans que personne l'ait décidé ». Rien à faire |
+| A2 | `lignesDeRepartitionDepuisRegistre()` — la répartition reprise du registre, avec sa mention de provenance | **Sans objet.** Le geste qui la déclenche est le **rattachement d'une société**, et la modale de modification ne peut pas rattacher de société : le dossier la porte déjà. Même doctrine que #108 par ailleurs |
+| A3 | `readonly` sur `soc.valeur_nominale_chiffres` (= capital ÷ nombre de titres) | **Défaut réel, et plus large que prévu** — voir ci-dessous |
 
-**Conséquence concrète d'A1** : `ag.quorum_atteint` est déclaré `defaut: true` et
-`ag.parts_representees` porte `defautDepuis: soc.nombre_parts`. Ouvrir le questionnaire d'un
-dossier existant n'applique ni l'un ni l'autre.
+### A3, mesuré
 
-**À trancher** : rien. Ce sont des défauts, pas des choix.
+Le calcul vivait **en dur dans l'assistant de création**, avec un `ref` pistant le dernier champ
+touché pour décider du sens du calcul. Trois conséquences :
 
----
+1. Le champ est `readonly` dans les **six** questionnaires de création et restait librement
+   saisissable dans celui de **modification** — trois valeurs libres pour une seule relation.
+2. La modale d'édition ne le recalculait **jamais**.
+3. Surtout : dans le **formulaire public**, le champ est à la fois `readonly`, `publicIntake` et
+   (dans deux questionnaires) `required`. Le client voyait donc une case grisée, vide, marquée
+   obligatoire, qu'il ne pouvait ni remplir ni faire remplir. Troisième moteur, troisième oubli.
+
+**Mesure qui a changé la mise en œuvre** : sur les 18 sociétés du registre, **2 sont
+incohérentes** — ADDVALIS mise à part, « Guiges » porte 50 000 000 de capital, 40 parts et une
+valeur nominale de 500 000 (le quotient vaut 1 250 000), et « AlTech » 75 000 000 / 110 parts
+pour 500 000 stockés. La fiche société laisse ses trois champs libres, sans aucun contrôle : **le
+désaccord est dans le registre, pas dans le questionnaire**. Le questionnaire affiche désormais
+le quotient ; corriger la fiche reste à faire, et c'est là que ça se joue.
+
+**Reste ouvert** : ajouter le contrôle de cohérence capital = parts × valeur nominale sur la
+**fiche société** (`ModalNouvelleSociete`), seul endroit où les trois valeurs se saisissent.
 
 ## B — Connu au registre, pourtant saisi
 
@@ -143,8 +160,12 @@ Ces lignes sont là pour qu'on ne les redemande pas dans six mois.
 
 ## Ordre proposé
 
-1. **A1, A2, A3** — branchements manquants, aucun arbitrage. Gain immédiat et sans risque.
+1. ~~**A1, A2, A3**~~ → **A3 seul** : A1 et A2 sont délibérés (voir la correction ci-dessus).
+   **Fait le 2026-12-02.**
 2. **B1** — pré-remplir les parts détenues ; active en prime une règle serveur dormante.
-3. **D1–D4** — contrôles de somme, une fois tranché « bloquant ou signalé ».
-4. **C1–C3** — une fois tranchée la question de la prime d'émission.
-5. **B2, E1** — gestes nouveaux, à arbitrer sur le volume réel.
+   **Fait le 2026-12-02.**
+3. **Cohérence de la fiche société** (capital = parts × valeur nominale), née de la mesure d'A3 :
+   deux sociétés du registre se contredisent aujourd'hui.
+4. **D1–D4** — contrôles de somme, une fois tranché « bloquant ou signalé ».
+5. **C1–C3** — une fois tranchée la question de la prime d'émission.
+6. **B2, E1** — gestes nouveaux, à arbitrer sur le volume réel.

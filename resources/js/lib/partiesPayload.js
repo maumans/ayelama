@@ -1,4 +1,4 @@
-import { buildPartieFields, estChampRepresentation, estChampIdentite, personneDuChamp, mapClientToPrefixedFields, mapClientToRepeatableItem } from '@/lib/clientFields';
+import { buildPartieFields, estChampRepresentation, estChampIdentite, personneDuChamp, mapClientToPrefixedFields, mapClientToRepeatableItem, clientDisplayName } from '@/lib/clientFields';
 import { typePersonneCanonique } from '@/lib/piecesRequises';
 import { MOTIF_REPRESENTATION_PAR_LIBELLE, FORME_TITRE_PAR_LIBELLE, getVisibleFields } from '@/data/questionnaires';
 import { frDateToISO } from '@/lib/dates';
@@ -398,6 +398,54 @@ function conditionsInternes(showIf, ids) {
  * ({@see rolesARattacherDoffice}) et les propositions affichées dans la carte du rôle. Qu'ils
  * divergent, et la carte proposerait quelqu'un que la règle refuse, ou l'inverse.
  */
+/** Compare deux noms sans se formaliser sur la casse, les accents ni les espaces. */
+const memeNom = (a, b) => {
+    const nu = (v) => String(v ?? '').toLowerCase().normalize('NFD')
+        .replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+
+    return nu(a) !== '' && nu(a) === nu(b);
+};
+
+/**
+ * Ce que le **registre** sait déjà d'une personne qu'on vient de rattacher à une ligne.
+ *
+ * Aujourd'hui une seule donnée : les parts qu'elle détient. C'est le cas signalé par l'étude le
+ * 2026-12-02 — « si les parts sont connues à l'avance, elles doivent être remplies directement ».
+ * Mesuré le même jour : **les 19 associés du registre ont tous leur nombre de parts**, et il
+ * était pourtant saisi à la main sur chaque cédant.
+ *
+ * ⚠️ Ce n'est pas qu'une commodité. `ReglesSocieteService` porte déjà la règle « un cédant ne
+ * peut céder plus de parts qu'il n'en détient », mais elle est **inerte** : son commentaire dit
+ * qu'on ne compare que si `parts_detenues` existe, « pour ne pas bloquer sur une supposition ».
+ * Pré-remplir la valeur qu'on détient déjà réveille une protection écrite mais dormante.
+ *
+ * ⚠️ **Ce n'est pas un défaut au sens de la décision #108**, qui interdit de poser des valeurs
+ * en ouvrant un instantané : ici le clerc vient de rattacher quelqu'un, c'est **son** geste qui
+ * produit la valeur — exactement comme la fiche client remplit l'état civil de la ligne.
+ *
+ * Appariement par `client_id` d'abord — le registre le porte —, par nom ensuite, pour les
+ * associés saisis avant que les fiches existent.
+ *
+ * @param {?object} etatSociete  `societe.etat` (voir EtatSocieteService::projete)
+ * @param {?object} client       la fiche qu'on vient de rattacher
+ * @returns {Record<string, string>} champ → valeur, vide si le registre ne sait rien
+ */
+export function valeursDuRegistrePour(etatSociete, client) {
+    if (!client) return {};
+
+    const associes = etatSociete?.associes ?? [];
+    const nom = clientDisplayName(client);
+
+    const associe = (client.id ? associes.find(a => a.client_id === client.id) : null)
+        ?? associes.find(a => memeNom(a.nom, nom));
+
+    if (!associe || associe.nb_parts === null || associe.nb_parts === undefined) return {};
+
+    // Le nom du champ est celui du schéma (`modif.cedants`). Les blocs qui ne le portent pas
+    // l'ignorent : `RepeatableGroup` ne retient que les clés déclarées dans ses propres champs.
+    return { parts_detenues: String(associe.nb_parts) };
+}
+
 export function candidatsDuRegistre(personnesConnues = [], clientRole = null) {
     if (!clientRole) return [];
 

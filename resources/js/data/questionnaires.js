@@ -1395,7 +1395,11 @@ export const QUESTIONNAIRES = {
         { id: 'soc.date_constitution', label: "Date d'immatriculation au RCCM", type: 'date', placeholder: '15/03/2020', required: false, publicIntake: true },
         { id: 'soc.capital_chiffres', label: 'Capital social actuel (GNF)', type: 'number', placeholder: '50 000 000', required: true, mono: true, publicIntake: true },
         { id: 'soc.nombre_parts', label: 'Nombre de parts actuel', type: 'number', placeholder: '100', required: false, mono: true, publicIntake: true },
-        { id: 'soc.valeur_nominale_chiffres', label: "Valeur nominale d'une part (GNF)", type: 'number', placeholder: '500 000', required: false, mono: true, publicIntake: true },
+        // `readonly` comme dans les six questionnaires de création : c'est un quotient
+        // (capital ÷ parts), pas une donnée. Il ne l'était pas ici, et le calcul n'existait
+        // que dans l'assistant de création — une modification pouvait donc porter une valeur
+        // nominale qui ne divisait pas son propre capital. Voir valeurNominaleCalculee().
+        { id: 'soc.valeur_nominale_chiffres', label: "Valeur nominale d'une part (GNF)", type: 'number', placeholder: '500 000', required: false, mono: true, readonly: true, publicIntake: true },
         { id: 'soc.siege_ville', label: 'Ville du siège actuel', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
         { id: 'soc.siege_commune', label: 'Commune du siège actuel', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
         { id: 'soc.siege_quartier', label: 'Quartier du siège actuel', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },

@@ -83,6 +83,49 @@ export const CHAMPS_SOURCES_CAPITAL = [
 ];
 
 /**
+ * Les champs qui déterminent la valeur nominale — dépendances de l'effet qui l'applique.
+ *
+ * `soc.nombre_actions` et `soc.nombre_parts` y figurent tous deux : une SA compte en actions,
+ * une SARL en parts, et le même calcul sert aux deux.
+ */
+export const CHAMPS_SOURCES_VALEUR_NOMINALE = [
+    'soc.capital_chiffres',
+    'soc.nombre_parts',
+    'soc.nombre_actions',
+];
+
+/**
+ * La valeur nominale d'une part (ou d'une action) : capital ÷ nombre de titres.
+ *
+ * ⚠️ **Ce n'est pas une donnée, c'est un quotient** — comme le pourcentage de répartition et le
+ * capital après opération. Le calcul vivait en dur dans l'assistant de création, avec un `ref`
+ * qui pistait le dernier champ touché pour décider du sens du calcul. Deux conséquences, mesurées
+ * le 2026-12-02 : le champ est `readonly` dans les **six** questionnaires de création et
+ * librement saisissable dans celui de **modification** — même champ, même formule, verrouillé
+ * ici et pas là —, et la modale d'édition du questionnaire ne le recalculait jamais.
+ *
+ * Le sens unique suffit : le champ étant `readonly` partout dans le questionnaire, la branche
+ * « l'utilisateur a modifié la valeur nominale, recalculer le capital » ne pouvait plus se
+ * déclencher depuis l'écran. Elle est donc retirée plutôt que recopiée. La valeur nominale reste
+ * saisissable là où elle se décide : sur la **fiche société**.
+ *
+ * ⚠️ **Rend un objet vide tant que les deux termes ne sont pas connus.** Écrire « 0 » sur un
+ * capital pas encore saisi afficherait une valeur décidée là où rien ne l'est.
+ *
+ * @returns {Record<string, string>} les clés à écrire, ou `{}`
+ */
+export function valeurNominaleCalculee(valeurs = {}) {
+    const capital = nombre(valeurs['soc.capital_chiffres']);
+
+    // Une SA compte en actions. Le champ absent du schéma vaut 0 : on prend celui qui est posé.
+    const titres = nombre(valeurs['soc.nombre_actions']) || nombre(valeurs['soc.nombre_parts']);
+
+    if (capital <= 0 || titres <= 0) return {};
+
+    return { 'soc.valeur_nominale_chiffres': String(Math.round(capital / titres)) };
+}
+
+/**
  * Le nombre de parts **après** l'opération — le dénominateur des pourcentages.
  *
  * Ce n'est pas `soc.nombre_parts` : une augmentation en crée, une diminution en annule. Prendre

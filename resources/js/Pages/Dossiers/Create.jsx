@@ -10,12 +10,12 @@ import { PiecesConstitutivesCard } from '@/Components/Societes/PiecesConstitutiv
 import { ChoixSociete } from '@/Components/Societes/ChoixSociete';
 import { mapClientToPrefixedFields, clientDisplayName, estChampIdentite, personneDuChamp } from '@/lib/clientFields';
 import { mapSocieteToQuestionnaire, estChampSociete, ficheRenseigneChamp, societeDisplayName } from '@/lib/societeFields';
-import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, personnesPouvantRepresenter, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques } from '@/lib/partiesPayload';
+import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, personnesPouvantRepresenter, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques, valeursDuRegistrePour } from '@/lib/partiesPayload';
 import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
 import { apresRetraitLigne, sansLigne, sansGroupe, transformerGroupes, groupeRepresentant } from '@/lib/piecesStagees';
 import { useReprenables } from '@/lib/useReprenables';
 import { natureDecisionDeduite, valeurAPreremplir } from '@/lib/natureDecision';
-import { capitauxApresModification, appliquerCalculs, CHAMPS_SOURCES_CAPITAL, pourcentagesRepartition, partsProjetees } from '@/lib/calculsSociete';
+import { capitauxApresModification, appliquerCalculs, CHAMPS_SOURCES_CAPITAL, CHAMPS_SOURCES_VALEUR_NOMINALE, valeurNominaleCalculee, pourcentagesRepartition, partsProjetees } from '@/lib/calculsSociete';
 import { construireFormDataBrouillon, libelleBrouillon, compterPieces, serialiserEtat } from '@/lib/brouillonDossier';
 import { useBrouillonLocal, dateEtHeure } from '@/lib/enregistrementAutomatique';
 import { allerAuBlocant, ancreSection, blocantsEtape, compterParSection, motifsParChamp, OBJET_LONGUEUR_MIN } from '@/lib/blocantsEtape';
@@ -515,82 +515,17 @@ export default function DossierCreate() {
         if (scrollable) scrollable.scrollTop = 0;
     }, [step, sousGroupe, typeActe?.id]);
 
-    // ── Calcul automatique Capital ↔ Parts ↔ Valeur nominale ─────────────────
-    // Relation : Capital = Nombre de parts × Valeur nominale d'une part.
-    // Dès que 2 des 3 valeurs sont renseignées, la 3ème est déduite.
-    // Le champ des parts est 'soc.nombre_parts' pour les SARL/SARLU et
-    // 'soc.nombre_actions' pour les SA/SAS/SASU.
-    const lastEditedCapitalField = useRef(null);
-
-    // Wrapper pour setFormValues qui traque le dernier champ Capital/Parts/VN modifié.
-    const capitalTriadFields = ['soc.capital_chiffres', 'soc.nombre_parts', 'soc.nombre_actions', 'soc.valeur_nominale_chiffres'];
-
-    // Intercepter les modifications via un setter enrichi : quand l'utilisateur
-    // change l'un des 3 champs, on note lequel pour ne pas le recalculer.
-    const setFormValuesTracked = (updater) => {
-        setFormValues(prev => {
-            const next = typeof updater === 'function' ? updater(prev) : updater;
-            // Détecter quel champ de la triade a changé.
-            for (const fid of capitalTriadFields) {
-                if (next[fid] !== prev[fid]) {
-                    lastEditedCapitalField.current = fid;
-                    break;
-                }
-            }
-            return next;
-        });
-    };
-
+    // ── Valeur nominale d'une part ───────────────────────────────────────────
+    // Le calcul vit dans `@/lib/calculsSociete`, et non plus ici : il y était en dur, avec un
+    // `ref` qui pistait le dernier champ touché pour décider du sens du calcul. C'était **le
+    // seul des trois moteurs de rendu à l'avoir** — exactement le défaut que le capital
+    // « après » avait déjà connu, ci-dessous. Conséquence mesurée le 2026-12-02 : le champ est
+    // `readonly` dans les six questionnaires de création et restait librement saisissable dans
+    // celui de modification.
     useEffect(() => {
-        const edited = lastEditedCapitalField.current;
-        if (!edited) return;
-
-        // Détermine quel champ 'parts' est pertinent selon le type d'acte.
-        const partsField = formValues['soc.nombre_actions'] !== undefined
-            ? 'soc.nombre_actions'
-            : 'soc.nombre_parts';
-
-        const capital = parseFloat(formValues['soc.capital_chiffres']) || 0;
-        const parts = parseFloat(formValues[partsField]) || 0;
-        const valeurNominale = parseFloat(formValues['soc.valeur_nominale_chiffres']) || 0;
-
-        // Si le champ édité ne fait pas partie de la triade active, ne rien faire.
-        const activeTriad = ['soc.capital_chiffres', partsField, 'soc.valeur_nominale_chiffres'];
-        if (!activeTriad.includes(edited)) return;
-
-        // Calculer le 3ème champ quand les 2 autres sont non nuls.
-        if (edited === 'soc.capital_chiffres') {
-            // L'utilisateur a modifié le capital : recalculer soit VN soit parts.
-            if (parts > 0 && capital > 0) {
-                const computed = Math.round(capital / parts);
-                if (computed !== valeurNominale) {
-                    setFormValues(prev => ({ ...prev, 'soc.valeur_nominale_chiffres': String(computed) }));
-                }
-            }
-        } else if (edited === partsField) {
-            // L'utilisateur a modifié le nombre de parts : recalculer VN.
-            if (capital > 0 && parts > 0) {
-                const computed = Math.round(capital / parts);
-                if (computed !== valeurNominale) {
-                    setFormValues(prev => ({ ...prev, 'soc.valeur_nominale_chiffres': String(computed) }));
-                }
-            }
-        } else if (edited === 'soc.valeur_nominale_chiffres') {
-            // L'utilisateur a modifié la valeur nominale : recalculer le capital.
-            if (parts > 0 && valeurNominale > 0) {
-                const computed = Math.round(parts * valeurNominale);
-                if (computed !== capital) {
-                    setFormValues(prev => ({ ...prev, 'soc.capital_chiffres': String(computed) }));
-                }
-            }
-        }
+        setFormValues(prev => appliquerCalculs(prev, valeurNominaleCalculee(prev)));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [
-        formValues['soc.capital_chiffres'],
-        formValues['soc.nombre_parts'],
-        formValues['soc.nombre_actions'],
-        formValues['soc.valeur_nominale_chiffres'],
-    ]);
+    }, CHAMPS_SOURCES_VALEUR_NOMINALE.map(cle => formValues[cle]));
 
     // ── Capital après modification (augmentation / diminution) ───────────────
     // Le calcul vit dans `@/lib/calculsSociete` et non plus ici : il était **le seul des
@@ -993,6 +928,14 @@ export default function DossierCreate() {
         const ancien = clientLinks[role];
         return !!ancien?.id && ancien.id !== client?.id;
     };
+
+    /**
+     * Ce que le registre sait déjà de la personne qu'on rattache à une ligne — ses parts.
+     *
+     * Déclaré ici plutôt que dans `RepeatableGroup` : le bloc répétable ne connaît ni la
+     * société du dossier ni le sens de ses champs, et ne doit pas les apprendre.
+     */
+    const valeursRegistre = (client) => valeursDuRegistrePour(societeLink?.etat, client);
 
     const applyClientToSection = (group, client) => {
         const remplacement = estUnAutreTitulaire(group.clientRole, client);
@@ -1489,7 +1432,7 @@ export default function DossierCreate() {
                                                                         <ChampQuestionnaire
                                                                             field={field}
                                                                             valeurs={formValues}
-                                                                            onPatch={(patch) => setFormValuesTracked(prev => ({ ...prev, ...patch }))}
+                                                                            onPatch={(patch) => setFormValues(prev => ({ ...prev, ...patch }))}
                                                                             motif={enDefaut ? blocantsParChamp.get(field.id) : null}
                                                                             peutAjouter
                                                                             onNombreOptions={(nb) => noterOptionsGeo(field.id, nb)}
@@ -1502,6 +1445,7 @@ export default function DossierCreate() {
                                                                                 />
                                                                             )}
                                                                             optionsDynamiques={listesDynamiques}
+                                                                            valeursRegistre={valeursRegistre}
                                                                             rendreRepeatable={(f) => (
                                                                                 <RepeatableGroup
                                                                                     fieldDef={f}
@@ -1523,6 +1467,7 @@ export default function DossierCreate() {
                                                                                     onPersonneChangee={(idx, cible) => personneDeLigneChangee(f.id, idx, cible)}
                                                                                     reprisePour={reprisePour}
                                                                                     optionsDynamiques={listesDynamiques}
+                                                                                    valeursRegistre={valeursRegistre}
                                                                                 />
                                                                             )}
                                                                         />
