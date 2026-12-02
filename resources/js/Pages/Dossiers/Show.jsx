@@ -74,10 +74,11 @@ import {
     classesChamp,
 } from "@/Components/Questionnaire/ChampQuestionnaire";
 import {
-    allerAuBlocant,
+    ancreSection,
     blocantsEtape,
     motifsParChamp,
 } from "@/lib/blocantsEtape";
+import { BlocantsPanel } from "@/Components/Dossiers/BlocantsPanel";
 import { RepeatableGroup } from "@/Components/ui/RepeatableGroup";
 import { DateField } from "@/components/ui/date-field";
 import { ModalEnvoiCourrier } from "@/Components/Courriers/ModalEnvoiCourrier";
@@ -902,6 +903,14 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                     <React.Fragment key={gi}>
                                         {group.name && (
                                             <div
+                                                /* Ancre de la carte, préfixée comme les champs.
+                                                   Un champ masqué par une fiche liée ne peut pas
+                                                   être visé lui-même : son blocant renvoie ici
+                                                   (voir ancreSection). L'assistant de création
+                                                   posait cet identifiant, pas la modale — chaque
+                                                   ligne de la liste y visait donc un élément
+                                                   inexistant, et le clic ne faisait rien. */
+                                                id={`qedit-${ancreSection(group.name)}`}
                                                 className={cn(
                                                     "pb-1",
                                                     gi > 0 &&
@@ -1324,41 +1333,22 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                         {/* Ce qui manque, **énuméré** — comme dans l'assistant de création. Le modal
                         n'affichait rien : on enregistrait un questionnaire incohérent sans le
                         savoir, et le serveur ne validait pas davantage. */}
-                        {blocants.length > 0 && (
-                            <div className="mt-3 rounded-lg border border-amber-200 bg-warning-bg p-3">
-                                <p className="flex items-center gap-1.5 text-xs font-medium text-warning-text">
-                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                    {blocants.length} point
-                                    {blocants.length > 1 ? "s" : ""} à corriger
-                                    avant enregistrement
-                                </p>
-                                <ul className="mt-1.5 space-y-0.5">
-                                    {blocants.map((b) => (
-                                        <li
-                                            key={b.cle}
-                                            className="text-xs text-slate-600"
-                                        >
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    allerAuBlocant(
-                                                        b.ancre
-                                                            ? `qedit-${b.ancre}`
-                                                            : null,
-                                                    )
-                                                }
-                                                className="text-left hover:text-seal hover:underline"
-                                            >
-                                                <span className="font-medium">
-                                                    {b.label}
-                                                </span>{" "}
-                                                — {b.raison}
-                                            </button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
+                        {/* Le **même** panneau que l'assistant de création, et non une liste
+                            recopiée : celle d'ici ne savait que défiler, alors qu'un champ porté
+                            par une fiche liée se remplit dans la modale de la fiche. Les deux
+                            écrans divergeaient donc sur le seul cas où le geste comptait. */}
+                        <div className="mt-3">
+                            <BlocantsPanel
+                                blocants={blocants}
+                                repliable={false}
+                                idPrefix="qedit-"
+                                libelleFin="avant enregistrement"
+                                onOuvrirFiche={(role) => {
+                                    const client = clientLinks[role];
+                                    if (client) setEditingClient(client);
+                                }}
+                            />
+                        </div>
 
                         <DialogFooter className="pt-4 mt-2 border-t border-slate-100 sm:justify-between">
                             {/* Dire que c'est conservé : sans cela, « Annuler » a l'air de tout
@@ -4224,12 +4214,40 @@ function getStepBlockers(dossier) {
                 b.push({
                     texte: "Aucun certificateur n'est assigné au dossier",
                 });
-            const partiesIncompletes = (dossier.parties ?? []).filter((p) =>
-                (p.piecesChecklist ?? []).some((item) => !item.est_fourni),
-            );
-            if (partiesIncompletes.length > 0) {
+            /*
+             * Les pièces qui manquent, **nommées**.
+             *
+             * Deux défauts corrigés le 2026-12-02, signalés par l'étude sur une procuration :
+             *
+             * 1. Le panneau ne nommait que les personnes. « Pièces justificatives manquantes
+             *    pour : Ibrahima DIALLO » n'apprend pas *laquelle* : il fallait ouvrir l'onglet,
+             *    trouver la personne, dérouler sa checklist. Sur une pièce qui n'a jamais été
+             *    demandée à la création — la procuration d'un dossier antérieur au bloc de
+             *    représentation, par exemple — le clerc ne pouvait pas deviner d'où elle sortait.
+             * 2. Il comptait les pièces **à confirmer**, que le serveur ignore
+             *    (`Partie::pieceEstBloquante()`, miroir `aUnePieceBloquanteManquante()`). Le
+             *    panneau annonçait donc un blocage là où « Avancer » serait passé — exactement
+             *    l'inverse du service rendu.
+             *
+             * Le caractère bloquant n'est pas réécrit ici : `a_confirmer` est **servi** par la
+             * checklist, on ne fait que le lire — même règle que `lib/piecesRequises.js`.
+             */
+            const manques = (dossier.parties ?? [])
+                .map((p) => ({
+                    nom: p.nom,
+                    pieces: (p.piecesChecklist ?? [])
+                        .filter((item) => !item.est_fourni && !item.a_confirmer)
+                        .map((item) => item.label),
+                }))
+                .filter((p) => p.pieces.length > 0);
+
+            if (manques.length > 0) {
                 b.push({
-                    texte: `Pièces justificatives manquantes pour : ${partiesIncompletes.map((p) => p.nom).join(", ")}`,
+                    texte:
+                        "Pièces justificatives manquantes — " +
+                        manques
+                            .map((p) => `${p.nom} : ${p.pieces.join(", ")}`)
+                            .join(" ; "),
                     tab: "informations",
                     ancre: ANCRE_PIECES_PARTIES,
                     action: "Compléter les pièces",

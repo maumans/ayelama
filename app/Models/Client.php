@@ -71,6 +71,44 @@ class Client extends Model
         ];
     }
 
+    /**
+     * Champs **hors fiche** : `$fillable` les accepte en écriture, mais ils n'ont pas de
+     * champ dans la modale d'édition.
+     *   - `statut` est géré par le workflow prospect/client, jamais saisi à la main ;
+     *   - `prenom_nom` n'est pas une colonne — le mutateur le découpe en nom/prénoms, et
+     *     le renvoyer dans le formulaire ferait deux sources pour la même donnée.
+     */
+    private const HORS_FICHE = ['statut', 'prenom_nom'];
+
+    /**
+     * La fiche **entière**, telle que la modale d'édition la réclame.
+     *
+     * Pourquoi cette méthode plutôt qu'un tableau écrit sur place : la projection des parties
+     * de `Dossiers/Show` n'envoyait que neuf champs (identité d'affichage), et la modale
+     * « Modifier la fiche » remplit tout ce qu'elle ne reçoit pas avec les valeurs **vides**
+     * d'`EMPTY_CLIENT`. Ouvrir la fiche d'un associé depuis le dossier montrait donc des
+     * champs vides — et l'enregistrer aurait effacé en base la naissance, le domicile, la
+     * situation matrimoniale et l'e-mail, tous `nullable` côté validation. Mesuré le
+     * 2026-12-02 : 17 des 26 champs de la modale manquaient.
+     *
+     * Toute page qui ouvre cette modale doit donc passer par ici. `ParitesFicheClientTest`
+     * verrouille la correspondance avec `EMPTY_CLIENT`.
+     *
+     * @return array<string, mixed>
+     */
+    public function pourFiche(): array
+    {
+        $champs = array_values(array_diff($this->getFillable(), self::HORS_FICHE));
+
+        return [
+            'id' => $this->id,
+            // Conservé en plus des champs de la fiche : les écrans affichent l'identité
+            // par cet accesseur, et la modale ignore les clés qu'`EMPTY_CLIENT` ne porte pas.
+            'prenom_nom' => $this->prenom_nom,
+            ...$this->only($champs),
+        ];
+    }
+
     public function parties()
     {
         return $this->hasMany(Partie::class);

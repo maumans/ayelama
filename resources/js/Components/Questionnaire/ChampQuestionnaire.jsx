@@ -8,6 +8,7 @@ import { LieuSelect } from '@/Components/ui/lieu-select';
 import { ChampVerrouille } from '@/Components/ui/champ-verrouille';
 import { roleGeo, patchGeo } from '@/data/questionnaires';
 import { cn } from '@/lib/utils';
+import { decouperActivites } from '@/lib/objetSocial';
 import { normaliserHeure } from '@/lib/heures';
 
 /**
@@ -168,16 +169,38 @@ function Controle({
     }
 
     if (field.type === 'textarea') {
+        // `apercuListe` : ce champ deviendra une **liste à puces** dans l'acte. Montrer le
+        // découpage pendant la frappe plutôt que de l'expliquer — c'est la seule façon pour
+        // le clerc de voir qu'une virgule ne sépare pas (voir lib/objetSocial.js).
+        const activites = field.apercuListe ? decouperActivites(value || '') : [];
+
         return (
-            <textarea
-                id={domId}
-                rows={3}
-                placeholder={field.placeholder}
-                value={value || ''}
-                disabled={disabled}
-                onChange={(e) => changer(e.target.value)}
-                className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-seal"
-            />
+            <>
+                <textarea
+                    id={domId}
+                    rows={field.apercuListe ? 4 : 3}
+                    placeholder={field.placeholder}
+                    value={value || ''}
+                    disabled={disabled}
+                    onChange={(e) => changer(e.target.value)}
+                    className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-seal"
+                />
+                {field.apercuListe && activites.length > 0 && (
+                    <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                            Dans l'acte {activites.length > 1 ? `— ${activites.length} activités` : '— 1 activité'}
+                        </p>
+                        <ul className="mt-1 space-y-0.5">
+                            {activites.map((activite, i) => (
+                                <li key={i} className="flex gap-1.5 text-xs text-slate-600">
+                                    <span className="text-slate-400">✓</span>
+                                    <span>{activite} ;</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </>
         );
     }
 

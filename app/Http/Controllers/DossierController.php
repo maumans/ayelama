@@ -1560,17 +1560,9 @@ class DossierController extends Controller
                     // pas taire la personne. Voir ReglesRepresentationService.
                     'representant_id' => $p->represente_par_partie_id,
                 ] : null,
-                'client'    => $p->client ? [
-                    'id'           => $p->client->id,
-                    'type'         => $p->client->type,
-                    'civilite'     => $p->client->civilite,
-                    'prenom_nom'   => $p->client->prenom_nom,
-                    'denomination' => $p->client->denomination,
-                    'piece_numero' => $p->client->piece_numero,
-                    'telephone'    => $p->client->telephone,
-                    'forme'        => $p->client->forme,
-                    'rccm'         => $p->client->rccm,
-                ] : null,
+                // La fiche **entière** (voir Client::pourFiche()) : l'écran ouvre la modale
+                // « Modifier la fiche » sur cet objet, et ce qu'il n'envoie pas y paraît vide.
+                'client'    => $p->client?->pourFiche(),
                 'photo'     => ($photo = $p->pieces->firstWhere('categorie', 'photo'))
                     ? $this->documentFichierToArray($photo)
                     : null,

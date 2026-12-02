@@ -244,4 +244,57 @@ class PiecesRequisesParRoleTest extends TestCase
         // par une personne physique.
         $this->assertArrayNotHasKey('gerant_entrant', Partie::jeuMoraleParRole());
     }
+
+    /**
+     * Le panneau d'étape et le serveur doivent compter les **mêmes** manques.
+     *
+     * `DossierStepService::erreursDeConstitution()` passe par
+     * `Partie::aUnePieceBloquanteManquante()`, qui ignore les pièces dont l'étude n'a pas arrêté
+     * la nature (`PIECES_A_CONFIRMER`). `getStepBlockers()` (Dossiers/Show.jsx) les comptait,
+     * lui : le panneau annonçait un blocage là où « Avancer » serait passé. Constaté le
+     * 2026-12-02, sur la procuration d'un associé unique.
+     *
+     * Le JS ne doit toujours **réécrire aucune règle** : il lit `a_confirmer`, servi par
+     * `piecesChecklist()`. Ce test vérifie les deux moitiés — que la clé est bien servie, et
+     * que l'écran la lit.
+     */
+    public function test_le_panneau_d_etape_ignore_les_pieces_a_confirmer_comme_le_serveur(): void
+    {
+        $this->assertNotEmpty(
+            Partie::PIECES_A_CONFIRMER,
+            'Sans pièce à confirmer, ce test ne prouve rien : retirez-le avec la notion.',
+        );
+
+        $source = file_get_contents(base_path('resources/js/Pages/Dossiers/Show.jsx'));
+
+        $this->assertSame(
+            1,
+            preg_match('/function getStepBlockers\(.*?
+\}/s', $source, $m),
+            "getStepBlockers() est introuvable dans Dossiers/Show.jsx : ce test ne sait plus où "
+            . 'lire le décompte des pièces, mettez-le à jour en même temps.',
+        );
+
+        $this->assertStringContainsString(
+            'a_confirmer',
+            $m[0],
+            "getStepBlockers() compte les pièces manquantes sans lire `a_confirmer` : il "
+            . 'annoncera un blocage que DossierStepService::erreursDeConstitution() ne pose pas, '
+            . "et le clerc cherchera une pièce qui n'empêche rien.",
+        );
+
+        // La clé doit rester servie : la lire ne sert à rien si la checklist cesse de l'émettre.
+        $partie = new Partie(['role' => 'associe_unique', 'type_personne' => 'physique']);
+        $partie->setRelation('pieces', collect());
+
+        $checklist = $partie->piecesChecklist();
+
+        $this->assertNotEmpty($checklist, 'Jeu de pièces attendu pour un associé unique.');
+        $this->assertArrayHasKey(
+            'a_confirmer',
+            $checklist[0],
+            'piecesChecklist() ne sert plus `a_confirmer` : le panneau ne peut plus distinguer '
+            . 'un manque bloquant de ce qui doit seulement être signalé.',
+        );
+    }
 }

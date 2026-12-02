@@ -227,6 +227,35 @@ export function blocRepresentation(prefixe = null, { section = null, showIfSecti
 }
 
 
+/**
+ * L'objet social — **déclaré une fois**, employé par les cinq questionnaires qui le portent.
+ *
+ * Il devient une **liste à puces** dans les actes, et c'est là que tout se joue : le découpage
+ * se fait sur les sauts de ligne et le point-virgule, **pas sur la virgule**. L'objet de
+ * référence de l'étude contient « La location, l'achat et la vente d'immeuble » — une seule
+ * activité, trois virgules : en faire un séparateur produirait trois articles faux.
+ *
+ * Mais le placeholder disait « Commerce général, import-export… », ce qui suggérait exactement
+ * l'inverse : mesuré le 2026-12-02, les 28 objets en base sont écrits avec des virgules et
+ * sortent donc en **une seule** puce. L'étude l'a signalé. La règle n'est pas changée — elle est
+ * rendue **visible** : exemple sur plusieurs lignes, note explicite, et surtout un aperçu en
+ * direct sous le champ (`apercuListe`) qui montre les puces telles qu'elles paraîtront.
+ */
+function champObjetSocial({ id = 'soc.objet_social', label = 'Objet social', required = true } = {}) {
+    return {
+        id,
+        label,
+        type: 'textarea',
+        required,
+        publicIntake: true,
+        apercuListe: true,
+        // Une seule ligne : un placeholder de quatre lignes encombre le champ, et l'exemple
+        // est plus utile dans la note, qui reste visible pendant la saisie.
+        placeholder: "L'import et l'export",
+        note: "Une activité par ligne (ou séparées par « ; »). La virgule ne sépare pas : « La location, l'achat et la vente d'immeuble » reste une seule activité.",
+    };
+}
+
 const SOC_BASE = [
     { id: 'soc.denomination', label: 'Dénomination sociale', type: 'text', placeholder: 'Ex : Faya Distribution SARLU', required: true, section: 'Société', publicIntake: true },
     { id: 'soc.sigle', label: 'Sigle (facultatif)', type: 'text', placeholder: 'Ex : FD', required: false, publicIntake: true },
@@ -236,7 +265,7 @@ const SOC_BASE = [
     { id: 'soc.siege_ville', label: 'Ville du siège social', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
     { id: 'soc.siege_commune', label: 'Commune du siège social', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
     { id: 'soc.siege_quartier', label: 'Quartier du siège social', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },
-    { id: 'soc.objet_social', label: 'Objet social', type: 'textarea', placeholder: 'Commerce général, import-export…', required: true, publicIntake: true },
+    champObjetSocial(),
     { id: 'soc.duree', label: 'Durée (années)', type: 'number', placeholder: '99', required: false, publicIntake: true },
     { id: 'soc.premier_exercice_annee', label: '1er exercice — année', type: 'year', placeholder: String(anneePremierExercice()), required: false, publicIntake: true },
     // Retour R17 (2026-11-16) : le formulaire RCCM du greffe demande la date de début d'activité
@@ -824,7 +853,7 @@ export const QUESTIONNAIRES = {
         // est reprise telle quelle plutôt que transformée en contrôle — rien ne permet de
         // vérifier automatiquement cet accord, et un blocage inventé coûterait plus qu'il ne
         // vaut. L'objet alimente `soc.activites` (une puce par ligne), comme pour une société.
-        { id: 'soc.objet_social', label: 'Objet social (en accord avec les activités de la société mère)', type: 'textarea', placeholder: 'Une activité par ligne', required: true, publicIntake: true },
+        champObjetSocial({ label: 'Objet social (en accord avec les activités de la société mère)' }),
         // Réclamée par le formulaire RCCM (« Date de début »), facultative comme pour les
         // sociétés — retour R17.
         { id: 'soc.date_debut_activite', label: "Date de début d'activité", type: 'date', placeholder: '01/01/2027', required: false, publicIntake: true },
@@ -849,7 +878,7 @@ export const QUESTIONNAIRES = {
         { id: 'soc.siege_ville', label: 'Ville du siège social', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
         { id: 'soc.siege_commune', label: 'Commune du siège social', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
         { id: 'soc.siege_quartier', label: 'Quartier du siège social', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },
-        { id: 'soc.objet_social', label: 'Objet social', type: 'textarea', placeholder: 'Commerce général, import-export…', required: true, publicIntake: true },
+        champObjetSocial(),
         { id: 'soc.duree', label: 'Durée (années)', type: 'number', placeholder: '99', required: false, publicIntake: true },
         { id: 'soc.premier_exercice_annee', label: '1er exercice — année', type: 'year', placeholder: String(anneePremierExercice()), required: false, publicIntake: true },
         // Retour R17 — voir SOC_BASE.
@@ -952,7 +981,7 @@ export const QUESTIONNAIRES = {
         { id: 'soc.siege_ville', label: 'Ville du siège', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
         { id: 'soc.siege_commune', label: 'Commune du siège', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
         { id: 'soc.siege_quartier', label: 'Quartier du siège', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },
-        { id: 'soc.objet_social', label: 'Objet du groupement', type: 'textarea', placeholder: 'Activités communes, mutualisation…', required: true, publicIntake: true },
+        champObjetSocial({ label: 'Objet du groupement' }),
         { id: 'soc.duree', label: 'Durée (années)', type: 'number', placeholder: '10', required: false, publicIntake: true },
         {
             id: 'membres', type: 'repeatable', label: 'Membres', section: 'Membres', clientRole: 'membre',
@@ -1370,7 +1399,7 @@ export const QUESTIONNAIRES = {
         { id: 'soc.siege_ville', label: 'Ville du siège actuel', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
         { id: 'soc.siege_commune', label: 'Commune du siège actuel', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
         { id: 'soc.siege_quartier', label: 'Quartier du siège actuel', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },
-        { id: 'soc.objet_social', label: 'Objet social actuel', type: 'textarea', placeholder: 'Commerce général, import-export…', required: false, publicIntake: true },
+        champObjetSocial({ label: 'Objet social actuel', required: false }),
         // ⚠️ **Prérempli depuis le registre mais resté modifiable, et c'était documenté** :
         // `estChampSociete()` l'exclut volontairement des champs masqués, parce que le
         // dirigeant était *calculé* (json `direction`, parties du dossier d'origine) et pouvait

@@ -1,7 +1,8 @@
-import { forwardRef, useEffect } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
-import { FileText, Download, X } from 'lucide-react';
-import { PreviewBody } from '@/Components/documents/DocumentPreviewModal';
+import { FileText, Download, X, Maximize2 } from 'lucide-react';
+import DocumentPreviewModal, { PreviewBody } from '@/Components/documents/DocumentPreviewModal';
 
 // Panneau d'aperçu affiché directement dans la page (sous la liste de documents
 // concernée), plutôt qu'en overlay plein écran — voir DocumentPreviewModal.jsx
@@ -14,11 +15,28 @@ const DocumentInlinePreview = forwardRef(function DocumentInlinePreview(
     const previewUrl  = previewUrlProp  ?? `/documents/${doc?.id}/preview`;
     const downloadUrl = downloadUrlProp ?? `/documents/${doc?.id}/download`;
 
+    /*
+     * Aperçu agrandi, par-dessus la page entière.
+     *
+     * Le panneau en ligne tient dans la colonne de la liste : c'est ce qui lui permet de rester
+     * **sous la ligne** du document qu'il montre (voir ApercuSousLigne). Mais 70 % de la hauteur
+     * dans une colonne étroite ne suffit pas à relire un acte — l'étude l'a signalé le
+     * 2026-12-02. Le plein écran existait déjà (DocumentPreviewModal, utilisé par les courriers) :
+     * il manquait seulement le geste pour y passer.
+     *
+     * Porté **ici** et non dans les six écrans appelants : ApercuSousLigne, la carte d'accord
+     * client, l'onglet Clôture, les pièces de formalité et les deux listes de la fiche dossier
+     * en héritent sans une ligne de plus — et ne peuvent pas diverger.
+     */
+    const [plein, setPlein] = useState(false);
+
     useEffect(() => {
-        const handler = (e) => { if (e.key === 'Escape') onClose(); };
+        // Échap referme d'abord le plein écran, qui a son propre gestionnaire : fermer les deux
+        // d'un coup ferait disparaître l'aperçu alors qu'on voulait seulement le réduire.
+        const handler = (e) => { if (e.key === 'Escape' && !plein) onClose(); };
         document.addEventListener('keydown', handler);
         return () => document.removeEventListener('keydown', handler);
-    }, [onClose]);
+    }, [onClose, plein]);
 
     return (
         <motion.div
@@ -37,6 +55,15 @@ const DocumentInlinePreview = forwardRef(function DocumentInlinePreview(
                     {doc?.version && <span className="text-xs text-slate-400 shrink-0">v{doc.version}</span>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        onClick={() => setPlein(true)}
+                        title="Ouvrir en plein écran"
+                        className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-ink border border-slate-200 rounded-md px-2 py-1 transition-colors hover:bg-white"
+                    >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        Plein écran
+                    </button>
                     <a
                         href={downloadUrl}
                         download
@@ -59,6 +86,18 @@ const DocumentInlinePreview = forwardRef(function DocumentInlinePreview(
             <div className="h-[70vh] bg-slate-100">
                 <PreviewBody doc={doc} previewUrl={previewUrl} downloadUrl={downloadUrl} />
             </div>
+
+            {/* Par portail : le panneau vit dans un conteneur `overflow-hidden` animé, et une
+                superposition `fixed` y serait rognée dès qu'un ancêtre porte une transformation. */}
+            {plein && createPortal(
+                <DocumentPreviewModal
+                    doc={doc}
+                    previewUrl={previewUrl}
+                    downloadUrl={downloadUrl}
+                    onClose={() => setPlein(false)}
+                />,
+                document.body,
+            )}
         </motion.div>
     );
 });

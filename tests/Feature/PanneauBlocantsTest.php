@@ -39,10 +39,22 @@ class PanneauBlocantsTest extends TestCase
 
         // `onFermer()` **puis** le défilement, séparés par l'attente du repli : défiler avant
         // viserait une position que le retrait du panneau décale de toute sa hauteur.
+        //
+        // La cible est `cible` et non `ancre` depuis le 2026-12-02 : le panneau sert aussi la
+        // modale d'édition du questionnaire, dont les champs portent le préfixe `qedit-`. Sans
+        // lui, chaque ligne visait un identifiant inexistant et le clic ne faisait rien.
         $this->assertMatchesRegularExpression(
-            '/onFermer\(\);\s*window\.setTimeout\(\(\) => allerAuBlocant\(ancre\), DUREE_REPLI\)/s',
+            '/onFermer\(\);\s*window\.setTimeout\(\(\) => allerAuBlocant\(cible\), DUREE_REPLI\)/s',
             $source,
             'Le panneau doit se replier, attendre la fin du repli, puis seulement défiler.',
+        );
+
+        // Et la cible doit bien être préfixée, sinon le repli mène toujours nulle part.
+        $this->assertMatchesRegularExpression(
+            '/const cible = ancre \? idPrefix \+ ancre : null;/',
+            $source,
+            'Les ancres doivent être préfixées par `idPrefix` : la modale du questionnaire rend '
+            . 'ses champs sous `qedit-`, et une ancre nue ne désigne rien dans cette modale.',
         );
 
         $this->assertStringContainsString(
