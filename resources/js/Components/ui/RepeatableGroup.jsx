@@ -136,9 +136,13 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
      */
     const applyClient = (idx, client) => {
         const precedente = value[idx]?.client;
-        if (precedente && precedente.id !== client.id) onPersonneChangee?.(idx, 'partie');
+        // Changer de titulaire, c'est aussi remplacer son identité : ce que la nouvelle fiche
+        // ne porte pas doit disparaître, sinon le lieu de naissance et le numéro de pièce du
+        // précédent restent dans la ligne, masqués par la fiche donc invisibles.
+        const remplacement = !!precedente && precedente.id !== client.id;
+        if (remplacement) onPersonneChangee?.(idx, 'partie');
         const fieldIds = fields.map(f => f.id);
-        const mapped = mapClientToRepeatableItem(client, fieldIds);
+        const mapped = mapClientToRepeatableItem(client, fieldIds, '', { remplacement });
         const next = value.map((item, i) =>
             i === idx ? { ...item, ...mapped, client, client_id: client.id, __saisieLibre: false } : item
         );
@@ -235,8 +239,9 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
     /** Rattache une fiche au représentant de CETTE ligne — miroir exact de `applyClient`. */
     const applyClientRepresentant = (idx, client) => {
         const precedente = value[idx]?.representant_client;
-        if (precedente && precedente.id !== client.id) onPersonneChangee?.(idx, 'representant');
-        const mapped = mapClientToRepeatableItem(client, fields.map(f => f.id), 'repr_');
+        const remplacement = !!precedente && precedente.id !== client.id;
+        if (remplacement) onPersonneChangee?.(idx, 'representant');
+        const mapped = mapClientToRepeatableItem(client, fields.map(f => f.id), 'repr_', { remplacement });
         onChange(value.map((item, i) =>
             i === idx
                 ? { ...item, ...mapped, representant_client: client, representant_client_id: client.id }

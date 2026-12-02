@@ -124,8 +124,29 @@ export function estChampRepresentation(fieldId) {
 
 // Remplit les champs d'un bloc scalaire préfixé (ex. prefix='pp' → pp.civilite, pp.prenom_nom…)
 // à partir d'un client. Ne renseigne que les champs qui existent réellement dans ce bloc
-// (fieldIds) et pour lesquels le client a une valeur — pas d'écrasement avec du vide.
-export function mapClientToPrefixedFields(client, prefix, fieldIds, sousPrefixe = '') {
+// (fieldIds) et pour lesquels le client a une valeur — pas d'écrasement avec du vide, **sauf au
+// remplacement** : voir l'avertissement ci-dessous.
+/**
+ * ⚠️ `remplacement` — ce que la **nouvelle** fiche ne porte pas doit disparaître.
+ *
+ * Par défaut, un suffixe vide sur la fiche n'écrase rien : c'est ce qui permet d'attacher une
+ * fiche à une identité déjà saisie à la main sans perdre la frappe.
+ *
+ * Mais quand on **remplace** une personne par une autre, ce même silence garde les valeurs du
+ * précédent. Mesuré le 2026-12-02, en reproduisant le cas à l'écran : associé unique rattaché à
+ * une fiche neuve ne portant qu'un nom, l'acte aurait écrit « ZZTEST, né à Kissidougou le
+ * 22/10/1985, CNI GN0012345 » — le lieu de naissance, la date et le **numéro de pièce d'identité**
+ * de la personne d'avant, sous un autre nom. Rien ne le signalait : le champ est masqué par la
+ * fiche, donc invisible, et le blocant « à compléter sur la fiche » ne pouvait pas se déclencher
+ * puisque la valeur n'était pas vide — seulement fausse.
+ *
+ * Les six points de rattachement passent donc `remplacement: true` dès que le rôle changeait déjà
+ * de titulaire. Le cas de la **reprojection** (`reappliquerFiche`, ClientProjectionService) ne
+ * remplace personne : il n'y touche pas, et ne doit pas y toucher — vider là effacerait en masse
+ * des données saisies il y a des mois, sur tous les dossiers liés, au premier enregistrement
+ * d'une fiche.
+ */
+export function mapClientToPrefixedFields(client, prefix, fieldIds, sousPrefixe = '', { remplacement = false } = {}) {
     const idSet = new Set(fieldIds);
     const values = {};
     const set = (suffix, value) => {
@@ -134,9 +155,17 @@ export function mapClientToPrefixedFields(client, prefix, fieldIds, sousPrefixe 
         // consulte SUFFIXES_DATE, où `repr_date_naissance` ne figure pas. Avec la clé
         // préfixée, la date repartirait en ISO dans un acte authentique — le défaut que
         // lib/dates.js documente en tête.
-        if (idSet.has(id) && value !== null && value !== undefined && value !== '') {
-            values[id] = valeurQuestionnaire(suffix, value);
+        if (!idSet.has(id)) return;
+
+        const vide = value === null || value === undefined || value === '';
+
+        if (vide) {
+            // La fiche gouverne ce suffixe : au remplacement, son silence est une valeur.
+            if (remplacement) values[id] = '';
+            return;
         }
+
+        values[id] = valeurQuestionnaire(suffix, value);
     };
 
     if (client.type === 'physique') {
@@ -212,16 +241,26 @@ export function mapClientToPrefixedFields(client, prefix, fieldIds, sousPrefixe 
 }
 
 // Idem, mais pour un item de bloc répétable (associé, gérant, actionnaire…) dont les
-// clés ne sont PAS préfixées (ex. { nom, nationalite, adresse, cni }).
-export function mapClientToRepeatableItem(client, fieldIds, sousPrefixe = '') {
+// clés ne sont PAS préfixées (ex. { nom, nationalite, adresse, cni }). `remplacement` y a le
+// même sens, et pour la même raison : changer le titulaire d'une ligne ne doit pas y laisser
+// l'identité de celui d'avant.
+export function mapClientToRepeatableItem(client, fieldIds, sousPrefixe = '', { remplacement = false } = {}) {
     const idSet = new Set(fieldIds);
     const item = {};
     const set = (suffixe, value) => {
         const id = `${sousPrefixe}${suffixe}`;
         // Même remarque que ci-dessus : le suffixe nu pour la conversion de date.
-        if (idSet.has(id) && value !== null && value !== undefined && value !== '') {
-            item[id] = valeurQuestionnaire(suffixe, value);
+        if (!idSet.has(id)) return;
+
+        const vide = value === null || value === undefined || value === '';
+
+        if (vide) {
+            // Même règle que ci-dessus : au remplacement, la nouvelle fiche gouverne.
+            if (remplacement) item[id] = '';
+            return;
         }
+
+        item[id] = valeurQuestionnaire(suffixe, value);
     };
 
     const nom = client.type === 'physique' ? client.prenom_nom : client.denomination;

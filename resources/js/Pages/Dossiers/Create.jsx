@@ -981,12 +981,26 @@ export default function DossierCreate() {
         setPiecesBrouillon(prev => transformerGroupes(prev, [groupe], g => sansLigne(g, idx)));
     };
 
+    /**
+     * Ce rôle était-il déjà tenu par **quelqu'un d'autre** ?
+     *
+     * Le premier rattachement complète une identité ; un changement de titulaire la remplace.
+     * Seul le second doit effacer ce que la nouvelle fiche ne porte pas — sinon le lieu de
+     * naissance et le numéro de pièce du précédent restent, masqués par la fiche donc
+     * invisibles (voir mapClientToPrefixedFields). Même règle que `Dossiers/Show`.
+     */
+    const estUnAutreTitulaire = (role, client) => {
+        const ancien = clientLinks[role];
+        return !!ancien?.id && ancien.id !== client?.id;
+    };
+
     const applyClientToSection = (group, client) => {
+        const remplacement = estUnAutreTitulaire(group.clientRole, client);
         oublierPiecesSiAutrePersonne(group.clientRole, client);
         const prefix = group.fields[0].id.split('.')[0];
         // Le schéma **complet** du rôle, pas le groupe rendu : voir champsDuRole().
         const fieldIds = champsDuRole(questionnaire, group.clientRole);
-        const mapped = mapClientToPrefixedFields(client, prefix, fieldIds);
+        const mapped = mapClientToPrefixedFields(client, prefix, fieldIds, '', { remplacement });
         setFormValues(prev => ({ ...prev, ...mapped }));
         setClientLinks(prev => ({ ...prev, [group.clientRole]: client }));
     };
@@ -999,10 +1013,11 @@ export default function DossierCreate() {
      * (`roleRepresentant`) pour que les deux personnes d'une même section ne se confondent pas.
      */
     const applyClientToRepresentant = (group, client) => {
+        const remplacement = estUnAutreTitulaire(roleRepresentant(group.clientRole), client);
         oublierPiecesSiAutrePersonne(roleRepresentant(group.clientRole), client);
         const prefix = group.fields[0].id.split('.')[0];
         const fieldIds = champsDuRole(questionnaire, group.clientRole);
-        const mapped = mapClientToPrefixedFields(client, prefix, fieldIds, 'repr_');
+        const mapped = mapClientToPrefixedFields(client, prefix, fieldIds, 'repr_', { remplacement });
         setFormValues(prev => ({ ...prev, ...mapped }));
         setClientLinks(prev => ({ ...prev, [roleRepresentant(group.clientRole)]: client }));
     };

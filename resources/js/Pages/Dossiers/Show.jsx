@@ -655,11 +655,27 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
         formValues["modif.diminution_parts_annulees"],
     ]);
 
+    /**
+     * Ce rôle était-il déjà tenu par **quelqu'un d'autre** ?
+     *
+     * Le premier rattachement complète une identité ; un changement de titulaire la remplace.
+     * Seul le second doit effacer ce que la nouvelle fiche ne porte pas.
+     */
+    const estUnAutreTitulaire = (role, client) => {
+        const ancien = clientLinks[role];
+        return !!ancien?.id && ancien.id !== client?.id;
+    };
+
     const applyClientToSection = (group, client) => {
         const prefix = group.fields[0].id.split(".")[0];
         // Le schéma **complet** du rôle, pas le groupe rendu : voir champsDuRole().
         const fieldIds = champsDuRole(allFields, group.clientRole);
-        const mapped = mapClientToPrefixedFields(client, prefix, fieldIds);
+        const mapped = mapClientToPrefixedFields(client, prefix, fieldIds, "", {
+            // Changer de titulaire, c'est effacer ce que la nouvelle fiche ne porte pas :
+            // sinon le lieu de naissance et le numéro de pièce du précédent restent, masqués
+            // par la fiche donc invisibles (voir mapClientToPrefixedFields).
+            remplacement: estUnAutreTitulaire(group.clientRole, client),
+        });
         setFormValues((prev) => ({ ...prev, ...mapped }));
         setClientLinks((prev) => ({ ...prev, [group.clientRole]: client }));
     };
@@ -673,6 +689,12 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
             prefix,
             fieldIds,
             "repr_",
+            {
+                remplacement: estUnAutreTitulaire(
+                    roleRepresentant(group.clientRole),
+                    client,
+                ),
+            },
         );
         setFormValues((prev) => ({ ...prev, ...mapped }));
         setClientLinks((prev) => ({
