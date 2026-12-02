@@ -10,9 +10,10 @@ import { Label } from '@/Components/ui/label';
 import { Button } from '@/Components/ui/button';
 import { ChampQuestionnaire, classesChamp } from '@/Components/Questionnaire/ChampQuestionnaire';
 import {
-    Upload, Send, CheckCircle2, AlertTriangle, PenLine, ScanLine, Loader2,
+    Upload, Send, CheckCircle2, AlertTriangle, PenLine, ScanLine, Loader2, RotateCcw, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useBrouillonLocal, dateEtHeure } from '@/lib/enregistrementAutomatique';
 
 function FieldGroup({ fields, formValues, setFormValues, lieux, blocantsParChamp = new Map() }) {
     return (
@@ -66,6 +67,19 @@ export default function IntakeShow() {
     const [ocrError, setOcrError] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState({});
+
+    // Ne pas perdre la saisie du client. C'est ici que le risque est le plus grand : jusqu'à
+    // 88 champs, aucun compte, un lien ouvert sur un téléphone, et aucun moyen de revenir en
+    // arrière. Le brouillon est **local** — un lien public ne doit pas créer d'enregistrements
+    // serveur à chaque frappe. Voir `lib/enregistrementAutomatique.js`.
+    const { brouillon, reprendre, oublier, enregistreA } = useBrouillonLocal({
+        cle: `intake.${token}`,
+        valeur: { formValues, objet },
+        actif: etat === 'active',
+    });
+    // `brouillon` non nul suspend l'enregistrement : le dossier n'est « en attente de réponse »
+    // que tant qu'il l'est, et `reprendre()` / `oublier()` le relancent tous deux.
+    const brouillonAProposer = brouillon && Object.keys(brouillon.valeur?.formValues ?? {}).length > 0;
 
     const questionnaireKey = demande ? TYPE_ACTE_CODE_MAP[demande.typeActe.code] : null;
     const questionnaire = questionnaireKey ? (QUESTIONNAIRES[questionnaireKey] ?? []) : [];
@@ -161,6 +175,9 @@ export default function IntakeShow() {
             parties: partie && partie.nom ? [partie] : [],
             source: mode,
         }, {
+            // Transmise : le brouillon n'a plus lieu d'être. Sans cet oubli, rouvrir le lien
+            // reproposerait une saisie déjà envoyée.
+            onSuccess: () => oublier(),
             onError: (errs) => { setErrors(errs); setSubmitting(false); },
             onFinish: () => setSubmitting(false),
         });
@@ -178,6 +195,39 @@ export default function IntakeShow() {
                         {roleLabel && <> — <span className="font-medium">{roleLabel}</span></>}
                     </p>
                 </div>
+
+                {/* Reprise d'une saisie interrompue. **Proposée, jamais appliquée d'office** :
+                    le client doit voir de quand elle date avant de la reprendre — voir
+                    `lib/enregistrementAutomatique.js`. */}
+                {brouillonAProposer && (
+                    <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-sm text-amber-900">
+                            Vous aviez commencé à remplir ce formulaire
+                            {brouillon.a ? ` ${dateEtHeure(brouillon.a)}` : ''}.
+                        </p>
+                        <div className="flex shrink-0 items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    const repris = reprendre() ?? {};
+                                    setFormValues(repris.formValues ?? {});
+                                    setObjet(repris.objet ?? '');
+                                }}
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" /> Reprendre ma saisie
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-amber-900"
+                                onClick={oublier}
+                            >
+                                <X className="h-3.5 w-3.5" /> Repartir de zéro
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Bascule saisie manuelle / scan */}
                 <div className="flex items-center gap-1 border border-slate-200 rounded-lg p-1 bg-slate-50 w-fit">
@@ -250,10 +300,19 @@ export default function IntakeShow() {
                     {errors.objet && <p className="text-xs text-danger mt-1">{errors.objet}</p>}
                 </div>
 
-                <Button variant="seal" size="lg" className="w-full" onClick={handleSubmit} disabled={!canSubmit || submitting}>
-                    <Send className="h-4 w-4" />
-                    {submitting ? 'Envoi en cours…' : 'Envoyer ma demande'}
-                </Button>
+                <div className="space-y-2">
+                    <Button variant="seal" size="lg" className="w-full" onClick={handleSubmit} disabled={!canSubmit || submitting}>
+                        <Send className="h-4 w-4" />
+                        {submitting ? 'Envoi en cours…' : 'Envoyer ma demande'}
+                    </Button>
+                    {/* Dire que c'est conservé, sinon personne ne le sait — et le dire sans
+                        promettre plus que ce qui est fait : c'est ce navigateur, pas un compte. */}
+                    {enregistreA && (
+                        <p className="text-center text-xs text-slate-400">
+                            Votre saisie est conservée dans ce navigateur. Vous pouvez fermer cette page et revenir plus tard.
+                        </p>
+                    )}
+                </div>
             </div>
         </GuestPublicLayout>
     );

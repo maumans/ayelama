@@ -29,6 +29,12 @@ export function serialiserEtat(etat) {
         typeActeId: etat.typeActe?.id ?? null,
         formValues: etat.formValues,
         clientLinks: etat.clientLinks,
+        // Les fiches rapportées d'un autre dossier (« personnes connues » du registre) : elles
+        // n'étaient **pas** persistées — la liste blanche portait encore `dossierClients`, la
+        // forme d'avant le 2026-11-26, que l'assistant ne transmet plus. Reprendre un brouillon
+        // perdait donc les personnes importées, exactement comme `societeLink` l'avait été.
+        // C'est ce que `verifierCouvertureEtat()` signalait en console sans que personne lise.
+        clientsImportes: etat.clientsImportes,
         dossierClients: etat.dossierClients,
         saisieLibreRoles: etat.saisieLibreRoles,
         societeLink: etat.societeLink ?? null,

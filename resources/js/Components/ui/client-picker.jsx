@@ -18,8 +18,13 @@ import { clientDisplayName, clientSubtitle } from '@/lib/clientFields';
  * Refonte du 2026-11-26, après un retour d'usage jugé « catastrophique » :
  *  - les personnes du dossier étaient des puces sans titre ni rôle : on ne savait ni ce
  *    qu'elles étaient, ni qu'elles tenaient déjà un rôle ;
- *  - le focus ouvrait **tout le répertoire** avant la moindre frappe ; la liste ne s'ouvre
- *    plus qu'à partir de deux caractères ;
+ *  - le focus ouvrait **tout le répertoire** avant la moindre frappe ; il n'en ouvre plus que
+ *    les **vingt fiches les plus récentes**, et la recherche affine à partir de deux caractères.
+ *    (La liste avait d'abord été fermée tant qu'on n'avait pas tapé : l'étude a signalé le
+ *    2026-12-02 qu'on ne pouvait plus parcourir le répertoire sans deviner un nom. Le point
+ *    d'entrée `clients/autocomplete` servait pourtant déjà ces vingt fiches — son commentaire le
+ *    dit mot pour mot — mais le picker ne l'appelait jamais à vide : les deux côtés se
+ *    contredisaient.)
  *  - « Créer un nouveau client » n'existait qu'au bas de cette liste déroulante : c'est
  *    désormais un bouton visible en permanence à côté du champ.
  */
@@ -58,18 +63,22 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
         }
     }, []);
 
+    // Une recherche d'un seul caractère ramènerait presque tout le répertoire sans rien
+    // affiner : en deçà de deux, on interroge **à vide**, ce que le serveur traite comme
+    // « donne-moi les plus récentes ».
     const assezLong = query.trim().length >= LONGUEUR_MINIMALE;
 
     useEffect(() => {
-        if (!assezLong) {
-            if (abortRef.current) abortRef.current.abort();
-            setResults([]);
-            setLoading(false);
-            return;
-        }
-        const t = setTimeout(() => search(query.trim()), 250);
+        if (!open) return undefined;
+
+        // Pas d'attente pour la liste d'ouverture : elle doit être là quand le champ prend le
+        // focus. L'anti-rebond ne sert qu'à la frappe.
+        const terme = assezLong ? query.trim() : '';
+        const delai = assezLong ? 250 : 0;
+        const t = setTimeout(() => search(terme), delai);
+
         return () => clearTimeout(t);
-    }, [query, assezLong, search]);
+    }, [open, query, assezLong, search]);
 
     if (linked) {
         return (
@@ -156,15 +165,25 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
                     />
                     {loading && <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-slate-300" />}
 
-                    {open && assezLong && (
+                    {open && (
                         <div className="absolute z-20 mt-1 w-full rounded-lg border border-slate-200 bg-white shadow-lg overflow-hidden">
                             <div className="max-h-56 overflow-y-auto">
                                 {loading && results.length === 0 && (
                                     <div className="px-3 py-2 text-xs text-slate-400">Recherche…</div>
                                 )}
+                                {/* Sans recherche, ce ne sont pas « les » fiches mais les plus
+                                    récentes : le dire, sinon on croit le répertoire vide dès que
+                                    la fiche cherchée n'est pas dans les vingt premières. */}
+                                {!loading && !assezLong && results.length > 0 && (
+                                    <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                                        Fiches les plus récentes — tapez pour chercher
+                                    </p>
+                                )}
                                 {!loading && results.length === 0 && (
                                     <div className="px-3 py-2 text-xs text-slate-400">
-                                        Aucune fiche trouvée pour « {query.trim()} ».
+                                        {assezLong
+                                            ? `Aucune fiche trouvée pour « ${query.trim()} ».`
+                                            : 'Le répertoire est vide.'}
                                         {onCreateNew && ' Utilisez « Créer une fiche ».'}
                                     </div>
                                 )}

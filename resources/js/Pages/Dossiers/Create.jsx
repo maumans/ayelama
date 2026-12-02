@@ -10,13 +10,14 @@ import { PiecesConstitutivesCard } from '@/Components/Societes/PiecesConstitutiv
 import { ChoixSociete } from '@/Components/Societes/ChoixSociete';
 import { mapClientToPrefixedFields, clientDisplayName, estChampIdentite, personneDuChamp } from '@/lib/clientFields';
 import { mapSocieteToQuestionnaire, estChampSociete, ficheRenseigneChamp, societeDisplayName } from '@/lib/societeFields';
-import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques } from '@/lib/partiesPayload';
+import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, personnesPouvantRepresenter, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques } from '@/lib/partiesPayload';
 import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
 import { apresRetraitLigne, sansLigne, sansGroupe, transformerGroupes, groupeRepresentant } from '@/lib/piecesStagees';
 import { useReprenables } from '@/lib/useReprenables';
 import { natureDecisionDeduite, valeurAPreremplir } from '@/lib/natureDecision';
 import { capitauxApresModification, appliquerCalculs, CHAMPS_SOURCES_CAPITAL, pourcentagesRepartition, partsProjetees } from '@/lib/calculsSociete';
-import { construireFormDataBrouillon, libelleBrouillon, compterPieces } from '@/lib/brouillonDossier';
+import { construireFormDataBrouillon, libelleBrouillon, compterPieces, serialiserEtat } from '@/lib/brouillonDossier';
+import { useBrouillonLocal, dateEtHeure } from '@/lib/enregistrementAutomatique';
 import { allerAuBlocant, ancreSection, blocantsEtape, compterParSection, motifsParChamp, OBJET_LONGUEUR_MIN } from '@/lib/blocantsEtape';
 import { ChampQuestionnaire, classesChamp } from '@/Components/Questionnaire/ChampQuestionnaire';
 import { BadgeSection, BlocantsPanel, CompteurBlocants } from '@/Components/Dossiers/BlocantsPanel';
@@ -814,11 +815,30 @@ export default function DossierCreate() {
 
     // Variantes décidées, sous leur forme technique : `modif.types` stocke les libellés affichés
     // (convention de tous les `select` du projet), le serveur accepte les deux.
-    const variantesChoisies = Array.isArray(formValues['modif.types']) ? formValues['modif.types'] : [];
+    /**
+     * Les variantes à annoncer au serveur — **seulement si le type en déclare**.
+     *
+     * `modif.types` survit dans `formValues` quand on regarde « Modification » puis qu'on revient
+     * à « Création » : la clé reste, et on envoyait alors « Augmentation de capital » pour une
+     * constitution de SARL. Le serveur valide les variantes contre celles du type (`in:` sur une
+     * liste **vide** ici) et répond 422 — que le `catch` ci-dessous traduisait en « aucun acte ne
+     * sera produit ». Le récapitulatif affirmait donc, en toutes lettres et à tort, que le dossier
+     * ne produirait rien. Signalé par l'étude le 2026-12-02.
+     *
+     * La condition se lit dans le **questionnaire du type choisi** plutôt que sur son code : c'est
+     * lui qui déclare le champ, et un second type à variantes n'aurait rien à réapprendre ici.
+     */
+    const typeDeclareDesVariantes = questionnaire.some(f => f.id === 'modif.types');
+    const variantesChoisies = typeDeclareDesVariantes && Array.isArray(formValues['modif.types'])
+        ? formValues['modif.types']
+        : [];
 
     useEffect(() => {
         const typeId = typeSelected?.id;
 
+        // `step` est **0-based** : 0 = Catégorie, 1 = Détails, 2 = Récapitulatif. Le calcul se
+        // fait donc à l'entrée du récapitulatif, là où la carte s'affiche — et nulle part
+        // ailleurs, pour ne pas interroger le serveur à chaque frappe de l'étape Détails.
         if (!typeId || step !== 2) {
             return;
         }
@@ -832,8 +852,13 @@ export default function DossierCreate() {
                 signal: controleur.signal,
             })
             .then(({ data }) => setActesPrevus(data.actes ?? []))
-            // Annulation d'une requête devancée par une autre : ce n'est pas une erreur.
-            .catch((err) => { if (!axios.isCancel(err)) setActesPrevus([]); });
+            .catch((err) => {
+                // Annulation d'une requête devancée par une autre : ce n'est pas une erreur.
+                if (axios.isCancel(err)) return;
+                // ⚠️ Un échec n'est **pas** « aucun acte ». Le dire ainsi, c'est affirmer une
+                // chose fausse sur le dossier, dans la carte même qui sert à la vérifier.
+                setActesPrevus('erreur');
+            });
 
         return () => controleur.abort();
     }, [typeSelected?.id, step, JSON.stringify(variantesChoisies)]);
@@ -1147,7 +1172,47 @@ export default function DossierCreate() {
         }
     };
 
-    const reprendreBrouillon = (brouillon) => {
+    /**
+     * Filet de sécurité **local** : la saisie en cours, conservée dans ce navigateur.
+     *
+     * ⚠️ Distinct du brouillon serveur, et c'est tout le propos. Un brouillon serveur est un
+     * objet **partagé** — visible de toute l'étude, repris par n'importe quel clerc : en faire
+     * le produit d'un enregistrement automatique remplissait la liste de saisies abandonnées
+     * que personne n'avait décidé d'y mettre (signalé par l'étude le 2026-12-02, après que je
+     * l'eus ajouté le 2026-11-30). La règle est désormais lisible : **se protéger d'une perte
+     * est privé, confier le travail à l'étude est une décision** — le bouton « Enregistrer le
+     * brouillon ».
+     *
+     * Même sérialisation que le brouillon serveur (`serialiserEtat`) : une clé ajoutée à
+     * l'assistant est alors couverte par les deux, et `verifierCouvertureEtat()` garde les deux
+     * honnêtes. Les **pièces** n'en font pas partie — ce sont des `File`, qui ne se sérialisent
+     * pas ; seules celles déjà téléversées à un brouillon serveur (`piecesBrouillon`) survivent.
+     *
+     * La clé ne dépend pas du type d'acte : il n'y a qu'un assistant à la fois, et une clé par
+     * type ressusciterait une vieille saisie en changeant simplement de procédure.
+     */
+    const etatCourant = serialiserEtat({
+        step, categorie, sousGroupe, typeActe, formValues, clientLinks, clientsImportes,
+        saisieLibreRoles, objet, urgent, notes, clientPrincipal,
+        notaireId, reviseurId, formalisteId, piecesBrouillon, societeLink,
+    });
+
+    const {
+        brouillon: brouillonLocal,
+        reprendre: reprendreBrouillonLocal,
+        oublier: oublierBrouillonLocal,
+    } = useBrouillonLocal({
+        cle: 'dossier-creation',
+        valeur: etatCourant,
+        // Rien à conserver tant qu'aucun type n'est choisi : l'assistant n'a pas commencé.
+        actif: !!typeActe,
+    });
+
+    // Proposé seulement avant d'avoir commencé — même règle que la liste des brouillons
+    // serveur juste au-dessus : ne jamais écraser une saisie en cours.
+    const brouillonLocalAProposer = brouillonLocal && !typeActe && !brouillonId;
+
+    const reprendreBrouillon = (brouillon, { local = false } = {}) => {
         const e = brouillon.etat ?? {};
         // Le type d'acte est retrouvé par id dans les types actifs : s'il a été
         // désactivé depuis, on laisse l'utilisateur le resélectionner plutôt que de
@@ -1180,7 +1245,7 @@ export default function DossierCreate() {
         // Ne pas revenir à l'étape enregistrée si le type d'acte a disparu : sans
         // type, l'étape 2 n'a aucun questionnaire à afficher.
         setStep(type ? (e.step ?? 1) : 0);
-        toast.success('Brouillon repris.');
+        toast.success(local ? 'Saisie reprise.' : 'Brouillon repris.');
     };
 
     const supprimerBrouillon = async (id) => {
@@ -1327,6 +1392,9 @@ export default function DossierCreate() {
             parties: buildPartiesPayload(questionnaire, donneesSoumises, clientLinks, stagedPieces, piecesBrouillon),
         }, {
             forceFormData: true,
+            // Le dossier existe : la saisie n'a plus rien à protéger. Sans cet oubli,
+            // rouvrir « Nouveau dossier » reproposerait un dossier déjà créé.
+            onSuccess: () => oublierBrouillonLocal(),
             onError: (errs) => { setErrors(errs); setSubmitting(false); notifyValidationError(errs); },
             onFinish: () => setSubmitting(false),
         });
@@ -1555,7 +1623,8 @@ export default function DossierCreate() {
                                                                             onUnlink={() => unlinkClientFromSection(roleRepr)}
                                                                             onCreateNew={() => setCreatingClientForGroup({ ...group, cible: 'representant' })}
                                                                             onEditClient={(client) => setEditingClient({ client, group, cible: 'representant' })}
-                                                                            personnesDuDossier={personnesDuDossier}
+                                                                            // Pas la personne représentée : voir personnesPouvantRepresenter().
+                                                                            personnesDuDossier={personnesPouvantRepresenter(personnesDuDossier, clientLinks[group.clientRole])}
                                                                             champsManquants={champsIdentiteManquants(group, 'representant')}
                                                                             saisieLibre={!!saisieLibreRoles[roleRepr]}
                                                                             onToggleSaisieLibre={(v) => toggleSaisieLibre(roleRepr, v)}
@@ -1701,6 +1770,37 @@ export default function DossierCreate() {
                         </div>
                     )}
                 </div>
+
+                {/* Saisie interrompue, conservée dans ce navigateur. **Proposée, jamais
+                    appliquée d'office** : l'utilisateur voit de quand elle date et décide.
+                    Au-dessus des brouillons de l'étude, parce qu'elle est la plus récente et
+                    la plus probablement sienne. */}
+                {brouillonLocalAProposer && (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                        <div className="flex items-center gap-2">
+                            <FileClock className="h-4 w-4 text-amber-700" />
+                            <h2 className="text-sm font-semibold text-amber-900">
+                                Une saisie non enregistrée vous attend
+                            </h2>
+                        </div>
+                        <p className="mt-1 text-xs text-amber-800">
+                            Commencée {dateEtHeure(brouillonLocal.a) ?? 'récemment'} sur cet ordinateur, puis
+                            interrompue. Les pièces déjà choisies ne sont pas conservées, elles sont à redéposer.
+                        </p>
+                        <div className="mt-3 flex items-center gap-2">
+                            <Button
+                                size="sm"
+                                variant="seal"
+                                onClick={() => reprendreBrouillon({ id: null, etat: reprendreBrouillonLocal() }, { local: true })}
+                            >
+                                <ArrowRight className="h-3 w-3" /> Reprendre ma saisie
+                            </Button>
+                            <Button size="sm" variant="ghost" className="text-amber-900" onClick={oublierBrouillonLocal}>
+                                Repartir de zéro
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Reprise d'une saisie inachevée — proposée seulement avant d'avoir
                     commencé à remplir, pour ne jamais écraser une saisie en cours. */}
@@ -2311,6 +2411,12 @@ export default function DossierCreate() {
                                 <RecapCard icon={ClipboardCheck} iconColor="text-seal" iconBg="bg-seal-light" title="Actes à produire">
                                     {actesPrevus === null ? (
                                         <p className="text-xs text-slate-400">Calcul en cours…</p>
+                                    ) : actesPrevus === 'erreur' ? (
+                                        <p className="text-xs text-warning-text">
+                                            Les actes n'ont pas pu être calculés. Revenez à l'étape précédente
+                                            pour relancer le calcul — le dossier peut être créé, les actes sont
+                                            produits à l'entrée en Édition.
+                                        </p>
                                     ) : actesPrevus.length === 0 ? (
                                         <p className="text-xs text-slate-400">
                                             Aucun acte ne sera produit pour cette procédure.

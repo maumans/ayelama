@@ -109,6 +109,7 @@ import {
     candidatsDuRegistre,
     optionsDynamiques,
     personnesDesignees,
+    personnesPouvantRepresenter,
     reappliquerFiche,
     remplacerFicheDansLiens,
     manquantsPourFiche,
@@ -156,6 +157,11 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { notifyValidationError } from "@/lib/toast";
+import {
+    useBrouillonLocal,
+    dateEtHeure,
+    heureCourte,
+} from "@/lib/enregistrementAutomatique";
 import { telechargerFichier } from "@/lib/telechargement";
 import {
     ApercuSousLigne,
@@ -514,6 +520,29 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
     const fields = QUESTIONNAIRES[questKey] ?? [];
     const [formValues, setFormValues] = useState(dossier.questionnaire ?? {});
     const [stagedPieces, setStagedPieces] = useState({});
+
+    // Brouillon local de la correction en cours : fermer le modal par megarde, ou perdre
+    // l'onglet, ne doit pas coûter la saisie. Local et non serveur : le questionnaire en base
+    // est l'instantané qui alimente les actes — on n'y écrit qu'à l'enregistrement explicite.
+    // Les pièces en attente (`stagedPieces`) n'en font pas partie : ce sont des `File`, qui ne
+    // se sérialisent pas. Voir `lib/enregistrementAutomatique.js`.
+    const {
+        brouillon: brouillonQuestionnaire,
+        reprendre: reprendreBrouillon,
+        oublier: oublierBrouillon,
+        enregistreA: brouillonEnregistreA,
+    } = useBrouillonLocal({
+        cle: `questionnaire.${dossier.id}`,
+        valeur: formValues,
+        actif: open,
+    });
+    // Proposé seulement s'il **diffère** de ce que le serveur sert : un brouillon identique au
+    // questionnaire enregistré n'a rien à reprendre, et le bandeau ne ferait qu'inquiéter.
+    const brouillonAProposer =
+        open &&
+        brouillonQuestionnaire &&
+        JSON.stringify(brouillonQuestionnaire.valeur ?? {}) !==
+            JSON.stringify(dossier.questionnaire ?? {});
     const [previewKey, setPreviewKey] = useState(null);
     const [clientLinks, setClientLinks] = useState(() =>
         initialClientLinks(fields, dossier.parties),
@@ -735,7 +764,12 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
             },
             {
                 forceFormData: true,
-                onSuccess: () => onClose(),
+                // Enregistré : le brouillon local n'a plus lieu d'être, et le garder ferait
+                // reproposer à la prochaine ouverture une saisie déjà en base.
+                onSuccess: () => {
+                    oublierBrouillon();
+                    onClose();
+                },
                 onError: notifyValidationError,
             },
         );
@@ -826,6 +860,41 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                     <DialogHeader>
                         <DialogTitle>Modifier le questionnaire</DialogTitle>
                     </DialogHeader>
+                    {/* Reprise d'une saisie interrompue. **Proposée, jamais appliquée d'office** :
+                        le questionnaire en base alimente des actes déjà produits, et réappliquer
+                        en silence une saisie plus ancienne y écraserait des corrections. */}
+                    {brouillonAProposer && (
+                        <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-amber-900">
+                                Une saisie non enregistrée existe
+                                {brouillonQuestionnaire.a
+                                    ? ` (${dateEtHeure(brouillonQuestionnaire.a)})`
+                                    : ""}
+                                .
+                            </p>
+                            <div className="flex shrink-0 items-center gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setFormValues(reprendreBrouillon() ?? {})
+                                    }
+                                >
+                                    Reprendre
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-amber-900"
+                                    onClick={oublierBrouillon}
+                                >
+                                    Ignorer
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                     <form onSubmit={submit}>
                         <div className="max-h-[62vh] overflow-y-auto space-y-4 py-2 pr-1">
                             {groupFieldsBySection(visibleFields).map(
@@ -956,7 +1025,11 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                                                     client,
                                                                 )
                                                             }
-                                                            personnesDuDossier={personnesDuDossier}
+                                                            // Pas la personne représentée : voir personnesPouvantRepresenter().
+                                                            personnesDuDossier={personnesPouvantRepresenter(
+                                                                personnesDuDossier,
+                                                                clientLinks[group.clientRole],
+                                                            )}
                                                             champsManquants={champsIdentiteManquants(
                                                                 group,
                                                                 "representant",
@@ -1287,7 +1360,15 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                             </div>
                         )}
 
-                        <DialogFooter className="pt-4 mt-2 border-t border-slate-100">
+                        <DialogFooter className="pt-4 mt-2 border-t border-slate-100 sm:justify-between">
+                            {/* Dire que c'est conservé : sans cela, « Annuler » a l'air de tout
+                                perdre, et l'on hésite à fermer. */}
+                            <span className="text-xs text-slate-400 sm:self-center">
+                                {brouillonEnregistreA
+                                    ? `Saisie conservée (${heureCourte(brouillonEnregistreA)})`
+                                    : ""}
+                            </span>
+                            <div className="flex items-center gap-2">
                             <Button
                                 type="button"
                                 variant="outline"
@@ -1301,6 +1382,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                             >
                                 Enregistrer le questionnaire
                             </Button>
+                            </div>
                         </DialogFooter>
                     </form>
                 </DialogContent>

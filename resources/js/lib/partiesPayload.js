@@ -691,6 +691,32 @@ export function getManagedClientRoles(questionnaire) {
  *
  * @returns {Array<{client: object, roles: string[]}>}
  */
+/**
+ * Les personnes du dossier proposables comme **représentant** de `represente`.
+ *
+ * Une personne ne peut pas se représenter elle-même. Elle figurait pourtant dans la liste de son
+ * propre mandataire — `personnesDuDossier` était passé tel quel aux **trois** sélecteurs de
+ * représentant (la section scalaire de `Dossiers/Create`, celle du modal de `Dossiers/Show`, et la
+ * ligne de `RepeatableGroup`) — et rien n'empêchait de l'y choisir. Signalé par l'étude le
+ * 2026-12-02.
+ *
+ * Déclaré ici et non aux trois endroits : c'est une règle sur qui peut représenter qui, et
+ * CLAUDE.md garde trace de ce que coûtent les règles de représentation posées sur un seul des
+ * moteurs de rendu.
+ *
+ * ⚠️ N'exclut **que** la personne représentée. Qu'une partie elle-même représentée puisse ou non
+ * être le mandataire d'une **autre** n'a pas été tranché avec l'étude : ce serait une règle de
+ * droit, et ce dépôt ne les devine pas.
+ *
+ * @param {Array<{client: object, roles: string[]}>} personnes
+ * @param {object|null} represente la fiche de la personne qui se fait représenter
+ */
+export function personnesPouvantRepresenter(personnes = [], represente = null) {
+    const id = represente?.id;
+
+    return id ? personnes.filter((p) => p.client?.id !== id) : personnes;
+}
+
 export function personnesDesignees(questionnaire = [], formValues = {}, clientLinks = {}, extras = []) {
     const parId = new Map();
     const noter = (client, role) => {

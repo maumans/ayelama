@@ -49,6 +49,39 @@ function UnavailableState({ downloadUrl, message }) {
     );
 }
 
+/**
+ * Neutralise les **dingbats** dans l'aperçu — et seulement dans l'aperçu.
+ *
+ * Les actes de l'étude séparent leur en-tête du titre par une frise en **Wingdings** (le
+ * caractère ``, répété) : elle est dans `STATUTS.doc` et `DNSV.docx` tels que l'étude les
+ * a remis, et les gabarits la reproduisent à l'identique — vérifié caractère par caractère le
+ * 2026-12-02.
+ *
+ * Mais Wingdings n'existe pas dans un navigateur. `docx-preview` rend alors ces caractères par
+ * le glyphe « manquant » : une ligne de **carrés vides et de tirets**, qui a tout l'air d'un
+ * défaut du document. L'étude l'a signalée comme telle, en demandant de la retirer de ses actes
+ * — alors que le fichier téléchargé, lui, est juste : ouvert dans Word, la frise s'affiche.
+ *
+ * On masque donc les runs concernés **à l'écran uniquement**. `visibility: hidden` et non
+ * `display: none` : la hauteur de la ligne est conservée, l'aperçu garde la mise en page du
+ * document. Le `.docx` téléchargé et le PDF ne sont pas touchés.
+ *
+ * Restreint à Wingdings et Webdings, purement décoratifs. `Symbol`, lui, porte du contenu réel
+ * (lettres grecques, opérateurs) et n'est pas masqué.
+ */
+const POLICES_DECORATIVES = /wingdings|webdings/i;
+
+function masquerDingbats(racine) {
+    if (!racine) return;
+
+    for (const el of racine.querySelectorAll('*')) {
+        const police = el.style?.fontFamily || window.getComputedStyle(el).fontFamily || '';
+        if (POLICES_DECORATIVES.test(police)) {
+            el.style.visibility = 'hidden';
+        }
+    }
+}
+
 function DocxPreview({ downloadUrl, previewUrl }) {
     const containerRef = useRef(null);
     const [status, setStatus] = useState('loading'); // loading | ready | error
@@ -72,6 +105,7 @@ function DocxPreview({ downloadUrl, previewUrl }) {
                     ignoreWidth: false,
                     breakPages: true,
                 });
+                masquerDingbats(containerRef.current);
                 if (!cancelled) setStatus('ready');
             } catch (err) {
                 console.error('Aperçu DOCX impossible :', err);

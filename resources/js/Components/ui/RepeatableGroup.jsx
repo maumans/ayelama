@@ -10,7 +10,7 @@ import { PhoneField } from '@/Components/ui/phone-field';
 import { ClientRoleSection } from '@/Components/ui/client-role-section';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
 import { mapClientToRepeatableItem, estChampIdentite, personneDuChamp } from '@/lib/clientFields';
-import { manquantsPourFiche } from '@/lib/partiesPayload';
+import { manquantsPourFiche, personnesPouvantRepresenter } from '@/lib/partiesPayload';
 import { getVisibleFields, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
 import { PieceGedRow } from '@/Components/Formalites/PieceGedRow';
 import { PieceStagedRow } from '@/Components/ui/PieceStagedRow';
@@ -519,7 +519,8 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                                             onUnlink={() => unlinkClientRepresentant(idx)}
                                             onCreateNew={() => setCreatingForIndex({ idx, cible: 'representant' })}
                                             onEditClient={() => setEditingIndex({ idx, cible: 'representant' })}
-                                            personnesDuDossier={personnesDuDossier}
+                                            // Pas elle-même : voir personnesPouvantRepresenter().
+                                            personnesDuDossier={personnesPouvantRepresenter(personnesDuDossier, item.client)}
                                             champsManquants={champsManquants(item, 'representant')}
                                             readOnly={readOnly}
                                         />
