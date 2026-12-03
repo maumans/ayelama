@@ -1942,6 +1942,50 @@ export const PLAFONDS = [
     },
 ];
 
+/**
+ * Sommes qui doivent tomber juste : un bloc répétable doit totaliser une valeur connue.
+ *
+ * Signalé par l'étude le 2026-12-02 sur une carte d'associés — deux associés à 100 parts chacun
+ * pour un capital divisé en 100 parts, et rien ne le disait. Le mécanisme des plafonds existait
+ * depuis le 2026-11-16 et ne servait qu'**une seule fois**.
+ *
+ * `total` désigne soit un champ du questionnaire, soit un autre bloc : une cession se compare à
+ * elle-même, les parts acquises aux parts cédées.
+ *
+ * ⚠️ **Rendu bloquant après mesure**, parce qu'un refus rétroactif enferme l'étude hors de ses
+ * propres dossiers : la répartition tombe juste 2 fois sur 2, la cession et les actions n'ont
+ * aucun cas, et les souscriptions portent 2 écarts sur 3 — dont un seul dossier encore
+ * modifiable, et son écart est une vraie erreur de calcul.
+ *
+ * Miroir de `CoherenceDonneesService::SOMMES` ; `CoherenceDonneesTest` verrouille l'égalité.
+ */
+export const SOMMES = [
+    {
+        bloc: 'associes',
+        champ: 'parts_chiffres',
+        total: 'soc.nombre_parts',
+        message: 'Les parts réparties entre les associés doivent totaliser le nombre de parts de la société.',
+    },
+    {
+        bloc: 'actionnaires',
+        champ: 'actions_chiffres',
+        total: 'soc.nombre_actions',
+        message: "Les actions réparties entre les actionnaires doivent totaliser le nombre d'actions de la société.",
+    },
+    {
+        bloc: 'modif.souscripteurs',
+        champ: 'parts_souscrites',
+        total: 'modif.augmentation_parts_nouvelles',
+        message: "Les parts souscrites doivent totaliser les parts nouvelles créées par l'augmentation.",
+    },
+    {
+        bloc: 'modif.cessionnaires',
+        champ: 'parts_acquises',
+        total: { bloc: 'modif.cedants', champ: 'parts_cedees' },
+        message: 'Les parts acquises par les cessionnaires doivent égaler les parts cédées.',
+    },
+];
+
 export function roleGeo(fieldId) {
     for (const triplet of TRIPLETS_GEO) {
         if (fieldId === triplet.ville)    return { niveau: 'ville',    parentField: null };

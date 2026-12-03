@@ -165,7 +165,22 @@ function Controle({
     }
 
     if (field.type === 'repeatable') {
-        return rendreRepeatable ? rendreRepeatable(field) : null;
+        if (!rendreRepeatable) return null;
+
+        /*
+         * L'enveloppe ne sert qu'à porter l'**ancre** du bloc.
+         *
+         * Un bloc répétable est rendu par l'écran appelant (`rendreRepeatable`), qui ne pose
+         * aucun identifiant : l'ancre d'un blocant de somme ne désignait donc rien, et
+         * `allerAuBlocant()` renonçait **en silence** — le même défaut que la décision #148, à
+         * un autre endroit. L'identifiant est posé ici, et non dans les deux écrans : un
+         * `field.type ===` dans un écran est précisément ce que `PariteRenduQuestionnaireTest`
+         * interdit, et il a eu raison de le refuser.
+         *
+         * Même convention que les champs ordinaires (`idPrefix + field.id`), pour que l'ancre
+         * d'un bloc se construise comme toutes les autres.
+         */
+        return <div id={domId}>{rendreRepeatable(field)}</div>;
     }
 
     if (field.type === 'textarea') {

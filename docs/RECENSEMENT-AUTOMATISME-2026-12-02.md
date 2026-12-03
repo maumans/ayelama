@@ -166,6 +166,8 @@ Ces lignes sont là pour qu'on ne les redemande pas dans six mois.
    **Fait le 2026-12-02.**
 3. **Cohérence de la fiche société** (capital = parts × valeur nominale), née de la mesure d'A3 :
    deux sociétés du registre se contredisent aujourd'hui.
-4. **D1–D4** — contrôles de somme, une fois tranché « bloquant ou signalé ».
+4. ~~**D1–D4**~~ — contrôles de somme. **Faits le 2026-12-03**, bloquants après mesure :
+   les écarts existants se comptent sur les doigts d'une main, et le seul dossier encore
+   modifiable porte une vraie erreur de calcul.
 5. **C1–C3** — une fois tranchée la question de la prime d'émission.
 6. **B2, E1** — gestes nouveaux, à arbitrer sur le volume réel.

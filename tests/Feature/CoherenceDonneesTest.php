@@ -241,6 +241,115 @@ class CoherenceDonneesTest extends TestCase
         );
     }
 
+    // -- Sommes de blocs repetables (recensement du 2026-12-02) --------------------------
+
+    public function test_une_repartition_qui_ne_totalise_pas_le_capital_est_refusee(): void
+    {
+        // Le cas signale par l'etude : deux associes a 100 parts chacun, 100 parts au capital.
+        $erreurs = $this->service()->erreurs([
+            'soc.nombre_parts' => '100',
+            'associes' => [
+                ['nom' => 'A', 'parts_chiffres' => '100'],
+                ['nom' => 'B', 'parts_chiffres' => '100'],
+            ],
+        ]);
+
+        $this->assertArrayHasKey('donnees.associes', $erreurs);
+
+        // Les deux nombres dans le message : sans eux, il faut tout recompter a la main.
+        $this->assertStringContainsString('200', $erreurs['donnees.associes']);
+        $this->assertStringContainsString('100', $erreurs['donnees.associes']);
+    }
+
+    public function test_une_repartition_juste_passe(): void
+    {
+        $this->assertSame([], $this->service()->erreurs([
+            'soc.nombre_parts' => '100',
+            'associes' => [
+                ['nom' => 'A', 'parts_chiffres' => '60'],
+                ['nom' => 'B', 'parts_chiffres' => '40'],
+            ],
+        ]));
+    }
+
+    /**
+     * Une saisie en cours n'est pas une erreur : tant qu'aucune ligne ne porte de parts, il n'y
+     * a rien a comparer. Zero dirait "rien n'est reparti", ce qui est une autre affirmation.
+     */
+    public function test_une_somme_en_cours_de_saisie_ne_produit_aucune_erreur(): void
+    {
+        $this->assertSame([], $this->service()->erreurs([
+            'soc.nombre_parts' => '100',
+            'associes' => [['nom' => 'A', 'parts_chiffres' => ''], ['nom' => 'B']],
+        ]));
+
+        // Et sans total connu, pas davantage.
+        $this->assertSame([], $this->service()->erreurs([
+            'associes' => [['nom' => 'A', 'parts_chiffres' => '60']],
+        ]));
+    }
+
+    public function test_les_parts_acquises_doivent_egaler_les_parts_cedees(): void
+    {
+        $this->assertArrayHasKey('donnees.modif.cessionnaires', $this->service()->erreurs([
+            'modif.cedants'       => [['nom' => 'A', 'parts_cedees' => '30']],
+            'modif.cessionnaires' => [['nom' => 'B', 'parts_acquises' => '20']],
+        ]));
+
+        $this->assertSame([], $this->service()->erreurs([
+            'modif.cedants'       => [['nom' => 'A', 'parts_cedees' => '30']],
+            'modif.cessionnaires' => [
+                ['nom' => 'B', 'parts_acquises' => '20'],
+                ['nom' => 'C', 'parts_acquises' => '10'],
+            ],
+        ]));
+    }
+
+    /** Les espaces de groupement, insecables compris, se lisent comme ailleurs. */
+    public function test_une_somme_lit_les_nombres_groupes(): void
+    {
+        $this->assertSame([], $this->service()->erreurs([
+            'soc.nombre_parts' => "1\u{202f}000",
+            'associes' => [['parts_chiffres' => '600'], ['parts_chiffres' => '400']],
+        ]));
+    }
+
+    public function test_les_sommes_php_et_js_sont_identiques(): void
+    {
+        $source = file_get_contents(resource_path('js/data/questionnaires.js'));
+
+        $this->assertSame(
+            1,
+            preg_match("/export const SOMMES = \[(.*?)\n\];/s", $source, $captures),
+            'SOMMES est introuvable dans questionnaires.js.',
+        );
+
+        preg_match_all(
+            "/bloc: '([^']+)',\s*champ: '([^']+)',\s*total: (?:'([^']+)'|\{ bloc: '([^']+)', champ: '([^']+)' \})/",
+            $captures[1],
+            $js,
+            PREG_SET_ORDER,
+        );
+
+        $cle = fn (string $bloc, string $champ, string $total) => "{$bloc}.{$champ}={$total}";
+
+        $this->assertSame(
+            array_map(
+                fn ($s) => $cle(
+                    $s['bloc'],
+                    $s['champ'],
+                    is_array($s['total']) ? "{$s['total']['bloc']}.{$s['total']['champ']}" : $s['total'],
+                ),
+                CoherenceDonneesService::SOMMES,
+            ),
+            array_map(
+                fn ($m) => $cle($m[1], $m[2], ($m[3] ?? '') !== '' ? $m[3] : "{$m[4]}.{$m[5]}"),
+                $js,
+            ),
+            'Declarez la somme aux deux endroits : CoherenceDonneesService::SOMMES et questionnaires.js.',
+        );
+    }
+
     // ── Le point d'entrée HTTP ──────────────────────────────────────────────────────────
 
     public function test_la_mise_a_jour_du_questionnaire_refuse_des_dates_incoherentes(): void

@@ -10,7 +10,7 @@
 // langage que la fiche.
 
 import { groupFieldsBySection } from '@/lib/partiesPayload';
-import { CONTRAINTES_DATES, PAIRES_DATES, PLAFONDS, getVisibleFields, roleGeo } from '@/data/questionnaires';
+import { CONTRAINTES_DATES, PAIRES_DATES, PLAFONDS, SOMMES, getVisibleFields, roleGeo } from '@/data/questionnaires';
 import { estChampIdentite, personneDuChamp } from '@/lib/clientFields';
 import { incoherenceOrdre, incoherencePassee, incoherencesTriplet } from '@/lib/coherenceDates';
 
@@ -68,13 +68,19 @@ function raisonChampVide(field, nbOptionsGeo = undefined) {
 }
 
 /**
- * Incohérences de dates du questionnaire — les mêmes contrôles que la fiche client, appliqués aux
- * champs déclarés dans `PAIRES_DATES` et `CONTRAINTES_DATES`.
+ * Incohérences du questionnaire : ce qui est saisi mais ne tient pas debout.
  *
- * Ne portent que sur des champs **présents dans le questionnaire courant** : une paire déclarée dont
- * aucun champ n'existe ici ne doit rien produire.
+ * Trois familles, toutes **déclarées en PHP et recopiées en JS**, l'égalité étant verrouillée par
+ * `CoherenceDonneesTest` : les dates (`PAIRES_DATES`, `CONTRAINTES_DATES`), les plafonds
+ * (`PLAFONDS`) et les sommes de blocs répétables (`SOMMES`).
+ *
+ * ⚠️ La fonction s'appelait `blocantsDates` ; elle ne portait déjà plus que des dates depuis les
+ * plafonds du 2026-11-16, et les sommes du 2026-12-02 ont achevé de rendre le nom faux.
+ *
+ * Ne portent que sur des champs **présents dans le questionnaire courant** : une règle déclarée
+ * dont aucun champ n'existe ici ne doit rien produire.
  */
-function blocantsDates(visibleFields, formValues) {
+function blocantsCoherence(visibleFields, formValues) {
     const parId = new Map(visibleFields.map(f => [f.id, f]));
     const blocants = [];
 
@@ -135,7 +141,66 @@ function blocantsDates(visibleFields, formValues) {
         if (valeur !== null && max !== null && valeur > max) ajouter(champ, message);
     }
 
+    /*
+     * Sommes qui doivent tomber juste — miroir de `CoherenceDonneesService::SOMMES`.
+     *
+     * Le cas que l'étude a signalé le 2026-12-02 : deux associés à 100 parts chacun pour un
+     * capital divisé en 100 parts. Le serveur le refusait déjà en 422 depuis ce jour, mais un
+     * refus qu'on découvre en cliquant « Enregistrer » n'aide personne — c'est exactement ce
+     * que `blocantsEtape` existe pour éviter.
+     *
+     * ⚠️ Le blocant est posé sur le **bloc**, pas sur une ligne : l'écart appartient au total,
+     * et désigner une ligne au hasard ferait corriger la mauvaise.
+     */
+    for (const { bloc, champ, total, message } of SOMMES) {
+        const field = parId.get(bloc);
+        if (!field) continue;
+
+        const somme = sommeDuBloc(formValues[bloc], champ);
+        const attendu = typeof total === 'string'
+            ? nombre(formValues[total])
+            : sommeDuBloc(formValues[total.bloc], total.champ);
+
+        // Les deux termes, sinon rien : une saisie en cours n'est pas une erreur.
+        if (somme === null || attendu === null || Math.abs(somme - attendu) < 0.0001) continue;
+
+        blocants.push({
+            cle: bloc,
+            section: sectionDe.get(bloc) ?? 'Informations générales',
+            label: field.label,
+            // Les deux nombres : « ça ne tombe pas juste » sans dire de combien oblige à tout
+            // recompter à la main.
+            raison: `${message.replace(/\.$/, '')} (${lisible(somme)} au lieu de ${lisible(attendu)})`,
+            ancre: bloc,
+        });
+    }
+
     return blocants;
+}
+
+/**
+ * Le total d'un champ sur les lignes d'un bloc répétable.
+ *
+ * `null` quand aucune ligne ne le renseigne : zéro dirait « rien n'est réparti », ce qui n'est
+ * pas la même chose que « personne n'a encore saisi ». Miroir de
+ * `CoherenceDonneesService::sommeDuBloc()`.
+ */
+function sommeDuBloc(lignes, champ) {
+    if (!Array.isArray(lignes)) return null;
+
+    let total = null;
+
+    for (const ligne of lignes) {
+        const valeur = nombre(ligne?.[champ]);
+        if (valeur !== null) total = (total ?? 0) + valeur;
+    }
+
+    return total;
+}
+
+/** Un total sans décimale inutile : « 100 » plutôt que « 100,00 ». */
+function lisible(valeur) {
+    return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(valeur);
 }
 
 /** Un nombre saisi (« 1 000 », « 100 ») ou null — une saisie vide ne se compare à rien. */
@@ -314,7 +379,7 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
     // Distincte des champs requis : ici la valeur **est** saisie, mais décrit une situation
     // impossible. Ces contrôles n'existaient que sur la fiche client, et aucun des 25 champs de date
     // des questionnaires n'était vérifié — ni ici, ni côté serveur.
-    blocants.push(...blocantsDates(visibleFields, formValues));
+    blocants.push(...blocantsCoherence(visibleFields, formValues));
 
     // ── Informations générales du dossier ────────────────────────────────────
     const objetSaisi = (objet ?? '').trim();

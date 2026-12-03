@@ -110,6 +110,90 @@ class CoherenceDonneesService
         ],
     ];
 
+    /**
+     * Sommes qui doivent tomber juste : un bloc répétable doit totaliser une valeur connue.
+     *
+     * Recensement du 2026-12-02, signalé par l'étude sur une carte d'associés — deux associés
+     * à 100 parts chacun pour un capital divisé en 100 parts, et rien ne le disait. Le mécanisme
+     * des plafonds existait depuis le 2026-11-16 et ne servait qu'**une seule fois**.
+     *
+     * `total` désigne soit un champ du questionnaire, soit un autre bloc : une cession se
+     * compare à elle-même, les parts acquises aux parts cédées.
+     *
+     * ⚠️ **Mesuré avant d'être rendu bloquant**, parce qu'un refus rétroactif enferme l'étude
+     * hors de ses propres dossiers. Sur les questionnaires existants : la répartition des parts
+     * tombe juste 2 fois sur 2, la cession et les actions n'ont aucun cas, et les souscriptions
+     * portent **2 écarts sur 3** — dont un seul dossier encore modifiable (SOC-2026-0024,
+     * 50 parts souscrites pour 100 créées), un désaccord arithmétique réel. Les deux appelants
+     * de ce service sont des enregistrements délibérés du clerc ; la reprojection d'une fiche
+     * n'y passe pas, et ne peut donc pas échouer sur un dossier tiers.
+     *
+     * Une somme ne se compare que si **les deux termes existent** : une saisie en cours n'est
+     * pas une erreur. Miroir de `SOMMES` dans questionnaires.js, verrouillé par
+     * `CoherenceDonneesTest`.
+     *
+     * @var list<array{bloc: string, champ: string, total: string|array{bloc: string, champ: string}, message: string}>
+     */
+    public const SOMMES = [
+        [
+            'bloc'    => 'associes',
+            'champ'   => 'parts_chiffres',
+            'total'   => 'soc.nombre_parts',
+            'message' => 'Les parts réparties entre les associés doivent totaliser le nombre de parts de la société.',
+        ],
+        [
+            'bloc'    => 'actionnaires',
+            'champ'   => 'actions_chiffres',
+            'total'   => 'soc.nombre_actions',
+            'message' => "Les actions réparties entre les actionnaires doivent totaliser le nombre d'actions de la société.",
+        ],
+        [
+            'bloc'    => 'modif.souscripteurs',
+            'champ'   => 'parts_souscrites',
+            'total'   => 'modif.augmentation_parts_nouvelles',
+            'message' => "Les parts souscrites doivent totaliser les parts nouvelles créées par l'augmentation.",
+        ],
+        [
+            'bloc'    => 'modif.cessionnaires',
+            'champ'   => 'parts_acquises',
+            'total'   => ['bloc' => 'modif.cedants', 'champ' => 'parts_cedees'],
+            'message' => 'Les parts acquises par les cessionnaires doivent égaler les parts cédées.',
+        ],
+    ];
+
+    /**
+     * Le total d'un champ sur les lignes d'un bloc répétable.
+     *
+     * `null` quand aucune ligne ne le renseigne : zéro dirait « rien n'est réparti », ce qui
+     * n'est pas la même chose que « personne n'a encore saisi ».
+     *
+     * @param array<string, mixed> $donnees
+     */
+    public function sommeDuBloc(array $donnees, string $bloc, string $champ): ?float
+    {
+        $lignes = $donnees[$bloc] ?? null;
+
+        if (!is_array($lignes)) {
+            return null;
+        }
+
+        $total = null;
+
+        foreach ($lignes as $ligne) {
+            if (!is_array($ligne)) {
+                continue;
+            }
+
+            $valeur = $this->nombre($ligne[$champ] ?? null);
+
+            if ($valeur !== null) {
+                $total = ($total ?? 0) + $valeur;
+            }
+        }
+
+        return $total;
+    }
+
     /** Un nombre saisi (« 1 000 », « 100 ») ou null — miroir de `nombre()` dans blocantsEtape.js. */
     private function nombre(mixed $valeur): ?float
     {
@@ -179,7 +263,37 @@ class CoherenceDonneesService
             }
         }
 
+        foreach (self::SOMMES as $somme) {
+            $total = $this->sommeDuBloc($donnees, $somme['bloc'], $somme['champ']);
+
+            $attendu = is_array($somme['total'])
+                ? $this->sommeDuBloc($donnees, $somme['total']['bloc'], $somme['total']['champ'])
+                : $this->nombre($donnees[$somme['total']] ?? null);
+
+            // Les deux termes, sinon rien : une saisie en cours n'est pas une erreur.
+            if ($total === null || $attendu === null || abs($total - $attendu) < 0.0001) {
+                continue;
+            }
+
+            // Les deux nombres dans le message : « ça ne tombe pas juste » sans dire de combien
+            // oblige le clerc à tout recompter à la main.
+            $erreurs["donnees.{$somme['bloc']}"] = sprintf(
+                '%s (%s au lieu de %s).',
+                rtrim($somme['message'], '.'),
+                $this->lisible($total),
+                $this->lisible($attendu),
+            );
+        }
+
         return $erreurs;
+    }
+
+    /** Un total sans décimale inutile : « 100 » plutôt que « 100,00 ». */
+    private function lisible(float $valeur): string
+    {
+        $texte = number_format($valeur, 2, ',', ' ');
+
+        return str_contains($texte, ',') ? rtrim(rtrim($texte, '0'), ',') : $texte;
     }
 
     /**
