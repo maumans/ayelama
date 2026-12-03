@@ -105,6 +105,83 @@ class ValeursDeduitesQuestionnaireTest extends TestCase
         }
     }
 
+    /**
+     * Le questionnaire n'affiche plus que le quotient : l'écart entre capital, parts et valeur
+     * nominale ne s'y voit donc plus. Il doit se voir **sur la fiche**, seul endroit où les trois
+     * se saisissent — sinon le verrouillage du questionnaire a masqué un défaut au lieu de le
+     * corriger. Mesuré le 2026-12-02 : 2 des 18 sociétés du registre se contredisent.
+     */
+    public function test_la_fiche_societe_signale_le_desaccord_sans_le_corriger(): void
+    {
+        $source = file_get_contents(base_path('resources/js/Components/ModalNouvelleSociete.jsx'));
+
+        $this->assertStringContainsString(
+            'desaccordValeurNominale',
+            $source,
+            'La fiche société ne contrôle pas la cohérence de ses trois chiffres du capital. '
+            . "Le questionnaire ne la montre plus : l'écart ne serait signalé nulle part.",
+        );
+
+        // La formule vit dans calculsSociete : la fiche la lit, elle ne la refait pas.
+        $this->assertDoesNotMatchRegularExpression(
+            '#capital_chiffres\s*/\s*#',
+            $source,
+            'La fiche société recalcule le quotient elle-même : deux formules, donc deux '
+            . 'verdicts possibles pour la même société.',
+        );
+
+        // ⚠️ Constat, jamais correction d'office : écraser la valeur stockée réécrirait des
+        // fiches existantes au premier enregistrement (même doctrine que la décision #151).
+        $this->assertDoesNotMatchRegularExpression(
+            '#useEffect\([^)]*desaccord#s',
+            $source,
+            "Le désaccord est appliqué par un effet : la valeur stockée serait corrigée sans "
+            . "que l'étude l'ait décidé. Il doit rester derrière un clic.",
+        );
+    }
+
+    /**
+     * ⚠️ La modale d'édition de fiche n'est **rendue nulle part** (mesuré le 2026-12-02 : les
+     * sociétés naissent de leurs dossiers de constitution). Le constat doit donc aussi vivre sur
+     * la **page** de fiche, la seule que l'étude ouvre — sinon verrouiller le champ dans le
+     * questionnaire aurait masqué l'écart au lieu de le dire.
+     */
+    public function test_la_page_de_fiche_societe_montre_le_desaccord(): void
+    {
+        $source = file_get_contents(base_path('resources/js/Pages/Societes/Fiche.jsx'));
+
+        $this->assertStringContainsString(
+            'desaccordValeurNominale',
+            $source,
+            "La page de fiche société ne signale pas l'écart entre capital, parts et valeur "
+            . "nominale. « Valeur nominale » y est le quotient **recalculé** : la colonne "
+            . 'stockée peut contredire son propre capital sans que rien ne le dise.',
+        );
+
+        // Déclaré avant son usage : `vite build` ignore la zone morte temporelle, et une
+        // constante déclarée sous son usage rend une page blanche (CLAUDE.md, règle 2).
+        $this->assertLessThan(
+            strpos($source, '<DesaccordCapital'),
+            strpos($source, 'function DesaccordCapital'),
+            'DesaccordCapital est utilisé avant sa déclaration : la page rendra un écran blanc, '
+            . 'et la construction ne le verra pas.',
+        );
+    }
+
+    public function test_une_seule_formule_pour_la_valeur_nominale(): void
+    {
+        $source = file_get_contents(base_path('resources/js/lib/calculsSociete.js'));
+
+        foreach (['valeurNominaleCalculee', 'desaccordValeurNominale'] as $fonction) {
+            $this->assertStringContainsString(
+                "export function {$fonction}",
+                $source,
+                "{$fonction}() doit vivre dans calculsSociete : le questionnaire et la fiche "
+                . 'société doivent diviser de la même façon.',
+            );
+        }
+    }
+
     public function test_les_deux_ecrans_de_saisie_passent_la_lecture_du_registre(): void
     {
         foreach (['Create', 'Show'] as $ecran) {

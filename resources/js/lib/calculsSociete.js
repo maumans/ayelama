@@ -114,6 +114,49 @@ export const CHAMPS_SOURCES_VALEUR_NOMINALE = [
  *
  * @returns {Record<string, string>} les clés à écrire, ou `{}`
  */
+/**
+ * Les trois valeurs s'accordent-elles ? `capital = titres × valeur nominale`.
+ *
+ * Rend `null` quand il n'y a rien à dire (un terme manque), et sinon un verdict motivé. Deux
+ * désaccords de nature différente, et c'est la distinction qui est utile — mesurée le
+ * 2026-12-02 sur les deux seules sociétés fautives du registre :
+ *
+ *   - `quotient` : la division tombe juste mais la fiche porte autre chose. **Guiges** :
+ *     50 000 000 ÷ 40 parts = 1 250 000, la fiche dit 500 000. L'un des trois chiffres est
+ *     faux, et le calcul propose lequel.
+ *   - `indivisible` : la division **ne tombe pas juste**. **AlTech** : 75 000 000 ÷ 110 parts
+ *     = 681 818,18…. Aucune valeur nominale entière ne peut satisfaire les deux autres : c'est
+ *     le capital ou le nombre de parts qu'il faut reprendre, pas la valeur nominale.
+ *
+ * ⚠️ **Constat, jamais correction d'office.** La fiche est une référence que l'étude tient à
+ * jour ; décider lequel des trois chiffres fait foi lui appartient. Écraser la valeur stockée
+ * en silence réécrirait des fiches existantes au premier enregistrement — exactement ce qu'on
+ * refuse ailleurs (décision #151).
+ *
+ * @returns {?{genre: 'quotient'|'indivisible', capital: number, titres: number,
+ *             calculee: number, stockee: ?number}}
+ */
+export function desaccordValeurNominale({ capital, titres, valeurNominale } = {}) {
+    const c = nombre(capital);
+    const t = nombre(titres);
+
+    if (c <= 0 || t <= 0) return null;
+
+    const exact   = c / t;
+    const arrondi = Math.round(exact);
+    const stockee = nombre(valeurNominale);
+
+    // La division ne tombe pas juste : les trois ne peuvent pas être vraies ensemble, quelle
+    // que soit la valeur stockée. Le seuil absorbe le flottant, pas un écart réel.
+    if (Math.abs(exact - arrondi) > 0.005) {
+        return { genre: 'indivisible', capital: c, titres: t, calculee: exact, stockee: stockee || null };
+    }
+
+    if (!stockee || Math.abs(stockee - arrondi) < 0.5) return null;
+
+    return { genre: 'quotient', capital: c, titres: t, calculee: arrondi, stockee };
+}
+
 export function valeurNominaleCalculee(valeurs = {}) {
     const capital = nombre(valeurs['soc.capital_chiffres']);
 

@@ -10,7 +10,68 @@ import { DateField } from '@/components/ui/date-field';
 import { frDateToISO, isoDateToFR, isoDateSeule } from '@/lib/dates';
 import { NumberField } from '@/components/ui/number-field';
 import { FORMES_SOCIETE } from '@/data/questionnaires';
+import { desaccordValeurNominale } from '@/lib/calculsSociete';
 import { toast } from '@/lib/toast';
+
+/** Un montant en GNF, groupé — assez pour une phrase de constat. */
+const montantGNF = (n) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n);
+
+/**
+ * Les trois chiffres du capital se contredisent-ils ?
+ *
+ * ⚠️ **C'est ici que ça se joue, et nulle part ailleurs.** Le questionnaire affiche désormais le
+ * quotient (`capital ÷ parts`) et ne laisse plus saisir la valeur nominale : l'écart ne s'y voit
+ * donc plus. Or il est bien réel — mesuré le 2026-12-02, **2 des 18 sociétés** du registre se
+ * contredisent, et la fiche laissait ses trois champs libres sans aucun contrôle.
+ *
+ * ⚠️ **Constat, pas correction d'office.** La fiche est une référence que l'étude tient à jour :
+ * décider lequel des trois chiffres fait foi lui appartient. On nomme les deux valeurs, on
+ * propose la correction, on ne l'applique que sur un clic. Rien n'est bloqué non plus — une
+ * fiche doit pouvoir enregistrer la situation réelle, fût-elle bancale, comme une pièce
+ * d'identité expirée.
+ */
+function DesaccordCapital({ form, onCorriger }) {
+    const desaccord = desaccordValeurNominale({
+        capital:       form.capital_chiffres,
+        titres:        form.nombre_parts,
+        valeurNominale: form.valeur_nominale_chiffres,
+    });
+
+    if (!desaccord) return null;
+
+    const { genre, capital, titres, calculee, stockee } = desaccord;
+
+    return (
+        <div className="rounded-md border border-amber-200 bg-warning-bg px-3 py-2 text-xs text-warning-text">
+            {genre === 'indivisible' ? (
+                <p>
+                    Ces trois valeurs ne peuvent pas être vraies ensemble :{' '}
+                    <span className="font-ref">{montantGNF(capital)}</span> ÷{' '}
+                    <span className="font-ref">{titres}</span> parts ={' '}
+                    <span className="font-ref">{montantGNF(calculee)}</span>, qui n{"'"}est pas un
+                    nombre entier de francs. C{"'"}est le capital ou le nombre de parts qu{"'"}il
+                    faut reprendre.
+                </p>
+            ) : (
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <p>
+                        <span className="font-ref">{montantGNF(capital)}</span> ÷{' '}
+                        <span className="font-ref">{titres}</span> parts ={' '}
+                        <span className="font-ref">{montantGNF(calculee)}</span>, et la fiche porte{' '}
+                        <span className="font-ref">{montantGNF(stockee)}</span>.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => onCorriger(String(calculee))}
+                        className="font-medium underline underline-offset-2 hover:no-underline"
+                    >
+                        Reprendre {montantGNF(calculee)}
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}
 
 const EMPTY_SOCIETE = {
     denomination: '', sigle: '', forme: '', rccm_numero: '', nif: '',
@@ -187,6 +248,7 @@ export function ModalNouvelleSociete({ open, onClose, onSaved, initialValues, so
                                 <NumberField value={form.valeur_nominale_chiffres} onValueChange={v('valeur_nominale_chiffres')} placeholder="500 000" className="font-ref" />
                             </div>
                         </div>
+                        <DesaccordCapital form={form} onCorriger={v('valeur_nominale_chiffres')} />
 
                         {/* Ville d'abord : une commune n'a de sens que sous sa ville. L'ordre
                             d'affichage suit donc l'ordre de saisie, contrairement à l'ancien

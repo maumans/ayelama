@@ -5,10 +5,56 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { classesStatutSociete } from '@/data/statutsSociete';
 import { cn } from '@/lib/utils';
+import { desaccordValeurNominale } from '@/lib/calculsSociete';
 import {
     Building2, Users, History, FileText, MapPin, AlertTriangle,
     ArrowRight, ExternalLink, CalendarClock,
 } from 'lucide-react';
+
+/**
+ * Les trois chiffres du capital de cette fiche se contredisent-ils ?
+ *
+ * ⚠️ **C'est la seule page où l'écart peut encore se voir.** « Valeur nominale » affichée
+ * ci-dessus est le quotient **recalculé** par `EtatSocieteService`, pas la colonne stockée ; et
+ * depuis le 2026-12-02 le questionnaire la recalcule aussi et ne la laisse plus saisir. La
+ * colonne `valeur_nominale_chiffres` peut donc contredire son propre capital **sans que rien ne
+ * le dise nulle part**. Mesuré ce jour-là : **2 des 18 sociétés** du registre sont dans ce cas.
+ *
+ * ⚠️ **Constat, pas correction.** Une fiche est une référence que l'étude tient à jour : décider
+ * lequel des trois chiffres fait foi lui appartient, et l'écrire d'office réécrirait des fiches
+ * existantes (même doctrine que la décision #151). On nomme le désaccord, on ne le résout pas.
+ *
+ * ⚠️ La modale d'édition de fiche (`ModalNouvelleSociete`) porte le même constat, mais elle
+ * n'est **rendue nulle part** aujourd'hui : les sociétés naissent de leurs dossiers de
+ * constitution. D'où ce rappel ici, sur la page que l'étude ouvre réellement.
+ */
+function DesaccordCapital({ societe }) {
+    const desaccord = desaccordValeurNominale({
+        capital:        societe.capital_chiffres,
+        titres:         societe.nombre_parts,
+        valeurNominale: societe.valeur_nominale_chiffres,
+    });
+
+    if (!desaccord) return null;
+
+    const { genre, capital, titres, calculee, stockee } = desaccord;
+
+    return (
+        <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+                <span className="font-medium">Les chiffres du capital ne s{"'"}accordent pas.</span>{' '}
+                {montant(capital)} ÷ {titres} parts = {montant(Math.round(calculee))}
+                {genre === 'indivisible'
+                    ? ", qui ne tombe pas juste : c'est le capital ou le nombre de parts qu'il faut reprendre."
+                    : `, et le registre porte ${montant(stockee)} comme valeur nominale.`}{' '}
+                <span className="text-amber-700">
+                    Les actes emploient le quotient ci-dessus ; la fiche reste à corriger.
+                </span>
+            </p>
+        </div>
+    );
+}
 
 const montant = (v) => (v === null || v === undefined || v === ''
     ? '—'
@@ -126,6 +172,8 @@ export default function Fiche({ societe, associes, gerants, historique, libelles
                             </Donnee>
                         </div>
                     </div>
+
+                    <DesaccordCapital societe={societe} />
 
                     {etat.objet_social && (
                         <div className="mt-4 border-t border-slate-100 pt-4">
