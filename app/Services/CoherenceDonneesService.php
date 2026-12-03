@@ -154,6 +154,14 @@ class CoherenceDonneesService
             'message' => "Les parts souscrites doivent totaliser les parts nouvelles créées par l'augmentation.",
         ],
         [
+            // Mesuré le 2026-12-03 : 1 écart sur 3, dans un dossier déjà en Formalités — dont le
+            // questionnaire n'est plus modifiable. Personne n'est donc enfermé par ce contrôle.
+            'bloc'    => 'modif.souscripteurs',
+            'champ'   => 'montant_souscrit',
+            'total'   => 'modif.augmentation_montant',
+            'message' => "Les montants souscrits doivent totaliser le montant de l'augmentation.",
+        ],
+        [
             'bloc'    => 'modif.cessionnaires',
             'champ'   => 'parts_acquises',
             'total'   => ['bloc' => 'modif.cedants', 'champ' => 'parts_cedees'],

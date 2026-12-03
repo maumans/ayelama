@@ -40,6 +40,32 @@ export const REGIMES_MATRIMONIAUX = [
 // que celui corrigé sur FORMES_SOCIETE.
 export const SITUATIONS_MATRIMONIALES = ['Célibataire', 'Marié(e)', 'Divorcé(e)', 'Veuf/Veuve'];
 
+/**
+ * Banques citées dans les actes — une **aide à la saisie**, pas une liste fermée.
+ *
+ * Mesuré le 2026-12-03 : les trois dossiers qui nomment une banque de dépôt en portent **trois
+ * orthographes pour deux établissements** — « Ecobank », « Ecobank SA », « Ecobank Guinée SA ».
+ * C'est le défaut que le dépôt connaît déjà sous une autre forme (quatre orthographes pour deux
+ * régimes matrimoniaux), et il part tel quel dans la DNSV.
+ *
+ * ⚠️ **Une `datalist`, et non un `select` ni une fiche.** Le modèle `Banque` existe avec **zéro
+ * enregistrement**, et le registre des clients ne compte **aucune personne morale** : faire de la
+ * banque une fiche rattachée supposerait un registre qui n'existe pas, et c'est une décision de
+ * projet, pas une correction de formulaire. Une liste ouverte normalise l'orthographe courante
+ * sans interdire une banque absente de la liste.
+ *
+ * ⚠️ Ces noms ne sont **pas garantis** : ils viennent de ce que l'étude a déjà saisi. À corriger
+ * ici, en une ligne, si l'un d'eux est mal orthographié.
+ */
+export const BANQUES = [
+    'Ecobank Guinée SA',
+    'Afriland First Bank Guinée',
+    'Société Générale de Banques en Guinée',
+    "Banque Internationale pour le Commerce et l'Industrie de la Guinée",
+    'Vista Bank Guinée',
+    'Orabank Guinée',
+];
+
 export const PIECES_TYPES = [
     'CNI CEDEAO',
     'Passeport',
@@ -1301,7 +1327,7 @@ export const QUESTIONNAIRES = {
         { id: 'pp.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
         { id: 'pp.telephone', label: 'Téléphone', type: 'tel', placeholder: '622 XX XX XX', required: false },
         { id: 'pp.email', label: 'Email', type: 'email', placeholder: 'email@exemple.com', required: false },
-        { id: 'bq.denomination', label: 'Dénomination de la banque', type: 'text', placeholder: 'Ecobank Guinée SA', required: true, section: 'Banque / Créancier', clientRole: 'creancier' },
+        { id: 'bq.denomination', label: 'Dénomination de la banque', type: 'text', placeholder: 'Ecobank Guinée SA', required: true, datalist: BANQUES, section: 'Banque / Créancier', clientRole: 'creancier' },
         { id: 'bq.forme', label: 'Forme juridique', type: 'text', placeholder: 'SA', required: false },
         { id: 'bq.siege_ville', label: 'Ville', type: 'text', placeholder: 'Conakry', required: false },
         { id: 'bq.siege_commune', label: 'Commune du siège', type: 'text', placeholder: 'Conakry', required: false },
@@ -1331,7 +1357,7 @@ export const QUESTIONNAIRES = {
         { id: 'pp.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: false, datalist: PIECES_TYPES },
         { id: 'pp.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: false, mono: true },
         { id: 'pp.telephone', label: 'Téléphone', type: 'tel', placeholder: '622 XX XX XX', required: false },
-        { id: 'bq.denomination', label: 'Dénomination de la banque créancière', type: 'text', placeholder: 'Ecobank Guinée SA', required: true, section: 'Banque créancière', clientRole: 'creancier' },
+        { id: 'bq.denomination', label: 'Dénomination de la banque créancière', type: 'text', placeholder: 'Ecobank Guinée SA', required: true, datalist: BANQUES, section: 'Banque créancière', clientRole: 'creancier' },
         { id: 'bq.representant_nom', label: 'Représentant légal', type: 'text', placeholder: 'Nom du Directeur Général', required: true },
         { id: 'bq.representant_qualite', label: 'Qualité du représentant', type: 'text', placeholder: 'Directeur Général / Fondé de pouvoir', required: false },
         { id: 'hypotheque.reference_acte', label: "Référence de l'acte d'hypothèque", type: 'text', placeholder: 'HYP-2023-0045', required: true, mono: true, section: 'Hypothèque à radier' },
@@ -1534,9 +1560,14 @@ export const QUESTIONNAIRES = {
         { id: 'modif.augmentation_modalite', label: "Modalité de l'augmentation", type: 'select',
           options: ['Apports en numéraire', 'Apports en nature', 'Incorporation de réserves'], required: true,
           showIf: { field: 'modif.types', includes: 'Augmentation de capital' } },
+        // Proposé au pair (`propositionsDeParts`), jamais imposé : une prime d'émission reste
+        // saisissable. `prixUnitaire` affiche alors le prix réellement pratiqué — mesuré le
+        // 2026-12-03, 3 des 5 augmentations du registre ne tombent pas au pair, et rien ne le
+        // disait.
         { id: 'modif.augmentation_parts_nouvelles', label: 'Nombre de parts nouvelles', type: 'number', placeholder: '100', required: false, mono: true,
+          prixUnitaire: { montant: 'modif.augmentation_montant', reference: 'soc.valeur_nominale_chiffres' },
           showIf: { field: 'modif.types', includes: 'Augmentation de capital' } },
-        { id: 'modif.augmentation_banque', label: 'Banque de dépôt des fonds', type: 'text', placeholder: 'Ecobank Guinée SA', required: false,
+        { id: 'modif.augmentation_banque', label: 'Banque de dépôt des fonds', type: 'text', placeholder: 'Ecobank Guinée SA', required: false, datalist: BANQUES,
           showIf: { field: 'modif.types', includes: 'Augmentation de capital' },
           note: "Reporté sur la DNSV avec l'attestation de dépôt." },
         { id: 'modif.augmentation_date_versement', label: 'Date du versement', type: 'date', placeholder: '01/08/2026', required: false,
@@ -1559,6 +1590,7 @@ export const QUESTIONNAIRES = {
           options: ['Résorption de pertes', 'Remboursement aux associés'], required: true,
           showIf: { field: 'modif.types', includes: 'Diminution de capital' } },
         { id: 'modif.diminution_parts_annulees', label: 'Nombre de parts annulées', type: 'number', placeholder: '40', required: false, mono: true,
+          prixUnitaire: { montant: 'modif.diminution_montant', reference: 'soc.valeur_nominale_chiffres' },
           showIf: { field: 'modif.types', includes: 'Diminution de capital' } },
 
         // ── 7 bis. Répartition du capital après ──────────────────────────────
@@ -1977,6 +2009,14 @@ export const SOMMES = [
         champ: 'parts_souscrites',
         total: 'modif.augmentation_parts_nouvelles',
         message: "Les parts souscrites doivent totaliser les parts nouvelles créées par l'augmentation.",
+    },
+    {
+        // Mesuré le 2026-12-03 : 1 écart sur 3, dans un dossier déjà en Formalités — dont le
+        // questionnaire n'est plus modifiable. Personne n'est donc enfermé par ce contrôle.
+        bloc: 'modif.souscripteurs',
+        champ: 'montant_souscrit',
+        total: 'modif.augmentation_montant',
+        message: "Les montants souscrits doivent totaliser le montant de l'augmentation.",
     },
     {
         bloc: 'modif.cessionnaires',

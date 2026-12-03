@@ -169,5 +169,13 @@ Ces lignes sont là pour qu'on ne les redemande pas dans six mois.
 4. ~~**D1–D4**~~ — contrôles de somme. **Faits le 2026-12-03**, bloquants après mesure :
    les écarts existants se comptent sur les doigts d'une main, et le seul dossier encore
    modifiable porte une vraie erreur de calcul.
-5. **C1–C3** — une fois tranchée la question de la prime d'émission.
-6. **B2, E1** — gestes nouveaux, à arbitrer sur le volume réel.
+5. ~~**C1–C3**~~ — **faits le 2026-12-03**, en *proposant* et non en verrouillant : mesuré,
+   3 des 5 augmentations du registre ne tombent pas au pair, dont une **en dessous** de la
+   valeur nominale. La donnée ne tranche pas la question de la prime d'émission, donc le
+   questionnaire ne la tranche pas non plus — il propose le calcul au pair et **affiche le prix
+   réellement pratiqué**. `montant_souscrit` est contrôlé en somme plutôt que calculé.
+6. ~~**B2**~~ — **fait le 2026-12-03**, par une `datalist` et non par une fiche : le modèle
+   `Banque` compte 0 enregistrement et le répertoire 0 personne morale. Mesuré : 3 orthographes
+   pour 2 banques.
+7. ~~**E1**~~ — **écarté sur mesure** : 0 dossier de mainlevée au registre. À reprendre le jour
+   où l'étude en reçoit.

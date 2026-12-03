@@ -168,6 +168,108 @@ class ValeursDeduitesQuestionnaireTest extends TestCase
         );
     }
 
+    /**
+     * Le nombre de parts d'une operation est propose au pair, jamais impose.
+     *
+     * Une emission au-dessus du pair (prime d'emission) est legitime : verrouiller le quotient
+     * la rendrait impossible a saisir. Mesure du 2026-12-03 : 3 des 5 augmentations du registre
+     * ne tombent pas au pair, dont une a un prix INFERIEUR a la valeur nominale, ce qu'aucune
+     * prime n'explique. La donnee ne tranche donc pas, et "une contrainte inventee est pire
+     * qu'une contrainte absente" : on propose, on laisse corriger, et on rend l'ecart visible.
+     */
+    public function test_les_parts_dune_operation_sont_proposees_et_non_imposees(): void
+    {
+        $calculs = file_get_contents(base_path('resources/js/lib/calculsSociete.js'));
+
+        $this->assertStringContainsString(
+            'export function propositionsDeParts',
+            $calculs,
+            'Le calcul du nombre de parts doit vivre dans calculsSociete, avec les autres.',
+        );
+
+        $schema = file_get_contents(base_path('resources/js/data/questionnaires.js'));
+
+        // Jamais `readonly` : ce serait interdire la prime d'emission.
+        foreach (['modif.augmentation_parts_nouvelles', 'modif.diminution_parts_annulees'] as $champ) {
+            $this->assertSame(
+                1,
+                preg_match("/\{ id: '" . preg_quote($champ, '/') . "'.*?\},/s", $schema, $declaration),
+                "Declaration de {$champ} introuvable.",
+            );
+
+            $this->assertStringNotContainsString(
+                'readonly: true',
+                $declaration[0],
+                "{$champ} est verrouille : une emission au-dessus du pair deviendrait "
+                . 'impossible a saisir, alors que la donnee ne dit pas si l\'etude la pratique.',
+            );
+
+            $this->assertStringContainsString(
+                'prixUnitaire:',
+                $declaration[0],
+                "{$champ} doit afficher le prix unitaire reellement pratique : sans lui, un ecart "
+                . 'au pair ne se voit nulle part.',
+            );
+        }
+
+        $moteur = file_get_contents(base_path('resources/js/Components/Questionnaire/ChampQuestionnaire.jsx'));
+
+        $this->assertStringContainsString(
+            'function PrixUnitaire',
+            $moteur,
+            'PrixUnitaire doit vivre dans le moteur de rendu, comme PartDuTotal et Avertissement.',
+        );
+    }
+
+    /**
+     * La proposition est posee a la creation seulement : la modale ouvre un instantane, et y
+     * ecrire une valeur reviendrait a decider a la place de qui a saisi (decision #108).
+     */
+    public function test_la_proposition_de_parts_ne_touche_pas_un_questionnaire_existant(): void
+    {
+        $this->assertStringContainsString(
+            'propositionsDeParts',
+            file_get_contents(base_path('resources/js/Pages/Dossiers/Create.jsx')),
+            "L'assistant de creation doit proposer le nombre de parts.",
+        );
+
+        $this->assertStringNotContainsString(
+            'propositionsDeParts',
+            file_get_contents(base_path('resources/js/Pages/Dossiers/Show.jsx')),
+            'La modale de modification ouvre un instantane : elle ne doit y poser aucune valeur '
+            . '(decision #108).',
+        );
+    }
+
+    /**
+     * Trois orthographes pour deux banques, mesurees le 2026-12-03. Une liste ouverte normalise
+     * la saisie courante sans interdire une banque absente.
+     */
+    public function test_les_banques_sont_proposees_depuis_une_liste_unique(): void
+    {
+        $schema = file_get_contents(base_path('resources/js/data/questionnaires.js'));
+
+        $this->assertSame(
+            1,
+            preg_match('/export const BANQUES = \[/', $schema),
+            'BANQUES doit etre declaree une seule fois.',
+        );
+
+        $this->assertSame(
+            3,
+            substr_count($schema, 'datalist: BANQUES'),
+            'Les trois champs qui nomment une banque doivent proposer la meme liste.',
+        );
+
+        // Declaree avant son usage : `vite build` ignore la zone morte temporelle, et une
+        // constante declaree sous son usage rend une page blanche (CLAUDE.md, regle 2).
+        $this->assertLessThan(
+            strpos($schema, 'datalist: BANQUES'),
+            strpos($schema, 'export const BANQUES'),
+            'BANQUES est utilisee avant sa declaration : la page rendra un ecran blanc.',
+        );
+    }
+
     public function test_une_seule_formule_pour_la_valeur_nominale(): void
     {
         $source = file_get_contents(base_path('resources/js/lib/calculsSociete.js'));

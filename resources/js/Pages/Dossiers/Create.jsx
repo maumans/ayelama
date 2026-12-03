@@ -15,7 +15,7 @@ import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
 import { apresRetraitLigne, sansLigne, sansGroupe, transformerGroupes, groupeRepresentant } from '@/lib/piecesStagees';
 import { useReprenables } from '@/lib/useReprenables';
 import { natureDecisionDeduite, valeurAPreremplir } from '@/lib/natureDecision';
-import { capitauxApresModification, appliquerCalculs, CHAMPS_SOURCES_CAPITAL, CHAMPS_SOURCES_VALEUR_NOMINALE, valeurNominaleCalculee, pourcentagesRepartition, partsProjetees } from '@/lib/calculsSociete';
+import { capitauxApresModification, appliquerCalculs, CHAMPS_SOURCES_CAPITAL, CHAMPS_SOURCES_VALEUR_NOMINALE, valeurNominaleCalculee, propositionsDeParts, pourcentagesRepartition, partsProjetees } from '@/lib/calculsSociete';
 import { construireFormDataBrouillon, libelleBrouillon, compterPieces, serialiserEtat } from '@/lib/brouillonDossier';
 import { useBrouillonLocal, dateEtHeure } from '@/lib/enregistrementAutomatique';
 import { allerAuBlocant, ancreSection, blocantsEtape, compterParSection, motifsParChamp, OBJET_LONGUEUR_MIN } from '@/lib/blocantsEtape';
@@ -576,6 +576,16 @@ export default function DossierCreate() {
             if (!f.defautDepuis) continue;
             const valeur = valeurAPreremplir(memoire(f.id), formValues[f.id], formValues[f.defautDepuis]);
             if (valeur) patch[f.id] = valeur;
+        }
+
+        // Nombre de parts créées ou annulées, déduit du montant et de la valeur nominale
+        // (recensement du 2026-12-02, famille C). Même prudence que ci-dessus : on n'écrit
+        // jamais par-dessus un choix, et **à la création seulement** — la modale ouvre un
+        // instantané (décision #108). Une émission au-dessus du pair reste donc saisissable, et
+        // `PrixUnitaire` la rend visible sous le champ.
+        for (const [cle, valeur] of Object.entries(propositionsDeParts(formValues))) {
+            const propose = valeurAPreremplir(memoire(cle), formValues[cle], valeur);
+            if (propose) patch[cle] = propose;
         }
 
         if (Object.keys(patch).length > 0) setFormValues(prev => ({ ...prev, ...patch }));

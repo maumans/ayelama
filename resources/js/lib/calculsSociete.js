@@ -115,6 +115,50 @@ export const CHAMPS_SOURCES_VALEUR_NOMINALE = [
  * @returns {Record<string, string>} les clés à écrire, ou `{}`
  */
 /**
+ * Combien de parts un montant crée (ou annule) **au pair** — une proposition, jamais une règle.
+ *
+ * Recensement du 2026-12-02, famille C. « Nombre de parts nouvelles » et « parts annulées » sont
+ * saisis librement **à côté des deux chiffres qui les déterminent** (le montant de l'opération et
+ * la valeur nominale), et rien ne confronte les trois : ils partent tels quels dans le
+ * procès-verbal, les statuts mis à jour et la DNSV.
+ *
+ * ⚠️ **Proposé, pas verrouillé, et c'est délibéré.** Une émission peut se faire au-dessus du pair
+ * — prime d'émission —, auquel cas le quotient est faux. Mesuré le 2026-12-03 sur les cinq
+ * augmentations du registre : **3 ne tombent pas au pair**, dont une à un prix *inférieur* à la
+ * valeur nominale, ce qu'aucune prime n'explique. La donnée ne dit donc pas si l'étude pratique
+ * la prime ou si ces dossiers sont fautifs, et « une contrainte inventée est pire qu'une
+ * contrainte absente » : on propose le calcul au pair, on laisse corriger, et `PrixUnitaire`
+ * rend l'écart **visible** au lieu de le trancher.
+ *
+ * @returns {Record<string, string>} les clés à proposer, ou `{}`
+ */
+export function propositionsDeParts(valeurs = {}) {
+    const nominale = nombre(valeurs['soc.valeur_nominale_chiffres']);
+
+    if (nominale <= 0) return {};
+
+    const propositions = {};
+
+    for (const [montant, parts] of [
+        ['modif.augmentation_montant', 'modif.augmentation_parts_nouvelles'],
+        ['modif.diminution_montant', 'modif.diminution_parts_annulees'],
+    ]) {
+        const somme = nombre(valeurs[montant]);
+        if (somme <= 0) continue;
+
+        const compte = somme / nominale;
+
+        // Un nombre de parts est entier : une division qui ne tombe pas juste ne se propose pas,
+        // elle signale que l'opération ne se fait pas au pair. C'est `PrixUnitaire` qui le dira.
+        if (Math.abs(compte - Math.round(compte)) > 0.0001) continue;
+
+        propositions[parts] = String(Math.round(compte));
+    }
+
+    return propositions;
+}
+
+/**
  * Les trois valeurs s'accordent-elles ? `capital = titres × valeur nominale`.
  *
  * Rend `null` quand il n'y a rien à dire (un terme manque), et sinon un verdict motivé. Deux

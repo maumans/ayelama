@@ -119,6 +119,7 @@ export function ChampQuestionnaire({
             />
 
             <PartDuTotal field={field} valeurs={valeurs} />
+            <PrixUnitaire field={field} valeurs={valeurs} />
 
             <Motif motif={motif} />
         </div>
@@ -431,6 +432,62 @@ function PartDuTotal({ field, valeurs }) {
         <p className="text-xs text-slate-500">
             sur <span className="font-medium text-slate-600">{total.toLocaleString('fr-FR')}</span> parts
             {pourcentage !== null && <span className="text-slate-400"> ({pourcentage.toLocaleString('fr-FR')} %)</span>}
+        </p>
+    );
+}
+
+/**
+ * « 1 500 000 GNF la part, 3 fois la valeur nominale » sous un nombre de parts créées ou
+ * annulées — déclaré par `prixUnitaire: { montant, reference }`.
+ *
+ * ⚠️ **Il informe, il ne tranche pas.** Une émission au-dessus du pair est légitime (prime
+ * d'émission) ; le questionnaire ne peut donc pas imposer le quotient. Mais rien ne disait à
+ * quel prix la part était réellement émise : mesuré le 2026-12-03, **3 des 5 augmentations du
+ * registre ne tombent pas au pair**, sans qu'aucun écran ne le signale.
+ *
+ * Trois états, et le troisième n'est pas une prime :
+ *   - au pair — le cas courant, dit en un mot pour que son absence se remarque ;
+ *   - au-dessus du pair — une prime d'émission, nommée comme telle ;
+ *   - **en dessous du pair** — une part ne s'émet pas sous sa valeur nominale : c'est une
+ *     incohérence, et le ton le dit. Mesuré : un dossier du registre est dans ce cas
+ *     (5 000 000 pour 100 parts de 300 000).
+ */
+function PrixUnitaire({ field, valeurs }) {
+    if (!field.prixUnitaire) return null;
+
+    const lire = (v) => {
+        const n = Number(String(v ?? '').replace(/[\s  ]/g, '').replace(',', '.'));
+        return v === '' || v === null || v === undefined || !Number.isFinite(n) ? null : n;
+    };
+
+    const montant   = lire(valeurs?.[field.prixUnitaire.montant]);
+    const nominale  = lire(valeurs?.[field.prixUnitaire.reference]);
+    const parts     = lire(valeurs?.[field.id]);
+
+    if (!montant || !parts || !nominale) return null;
+
+    const unitaire = montant / parts;
+    const montantFr = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+    const ecart = unitaire / nominale;
+
+    if (Math.abs(unitaire - nominale) < 0.5) {
+        return <p className="text-xs text-slate-500">au pair : {montantFr(nominale)} GNF la part</p>;
+    }
+
+    if (unitaire < nominale) {
+        return (
+            <p className="text-xs text-warning-text">
+                {montantFr(unitaire)} GNF la part, <span className="font-medium">en dessous de la
+                valeur nominale</span> ({montantFr(nominale)}) — une part ne s{"'"}émet pas sous sa
+                valeur nominale.
+            </p>
+        );
+    }
+
+    return (
+        <p className="text-xs text-slate-500">
+            {montantFr(unitaire)} GNF la part, soit {montantFr(ecart)} fois la valeur nominale
+            <span className="text-slate-400"> (prime d{"'"}émission)</span>
         </p>
     );
 }
