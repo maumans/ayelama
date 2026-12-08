@@ -106,6 +106,46 @@ class RecalculNoteTest extends TestCase
         $this->assertSame(550000.0, (float) $refaite->total_chiffres);
     }
 
+    /**
+     * Le cas que la première correction du 2026-12-08 manquait : un barème **ajouté à la main**
+     * depuis Paramètres → Barèmes & Taux, à 0 GNF, sans aucune déclaration de données au
+     * retour. L'étude en avait un en production ; la ligne restait invisible même après
+     * recalcul.
+     */
+    public function test_un_bareme_a_zero_sans_declaration_a_quand_meme_sa_ligne(): void
+    {
+        $dossier = $this->dossierAvecNote();
+
+        Bareme::create([
+            'type_acte_id' => $dossier->type_acte_id,
+            'organisme'    => 'Impots',
+            'libelle'      => "Droits d'enregistrement des Statuts et de la DNSV",
+            'montant_fixe' => 0,
+            'base_calcul'  => 'montant_fixe',
+            'actif'        => true,
+            'ordre'        => 2,
+            // Ni `donnees_au_retour`, ni `a_confirmer` : exactement ce que produit l'ajout
+            // depuis l'écran des barèmes.
+        ]);
+
+        $this->actingAs($this->comptable)
+            ->post("/dossiers/{$dossier->reference}/facture/recalculer")
+            ->assertSessionHasNoErrors();
+
+        $facture = $dossier->fresh()->factures()->principales()->first();
+
+        $this->assertTrue(
+            $facture->lignes->pluck('designation')->contains(
+                fn (string $d) => str_contains($d, "Droits d'enregistrement"),
+            ),
+            "Un barème actif à 0 GNF n'a pas produit sa ligne : il a pourtant été configuré "
+            . "exprès, et sa formalité figure au dossier.",
+        );
+
+        // Et il n'ajoute rien au total : la ligne informe, elle ne facture pas.
+        $this->assertSame(400000.0, (float) $facture->total_chiffres);
+    }
+
     /** Une note émise porte un numéro légal : la refaire trouerait le registre. */
     public function test_une_note_emise_ne_se_recalcule_pas(): void
     {

@@ -36,18 +36,27 @@ class LigneDroitsEnregistrementTest extends TestCase
     }
 
     /**
-     * La garde du service doit nommer la règle, et non comparer à zéro toute seule : c'est la
-     * version d'avant, et elle faisait disparaître la ligne.
+     * ⚠️ **Aucune ligne n'est écartée parce qu'elle vaut zéro**, et la règle ne tient à aucune
+     * déclaration du barème.
+     *
+     * La première correction du 2026-12-08 ne gardait la ligne que si le barème déclarait
+     * attendre son montant au retour. Trop étroit : un barème **ajouté à la main** depuis
+     * Paramètres → Barèmes & Taux ne porte pas cette déclaration, et la ligne restait
+     * invisible — l'étude l'a reconstaté le jour même, sur la note déjà recalculée.
+     *
+     * Un barème actif et applicable a été configuré exprès : il a sa ligne. Ce qui ne s'applique
+     * pas est écarté plus haut, par `actif` et `estApplicableA()`.
      */
-    public function test_le_service_ne_jette_plus_une_ligne_dont_le_montant_vient_du_retour(): void
+    public function test_aucune_ligne_nest_ecartee_parce_quelle_vaut_zero(): void
     {
         $source = file_get_contents(app_path('Services/FacturationService.php'));
 
-        $this->assertStringContainsString(
-            'if ($montant <= 0 && ! $bareme->montantConnuAuRetour()) {',
+        $this->assertStringNotContainsString(
+            '$montant <= 0',
             $source,
-            "FacturationService écarte de nouveau toute ligne à zéro : les droits d'enregistrement "
-            . 'disparaîtront de la note, alors que leur formalité s\'y affiche.',
+            'Une garde écarte de nouveau les lignes à zéro : les postes sans tarif connu — droits '
+            . "d'enregistrement, publication au JAL, dépôt au greffe — disparaîtront de la note, "
+            . 'alors que leurs formalités y figurent.',
         );
     }
 

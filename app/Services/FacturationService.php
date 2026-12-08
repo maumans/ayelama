@@ -121,23 +121,30 @@ class FacturationService
                 $montant = $bareme->calculerMontant((float) ($assiette ?? 0));
 
                 /*
-                 * Une ligne à zéro ne se facture pas — sauf celle dont le montant n'est pas
-                 * encore **connu**.
+                 * ⚠️ **Aucune ligne n'est écartée parce qu'elle vaut zéro.**
                  *
-                 * Les droits d'enregistrement des statuts et de la DNSV sont liquidés par les
-                 * Impôts : leur barème ne porte aucun tarif, `calculerMontant()` rend donc 0, et
-                 * cette garde les faisait disparaître **entièrement** de la note — alors que la
-                 * formalité correspondante s'affichait, pièces et quittance comprises. L'étude
-                 * l'a signalé le 2026-12-08 : « même si son montant est 0 il doit apparaître ».
+                 * La garde d'origine sautait tout barème calculé à 0, sans un mot d'explication.
+                 * Conséquence signalée par l'étude le 2026-12-08 : « Droits d'enregistrement des
+                 * Statuts et de la DNSV » disparaissait **entièrement** de la note alors que sa
+                 * formalité s'affichait, pièces et quittance comprises.
                  *
-                 * Elle reste donc, à zéro, avec sa mention : le client voit que le poste existe
-                 * et qu'il sera facturé à part. Le vrai montant arrive au retour, sur une facture
-                 * complémentaire (voir etablirComplementaire) — la principale, elle, est souvent
-                 * déjà émise, donc figée.
+                 * Une première correction, le même jour, ne gardait la ligne que si le barème
+                 * déclarait attendre son montant au retour (`donnees_au_retour`). Trop étroit :
+                 * un barème **ajouté à la main** depuis Paramètres → Barèmes & Taux ne porte pas
+                 * cette déclaration, et la ligne restait invisible. L'étude l'a reconstaté.
+                 *
+                 * La règle est donc générale, et c'est la bonne lecture de ce qu'elle demandait :
+                 * un barème **actif** et applicable à ce dossier a été configuré exprès — il a sa
+                 * ligne, fût-elle à zéro. Ce qui ne s'applique pas est déjà écarté plus haut
+                 * (`actif`, `estApplicableA`), et c'est là que se décide une absence.
+                 *
+                 * Mesuré avant d'élargir : **33 lignes sur 34 dossiers** apparaîtraient à zéro, et
+                 * ce sont toutes de vrais postes — droits d'enregistrement, publication au JAL,
+                 * dépôt au greffe, enregistrement du procès-verbal. Environ une par dossier, aucun
+                 * bruit. Ce qu'on en dit tient dans la mention portée par la ligne : « montant à
+                 * confirmer » quand l'étude n'a pas de tarif, « montant connu au retour » quand
+                 * les Impôts le liquideront.
                  */
-                if ($montant <= 0 && ! $bareme->montantConnuAuRetour()) {
-                    continue;
-                }
 
                 // Une ligne à la page prend les pages de la facture (timbres, rôles).
                 $quantite = $bareme->par_page
@@ -257,10 +264,10 @@ class FacturationService
         foreach ($baremes as $bareme) {
             $montant = $bareme->calculerMontant($assiette);
 
-            if ($montant <= 0) {
-                continue;
-            }
-
+            // Aucune ligne écartée parce qu'elle vaut zéro — **même règle que la note réelle**
+            // (voir genererFacture). Elle y a été retirée le 2026-12-08 ; la laisser ici aurait
+            // fait dire deux choses différentes au même barème, et la simulation aurait annoncé
+            // une note plus courte que celle qu'on établit ensuite.
             $quantite = $bareme->quantite_defaut ?? 1;
 
             $lignes[] = [
