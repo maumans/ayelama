@@ -139,6 +139,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/factures/{facture}/emettre', [FactureController::class, 'emettre'])->name('factures.emettre');
     Route::patch('/factures/{facture}/entete', [FactureController::class, 'updateEntete'])->name('factures.entete');
     Route::post('/factures/{facture}/lignes', [FactureController::class, 'storeLigne'])->name('factures.lignes.store');
+    // Reconstruire la note depuis les barèmes (2026-12-08). Refusée si la note est émise ou
+    // porte un paiement — le service le dit lui-même. Remises, en-tête et lignes saisies à la
+    // main sont conservés : voir FactureController::recalculer().
+    Route::post('/dossiers/{dossier:reference}/facture/recalculer', [FactureController::class, 'recalculer'])->name('dossiers.facture.recalculer');
     Route::patch('/lignes/{ligne}', [FactureController::class, 'updateLigne'])->name('lignes.update');
     // Monter / descendre une ligne d'un rang sur la note. Une direction, pas une liste
     // réordonnée : l'échange se décide côté serveur (voir FactureController::deplacerLigne).

@@ -84,6 +84,13 @@ class FacturationService
             // et la nouvelle.
             $remisesAnterieures = $this->remisesParBareme($dossier);
 
+            // ⚠️ **Les lignes saisies à la main survivent aussi.** Même raison que les remises :
+            // quelqu'un les a voulues. Elles n'ont pas de barème — rien ne les recréerait — et
+            // la suppression de la note les emporterait **en silence**. Le défaut n'existait
+            // pas tant que la régénération n'était offerte nulle part ; le bouton « Recalculer »
+            // du 2026-12-08 la met à portée de clic, et c'est ce qui rend la perte possible.
+            $lignesManuelles = $this->lignesSaisiesALaMain($dossier);
+
             // Même raison pour l'en-tête saisi à la main : la banque choisie, le nombre de pages
             // (timbres, rôles) et l'expéditeur. Jusqu'au 2026-11-20, une régénération les effaçait
             // — les pages tapées sur les deux lignes repartaient à 0, en silence.
@@ -156,11 +163,45 @@ class FacturationService
                 $total += $ligne->total();
             }
 
+            // Les lignes saisies à la main, replacées après celles des barèmes : aucun barème ne
+            // les recréerait, et la suppression de la note les aurait emportées.
+            foreach ($lignesManuelles as $manuelle) {
+                $total += LigneFacture::create([...$manuelle, 'facture_id' => $facture->id])->total();
+            }
+
             // Mettre à jour le total
             $facture->update(['total_chiffres' => round($total, 2)]);
 
             return $facture->load('lignes');
         });
+    }
+
+    /**
+     * Les lignes de la note principale que personne ne pourrait reconstruire : celles sans
+     * barème, donc ajoutées à la main depuis l'écran du dossier.
+     *
+     * Rendues comme des attributs prêts à recréer, `facture_id` excepté — la note qui les
+     * accueillera n'existe pas encore au moment où on les relève.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function lignesSaisiesALaMain(Dossier $dossier): array
+    {
+        return LigneFacture::query()
+            ->whereIn('facture_id', $dossier->factures()->principales()->pluck('id'))
+            ->whereNull('bareme_id')
+            ->orderBy('ordre')
+            ->get()
+            ->map(fn (LigneFacture $l) => [
+                'designation'      => $l->designation,
+                'nature'           => $l->nature,
+                'quantite'         => $l->quantite,
+                'montant'          => $l->montant,
+                'remise_autorisee' => $l->remise_autorisee,
+                'remise_type'      => $l->remise_type,
+                'remise_valeur'    => $l->remise_valeur,
+            ])
+            ->all();
     }
 
     /**

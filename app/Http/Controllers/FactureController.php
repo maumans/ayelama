@@ -144,6 +144,50 @@ class FactureController extends Controller
         }
     }
 
+    /**
+     * Reconstruit la note principale depuis les barèmes du type d'acte.
+     *
+     * Pourquoi ce geste existe (2026-12-08) : la note n'était établie qu'à la **création** du
+     * dossier. Un barème corrigé ensuite — ou, dans le cas qui l'a fait demander, une ligne qui
+     * ne figurait plus faute de tarif connu — ne pouvait plus atteindre une note déjà faite, et
+     * il fallait la ressaisir à la main.
+     *
+     * ⚠️ **Ce que la reconstruction ne perd pas**, parce que quelqu'un l'a voulu :
+     *   - les **remises** accordées, relevées par barème ;
+     *   - l'**en-tête** saisi — banque, nombre de pages, expéditeur ;
+     *   - les **lignes ajoutées à la main**, qu'aucun barème ne recréerait.
+     * Ce qu'elle refait : les lignes issues des barèmes, leurs montants et leur ordre.
+     *
+     * ⚠️ **Ce qu'elle refuse**, et `FacturationService::genererFacture()` le dit lui-même : une
+     * note déjà **émise** (elle porte un numéro légal, la refaire trouerait le registre) et une
+     * note sur laquelle un **paiement** a été encaissé. Le refus remonte en message, il n'est
+     * pas prévenu par un bouton grisé — on dit pourquoi, on ne ferme pas la porte sans écriteau.
+     *
+     * Les notes **complémentaires** ne sont pas touchées : elles naissent d'un retour de
+     * formalité, pas des barèmes (voir etablirComplementaire).
+     */
+    public function recalculer(Dossier $dossier, \App\Services\FacturationService $facturation)
+    {
+        $this->authorize('gererFacturation', $dossier);
+
+        $dossier->load('questionnaire');
+
+        $facture = $facturation->genererFacture($dossier);
+
+        JournalActivite::enregistrer(
+            $dossier,
+            'Note de frais recalculée depuis les barèmes',
+            'facturation',
+            ['facture_id' => $facture->id],
+            request()->user(),
+        );
+
+        return back()->with(
+            'success',
+            'Note recalculée depuis les barèmes. Remises, en-tête et lignes ajoutées à la main conservés.',
+        );
+    }
+
     public function enregistrerPaiement(Request $request, Dossier $dossier)
     {
         $this->authorize('gererFacturation', $dossier);

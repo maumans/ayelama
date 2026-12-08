@@ -4647,6 +4647,7 @@ function CarteFacture({ dossier, can, facture }) {
     const [ligneASupprimer, setLigneASupprimer] = useState(null);
     const [enteteOpen, setEnteteOpen] = useState(false);
     const [emission, setEmission] = useState(false);
+    const [recalcul, setRecalcul] = useState(false);
     const peutGerer = !!can?.gererFacturation;
 
     const genererRecu = (p) => {
@@ -4838,6 +4839,43 @@ function CarteFacture({ dossier, can, facture }) {
                             >
                                 <Plus className="h-3.5 w-3.5" /> Ajouter une
                                 ligne
+                            </Button>
+                        )}
+                        {/* Reconstruire la note depuis les barèmes (2026-12-08).
+                            Offert sur une proforma seulement : une note émise porte un numéro
+                            légal, la refaire trouerait le registre — le serveur le refuse de
+                            toute façon et le dit, ici on ne propose simplement pas un geste
+                            qui n'aboutira pas. Le refus pour paiement encaissé, lui, remonte
+                            en message : il dépend de l'état, pas du type de note. */}
+                        {peutGerer && facture.estProforma && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 gap-1"
+                                disabled={recalcul}
+                                title="Refaire les lignes d'après les barèmes du type d'acte. Remises, en-tête et lignes ajoutées à la main sont conservés."
+                                onClick={() => {
+                                    if (!window.confirm(
+                                        `Recalculer la note depuis les barèmes ?
+
+Les lignes issues des barèmes sont refaites.
+Les remises, l'en-tête et les lignes ajoutées à la main sont conservés.`,
+                                    )) return;
+
+                                    setRecalcul(true);
+                                    router.post(
+                                        `/dossiers/${dossier.reference}/facture/recalculer`,
+                                        {},
+                                        {
+                                            preserveScroll: true,
+                                            onError: notifyValidationError,
+                                            onFinish: () => setRecalcul(false),
+                                        },
+                                    );
+                                }}
+                            >
+                                <RefreshCw className={cn('h-3.5 w-3.5', recalcul && 'animate-spin')} />
+                                {recalcul ? 'Recalcul…' : 'Recalculer'}
                             </Button>
                         )}
                         {/* Proforma → facture émise (R20, 2026-11-16) : le numéro n'est attribué
