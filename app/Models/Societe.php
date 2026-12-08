@@ -612,7 +612,11 @@ class Societe extends Model
         if ($this->dossier_id) {
             $constitution = DocumentFichier::where('documentable_type', Dossier::class)
                 ->where('documentable_id', $this->dossier_id)
-                ->where('categorie', 'acte_principal')
+                // `statuts` depuis le 2026-12-08 ; `acte_principal` reste accepté pour les
+                // dossiers produits avant, que rien ne relit. Les deux, donc, et non l'un ou
+                // l'autre : une société constituée en novembre doit continuer à retrouver ses
+                // statuts.
+                ->whereIn('categorie', ['statuts', 'acte_principal'])
                 ->with('versionActuelle')
                 ->latest('id')
                 ->get()

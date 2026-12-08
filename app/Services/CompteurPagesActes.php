@@ -40,29 +40,31 @@ class CompteurPagesActes
      * Les actes soumis au timbre, par leur `type_document` (que le document recopie dans sa
      * `categorie` à la génération).
      *
-     * ⚠️ **`a_verifier` — l'étude doit confirmer cette liste.** Elle vient de ce qu'elle a dit le
-     * 2026-12-08 pour une **constitution** : « le nombre de pages du statut plus la DNSV ». Le
-     * reste est une extension prudente par analogie, et le droit guinéen n'est pas une chose qui
-     * se devine : les statuts mis à jour et le procès-verbal d'une modification sont ici pour
-     * qu'une modification ne compte pas zéro page, non parce que quelqu'un l'a confirmé.
-     * Corrigeable en une ligne, et à un seul endroit.
+     * ⚠️ **Dit par l'étude, non déduit** (2026-12-08) : « on doit compter le nombre de pages du
+     * statut et le nombre de pages de la DNSV, faire la somme ». Puis on multiplie — 3 000 pour
+     * les timbres fiscaux, 5 000 pour les rôles —, ce que les barèmes font déjà, chacun portant
+     * son montant à la page.
      *
-     * Ce qui en est **délibérément absent** : l'insertion au JORG (`insertion`), que l'étude n'a
-     * pas citée ; le RCCM, l'attestation de dépôt et les déclarations, qui sont des formulaires
-     * d'organisme ; l'accord client, qui n'est pas un acte.
+     * `statuts_maj` accompagne `statuts` parce que c'est le même document, refait : une
+     * modification n'a pas de statuts de constitution, elle a ceux qu'elle produit. Sans lui,
+     * une modification ne compterait que sa DNSV.
      *
-     * ⚠️ Une ride dans les données existantes, mesurée le 2026-12-08 : les **4** documents
-     * « Insertion au JORG » déjà en base portent `acte_principal` et non `insertion`, parce que
-     * leur gabarit a changé de `type_document` après leur génération. Ils seraient donc comptés
-     * à tort — jusqu'à ce que leurs actes soient régénérés.
+     * ⚠️ **`statuts` n'existait pas avant ce jour**, et c'est ce qui rendait la règle
+     * inapplicable : les statuts étaient rangés sous `acte_principal`, qui couvre aussi un acte
+     * de vente, un bail, une procuration et un procès-verbal. On ne pouvait pas désigner « le
+     * statut » sans désigner tout le reste. Le type a donc été créé (voir
+     * {@see \App\Concerns\HasTypeDocumentLabel}), et une migration a rangé l'existant.
+     *
+     * Ce qui en est **délibérément absent** : l'insertion au JORG, le RCCM, l'attestation de
+     * dépôt et les déclarations — des formulaires d'organisme, que l'étude n'a pas nommés ; et
+     * l'accord client, qui n'est pas un acte.
      *
      * @var list<string>
      */
     public const CATEGORIES_TIMBREES = [
-        'acte_principal',
-        'dnsv',
+        'statuts',
         'statuts_maj',
-        'pv_modification',
+        'dnsv',
     ];
 
     /**

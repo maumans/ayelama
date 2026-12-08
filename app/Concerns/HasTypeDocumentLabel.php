@@ -18,6 +18,15 @@ trait HasTypeDocumentLabel
      */
     public const TYPES_DOCUMENT = [
         'acte_principal'   => 'Acte principal',
+        // ⚠️ **Les statuts ont leur type depuis le 2026-12-08**, à la demande de l'étude : ils
+        // étaient rangés sous `acte_principal`, qui couvre aussi un acte de vente, un bail, une
+        // procuration et un procès-verbal de dissolution. Impossible, dès lors, de désigner « le
+        // statut » — ce qu'exige le comptage des pages timbrées, qui additionne les pages des
+        // statuts et de la DNSV (voir App\Services\CompteurPagesActes).
+        //
+        // `statuts_maj` existait déjà pour la modification : les deux se répondent, l'un pour la
+        // constitution, l'autre pour les statuts refaits.
+        'statuts'          => 'Statuts',
         'page_garde'       => 'Page de garde',
         'attestation'      => 'Attestation',
         'declaration'      => 'Déclaration',

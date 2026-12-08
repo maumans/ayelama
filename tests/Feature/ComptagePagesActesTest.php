@@ -72,21 +72,23 @@ class ComptagePagesActesTest extends TestCase
     }
 
     /**
-     * La liste des actes timbrés est une donnée **non garantie** : elle vient de ce que l'étude a
-     * dit pour une constitution, et le droit guinéen ne se devine pas. Ce test ne la valide pas —
-     * il vérifie qu'elle dit bien ce que l'étude a dit, et qu'elle n'a pas glissé.
+     * « On doit compter le nombre de pages du statut et le nombre de pages de la DNSV, faire la
+     * somme » — l'étude, le 2026-12-08. Ce test tient cette phrase.
      */
-    public function test_les_actes_timbres_sont_ceux_que_letude_a_nommes(): void
+    public function test_les_actes_timbres_sont_le_statut_et_la_dnsv(): void
     {
         $timbres = CompteurPagesActes::CATEGORIES_TIMBREES;
 
-        // « le nombre de pages du statut plus la DNSV »
-        $this->assertContains('acte_principal', $timbres, 'Les statuts doivent être comptés.');
+        $this->assertContains('statuts', $timbres, 'Les statuts doivent être comptés.');
         $this->assertContains('dnsv', $timbres, 'La DNSV doit être comptée.');
 
-        // Ce que l'étude n'a pas cité, et qui ne doit pas s'y glisser : l'insertion au JORG,
-        // les formulaires d'organisme, l'accord du client.
-        foreach (['insertion', 'rccm', 'attestation', 'declaration', 'accord_client'] as $exclu) {
+        // Le même document, refait par une modification : sans lui, une modification ne
+        // compterait que sa DNSV.
+        $this->assertContains('statuts_maj', $timbres);
+
+        // ⚠️ `acte_principal` ne doit **pas** y revenir : il couvre aussi un acte de vente, un
+        // bail, une procuration et un procès-verbal. C'est pour cela que `statuts` a été créé.
+        foreach (['acte_principal', 'insertion', 'rccm', 'attestation', 'declaration', 'accord_client'] as $exclu) {
             $this->assertNotContains(
                 $exclu,
                 $timbres,
@@ -95,16 +97,21 @@ class ComptagePagesActesTest extends TestCase
         }
     }
 
-    /** La déclaration doit rester signalée comme à confirmer, tant qu'elle ne l'est pas. */
-    public function test_la_liste_est_marquee_a_verifier(): void
+    /**
+     * Le type `statuts` doit exister dans le vocabulaire, sinon rien ne peut le porter : c'est
+     * ce qui manquait avant le 2026-12-08, et qui rendait la règle de l'étude inapplicable.
+     */
+    public function test_le_type_statuts_existe_dans_le_vocabulaire(): void
     {
-        $source = file_get_contents(app_path('Services/CompteurPagesActes.php'));
-
-        $this->assertStringContainsString(
-            'a_verifier',
-            $source,
-            "La liste des actes timbrés vient d'une analogie, pas d'une confirmation de l'étude : "
-            . 'elle doit le dire tant que personne ne l\'a tranchée.',
+        $this->assertArrayHasKey(
+            'statuts',
+            \App\Models\ModeleActe::TYPES_DOCUMENT,
+            "Sans type `statuts`, les statuts retombent dans `acte_principal` — qui couvre aussi "
+            . 'les ventes, les baux et les procès-verbaux.',
         );
+
+        // Et la règle de validation en découle, elle n'est pas recopiée à côté.
+        $this->assertStringContainsString('statuts', \App\Models\ModeleActe::reglesTypeDocument());
     }
+
 }

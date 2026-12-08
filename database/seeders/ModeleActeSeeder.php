@@ -68,7 +68,7 @@ class ModeleActeSeeder extends Seeder
             // SARLU
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'acte_principal', 'version' => '2.0',
+                'code' => 'SOC-SARLU', 'type_document' => 'statuts', 'version' => '2.0',
                 'nom'  => 'Statuts SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/statuts-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/statuts-sarlu.docx',
@@ -114,7 +114,7 @@ class ModeleActeSeeder extends Seeder
             // SARL
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SARL', 'type_document' => 'acte_principal', 'version' => '2.0',
+                'code' => 'SOC-SARL', 'type_document' => 'statuts', 'version' => '2.0',
                 'nom'  => 'Statuts de SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/statuts-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/statuts-sarl.docx',
@@ -160,7 +160,7 @@ class ModeleActeSeeder extends Seeder
             // SAS
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SAS', 'type_document' => 'acte_principal', 'version' => '1.0',
+                'code' => 'SOC-SAS', 'type_document' => 'statuts', 'version' => '1.0',
                 'nom'  => 'Statuts SAS',
                 'src'  => 'SAS/STATUTS.doc',                    // .doc → inactif
                 'dest' => 'modeles/societe/statuts-sas.docx',
@@ -206,7 +206,7 @@ class ModeleActeSeeder extends Seeder
             // SASU
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SASU', 'type_document' => 'acte_principal', 'version' => '1.0',
+                'code' => 'SOC-SASU', 'type_document' => 'statuts', 'version' => '1.0',
                 'nom'  => 'Statuts SASU',
                 'src'  => 'SASU/STATUTS SASU.doc',              // .doc → inactif
                 'dest' => 'modeles/societe/statuts-sasu.docx',
@@ -252,7 +252,7 @@ class ModeleActeSeeder extends Seeder
             // SA, SNC, GIE, DIS  — pas de fichiers sources, placeholder actif
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SA', 'type_document' => 'acte_principal', 'version' => '1.5',
+                'code' => 'SOC-SA', 'type_document' => 'statuts', 'version' => '1.5',
                 'nom'  => 'Statuts de SA',
                 'src'  => null,
                 'dest' => 'modeles/societe/statuts-sa.docx',
@@ -294,7 +294,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/rccm-sa.docx',
             ],
             [
-                'code' => 'SOC-SNC', 'type_document' => 'acte_principal', 'version' => '1.0',
+                'code' => 'SOC-SNC', 'type_document' => 'statuts', 'version' => '1.0',
                 'nom'  => 'Statuts SNC',
                 'src'  => null,
                 'dest' => 'modeles/societe/statuts-snc.docx',
