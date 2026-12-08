@@ -113,7 +113,22 @@ class FacturationService
             foreach ($baremes as $bareme) {
                 $montant = $bareme->calculerMontant((float) ($assiette ?? 0));
 
-                if ($montant <= 0) {
+                /*
+                 * Une ligne à zéro ne se facture pas — sauf celle dont le montant n'est pas
+                 * encore **connu**.
+                 *
+                 * Les droits d'enregistrement des statuts et de la DNSV sont liquidés par les
+                 * Impôts : leur barème ne porte aucun tarif, `calculerMontant()` rend donc 0, et
+                 * cette garde les faisait disparaître **entièrement** de la note — alors que la
+                 * formalité correspondante s'affichait, pièces et quittance comprises. L'étude
+                 * l'a signalé le 2026-12-08 : « même si son montant est 0 il doit apparaître ».
+                 *
+                 * Elle reste donc, à zéro, avec sa mention : le client voit que le poste existe
+                 * et qu'il sera facturé à part. Le vrai montant arrive au retour, sur une facture
+                 * complémentaire (voir etablirComplementaire) — la principale, elle, est souvent
+                 * déjà émise, donc figée.
+                 */
+                if ($montant <= 0 && ! $bareme->montantConnuAuRetour()) {
                     continue;
                 }
 

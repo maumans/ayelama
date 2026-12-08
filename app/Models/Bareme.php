@@ -132,6 +132,34 @@ class Bareme extends Model
         );
     }
 
+    /**
+     * Le montant de cette ligne n'est-il connu qu'**au retour** de la formalité ?
+     *
+     * Les droits d'enregistrement des statuts et de la DNSV sont liquidés par les Impôts : le
+     * barème ne porte donc aucun tarif (`montant_fixe = 0`), et le vrai montant se saisit au
+     * retour, où il établit une facture complémentaire (décision du 2026-11-23,
+     * `FacturationService::etablirComplementaire`).
+     *
+     * ⚠️ **Ce n'est pas `a_confirmer`**, et les confondre serait dire autre chose au client :
+     * `a_confirmer` signifie « aucune note de frais de l'étude ne donne ce montant », une
+     * incertitude **de l'étude** ; ici le montant est parfaitement déterminé, simplement pas
+     * encore connu — il viendra des Impôts. La déclaration existe déjà et se lit ici plutôt que
+     * de se recopier : `donnees_au_retour` contient `montant_droits`.
+     *
+     * Pourquoi cette question est posée : jusqu'au 2026-12-08, `FacturationService` écartait
+     * toute ligne calculée à zéro, et celle-ci disparaissait **entièrement** de la note — alors
+     * que la formalité, elle, s'affichait. L'étude l'a signalé : « même si son montant est 0 il
+     * doit apparaître ».
+     */
+    public function montantConnuAuRetour(): bool
+    {
+        return in_array(
+            \App\Enums\DonneeAuRetour::MontantDroits->value,
+            $this->donnees_au_retour ?? [],
+            true,
+        );
+    }
+
     public function calculerMontant(float $valeurActe): float
     {
         // Le débours des constitutions (2026-11-20) dépend du capital, par tranche : 10 M → 500 000,

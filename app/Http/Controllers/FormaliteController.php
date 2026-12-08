@@ -352,8 +352,15 @@ class FormaliteController extends Controller
     {
         $montant = $saisies[\App\Enums\DonneeAuRetour::MontantDroits->value] ?? null;
 
+        // ⚠️ **Ne rien faire, mais le dire.** Jusqu'au 2026-12-08 ce cas rendait la chaîne vide :
+        // le clerc enregistrait le retour, ne voyait aucun message, et ne pouvait pas savoir si
+        // la facture complémentaire avait été établie. Un montant absent ou nul est légitime —
+        // les Impôts n'ont pas toujours liquidé — mais le silence, lui, ne l'est pas (règle 2).
         if (! is_numeric($montant) || (float) $montant <= 0) {
-            return '';
+            return $formalite->bareme?->montantConnuAuRetour()
+                ? "Aucun montant de droits saisi : pas de facture complémentaire. La ligne reste "
+                    . 'à zéro sur la note, à compléter dès que les Impôts auront liquidé.'
+                : '';
         }
 
         ['facture' => $facture, 'etat' => $etat] = app(\App\Services\FacturationService::class)

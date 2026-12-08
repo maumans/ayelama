@@ -5039,6 +5039,20 @@ function CarteFacture({ dossier, can, facture }) {
                                                     montant à confirmer
                                                 </span>
                                             )}
+                                            {/* ⚠️ Autre chose que « à confirmer » : le montant est
+                                                déterminé, mais liquidé par les Impôts — il arrive
+                                                au retour de la formalité, sur une note
+                                                complémentaire. La ligne reste ici à zéro pour que
+                                                le poste se voie ; elle disparaissait entièrement
+                                                avant le 2026-12-08. */}
+                                            {ligne.montantAuRetour && (
+                                                <span
+                                                    className="ml-2 inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600"
+                                                    title="Montant liquidé par les Impôts : il est saisi au retour de la formalité et facturé sur une note complémentaire."
+                                                >
+                                                    montant connu au retour — facturé à part
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-4 py-3 text-slate-500 text-right">
                                             {ligne.quantite}

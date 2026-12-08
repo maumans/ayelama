@@ -362,6 +362,11 @@ class Facture extends Model
                 // Une ligne saisie à la main n'a pas de barème : elle n'est pas « à
                 // confirmer » pour autant — quelqu'un l'a voulue.
                 'montantAConfirmer' => (bool) $l->bareme?->a_confirmer,
+                // ⚠️ **À ne pas confondre avec le précédent.** « À confirmer » dit que l'étude
+                // n'a pas de tarif pour cette ligne ; celui-ci dit que le montant est déterminé
+                // mais pas encore connu — les Impôts le liquident, et il reviendra avec la
+                // formalité, sur une facture complémentaire. Voir Bareme::montantConnuAuRetour().
+                'montantAuRetour'   => (bool) $l->bareme?->montantConnuAuRetour(),
             ]),
             'paiements' => $this->paiements->map(fn ($p) => [
                 'id'             => $p->id,
