@@ -34,7 +34,51 @@ class DossierStepService
         private ReglesSocieteService $reglesSociete,
         private SocieteMutationService $societeMutation,
         private ReglesRepresentationService $reglesRepresentation,
+        private CompteurPagesActes $pagesActes,
     ) {}
+
+    /**
+     * Porte le nombre de pages des actes timbrés sur la note, et dit d'où il vient.
+     *
+     * ⚠️ **Ne touche qu'une proforma sans paiement** : `definirPages()` recalcule les lignes à la
+     * page, et une note émise porte un numéro légal — on ne réécrit pas ce qui est parti chez le
+     * client. Le champ reste modifiable : le comptage propose, le clerc tranche.
+     *
+     * ⚠️ **Silencieux sans convertisseur**, par construction : la quantité reste celle qui était
+     * saisie. Un nombre deviné serait pire que pas de nombre — il se présenterait comme un fait.
+     */
+    private function reporterPagesSurLaNote(Dossier $dossier, User $user): void
+    {
+        $comptage = $this->pagesActes->pourDossier($dossier);
+
+        if ($comptage === null) {
+            return;
+        }
+
+        $note = $dossier->factures()->principales()->latest('id')->first();
+
+        if (! $note || ! $note->estProforma() || $note->paiements()->exists()) {
+            return;
+        }
+
+        if ((int) $note->nb_pages === $comptage['total']) {
+            return;
+        }
+
+        $note->definirPages($comptage['total']);
+
+        $detail = collect($comptage['detail'])
+            ->map(fn (int $pages, string $nom) => "{$nom} : {$pages}")
+            ->implode(', ');
+
+        JournalActivite::enregistrer(
+            $dossier,
+            "Timbres et rôles : {$comptage['total']} page(s) comptée(s) sur les actes ({$detail})",
+            'facturation',
+            ['facture_id' => $note->id],
+            $user,
+        );
+    }
 
     public function avancer(Dossier $dossier, User $user): Dossier
     {
@@ -67,6 +111,11 @@ class DossierStepService
                     $user,
                 );
             }
+
+            // Les timbres et les rôles se comptent à la page : c'est **ici**, les actes une fois
+            // produits, que leur nombre devient un fait. Il était tapé à la main dans l'en-tête
+            // de la note (voir CompteurPagesActes).
+            $this->reporterPagesSurLaNote($dossier, $user);
         }
 
         // Créer la révision automatiquement si on arrive en révision
