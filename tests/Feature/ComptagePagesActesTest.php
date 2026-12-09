@@ -114,4 +114,17 @@ class ComptagePagesActesTest extends TestCase
         $this->assertStringContainsString('statuts', \App\Models\ModeleActe::reglesTypeDocument());
     }
 
+
+    /**
+     * La commande de diagnostic doit dire quoi faire, et non échouer en silence : c'est elle qui
+     * permet à l'étude de vérifier son installation de LibreOffice sans créer de dossier.
+     */
+    public function test_le_diagnostic_dit_quoi_faire_sans_convertisseur(): void
+    {
+        config(['actes.conversion_pdf.binaire' => '']);
+
+        $this->artisan('actes:verifier-conversion')
+            ->expectsOutputToContain('LIBREOFFICE_BIN')
+            ->assertExitCode(1);
+    }
 }
