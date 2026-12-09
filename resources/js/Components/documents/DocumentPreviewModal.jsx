@@ -62,12 +62,7 @@ function UnavailableState({ downloadUrl, message }) {
  * défaut du document. L'étude l'a signalée comme telle, en demandant de la retirer de ses actes
  * — alors que le fichier téléchargé, lui, est juste : ouvert dans Word, la frise s'affiche.
  *
- * **Depuis le 2026-12-09 ce masquage n'est qu'un dernier recours** : le serveur sert
- * normalement l'acte converti en PDF, où la frise s'affiche. Masquer la rendait invisible,
- * alors que l'étude veut la **voir** — c'est son papier à en-tête. Ce qui suit ne s'applique
- * donc plus qu'aux serveurs sans convertisseur.
- *
- * On masque alors les runs concernés **à l'écran uniquement**. `visibility: hidden` et non
+ * On masque donc les runs concernés **à l'écran uniquement**. `visibility: hidden` et non
  * `display: none` : la hauteur de la ligne est conservée, l'aperçu garde la mise en page du
  * document. Le `.docx` téléchargé et le PDF ne sont pas touchés.
  *
@@ -87,10 +82,9 @@ function masquerDingbats(racine) {
     }
 }
 
-function DocxPreview({ downloadUrl, previewUrl, nom }) {
+function DocxPreview({ downloadUrl, previewUrl }) {
     const containerRef = useRef(null);
     const [status, setStatus] = useState('loading'); // loading | ready | error
-    const [pdfUrl, setPdfUrl] = useState(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -103,28 +97,6 @@ function DocxPreview({ downloadUrl, previewUrl, nom }) {
                     fetch(previewUrl, { credentials: 'same-origin' }),
                 ]);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                /*
-                 * ⚠️ **Le serveur décide, l'écran s'adapte.**
-                 *
-                 * Un acte bureautique arrive converti en PDF quand le serveur sait le faire :
-                 * c'est le seul moyen d'afficher la frise des statuts et de la DNSV, en
-                 * Wingdings, qu'aucun navigateur ne sait dessiner. On le reconnaît au type de
-                 * la réponse — aucun drapeau à tenir d'accord entre les quatre endroits où un
-                 * document est sérialisé.
-                 *
-                 * Sans convertisseur, la réponse reste le `.docx` et la suite s'exécute comme
-                 * avant : le repli est automatique, jamais un écran vide.
-                 */
-                if ((res.headers.get('content-type') || '').includes('application/pdf')) {
-                    const blob = await res.blob();
-                    if (cancelled) return;
-                    setPdfUrl(URL.createObjectURL(blob));
-                    setStatus('ready');
-
-                    return;
-                }
-
                 const buffer = await res.arrayBuffer();
                 if (cancelled || !containerRef.current) return;
                 containerRef.current.innerHTML = '';
@@ -144,16 +116,8 @@ function DocxPreview({ downloadUrl, previewUrl, nom }) {
         return () => { cancelled = true; };
     }, [previewUrl]);
 
-    // L'URL d'un blob vit jusqu'à ce qu'on la révoque : sans ceci, ouvrir dix aperçus retient
-    // dix PDF en mémoire pour toute la durée de la page.
-    useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
-
     if (status === 'error') {
         return <UnavailableState downloadUrl={downloadUrl} message="Impossible d'afficher l'aperçu (fichier corrompu ou invalide)." />;
-    }
-
-    if (pdfUrl) {
-        return <iframe src={pdfUrl} className="w-full h-full border-0" title={nom} />;
     }
 
     return (
@@ -266,7 +230,7 @@ export function PreviewBody({ doc, previewUrl, downloadUrl }) {
                     <img src={previewUrl} alt={doc?.nom} className="max-w-full max-h-full object-contain rounded shadow-lg" />
                 </div>
             )}
-            {kind === 'docx' && <DocxPreview key={doc.id} downloadUrl={downloadUrl} previewUrl={previewUrl} nom={doc?.nom} />}
+            {kind === 'docx' && <DocxPreview key={doc.id} downloadUrl={downloadUrl} previewUrl={previewUrl} />}
             {kind === 'excel' && <ExcelPreview key={doc.id} downloadUrl={downloadUrl} previewUrl={previewUrl} />}
             {kind === 'unsupported' && <UnavailableState downloadUrl={downloadUrl} />}
         </>

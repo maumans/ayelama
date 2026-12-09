@@ -7,7 +7,6 @@ use App\Models\Dossier;
 use App\Models\JournalActivite;
 use App\Models\RevisionPoint;
 use Illuminate\Http\Request;
-use App\Services\ConvertisseurPdf;
 use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
@@ -159,94 +158,10 @@ class DocumentController extends Controller
         $mime     = mime_content_type($path) ?: 'application/octet-stream';
         $filename = basename($chemin);
 
-        /*
-         * ⚠️ **Un acte bureautique s'affiche en PDF, pas tel quel.**
-         *
-         * L'aperçu lisait le `.docx` dans le navigateur (docx-preview). Il y manque les polices :
-         * la frise décorative des statuts et de la DNSV, en Wingdings, sortait en carrés vides
-         * (constaté le 2026-12-09). Aucune substitution ne la rendrait fidèlement — la police est
-         * propriétaire et ne se redistribue pas.
-         *
-         * On sert donc le document converti, par le convertisseur déjà installé pour compter les
-         * pages. Il rend le document **tel que le traitement de texte le rend** : frise, polices,
-         * sauts de page, numérotation.
-         *
-         * L'écran ne reçoit aucun drapeau : il lit le `Content-Type` de cette réponse et choisit
-         * sa visionneuse. C'est voulu — le document est sérialisé à quatre endroits
-         * (`DossierController`, `CourrierController`, `RevisionController`,
-         * `InventaireClotureService`), et une URL de plus à tenir d'accord dans les quatre aurait
-         * divergé au premier ajout.
-         *
-         * Si la conversion échoue — pas de convertisseur, panne —, on sert le `.docx` d'origine
-         * et l'écran revient à docx-preview : une frise en carrés vaut mieux qu'un écran vide.
-         */
-        $pdf = $this->apercuConverti($document, $path);
-
-        if ($pdf !== null) {
-            return response()->file($pdf, [
-                'Content-Type'        => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . pathinfo($filename, PATHINFO_FILENAME) . '.pdf"',
-            ]);
-        }
-
         return response()->file($path, [
             'Content-Type'        => $mime,
             'Content-Disposition' => "inline; filename=\"{$filename}\"",
         ]);
-    }
-
-    /**
-     * Le PDF d'aperçu d'un document bureautique, converti puis **gardé en cache**.
-     *
-     * La conversion prend quelques secondes : la refaire à chaque ouverture rendrait l'aperçu
-     * pénible. Le cache est indexé par **version** du document, et non par document : une version
-     * ne change plus une fois produite, donc une nouvelle version produit naturellement un
-     * nouveau fichier. La date du fichier source sert de garde-fou supplémentaire, pour le cas
-     * d'une correction écrite par-dessus.
-     *
-     * @return string|null le chemin du PDF, ou `null` s'il n'y a rien à convertir ou si la
-     *                     conversion échoue — l'appelant sert alors l'original.
-     */
-    private function apercuConverti(DocumentFichier $document, string $source): ?string
-    {
-        $extension = strtolower(pathinfo($source, PATHINFO_EXTENSION));
-
-        // Un PDF est déjà lisible ; une image et un tableur ont leurs propres visionneuses.
-        if (! in_array($extension, ['doc', 'docx', 'odt', 'rtf'], true)) {
-            return null;
-        }
-
-        $convertisseur = app(ConvertisseurPdf::class);
-
-        if (! $convertisseur->disponible()) {
-            return null;
-        }
-
-        $cache = $convertisseur->cheminCache($document->versionActuelle->id);
-
-        if (is_file($cache) && filemtime($cache) >= filemtime($source)) {
-            return $cache;
-        }
-
-        $travail = $convertisseur->dossierDeTravail();
-
-        if ($travail === null) {
-            return null;
-        }
-
-        try {
-            $produit = $convertisseur->convertir($source, $travail);
-
-            if ($produit === null) {
-                return null;
-            }
-
-            $convertisseur->deposerAuCache($produit, $document->versionActuelle->id);
-
-            return is_file($cache) ? $cache : null;
-        } finally {
-            $convertisseur->nettoyer($travail);
-        }
     }
 
     /**
