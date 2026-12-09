@@ -61,6 +61,30 @@ class DossierStepService
             return;
         }
 
+        /*
+         * ⚠️ **Compter sans rien pouvoir appliquer est un silence, pas un succès.**
+         *
+         * `definirPages()` ne touche que les lignes dont le barème est marqué « à la page ».
+         * Si aucune ne l'est — le cas des barèmes saisis à la main, où ce drapeau n'était ni
+         * visible ni réglable avant le 2026-12-09 —, la quantité reste celle du barème et
+         * **rien à l'écran n'explique pourquoi**. L'étude l'a constaté sur SOC-2026-0006 : ses
+         * timbres affichaient 52, leur quantité par défaut, alors que les actes faisaient
+         * 12 pages. On le dit désormais, au lieu de laisser chercher.
+         */
+        if (! $note->comptePages()) {
+            JournalActivite::enregistrer(
+                $dossier,
+                "{$comptage['total']} page(s) comptée(s) sur les actes, mais aucune ligne de la note "
+                . "n'est facturée à la page : les timbres et les rôles gardent la quantité de leur "
+                . 'barème. Cochez « Quantité = nombre de pages des actes » sur ces barèmes.',
+                'facturation',
+                ['facture_id' => $note->id],
+                $user,
+            );
+
+            return;
+        }
+
         if ((int) $note->nb_pages === $comptage['total']) {
             return;
         }

@@ -735,6 +735,11 @@ class ParametresController extends Controller
             // existent, elles remplacent `montant_fixe`.
             'tranches'            => $b->tranches,
             'quantite_defaut'     => $b->quantite_defaut ?? 1,
+            // ⚠️ **Rendu visible le 2026-12-09.** Une ligne « à la page » tire sa quantité du
+            // nombre de pages des actes, et sa quantité par défaut est alors ignorée. Le drapeau
+            // n'était ni servi ni validé : l'étude voyait « 52 » sur ses timbres sans pouvoir
+            // comprendre pourquoi le comptage des pages ne s'y appliquait pas, ni le corriger.
+            'par_page'            => (bool) $b->par_page,
             // Les honoraires de l'étude se remisent, un débours non : elle verse au tiers
             // l'intégralité de ce qu'elle facture. Voir App\Enums\TypeRemise.
             'remise_autorisee'    => (bool) $b->remise_autorisee,
@@ -831,6 +836,7 @@ class ParametresController extends Controller
             'taux'              => ['nullable', 'numeric', 'min:0', 'max:100'],
             'montant_fixe'      => ['nullable', 'numeric', 'min:0'],
             'quantite_defaut'   => ['nullable', 'integer', 'min:1'],
+            'par_page'          => ['boolean'],
             'remise_autorisee'  => ['boolean'],
             // Honoraire ou débours ; absente, elle se déduit de l'organisme (Bareme::booted).
             'nature'            => ['nullable', Rule::enum(\App\Enums\NatureLigne::class)],
@@ -878,6 +884,7 @@ class ParametresController extends Controller
             'taux'              => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:100'],
             'montant_fixe'      => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'quantite_defaut'   => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'par_page'          => ['sometimes', 'boolean'],
             'remise_autorisee'  => ['sometimes', 'boolean'],
             'nature'            => ['sometimes', Rule::enum(\App\Enums\NatureLigne::class)],
             'base_calcul'       => ['sometimes', 'in:valeur_acte,montant_fixe'],

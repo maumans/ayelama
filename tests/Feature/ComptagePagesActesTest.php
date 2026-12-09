@@ -143,4 +143,51 @@ class ComptagePagesActesTest extends TestCase
             ->expectsOutputToContain('config:clear')
             ->assertExitCode(1);
     }
+
+    /**
+     * Le drapeau « à la page » doit être **réglable à l'écran**.
+     *
+     * Il décide si la quantité d'une ligne vient du nombre de pages des actes ou du barème, et
+     * il n'était ni servi ni validé : l'étude voyait « 52 » sur ses timbres alors que les actes
+     * faisaient 12 pages, sans pouvoir comprendre ni corriger. Constaté sur SOC-2026-0006 le
+     * 2026-12-09.
+     */
+    public function test_le_drapeau_a_la_page_est_servi_et_accepte(): void
+    {
+        $controleur = file_get_contents(app_path('Http/Controllers/ParametresController.php'));
+
+        $this->assertStringContainsString(
+            "'par_page'            => (bool) \$b->par_page,",
+            $controleur,
+            "L'écran des barèmes ne reçoit pas `par_page` : impossible d'y voir si une ligne est "
+            . 'facturée à la page.',
+        );
+
+        $this->assertSame(
+            2,
+            substr_count($controleur, "'par_page'          =>"),
+            'Création et modification doivent toutes deux accepter `par_page`, sinon le réglage '
+            . 'se perd à la première retouche.',
+        );
+
+        $ecran = file_get_contents(base_path('resources/js/Pages/Parametres/Baremes.jsx'));
+
+        $this->assertStringContainsString('par_page', $ecran);
+        $this->assertStringContainsString('nombre de pages des actes', $ecran);
+    }
+
+    /**
+     * Compter sans pouvoir appliquer est un silence : la note doit le dire.
+     */
+    public function test_le_comptage_se_plaint_si_aucune_ligne_nest_a_la_page(): void
+    {
+        $source = file_get_contents(app_path('Services/DossierStepService.php'));
+
+        $this->assertStringContainsString(
+            'comptePages()',
+            $source,
+            "Sans ce contrôle, un comptage qui ne s'applique à aucune ligne ne laisse aucune "
+            . 'trace, et la quantité reste inexpliquée.',
+        );
+    }
 }

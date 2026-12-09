@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 
 const EMPTY_BAREME_FORM = {
     applicable_tous: false, type_acte_ids: [], organisme: 'Impots', libelle: '',
-    taux: '', montant_fixe: '', quantite_defaut: '1', base_calcul: 'valeur_acte', description: '',
+    taux: '', montant_fixe: '', quantite_defaut: '1', par_page: false, base_calcul: 'valeur_acte', description: '',
     remise_autorisee: false,
     nature: '',
     genere_formalite: false, depend_de_bareme_id: '',
@@ -93,6 +93,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                 taux:             bareme.taux ?? '',
                 montant_fixe:     bareme.montant_fixe ?? '',
                 quantite_defaut:  String(bareme.quantite_defaut ?? 1),
+                par_page:         !!bareme.par_page,
                 remise_autorisee: !!bareme.remise_autorisee,
                 nature:           bareme.nature ?? '',
                 base_calcul:      bareme.base_calcul ?? 'valeur_acte',
@@ -150,6 +151,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
             taux:         form.taux         !== '' ? parseFloat(form.taux)         : null,
             montant_fixe: form.montant_fixe !== '' ? parseFloat(form.montant_fixe) : null,
             quantite_defaut: parseInt(form.quantite_defaut, 10) || 1,
+            par_page: !!form.par_page,
             delai_heures: form.delai_heures !== '' ? parseInt(form.delai_heures, 10) : null,
             depend_de_bareme_id: form.depend_de_bareme_id !== '' ? parseInt(form.depend_de_bareme_id, 10) : null,
             ...(isEdit ? {} : { applicable_tous, type_acte_ids }),
@@ -299,6 +301,28 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                         </p>
                         {errors.quantite_defaut && <p className="text-xs text-danger-text">{errors.quantite_defaut}</p>}
                     </div>
+
+                    {/* ⚠️ **Le drapeau décisif, invisible jusqu'au 2026-12-09.** Une ligne « à la
+                        page » tire sa quantité du nombre de pages des actes timbrés — statuts et
+                        DNSV, comptés à l'entrée en Édition — et sa quantité par défaut est alors
+                        ignorée. L'étude voyait « 52 » sur ses timbres sans pouvoir comprendre
+                        pourquoi le comptage ne s'y appliquait pas, ni y remédier. */}
+                    <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 p-3">
+                        <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={form.par_page}
+                            onChange={e => setForm(f => ({ ...f, par_page: e.target.checked }))}
+                        />
+                        <span className="text-sm">
+                            <span className="font-medium text-slate-700">Quantité = nombre de pages des actes</span>
+                            <span className="block text-xs text-slate-500">
+                                Pour les timbres fiscaux et les rôles. La quantité est alors comptée
+                                sur les statuts et la DNSV à l'entrée en Édition, et la quantité par
+                                défaut ci-dessus est ignorée.
+                            </span>
+                        </span>
+                    </label>
 
                     {/* Nature (2026-11-23) : ce qui fonde la comptabilité des dossiers — l'étude
                         garde un honoraire, elle reverse un débours. Liste servie par le serveur. */}
@@ -644,7 +668,9 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
                                             }
                                         </td>
                                         <td className="font-ref text-sm text-slate-600">
-                                            {b.quantite_defaut ?? 1}
+                                            {b.par_page
+                                                ? <span className="text-xs font-sans text-slate-500">pages des actes</span>
+                                                : (b.quantite_defaut ?? 1)}
                                         </td>
                                         <td>
                                             <Switch
