@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Storage;
 use setasign\Fpdi\PdfParser\PdfParser;
 use setasign\Fpdi\PdfParser\StreamReader;
 use setasign\Fpdi\PdfReader\PdfReader;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Process;
 
 /**
  * Combien de pages comptent les actes soumis au timbre ?
@@ -34,10 +36,6 @@ use setasign\Fpdi\PdfReader\PdfReader;
  */
 class CompteurPagesActes
 {
-    public function __construct(private readonly ConvertisseurPdf $convertisseur)
-    {
-    }
-
     /**
      * Les actes soumis au timbre, par leur `type_document` (que le document recopie dans sa
      * `categorie` à la génération).
@@ -107,7 +105,7 @@ class CompteurPagesActes
     /** Le convertisseur est-il configuré ? Sans lui, on ne compte pas. */
     public function convertisseurDisponible(): bool
     {
-        return $this->convertisseur->disponible();
+        return trim((string) config('actes.conversion_pdf.binaire')) !== '';
     }
 
     /**
@@ -138,27 +136,84 @@ class CompteurPagesActes
             return null;
         }
 
-        $sortie = $this->convertisseur->dossierDeTravail();
+        $sortie = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ayelama-pages-' . bin2hex(random_bytes(6));
 
-        if ($sortie === null) {
+        if (! @mkdir($sortie, 0700, true) && ! is_dir($sortie)) {
             return null;
         }
 
         try {
-            $pdf = $this->convertisseur->convertir($source, $sortie);
+            $pdf = $this->convertir($source, $sortie);
 
-            if ($pdf === null) {
-                return null;
-            }
-
-            // La conversion est payée ici, à l'entrée en Édition : l'aperçu à l'écran a besoin
-            // du même PDF, et l'attendrait une seconde fois à la première ouverture. On le lui
-            // laisse. Voir ConvertisseurPdf::cheminCache().
-            $this->convertisseur->deposerAuCache($pdf, $acte->versionActuelle->id);
-
-            return $this->compterPdf($pdf);
+            return $pdf === null ? null : $this->compterPdf($pdf);
         } finally {
-            $this->convertisseur->nettoyer($sortie);
+            $this->effacer($sortie);
         }
+    }
+
+    /**
+     * Efface un dossier et tout ce qu'il contient.
+     *
+     * Récursif parce que le profil LibreOffice est une arborescence, et non deux fichiers : un
+     * `unlink` à plat laissait le dossier derrière lui à chaque conversion.
+     */
+    private function effacer(string $chemin): void
+    {
+        foreach (glob($chemin . DIRECTORY_SEPARATOR . '*') ?: [] as $reste) {
+            is_dir($reste) ? $this->effacer($reste) : @unlink($reste);
+        }
+
+        @rmdir($chemin);
+    }
+
+    /** @return string|null le chemin du PDF produit */
+    private function convertir(string $source, string $sortie): ?string
+    {
+        /*
+         * ⚠️ **`-env:UserInstallation` n'est pas une précaution de confort.**
+         *
+         * LibreOffice veut un profil utilisateur inscriptible. En ligne de commande il le crée
+         * sous le `HOME` de celui qui tape ; mais ici la conversion tourne pendant une requête,
+         * **sous l'utilisateur du serveur web**, dont le `HOME` est souvent absent ou en lecture
+         * seule. Le programme échoue alors sans rien écrire d'utile, et la panne ne se voit que
+         * sur le serveur — jamais depuis un terminal, où tout marche.
+         *
+         * On lui donne donc un profil jetable dans le dossier de travail, propre à chaque
+         * conversion. Il part avec le reste (voir le `finally` de l'appelant).
+         *
+         * `--norestore` et `--nolockcheck` : deux conversions simultanées ne doivent ni se
+         * bloquer l'une l'autre, ni tenter de « récupérer » un document d'une session morte.
+         */
+        $profil = $sortie . DIRECTORY_SEPARATOR . 'profil';
+
+        $process = new Process([
+            config('actes.conversion_pdf.binaire'),
+            '-env:UserInstallation=file://' . str_replace(DIRECTORY_SEPARATOR, '/', $profil),
+            '--headless',
+            '--norestore',
+            '--nolockcheck',
+            '--convert-to', 'pdf',
+            '--outdir', $sortie,
+            $source,
+        ]);
+
+        $process->setTimeout((float) config('actes.conversion_pdf.timeout'));
+
+        try {
+            $process->mustRun();
+        } catch (ProcessFailedException|\Throwable $e) {
+            // Signalé, jamais tu : sans cette trace, un serveur sans LibreOffice laisserait la
+            // quantité à la main sans que personne sache pourquoi.
+            Log::warning('Conversion en PDF impossible', [
+                'acte'   => basename($source),
+                'erreur' => mb_substr($e->getMessage(), 0, 300),
+            ]);
+
+            return null;
+        }
+
+        $produits = glob($sortie . DIRECTORY_SEPARATOR . '*.pdf') ?: [];
+
+        return $produits[0] ?? null;
     }
 }
