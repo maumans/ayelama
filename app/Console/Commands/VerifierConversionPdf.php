@@ -70,13 +70,52 @@ class VerifierConversionPdf extends Command
 
         if (! $this->repond($binaire)) {
             $this->error("  « {$binaire} » ne répond pas.");
-            $this->line('  Sur un serveur Debian ou Ubuntu : sudo apt install libreoffice-writer');
-            $this->line("  Puis vérifiez que l'utilisateur du serveur web peut l'exécuter.");
+
+            // Installé ailleurs, plutôt qu'absent : sur un hébergement mutualisé, LibreOffice
+            // n'est pas toujours sur le PATH, et il suffit alors de donner son chemin complet.
+            $trouves = array_values(array_filter([
+                '/usr/bin/libreoffice',
+                '/usr/bin/soffice',
+                '/usr/lib/libreoffice/program/soffice',
+                '/opt/libreoffice/program/soffice',
+            ], 'is_file'));
+
+            if ($trouves !== []) {
+                $this->line('');
+                $this->warn('  Mais il existe ici : ' . implode(', ', $trouves));
+                $this->line("  Mettez ce chemin dans LIBREOFFICE_BIN, puis php artisan config:clear.");
+
+                return self::FAILURE;
+            }
+
+            $this->line('');
+            $this->line('  Sur un serveur Debian ou Ubuntu :');
+            $this->line('    sudo apt install libreoffice-writer');
+            $this->line('');
+            $this->line("  Sans droits d'administration, demandez-le à votre hébergeur : la");
+            $this->line('  conversion est le seul moyen de connaître le nombre de pages.');
 
             return self::FAILURE;
         }
 
         $this->info('  Le convertisseur répond.');
+
+        /*
+         * ⚠️ **Cette commande teste sous l'utilisateur du terminal.** La conversion réelle, elle,
+         * tourne pendant une requête — sous l'utilisateur du serveur web, qui n'a pas forcément
+         * le même `HOME` ni les mêmes droits. C'est la panne classique : tout marche au shell,
+         * rien ne marche depuis l'application.
+         *
+         * Le service s'en protège en donnant à LibreOffice un profil jetable
+         * (`-env:UserInstallation`, voir CompteurPagesActes) ; on le dit quand même, parce qu'un
+         * droit d'exécution refusé, lui, ne se contourne pas.
+         */
+        $utilisateur = function_exists('posix_getpwuid') && function_exists('posix_geteuid')
+            ? (posix_getpwuid(posix_geteuid())['name'] ?? get_current_user())
+            : get_current_user();
+
+        $this->line("  (testé sous l'utilisateur <options=bold>{$utilisateur}</> ; "
+            . "l'application convertira sous celui du serveur web)");
 
         return $this->argument('dossier')
             ? $this->compterUnDossier($compteur, (string) $this->argument('dossier'))

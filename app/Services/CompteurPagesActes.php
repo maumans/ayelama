@@ -147,19 +147,51 @@ class CompteurPagesActes
 
             return $pdf === null ? null : $this->compterPdf($pdf);
         } finally {
-            foreach (glob($sortie . DIRECTORY_SEPARATOR . '*') ?: [] as $reste) {
-                @unlink($reste);
-            }
-            @rmdir($sortie);
+            $this->effacer($sortie);
         }
+    }
+
+    /**
+     * Efface un dossier et tout ce qu'il contient.
+     *
+     * Récursif parce que le profil LibreOffice est une arborescence, et non deux fichiers : un
+     * `unlink` à plat laissait le dossier derrière lui à chaque conversion.
+     */
+    private function effacer(string $chemin): void
+    {
+        foreach (glob($chemin . DIRECTORY_SEPARATOR . '*') ?: [] as $reste) {
+            is_dir($reste) ? $this->effacer($reste) : @unlink($reste);
+        }
+
+        @rmdir($chemin);
     }
 
     /** @return string|null le chemin du PDF produit */
     private function convertir(string $source, string $sortie): ?string
     {
+        /*
+         * ⚠️ **`-env:UserInstallation` n'est pas une précaution de confort.**
+         *
+         * LibreOffice veut un profil utilisateur inscriptible. En ligne de commande il le crée
+         * sous le `HOME` de celui qui tape ; mais ici la conversion tourne pendant une requête,
+         * **sous l'utilisateur du serveur web**, dont le `HOME` est souvent absent ou en lecture
+         * seule. Le programme échoue alors sans rien écrire d'utile, et la panne ne se voit que
+         * sur le serveur — jamais depuis un terminal, où tout marche.
+         *
+         * On lui donne donc un profil jetable dans le dossier de travail, propre à chaque
+         * conversion. Il part avec le reste (voir le `finally` de l'appelant).
+         *
+         * `--norestore` et `--nolockcheck` : deux conversions simultanées ne doivent ni se
+         * bloquer l'une l'autre, ni tenter de « récupérer » un document d'une session morte.
+         */
+        $profil = $sortie . DIRECTORY_SEPARATOR . 'profil';
+
         $process = new Process([
             config('actes.conversion_pdf.binaire'),
+            '-env:UserInstallation=file://' . str_replace(DIRECTORY_SEPARATOR, '/', $profil),
             '--headless',
+            '--norestore',
+            '--nolockcheck',
             '--convert-to', 'pdf',
             '--outdir', $sortie,
             $source,
