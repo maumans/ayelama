@@ -33,14 +33,37 @@ class VerifierConversionPdf extends Command
 
     public function handle(CompteurPagesActes $compteur): int
     {
+        $this->line('');
+
+        /*
+         * ⚠️ **Deux causes, deux remèdes — et elles se ressemblaient.**
+         *
+         * Une clé de configuration absente se lit `null`, qui vaut `''` une fois converti : la
+         * commande disait donc « aucun convertisseur, renseignez LIBREOFFICE_BIN » alors que le
+         * `.env` était bon et que c'était `config/actes.php` qui n'était pas chargé. Constaté le
+         * 2026-12-09 sur le serveur de l'étude, qui a suivi le mauvais conseil.
+         *
+         * Le fichier est **neuf** : un serveur dont la configuration a été mise en cache avant
+         * son arrivée ne le voit pas, et aucun réglage du `.env` n'y changera quoi que ce soit.
+         */
+        if (config('actes.conversion_pdf') === null) {
+            $this->error("  La configuration des actes n'est pas chargée.");
+            $this->line("  `config/actes.php` est récent : un cache antérieur à son ajout l'ignore.");
+            $this->line('');
+            $this->line('    php artisan config:clear');
+            $this->line('');
+            $this->line("  Puis relancez cette commande. Le .env n'est pas en cause.");
+
+            return self::FAILURE;
+        }
+
         $binaire = (string) config('actes.conversion_pdf.binaire');
 
-        $this->line('');
         $this->line("  Convertisseur configuré : <options=bold>" . ($binaire !== '' ? $binaire : '(aucun)') . '</>');
 
         if ($binaire === '') {
             $this->warn('  Aucun convertisseur : la quantité des timbres et des rôles restera saisie à la main.');
-            $this->line("  Renseignez LIBREOFFICE_BIN dans le .env (libreoffice, en général).");
+            $this->line('  LIBREOFFICE_BIN est vide dans le .env — donnez-lui une valeur (libreoffice, en général).');
 
             return self::FAILURE;
         }

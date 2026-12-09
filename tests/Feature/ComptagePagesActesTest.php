@@ -127,4 +127,20 @@ class ComptagePagesActesTest extends TestCase
             ->expectsOutputToContain('LIBREOFFICE_BIN')
             ->assertExitCode(1);
     }
+
+    /**
+     * ⚠️ **Deux causes qui se ressemblaient.** Une clé de configuration absente se lit `null`,
+     * qui vaut `''` converti : la commande envoyait donc vers le `.env` alors que celui-ci était
+     * bon et que `config/actes.php`, tout neuf, n'était simplement pas chargé — un cache de
+     * configuration antérieur à son ajout. Constaté sur le serveur de l'étude le 2026-12-09,
+     * qui a suivi le mauvais conseil.
+     */
+    public function test_le_diagnostic_distingue_un_cache_perime_dun_reglage_vide(): void
+    {
+        config(['actes' => null]);
+
+        $this->artisan('actes:verifier-conversion')
+            ->expectsOutputToContain('config:clear')
+            ->assertExitCode(1);
+    }
 }
