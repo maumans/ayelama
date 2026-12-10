@@ -9,9 +9,9 @@
 // « conditions requises » énumère déjà ce qui bloque l'avancement. L'assistant parle donc le même
 // langage que la fiche.
 
-import { groupFieldsBySection } from '@/lib/partiesPayload';
-import { CONTRAINTES_DATES, PAIRES_DATES, PLAFONDS, SOMMES, getVisibleFields, roleGeo } from '@/data/questionnaires';
-import { estChampIdentite, personneDuChamp } from '@/lib/clientFields';
+import { groupFieldsBySection, roleRepresentant } from '@/lib/partiesPayload';
+import { CONTRAINTES_DATES, EFFECTIFS, PAIRES_DATES, PLAFONDS, SOMMES, getVisibleFields, roleGeo } from '@/data/questionnaires';
+import { estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
 import { incoherenceOrdre, incoherencePassee, incoherencesTriplet } from '@/lib/coherenceDates';
 
 export const OBJET_LONGUEUR_MIN = 10;
@@ -175,7 +175,32 @@ function blocantsCoherence(visibleFields, formValues) {
         });
     }
 
+    /*
+     * Effectifs plafonnés — miroir de `CoherenceDonneesService::EFFECTIFS`. Deux lignes
+     * « Président » donneraient des statuts nommant deux présidents.
+     */
+    for (const { bloc, champ, valeur, max, message } of EFFECTIFS) {
+        const field = parId.get(bloc);
+        if (!field) continue;
+
+        const nb = effectifDuBloc(formValues[bloc], champ, valeur);
+        if (nb <= max) continue;
+
+        blocants.push({
+            cle: bloc,
+            section: sectionDe.get(bloc) ?? 'Informations générales',
+            label: field.label,
+            raison: `${message.replace(/\.$/, '')} (${nb} lignes « ${valeur} »)`,
+            ancre: bloc,
+        });
+    }
+
     return blocants;
+}
+
+/** Nombre de lignes d'un bloc dont `champ` vaut `valeur`. */
+function effectifDuBloc(lignes, champ, valeur) {
+    return Array.isArray(lignes) ? lignes.filter(l => l && l[champ] === valeur).length : 0;
 }
 
 /**
@@ -244,6 +269,30 @@ export function ancreSection(nom) {
  *          Dans l'ordre d'apparition à l'écran — c'est cet ordre qui décide vers quel champ on
  *          défile en premier.
  */
+/**
+ * Ce qu'il faut dire d'un champ d'identité retiré de la saisie, et vers quelle fiche renvoyer.
+ *
+ * ⚠️ Deux situations que l'ancien libellé confondait. « Absent de la fiche liée » suppose qu'une
+ * fiche est liée — vrai pour un titulaire, dont les champs ne se masquent qu'au rattachement ;
+ * **faux pour un représentant** depuis le 2026-12-10, dont le sous-espace est masqué en
+ * permanence parce qu'il se désigne au lieu de se taper (voir `identiteMasquee`). Sans cette
+ * distinction, l'étude lisait « à compléter sur la fiche liée » pour un mandataire qu'elle
+ * n'avait encore choisi nulle part.
+ *
+ * Et le renvoi suivait le même raccourci : `groupe.clientRole` ouvre la fiche du **représenté**.
+ * Pour un champ `repr_*`, c'est celle du représentant qu'il faut ouvrir.
+ */
+function indicationChampMasque(fieldId, clientRole) {
+    const estRepresentant = personneDuChamp(fieldId) === 'representant';
+
+    return {
+        raison: estRepresentant
+            ? 'Le représentant se désigne par sa fiche — choisissez-la, ou complétez-la'
+            : 'Absent de la fiche liée — à compléter sur la fiche',
+        roleClient: estRepresentant ? (roleRepresentant(clientRole) ?? clientRole ?? null) : (clientRole ?? null),
+    };
+}
+
 export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], formValues = {}, objet = '', notaireId = '', estMasque = null, optionsGeo = {} }) {
     if (step === 0) {
         // L'étape « catégorie » souffrait du même défaut, en moins visible : « Suivant » y était
@@ -291,6 +340,18 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                 }
 
                 /*
+                 * Une fonction que le bloc **exige** (`exige`) — le Président d'une SAS. Comme un
+                 * champ obligatoire, c'est une obligation de saisie : elle vit dans le schéma et
+                 * se vérifie ici seulement (décision #33). Posée sur le bloc, pas sur une ligne :
+                 * c'est une ligne qui **manque**.
+                 */
+                for (const { champ, valeur, message } of field.exige ?? []) {
+                    if (nb > 0 && effectifDuBloc(items, champ, valeur) === 0) {
+                        blocants.push({ cle: field.id, section, label: field.label, raison: message, ancre: field.id });
+                    }
+                }
+
+                /*
                  * Les champs obligatoires **à l'intérieur** des lignes.
                  *
                  * Ce contrôle n'existait pas : seul le *nombre* de lignes était vérifié, et les
@@ -327,18 +388,17 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                         // deux). Le champ bloque toujours — mais on ne peut pas y renvoyer, il
                         // n'est plus affiché : on renvoie alors vers la carte, comme pour une
                         // section scalaire.
-                        const masque = estChampIdentite(sous.id) && !!fiches[personneDuChamp(sous.id)];
+                        const masque = identiteMasquee(sous.id, fiches);
                         const ancre = `${field.id}.${idx}.${sous.id}`;
+                        const indication = masque ? indicationChampMasque(sous.id, field.clientRole) : null;
 
                         blocants.push({
                             cle: ancre,
                             section,
                             label: `${field.label} ${idx + 1} — ${sous.label}`,
-                            raison: masque
-                                ? 'Absent de la fiche liée — à compléter sur la fiche'
-                                : raisonChampVide(sous),
+                            raison: indication ? indication.raison : raisonChampVide(sous),
                             ancre: masque ? ancreSection(groupe.name) : ancre,
-                            roleClient: masque ? (field.clientRole ?? null) : null,
+                            roleClient: indication ? indication.roleClient : null,
                         });
                     }
                 }
@@ -358,7 +418,7 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                     section,
                     label: field.label,
                     raison: masque
-                        ? 'Absent de la fiche liée — à compléter sur la fiche du client'
+                        ? indicationChampMasque(field.id, groupe.clientRole).raison
                         : raisonChampVide(field, optionsGeo[field.id]),
                     ancre: masque ? ancreSection(groupe.name) : field.id,
                     /*
@@ -369,7 +429,7 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                      * client**. L'étude devait deviner qu'il fallait ouvrir la fiche, puis y trouver
                      * le champ. Le panneau peut désormais ouvrir la bonne fiche directement.
                      */
-                    roleClient: masque ? (groupe.clientRole ?? null) : null,
+                    roleClient: masque ? indicationChampMasque(field.id, groupe.clientRole).roleClient : null,
                 });
             }
         }

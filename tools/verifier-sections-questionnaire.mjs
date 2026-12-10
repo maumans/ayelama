@@ -960,3 +960,109 @@ if (replis.length > 0) {
 }
 
 console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus, aucun repli texte involontaire.`);
+
+// ── O. Un représentant se désigne, il ne se tape pas ────────────────────────────────────
+//
+// **Le défaut que ce contrôle attrape.** Le sous-espace `repr_*` porte seize champs d'identité du
+// mandataire. Ils s'affichaient en saisie libre tant qu'aucune fiche n'était désignée : l'étude
+// les remplissait à la main — civilité, nom, naissance, résidence, pièce, téléphone — puis
+// choisissait la fiche du représentant dans le sélecteur placé juste en dessous, et **tout ce
+// qui venait d'être tapé était écrasé** par la projection. Signalé sur `dossiers/create`, bloc
+// des associés, le 2026-12-10.
+//
+// Le CLAUDE.md portait déjà la règle (« le sous-espace `repr_*` doit rester masqué en saisie,
+// sinon il est tapé puis écrasé »), mais le code ne masquait qu'**une fois la fiche liée**,
+// c'est-à-dire après le mal. `identiteMasquee()` masque désormais ce sous-espace en permanence.
+//
+// Le contrôle exécute la vraie fonction sur le vrai schéma, et vérifie les deux bords :
+// aucun champ d'identité du représentant ne doit rester saisissable, et les champs du **titre**
+// — forme et date de la procuration, autorité, qualité, décision — doivent tous survivre, sans
+// quoi la représentation deviendrait indescriptible.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+    const { identiteMasquee, estChampIdentite, personneDuChamp } = await import(urlChampsClient);
+    const { QUESTIONNAIRES: QUEST, getVisibleFields: visibles } = await import(urlQuestionnaires);
+
+    const sansFiche = { partie: null, representant: null };
+    const saisissables = [];
+    const titresPerdus = [];
+    let blocsN = 0;
+    let identitesN = 0;
+
+    // Les trois motifs : chacun découvre des champs de titre différents.
+    const MOTIFS = ['Procuration', 'Représentation légale (tutelle, curatelle)', "Représentant légal d'une personne morale"];
+
+    /**
+     * ⚠️ **Les deux formes, et non la seule ligne de bloc.** Le sous-espace existe aussi dans les
+     * sections scalaires (`pp.repr_*`, `ger.repr_*`), rendues par `Create.jsx` et la modale de
+     * `Show.jsx` — deux moteurs de plus, deux occasions de plus de ne corriger qu'un côté. Ne
+     * contrôler que les blocs répétables aurait laissé passer exactement le défaut que ce fichier
+     * existe pour empêcher.
+     */
+    const examiner = (nom, portee, champsDuGroupe, valeursDeBase) => {
+        for (const motif of MOTIFS) {
+            const contexte = { ...valeursDeBase, representation_motif: motif };
+
+            for (const sous of visibles(champsDuGroupe, contexte)) {
+                if (personneDuChamp(sous.id) !== 'representant') continue;
+
+                const masque = identiteMasquee(sous.id, sansFiche);
+
+                if (estChampIdentite(sous.id)) {
+                    identitesN++;
+                    if (!masque) saisissables.push(`  ${nom} → ${portee}${sous.id} (« ${sous.label} »)`);
+                } else if (masque) {
+                    titresPerdus.push(`  ${nom} → ${portee}${sous.id} (« ${sous.label} », motif ${motif})`);
+                }
+            }
+        }
+    };
+
+    for (const [nom, champs] of Object.entries(QUEST)) {
+        // Forme 1 — les lignes de bloc : clés à plat (`repr_ne_a`), showIf évalués contre l'item.
+        for (const bloc of champs.filter((f) => f.type === 'repeatable')) {
+            if (!(bloc.fields ?? []).some((f) => f.id.startsWith('repr_'))) continue;
+            blocsN++;
+            examiner(nom, `${bloc.id}.`, bloc.fields, { est_represente: true });
+        }
+
+        // Forme 2 — les sections scalaires : clés préfixées (`pp.repr_ne_a`), showIf évalués
+        // contre l'ensemble des valeurs du formulaire. Chaque préfixe porteur est traité à part,
+        // sa case `est_represente` devant être cochée pour que son sous-espace apparaisse.
+        const prefixes = new Set(
+            champs
+                .filter((f) => f.id.includes('.repr_'))
+                .map((f) => f.id.split('.')[0]),
+        );
+
+        for (const prefixe of prefixes) {
+            blocsN++;
+            examiner(nom, '', champs, { [`${prefixe}.est_represente`]: true });
+        }
+    }
+
+    if (saisissables.length > 0) {
+        console.error(
+            `\n${saisissables.length} champ(s) d'identité du représentant restent saisissables :\n\n` +
+            `${[...new Set(saisissables)].join('\n')}\n\n` +
+            `Ils seront tapés à la main puis écrasés par la fiche désignée dans le sélecteur de la\n` +
+            `section. Un représentant se désigne : voir identiteMasquee() dans lib/clientFields.js.`,
+        );
+        process.exit(1);
+    }
+
+    if (titresPerdus.length > 0) {
+        console.error(
+            `\n${titresPerdus.length} champ(s) du titre de représentation ont été masqués :\n\n` +
+            `${[...new Set(titresPerdus)].join('\n')}\n\n` +
+            `Le titre n'est pas l'identité : sans sa forme, sa date ou l'autorité qui l'a établi,\n` +
+            `la représentation ne peut plus être décrite dans l'acte.`,
+        );
+        process.exit(1);
+    }
+
+    console.log(
+        `O. ${blocsN} bloc(s) avec représentation — ${identitesN} champ(s) d'identité du représentant ` +
+        `masqués, titres préservés.`,
+    );
+}

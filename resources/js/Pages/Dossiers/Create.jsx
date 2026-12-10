@@ -8,7 +8,7 @@ import { tableExclusionsModification } from '@/lib/exclusionsChoix';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
 import { PiecesConstitutivesCard } from '@/Components/Societes/PiecesConstitutivesCard';
 import { ChoixSociete } from '@/Components/Societes/ChoixSociete';
-import { mapClientToPrefixedFields, clientDisplayName, estChampIdentite, personneDuChamp } from '@/lib/clientFields';
+import { mapClientToPrefixedFields, clientDisplayName, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
 import { mapSocieteToQuestionnaire, estChampSociete, ficheRenseigneChamp, societeDisplayName } from '@/lib/societeFields';
 import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, personnesPouvantRepresenter, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques, valeursDuRegistrePour } from '@/lib/partiesPayload';
 import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
@@ -1024,8 +1024,7 @@ export default function DossierCreate() {
             || f.type === 'checkbox'
             || f.type === 'checkbox_required'
             || f.type === 'checkbox_group'
-            || !estChampIdentite(f.id)
-            || !fichesLiees[personneDuChamp(f.id)]
+            || !identiteMasquee(f.id, fichesLiees)
         );
     };
 

@@ -9,7 +9,7 @@ import { NumberField } from '@/Components/ui/number-field';
 import { PhoneField } from '@/Components/ui/phone-field';
 import { ClientRoleSection } from '@/Components/ui/client-role-section';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
-import { mapClientToRepeatableItem, estChampIdentite, personneDuChamp } from '@/lib/clientFields';
+import { mapClientToRepeatableItem, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
 import { manquantsPourFiche, personnesPouvantRepresenter } from '@/lib/partiesPayload';
 import { getVisibleFields, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
 import { PieceGedRow } from '@/Components/Formalites/PieceGedRow';
@@ -218,7 +218,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
             representant: item.representant_client ?? null,
         };
 
-        return visibles.filter(f => !estChampIdentite(f.id) || !fichesLiees[personneDuChamp(f.id)]);
+        return visibles.filter(f => !identiteMasquee(f.id, fichesLiees));
     };
 
     // Champs d'identité obligatoires que la fiche rattachée ne renseigne pas : ils

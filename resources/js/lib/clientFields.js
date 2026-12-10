@@ -109,6 +109,44 @@ export function personneDuChamp(fieldId) {
 }
 
 /**
+ * Ce champ d'identité doit-il être **retiré de la saisie** ?
+ *
+ * Deux raisons, et une seule fonction : la règle était écrite à l'identique dans `Create.jsx`,
+ * dans la modale de `Show.jsx`, dans `RepeatableGroup` et dans `blocantsEtape` — quatre copies
+ * d'une même condition, c'est-à-dire quatre occasions de diverger. C'est exactement ainsi que
+ * `checkbox_group`, la cascade géo et `readonly` n'ont été posés que d'un côté.
+ *
+ * 1. **Une fiche est liée** pour la personne que ce champ décrit. La fiche est la source de
+ *    vérité ; rouvrir la saisie à côté recréerait la double vérité que la refonte supprime.
+ *
+ * 2. **Le champ appartient au sous-espace d'un représentant** (`repr_*`) — et alors il est masqué
+ *    *toujours*, fiche ou pas. ⚠️ C'est la correction du 2026-12-10. Un mandataire ne se tape
+ *    pas : il se **désigne**, par le sélecteur de fiche placé au bas de la section (« Reprenez une
+ *    personne déjà dans ce dossier, cherchez sa fiche dans le répertoire, ou créez-la »).
+ *    Jusqu'ici les seize champs d'identité du représentant s'affichaient en saisie libre tant
+ *    qu'aucune fiche n'était désignée : l'étude les remplissait à la main, puis la désignation
+ *    d'une fiche **écrasait tout ce qui venait d'être tapé**. Le CLAUDE.md portait déjà la règle
+ *    — « le sous-espace `repr_*` doit rester masqué en saisie, sinon il est tapé puis écrasé » —
+ *    mais le code ne l'appliquait qu'une fois la fiche liée, c'est-à-dire trop tard.
+ *
+ * Ce qui reste saisissable d'un représentant : ce qui ne décrit pas sa personne mais son **titre**
+ * — « À quel titre », la forme et la date de la procuration, l'autorité qui l'a établie, sa
+ * qualité. Aucun de ces suffixes n'est dans `SUFFIXES_IDENTITE`, ils traversent donc sans clause
+ * particulière.
+ *
+ * @param {string} fieldId
+ * @param {{partie?: ?object, representant?: ?object}} fiches fiches liées, par personne
+ */
+export function identiteMasquee(fieldId, fiches = {}) {
+    if (!estChampIdentite(fieldId)) return false;
+
+    // Le sous-espace d'un représentant : jamais en saisie, quel que soit l'état du rattachement.
+    if (decomposer(fieldId).sousPrefixe !== '') return true;
+
+    return !!fiches[personneDuChamp(fieldId)];
+}
+
+/**
  * Ce champ appartient-il au mécanisme de représentation ?
  *
  * La case, le motif, le sous-espace du représentant et les caractéristiques du titre. Sert au

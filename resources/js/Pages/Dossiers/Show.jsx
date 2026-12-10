@@ -99,6 +99,7 @@ const ANCRE_PIECES_PARTIES = "pieces-parties";
 import {
     mapClientToPrefixedFields,
     estChampIdentite,
+    identiteMasquee,
     personneDuChamp,
 } from "@/lib/clientFields";
 import {
@@ -760,8 +761,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                 f.type === "checkbox" ||
                 f.type === "checkbox_required" ||
                 f.type === "checkbox_group" ||
-                !estChampIdentite(f.id) ||
-                !fichesLiees[personneDuChamp(f.id)],
+                !identiteMasquee(f.id, fichesLiees),
         );
     };
 
