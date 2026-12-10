@@ -5027,11 +5027,23 @@ Les remises, l'en-tête et les lignes ajoutées à la main sont conservés.`,
                                     <th className="px-4 py-2 font-medium text-right w-24">
                                         Qté
                                     </th>
+                                    {/* ⚠️ **Renommées le 2026-12-10, pour cesser de mentir.**
+
+                                        Cette colonne s'appelait « Montant (GNF) » et portait le
+                                        prix unitaire, tandis que la colonne « MONTANT (GNF) » de
+                                        la facture imprimée porte le **total** de la ligne. Sur
+                                        52 timbres à 3 000, l'écran affichait 3 000 et le papier
+                                        156 000 sous le même intitulé : l'étude a conclu que sa
+                                        facture n'était pas à jour.
+
+                                        Le .docx reprend le formulaire papier de l'étude et n'a
+                                        qu'une colonne, le total. C'est donc l'écran qui emprunte
+                                        un mot déjà pris, pas le papier qui se trompe. */}
                                     <th className="px-4 py-2 font-medium text-right w-36">
-                                        Montant (GNF)
+                                        P.U. (GNF)
                                     </th>
                                     <th className="px-4 py-2 font-medium text-right w-36">
-                                        Total (GNF)
+                                        Montant (GNF)
                                     </th>
                                     {lignesModifiables && (
                                         <th className="px-4 py-2 font-medium text-right w-32"></th>

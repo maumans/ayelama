@@ -1,1 +1,0 @@
-import{c as e}from"./dist-CYM6n8Gd.js";var t=e(`check`,[[`path`,{d:`M20 6 9 17l-5-5`,key:`1gmf2c`}]]);export{t};

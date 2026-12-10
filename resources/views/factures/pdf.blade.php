@@ -186,17 +186,31 @@
                         {{ $intitule }}@if($precision) <span class="precision">{{ $precision }}</span>@endif
                     </td>
                     <td class="qte">{{ $ligne->quantite }}</td>
-                    {{-- Un montant nul se lit « à déterminer », comme sur le formulaire de l'étude :
-                         les droits d'enregistrement dépendent du capital et ne sont pas connus à
-                         l'établissement de la note. --}}
+                    {{-- ⚠️ **Le montant s'imprime, zéro compris** — « à déterminer » retiré le
+                         2026-12-10.
+
+                         Le gabarit remplaçait par cette phrase tout montant **unitaire** nul. Il
+                         confondait donc deux choses : un tarif que personne n'a donné, et un zéro
+                         que l'étude a **saisi**. Les droits d'enregistrement des statuts portent
+                         `montant_fixe = 0.00`, délibérément : la note affichait « à déterminer »
+                         là où l'onglet Facturation affichait « 0 », et l'étude a cru sa facture
+                         périmée (note 329/MAB/26).
+
+                         Des trois rendus de la même facture, ce gabarit était le seul à substituer
+                         une phrase au nombre : l'écran (`Facture::versArray`) et le .docx
+                         (`FactureGeneratorService`) impriment tous deux le zéro.
+                         `PariteRenduFactureTest` les tient désormais d'accord.
+
+                         Ce qu'un montant nul **signifie** — tarif à confirmer, ou montant liquidé
+                         par les Impôts au retour — reste porté par les pastilles de l'écran. Le
+                         libellé qui part au client appartient à l'étude, et elle ne l'a pas encore
+                         arrêté : le papier n'invente donc rien. --}}
                     {{-- La remise apparaît **sur la ligne** et non en pied de facture : le client
                          doit voir sur quelle prestation le geste a été fait, pas seulement qu'il
                          y en a eu un. Le montant barré reste lisible, c'est ce qui donne sa
                          valeur au geste. --}}
                     <td class="montant">
-                        @if((float) $ligne->montant <= 0)
-                            à déterminer
-                        @elseif($ligne->remiseMontant() > 0)
+                        @if($ligne->remiseMontant() > 0)
                             <span class="remise-brut">{{ $fmt($ligne->montantBrut()) }}</span><br>
                             <span class="remise-detail">remise {{ $fmt($ligne->remiseMontant()) }}</span><br>
                             {{ $fmt($ligne->total()) }}
