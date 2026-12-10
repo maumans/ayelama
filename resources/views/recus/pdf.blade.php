@@ -45,14 +45,9 @@
 </head>
 <body>
     @php
-        $logoPath = \App\Models\Setting::get('logo_path');
-        $imgSrc = null;
-        if ($logoPath) {
-            $absPath = storage_path('app/public/' . $logoPath);
-            if (file_exists($absPath) && !str_ends_with(strtolower($absPath), '.svg')) {
-                $imgSrc = $absPath;
-            }
-        }
+        // Réduit et aplati par `LogoDocument` — sinon dompdf passe huit secondes sur le canal
+        // alpha du logo, sur ce reçu comme sur la note de frais.
+        $imgSrc = \App\Support\LogoDocument::pourPdf();
     @endphp
 
     <div class="header">

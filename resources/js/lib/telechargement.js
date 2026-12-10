@@ -7,6 +7,16 @@
 // moindre message. Un échec déguisé en succès est le pire des deux.
 //
 // Ici la réponse est lue, son type vérifié, et un échec **se dit**.
+//
+// ⚠️ **Le second défaut, corrigé le 2026-12-10 : l'attente était muette.**
+// Le `fetch` est asynchrone et rien ne bougeait à l'écran pendant qu'il travaillait. Sur la note de
+// frais, dont le rendu prenait neuf secondes (voir `App\Support\LogoDocument`), l'étude cliquait,
+// ne voyait rien, et recliquait — lançant un second rendu aussi long que le premier. Huit boutons
+// répartis dans cinq écrans appellent cette fonction : le témoin est donc **ici**, pas dans les
+// boutons, sinon sept d'entre eux l'auraient attendu longtemps.
+//
+// Le témoin ne paraît qu'au-delà de `DELAI_TEMOIN` : un téléchargement rapide ne doit pas faire
+// clignoter un message, ce qui est plus pénible que pas de message du tout.
 
 import { toast } from '@/lib/toast';
 
@@ -34,7 +44,32 @@ function nomDepuisEntete(reponse, nomParDefaut) {
  * @param {string} url
  * @param {?string} nomParDefaut employé si le serveur ne nomme pas le fichier
  */
+/** Délai au-delà duquel l'attente mérite d'être signalée, en millisecondes. */
+const DELAI_TEMOIN = 400;
+
+/** Les URL en cours de téléchargement, pour ignorer un second clic sur le même bouton. */
+const enCours = new Set();
+
 export async function telechargerFichier(url, nomParDefaut = null) {
+    // Un second clic pendant l'attente ne doit pas lancer un second rendu : c'est précisément ce
+    // que faisait l'étude quand rien ne lui répondait.
+    if (enCours.has(url)) {
+        return false;
+    }
+
+    enCours.add(url);
+
+    let temoin = null;
+    const minuterie = setTimeout(() => {
+        temoin = toast.info('Préparation du fichier…', { duration: 60000 });
+    }, DELAI_TEMOIN);
+
+    const terminer = () => {
+        clearTimeout(minuterie);
+        if (temoin !== null) toast.dismiss(temoin);
+        enCours.delete(url);
+    };
+
     try {
         const reponse = await fetch(url, {
             credentials: 'same-origin',
@@ -79,5 +114,9 @@ export async function telechargerFichier(url, nomParDefaut = null) {
         toast.error('Le téléchargement a échoué — vérifiez votre connexion.');
 
         return false;
+    } finally {
+        // `finally` et non une ligne avant chaque `return` : il y en a cinq, et l'un d'eux aurait
+        // fini par être oublié — le témoin serait alors resté à l'écran une minute.
+        terminer();
     }
 }

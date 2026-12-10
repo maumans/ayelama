@@ -100,15 +100,10 @@
 </head>
 <body>
     @php
-        // dompdf ne rasterise pas un SVG : on l'écarte plutôt que de produire un bloc vide.
-        $logoPath = \App\Models\Setting::get('logo_path');
-        $logo = null;
-        if ($logoPath) {
-            $absolu = storage_path('app/public/' . $logoPath);
-            if (file_exists($absolu) && !str_ends_with(strtolower($absolu), '.svg')) {
-                $logo = $absolu;
-            }
-        }
+        // Le logo passe par `LogoDocument` : il y est réduit et aplati, faute de quoi dompdf
+        // décompose son canal alpha pixel par pixel et la note met **neuf secondes** à sortir.
+        // Même appel dans `recus/pdf.blade.php` — le bloc était recopié dans les deux.
+        $logo = \App\Support\LogoDocument::pourPdf();
 
         // Séparateur « . » comme dans tous les documents (retour R13, 2026-11-16).
         $fmt = fn ($montant) => \App\Support\FormatNombre::milliers(round((float) $montant));
@@ -217,24 +212,14 @@
                 </tr>
             @endforelse
 
-            {{-- Les deux lignes que le formulaire laisse à compléter : leur montant dépend du
-                 nombre de pages de l'acte, inconnu à l'établissement de la note. --}}
-            <tr class="variable">
-                <td class="rang">{{ $lignes->count() + 1 }}</td>
-                <td>
-                    Timbres fiscaux <span class="precision">(Montant variable selon le nombre de pages)</span>
-                </td>
-                <td class="qte">–</td>
-                <td class="montant">–</td>
-            </tr>
-            <tr class="variable">
-                <td class="rang">{{ $lignes->count() + 2 }}</td>
-                <td>
-                    Rôles <span class="precision">(Montant variable selon le nombre de pages)</span>
-                </td>
-                <td class="qte">–</td>
-                <td class="montant">–</td>
-            </tr>
+            {{-- ⚠️ **Deux lignes écrites en dur ont été retirées ici le 2026-12-10.**
+
+                 Elles annonçaient « Timbres fiscaux » et « Rôles » avec un tiret, du temps où leur
+                 montant dépendait d'un nombre de pages que personne ne connaissait. Ces postes sont
+                 depuis des barèmes comme les autres, comptés sur les actes : la note les portait
+                 donc **deux fois**, une fois chiffrés et une fois en tiret, et l'étude a cru sa
+                 facture périmée (note 329/MAB/26). Ce que la note facture vient des lignes, et
+                 d'elles seules. --}}
 
             <tr class="total">
                 <td colspan="3" style="text-align: right;">TOTAL</td>

@@ -139,8 +139,12 @@ class TelechargementFactureTest extends TestCase
             'FACTURE',
             'N° 001/MAB/26',
             'Désignation des prestations',
-            'Timbres fiscaux',
-            'Rôles',
+            // ⚠️ **« Timbres fiscaux » et « Rôles » ont quitté cette liste le 2026-12-10.**
+            // Ils y figuraient parce que le gabarit les écrivait **en dur**, quelles que soient
+            // les lignes de la note. Ces postes sont depuis des barèmes comptés sur les actes :
+            // les exiger ici revenait à exiger le doublon que l'étude a signalé sur la note
+            // 329/MAB/26 — chiffrés une fois, en tiret une autre. Ce que la note facture vient
+            // de ses lignes ; `NoteDeFraisPdfTest` interdit désormais le retour de ces deux-là.
             'TOTAL',
             'Arrêté en toutes lettres',
             'LE NOTAIRE',
