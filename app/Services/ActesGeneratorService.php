@@ -866,6 +866,36 @@ class ActesGeneratorService
         }
 
         if (!file_exists($templateAbsPath)) {
+            /*
+             * ⚠️ **Un modèle absent ne doit pas s'oublier** — journalisé le 2026-12-10.
+             *
+             * Ce repli produisait un document de remplacement **sans un mot** : nommé comme
+             * l'acte, rangé avec les actes, et ne contenant qu'une ligne en italique suivie des
+             * valeurs du questionnaire. L'étude n'avait aucun moyen de distinguer un acte d'un
+             * faux acte avant de l'ouvrir.
+             *
+             * L'asymétrie trahissait l'oubli : le repli voisin — gabarit illisible, quelques
+             * lignes plus bas — journalise soigneusement depuis toujours. Les deux causes
+             * diffèrent (fichier absent / fichier impossible à lire), la conséquence est la même,
+             * et c'est la conséquence que l'étude subit.
+             *
+             * Mesuré le 2026-12-10 : **30 des 67 modèles** enregistrés n'avaient pas leur fichier
+             * sur le disque de cette installation. Générer une SA y produisait six documents de
+             * remplacement, en silence.
+             *
+             * On journalise plutôt que de lever : l'entrée en Édition produit **tous** les actes
+             * du dossier, et interrompre la série pour un modèle manquant priverait l'étude des
+             * autres — même raison que pour le repli voisin.
+             */
+            JournalActivite::enregistrer(
+                $dossier,
+                "Document « {$outputName} » : modèle introuvable sur le disque ("
+                . basename($templateAbsPath) . '), document vierge produit à la place. '
+                . "Téléversez le modèle dans « Modèles d'actes », puis régénérez cet acte.",
+                'generation',
+                ['gabarit_herite' => $gabarit['herite'], 'modele_attendu' => basename($templateAbsPath)],
+            );
+
             $this->creerDocumentPlaceholder($dossier, $outputAbsolutePath, $outputName);
 
             return $outputPath;
