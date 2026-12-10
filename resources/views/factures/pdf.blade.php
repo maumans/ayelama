@@ -202,9 +202,13 @@
                          `PariteRenduFactureTest` les tient désormais d'accord.
 
                          Ce qu'un montant nul **signifie** — tarif à confirmer, ou montant liquidé
-                         par les Impôts au retour — reste porté par les pastilles de l'écran. Le
-                         libellé qui part au client appartient à l'étude, et elle ne l'a pas encore
-                         arrêté : le papier n'invente donc rien. --}}
+                         par les Impôts au retour — reste porté par les seules pastilles de l'écran.
+                         **L'étude a tranché le 2026-12-10 : rien de tout cela sur le papier.** Ces
+                         pastilles disent à l'étude où elle en est dans son propre travail ; la
+                         facture, elle, ne porte que des chiffres. Un montant qui n'est pas encore
+                         liquidé s'imprime donc « 0 », et le complément part sur une note
+                         complémentaire — ce que `PariteRenduFactureTest` vérifie, pour qu'une bonne
+                         intention ne réintroduise pas ces mentions un jour. --}}
                     {{-- La remise apparaît **sur la ligne** et non en pied de facture : le client
                          doit voir sur quelle prestation le geste a été fait, pas seulement qu'il
                          y en a eu un. Le montant barré reste lisible, c'est ce qui donne sa

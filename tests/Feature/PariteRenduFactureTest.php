@@ -155,6 +155,44 @@ class PariteRenduFactureTest extends TestCase
         );
     }
 
+    /**
+     * Les pastilles de l'écran ne passent pas sur le papier. **Décision de l'étude, 2026-12-10.**
+     *
+     * « Montant à confirmer » et « montant connu au retour » disent à l'étude où elle en est dans
+     * son propre travail. La facture remise au client ne porte que des chiffres : un montant non
+     * encore liquidé s'y lit « 0 », et le complément part sur une note complémentaire.
+     *
+     * Ce test existe parce que la décision est **contre-intuitive** : voyant « 0 » sur une ligne
+     * de droits d'enregistrement, on aura un jour la bonne intention d'expliquer au client ce que
+     * ce zéro signifie. C'est à l'étude de le décider, pas au code — et elle a décidé non.
+     */
+    public function test_les_mentions_de_lecran_ne_passent_pas_sur_le_papier(): void
+    {
+        $facture = $this->facture();
+        $gabarit = app(FactureGeneratorService::class);
+
+        $html = view('factures.pdf', [
+            'facture'        => $facture,
+            'detail'         => $gabarit->detailPrestations($facture->lignes),
+            'totalEnLettres' => $gabarit->totalEnLettres((float) $facture->total_chiffres),
+        ])->render();
+
+        foreach ([
+            'à confirmer',
+            'au retour',
+            'facturé à part',
+            'à déterminer',
+        ] as $mention) {
+            $this->assertStringNotContainsString(
+                $mention,
+                $html,
+                "La facture porte « {$mention} ». L'étude a tranché le 2026-12-10 : la note remise "
+                . "au client ne porte que des chiffres. Si l'étude change d'avis, c'est ce test "
+                . "qu'il faut changer d'abord.",
+            );
+        }
+    }
+
     /** Les montants de la colonne « Montant » du PDF, dans l'ordre des lignes. */
     private function montantsDuPdf(Facture $facture): array
     {
