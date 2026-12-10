@@ -10,7 +10,7 @@ import { PhoneField } from '@/Components/ui/phone-field';
 import { ClientRoleSection } from '@/Components/ui/client-role-section';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
 import { mapClientToRepeatableItem, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
-import { manquantsPourFiche, personnesPouvantRepresenter } from '@/lib/partiesPayload';
+import { manquantsPourFiche, interditsPourRepresentant } from '@/lib/partiesPayload';
 import { getVisibleFields, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
 import { PieceGedRow } from '@/Components/Formalites/PieceGedRow';
 import { PieceStagedRow } from '@/Components/ui/PieceStagedRow';
@@ -178,7 +178,21 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
         onChange(next);
     };
 
+    /*
+     * ⚠️ **Détacher une fiche, c'est aussi rendre ses pièces** — corrigé le 2026-12-10.
+     *
+     * Rattacher une fiche reprend d'office les pièces déjà fournies par cette personne
+     * (« déjà fournie le … · reprise à la création »). Les **remplacer** purgeait bien les
+     * anciennes, via `onPersonneChangee`. Les **détacher** ne purgeait rien : le sélecteur
+     * redevenait vide, et les pièces du précédent restaient listées en dessous, cochées, prêtes
+     * à partir au serveur rattachées à personne. L'étude l'a signalé en montrant un mandataire
+     * retiré dont les pièces étaient toujours là.
+     *
+     * Même purge que le remplacement, donc, et au même endroit logique : ce qui suivait une
+     * personne la suit jusqu'au bout.
+     */
     const unlinkClient = (idx) => {
+        onPersonneChangee?.(idx, 'partie');
         const next = value.map((item, i) => {
             if (i !== idx) return item;
             const { client_id, client, ...rest } = item;
@@ -278,7 +292,9 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
         ));
     };
 
+    /** Détacher le mandataire : ses pièces s'en vont avec lui (voir `unlinkClient`). */
     const unlinkClientRepresentant = (idx) => {
+        onPersonneChangee?.(idx, 'representant');
         onChange(value.map((item, i) => {
             if (i !== idx) return item;
             const { representant_client, representant_client_id, ...reste } = item;
@@ -553,8 +569,10 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                                             onUnlink={() => unlinkClientRepresentant(idx)}
                                             onCreateNew={() => setCreatingForIndex({ idx, cible: 'representant' })}
                                             onEditClient={() => setEditingIndex({ idx, cible: 'representant' })}
-                                            // Pas elle-même : voir personnesPouvantRepresenter().
-                                            personnesDuDossier={personnesPouvantRepresenter(personnesDuDossier, item.client)}
+                                            personnesDuDossier={personnesDuDossier}
+                                            // Une personne ne se représente pas elle-même — y compris
+                                            // en la cherchant au répertoire : voir ClientPicker.
+                                            interdits={interditsPourRepresentant(item.client)}
                                             champsManquants={champsManquants(item, 'representant')}
                                             readOnly={readOnly}
                                         />

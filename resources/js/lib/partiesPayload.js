@@ -740,29 +740,32 @@ export function getManagedClientRoles(questionnaire) {
  * @returns {Array<{client: object, roles: string[]}>}
  */
 /**
- * Les personnes du dossier proposables comme **représentant** de `represente`.
+ * Les fiches qu'on ne peut pas désigner comme **représentant** de `represente`, et pourquoi.
  *
- * Une personne ne peut pas se représenter elle-même. Elle figurait pourtant dans la liste de son
- * propre mandataire — `personnesDuDossier` était passé tel quel aux **trois** sélecteurs de
- * représentant (la section scalaire de `Dossiers/Create`, celle du modal de `Dossiers/Show`, et la
- * ligne de `RepeatableGroup`) — et rien n'empêchait de l'y choisir. Signalé par l'étude le
- * 2026-12-02.
+ * ⚠️ **Le défaut que ceci corrige (2026-12-10).** Une fonction `personnesPouvantRepresenter()`
+ * filtrait ici la liste des raccourcis « Déjà dans ce dossier », et les trois écrans l'appelaient
+ * consciencieusement. Mais le sélecteur a **un second chemin** — la recherche au répertoire — que
+ * rien ne filtrait : il suffisait de taper le nom de l'associé pour le désigner comme son propre
+ * mandataire. L'étude l'a constaté, et le mot employé était « catastrophique ».
  *
- * Déclaré ici et non aux trois endroits : c'est une règle sur qui peut représenter qui, et
- * CLAUDE.md garde trace de ce que coûtent les règles de représentation posées sur un seul des
- * moteurs de rendu.
+ * Cette fonction-là est **supprimée** plutôt que laissée à côté. Une demi-règle qui a l'air d'en
+ * être une entière est pire qu'une absence : le prochain qui l'appellerait croirait le cas traité.
  *
- * ⚠️ N'exclut **que** la personne représentée. Qu'une partie elle-même représentée puisse ou non
- * être le mandataire d'une **autre** n'a pas été tranché avec l'étude : ce serait une règle de
- * droit, et ce dépôt ne les devine pas.
+ * Le serveur refusait déjà l'auto-représentation, mais **par clé locale** : ici ce sont deux
+ * parties distinctes qui pointent la même fiche, et le contrôle passait à côté
+ * (`StoreDossierRequest::validerRepresentations`, corrigé dans la même passe).
  *
- * @param {Array<{client: object, roles: string[]}>} personnes
- * @param {object|null} represente la fiche de la personne qui se fait représenter
+ * Rendre la liste des interdits plutôt que la liste des permis est délibéré : le sélecteur peut
+ * alors **montrer** la personne et dire pourquoi elle est hors de portée, au lieu de la faire
+ * disparaître. Une fiche qu'on cherche et qui n'apparaît pas ressemble à une panne.
+ *
+ * @param {?object} represente la personne qui se fait représenter
+ * @returns {{id: number, raison: string}[]}
  */
-export function personnesPouvantRepresenter(personnes = [], represente = null) {
-    const id = represente?.id;
-
-    return id ? personnes.filter((p) => p.client?.id !== id) : personnes;
+export function interditsPourRepresentant(represente = null) {
+    return represente?.id
+        ? [{ id: represente.id, raison: 'ne peut pas se représenter elle-même' }]
+        : [];
 }
 
 export function personnesDesignees(questionnaire = [], formValues = {}, clientLinks = {}, extras = []) {

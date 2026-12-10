@@ -206,6 +206,35 @@ class StoreDossierRequest extends FormRequest
                 continue;
             }
 
+            /*
+             * ⚠️ **La même personne sous deux clés** — défaut constaté le 2026-12-10.
+             *
+             * Le contrôle ci-dessus compare des **clés locales**. Or le mandataire est une partie
+             * à part entière, avec sa clé propre : un associé désigné comme son propre
+             * représentant produit deux parties distinctes qui pointent la **même fiche client**.
+             * Les clés diffèrent, le contrôle passait, et l'acte sortait avec « M. X, représenté
+             * par M. X ».
+             *
+             * L'écran l'empêche désormais aussi (`interditsPourRepresentant`, appliqué aux deux
+             * chemins du sélecteur), mais un contrôle d'écran n'est pas un contrôle : ce qui
+             * arrive ici peut venir d'ailleurs.
+             *
+             * Comparaison sur `client_id` seulement : deux parties sans fiche ne sont pas
+             * comparables sur leur nom — deux homonymes existent, et refuser sur un nom identique
+             * serait inventer une contrainte que l'étude n'a pas posée.
+             */
+            $ficheRepresente = $partie['client_id'] ?? null;
+            $ficheMandataire = $parties[$cles[$cible]]['client_id'] ?? null;
+
+            if (filled($ficheRepresente) && (int) $ficheRepresente === (int) $ficheMandataire) {
+                $validator->errors()->add(
+                    "parties.{$i}.represente_par_cle",
+                    'Une personne ne peut pas se représenter elle-même : la fiche désignée comme '
+                    . 'représentant est celle de la personne représentée.',
+                );
+                continue;
+            }
+
             // Chaîne de représentation : le mandataire est lui-même représenté. Hors périmètre
             // arbitré, et refusé explicitement plutôt que laissé produire une comparution
             // récursive — « représenté par X, lui-même représenté par Y » — dans un acte

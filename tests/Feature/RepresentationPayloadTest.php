@@ -147,6 +147,34 @@ class RepresentationPayloadTest extends TestCase
             ->assertSessionHasErrors('parties.0.represente_par_cle');
     }
 
+    /**
+     * La même personne sous deux clés locales est **toujours** une auto-représentation.
+     *
+     * ⚠️ Le contrôle voisin compare des clés locales. Or le mandataire est une partie à part
+     * entière, avec sa clé propre : un associé désigné comme son propre représentant produit deux
+     * parties distinctes qui pointent la **même fiche client**. Les clés diffèrent, le contrôle
+     * passait, et l'acte sortait avec « M. X, représenté par M. X ». Constaté le 2026-12-10 — le
+     * sélecteur laissait chercher la personne représentée dans le répertoire et la désigner.
+     */
+    public function test_une_auto_representation_par_la_meme_fiche_est_refusee(): void
+    {
+        $fiche = $this->client('Ibrahima DIALLO');
+
+        $this->creer([
+            $this->payloadRepresente(['client_id' => $fiche->id]),
+            $this->payloadMandataire(['client_id' => $fiche->id]),
+        ])->assertSessionHasErrors('parties.0.represente_par_cle');
+
+        $this->assertSame(0, Dossier::count());
+    }
+
+    /** Deux fiches différentes restent évidemment permises — le contrôle ne doit pas sur-refuser. */
+    public function test_deux_fiches_distinctes_restent_permises(): void
+    {
+        $this->creer([$this->payloadRepresente(), $this->payloadMandataire()])
+            ->assertRedirect()->assertSessionHasNoErrors();
+    }
+
     public function test_une_chaine_de_representation_est_refusee(): void
     {
         // Un mandataire lui-même représenté produirait une comparution récursive.

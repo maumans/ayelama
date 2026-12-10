@@ -10,7 +10,7 @@ import { PiecesConstitutivesCard } from '@/Components/Societes/PiecesConstitutiv
 import { ChoixSociete } from '@/Components/Societes/ChoixSociete';
 import { mapClientToPrefixedFields, clientDisplayName, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
 import { mapSocieteToQuestionnaire, estChampSociete, ficheRenseigneChamp, societeDisplayName } from '@/lib/societeFields';
-import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, personnesPouvantRepresenter, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques, valeursDuRegistrePour } from '@/lib/partiesPayload';
+import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, interditsPourRepresentant, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques, valeursDuRegistrePour } from '@/lib/partiesPayload';
 import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
 import { apresRetraitLigne, sansLigne, sansGroupe, transformerGroupes, groupeRepresentant } from '@/lib/piecesStagees';
 import { useReprenables } from '@/lib/useReprenables';
@@ -907,11 +907,17 @@ export default function DossierCreate() {
      * personne précédente. Les garder les rattachait à la nouvelle, sans un mot (retour R06).
      * Rattacher une fiche à un rôle encore vide ne touche à rien — on peut déposer d'abord.
      */
-    const oublierPiecesSiAutrePersonne = (groupe, client) => {
-        const precedente = clientLinks[groupe];
-        if (!precedente || precedente.id === client.id) return;
+    /** Les pièces de ce groupe s'en vont — que la personne soit remplacée ou détachée. */
+    const oublierPiecesDuGroupe = (groupe) => {
         setStagedPieces(prev => sansGroupe(prev, groupe));
         setPiecesBrouillon(prev => sansGroupe(prev, groupe));
+    };
+
+    const oublierPiecesSiAutrePersonne = (groupe, client) => {
+        const precedente = clientLinks[groupe];
+        // `client?.id` : le détachement passe `null`, et `client.id` aurait levé une erreur.
+        if (!precedente || precedente.id === client?.id) return;
+        oublierPiecesDuGroupe(groupe);
     };
 
     /** Mêmes règles pour une ligne de bloc, côté personne ou côté représentant. */
@@ -975,7 +981,21 @@ export default function DossierCreate() {
         setClientLinks(prev => ({ ...prev, [roleRepresentant(group.clientRole)]: client }));
     };
 
+    /*
+     * ⚠️ **Détacher une fiche, c'est aussi rendre ses pièces** — corrigé le 2026-12-10.
+     *
+     * Rattacher une fiche reprend d'office les pièces déjà fournies par cette personne
+     * (« déjà fournie le … · reprise à la création »). Les **remplacer** purgeait bien les
+     * anciennes, via `onPersonneChangee`. Les **détacher** ne purgeait rien : le sélecteur
+     * redevenait vide, et les pièces du précédent restaient listées en dessous, cochées, prêtes
+     * à partir au serveur rattachées à personne. L'étude l'a signalé en montrant un mandataire
+     * retiré dont les pièces étaient toujours là.
+     *
+     * Même purge que le remplacement, donc, et au même endroit logique : ce qui suivait une
+     * personne la suit jusqu'au bout.
+     */
     const unlinkClientFromSection = (role) => {
+        oublierPiecesDuGroupe(role);
         setClientLinks(prev => {
             const next = { ...prev };
             delete next[role];
@@ -1592,8 +1612,9 @@ export default function DossierCreate() {
                                                                             onUnlink={() => unlinkClientFromSection(roleRepr)}
                                                                             onCreateNew={() => setCreatingClientForGroup({ ...group, cible: 'representant' })}
                                                                             onEditClient={(client) => setEditingClient({ client, group, cible: 'representant' })}
-                                                                            // Pas la personne représentée : voir personnesPouvantRepresenter().
-                                                                            personnesDuDossier={personnesPouvantRepresenter(personnesDuDossier, clientLinks[group.clientRole])}
+                                                                            personnesDuDossier={personnesDuDossier}
+                                                                            // Pas la personne représentée, répertoire compris : voir ClientPicker.
+                                                                            interdits={interditsPourRepresentant(clientLinks[group.clientRole])}
                                                                             champsManquants={champsIdentiteManquants(group, 'representant')}
                                                                             saisieLibre={!!saisieLibreRoles[roleRepr]}
                                                                             onToggleSaisieLibre={(v) => toggleSaisieLibre(roleRepr, v)}

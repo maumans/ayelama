@@ -111,7 +111,7 @@ import {
     candidatsDuRegistre,
     optionsDynamiques,
     personnesDesignees,
-    personnesPouvantRepresenter,
+    interditsPourRepresentant,
     valeursDuRegistrePour,
     reappliquerFiche,
     remplacerFicheDansLiens,
@@ -130,6 +130,7 @@ import { piecesRequisesPour } from "@/lib/piecesRequises";
 import {
     apresRetraitLigne,
     sansLigne,
+    sansGroupe,
     transformerGroupes,
     groupeRepresentant,
 } from "@/lib/piecesStagees";
@@ -728,7 +729,15 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
         }));
     };
 
+    /*
+     * ⚠️ **Détacher une fiche, c'est aussi rendre ses pièces** — corrigé le 2026-12-10.
+     *
+     * Rattacher une fiche reprend d'office les pièces déjà fournies par cette personne. La
+     * remplacer les purgeait ; la détacher ne purgeait rien, et les pièces du précédent
+     * restaient listées, cochées, rattachées à personne. Même geste qu'à la création.
+     */
     const unlinkClientFromSection = (role) => {
+        setStagedPieces((prev) => sansGroupe(prev, role));
         setClientLinks((prev) => {
             const next = { ...prev };
             delete next[role];
@@ -1080,9 +1089,10 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                                                     client,
                                                                 )
                                                             }
-                                                            // Pas la personne représentée : voir personnesPouvantRepresenter().
-                                                            personnesDuDossier={personnesPouvantRepresenter(
-                                                                personnesDuDossier,
+                                                            personnesDuDossier={personnesDuDossier}
+                                                            // Pas la personne représentée, répertoire
+                                                            // compris : voir ClientPicker.
+                                                            interdits={interditsPourRepresentant(
                                                                 clientLinks[group.clientRole],
                                                             )}
                                                             champsManquants={champsIdentiteManquants(

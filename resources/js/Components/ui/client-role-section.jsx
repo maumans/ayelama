@@ -30,6 +30,9 @@ export function ClientRoleSection({
     onCreateNew,
     onEditClient,
     personnesDuDossier = [],
+    // Fiches non désignables ici, avec leur raison — relayées telles quelles au sélecteur,
+    // qui les applique aux deux chemins (raccourcis et recherche). Voir ClientPicker.
+    interdits = [],
     champsManquants = [],
     saisieLibre = false,
     onToggleSaisieLibre,
@@ -151,6 +154,7 @@ export function ClientRoleSection({
                     onUnlink={onUnlink}
                     onCreateNew={onCreateNew}
                     personnesDuDossier={personnesDuDossier}
+                    interdits={interdits}
                 />
                 <div className="mt-2 flex items-center justify-between gap-3">
                     {!readOnly && onToggleSaisieLibre && (

@@ -27,10 +27,22 @@ import { clientDisplayName, clientSubtitle } from '@/lib/clientFields';
  *    contredisaient.)
  *  - « Créer un nouveau client » n'existait qu'au bas de cette liste déroulante : c'est
  *    désormais un bouton visible en permanence à côté du champ.
+ *
+ * `interdits` ([{ id, raison }]) — fiches qu'on ne peut pas désigner ici.
+ *
+ * ⚠️ **Posé le 2026-12-10, après un second « catastrophique ».** Le sélecteur a **deux** chemins
+ * vers une fiche : les raccourcis « Déjà dans ce dossier » et la recherche au répertoire. Seuls
+ * les raccourcis étaient filtrés, par l'appelant — il suffisait donc de taper le nom de l'associé
+ * pour le désigner comme son propre mandataire. L'exclusion vit désormais **ici**, où les deux
+ * chemins se rejoignent, plutôt que dans la liste que l'appelant prépare.
+ *
+ * Les fiches interdites sont **montrées et désactivées**, avec leur raison. Les faire disparaître
+ * serait plus simple et moins honnête : une fiche qu'on cherche et qui n'apparaît pas ressemble à
+ * une panne du répertoire, et l'étude chercherait ailleurs ce qui est sous ses yeux.
  */
 const LONGUEUR_MINIMALE = 2;
 
-export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUnlink, placeholder, personnesDuDossier = [] }) {
+export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUnlink, placeholder, personnesDuDossier = [], interdits = [] }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
@@ -122,7 +134,17 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
         );
     }
 
-    const choisir = (client) => { onSelect(client); setOpen(false); setQuery(''); };
+    /** La raison pour laquelle cette fiche ne peut pas être désignée ici, ou `null`. */
+    const raisonInterdite = (client) => interdits.find(i => i.id === client?.id)?.raison ?? null;
+
+    const choisir = (client) => {
+        // Ceinture et bretelles : les deux listes désactivent déjà le bouton. Si un troisième
+        // chemin apparaît un jour, il butera ici plutôt que de laisser passer.
+        if (raisonInterdite(client)) return;
+        onSelect(client);
+        setOpen(false);
+        setQuery('');
+    };
 
     return (
         <div className="space-y-2" ref={boxRef}>
@@ -133,21 +155,30 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
                         Déjà dans ce dossier
                     </p>
                     <ul className="py-1">
-                        {personnesDuDossier.map(({ client, roles = [] }) => (
-                            <li key={client.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => choisir(client)}
-                                    className="flex w-full items-baseline gap-2 px-3 py-1.5 text-left text-sm transition-colors hover:bg-seal-light"
-                                    title={`Désigner ${clientDisplayName(client) || 'ce client'}`}
-                                >
-                                    <span className="font-medium text-slate-800">{clientDisplayName(client) || 'Client sans nom'}</span>
-                                    <span className="truncate text-xs text-slate-400">
-                                        {roles.length > 0 ? roles.join(' · ') : 'pas encore désigné'}
-                                    </span>
-                                </button>
-                            </li>
-                        ))}
+                        {personnesDuDossier.map(({ client, roles = [] }) => {
+                            const interdite = raisonInterdite(client);
+
+                            return (
+                                <li key={client.id}>
+                                    <button
+                                        type="button"
+                                        disabled={!!interdite}
+                                        onClick={() => choisir(client)}
+                                        className={interdite
+                                            ? 'flex w-full cursor-not-allowed items-baseline gap-2 px-3 py-1.5 text-left text-sm opacity-60'
+                                            : 'flex w-full items-baseline gap-2 px-3 py-1.5 text-left text-sm transition-colors hover:bg-seal-light'}
+                                        title={interdite
+                                            ? `${clientDisplayName(client) || 'Cette personne'} ${interdite}`
+                                            : `Désigner ${clientDisplayName(client) || 'ce client'}`}
+                                    >
+                                        <span className="font-medium text-slate-800">{clientDisplayName(client) || 'Client sans nom'}</span>
+                                        <span className="truncate text-xs text-slate-400">
+                                            {interdite ?? (roles.length > 0 ? roles.join(' · ') : 'pas encore désigné')}
+                                        </span>
+                                    </button>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
             )}
@@ -187,17 +218,27 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
                                         {onCreateNew && ' Utilisez « Créer une fiche ».'}
                                     </div>
                                 )}
-                                {results.map(c => (
-                                    <button
-                                        key={c.id}
-                                        type="button"
-                                        onClick={() => choisir(c)}
-                                        className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left text-sm hover:bg-slate-50 transition-colors"
-                                    >
-                                        <span className="font-medium text-slate-800">{clientDisplayName(c) || 'Client sans nom'}</span>
-                                        {clientSubtitle(c) && <span className="text-xs text-slate-400">{clientSubtitle(c)}</span>}
-                                    </button>
-                                ))}
+                                {results.map(c => {
+                                    const interdite = raisonInterdite(c);
+
+                                    return (
+                                        <button
+                                            key={c.id}
+                                            type="button"
+                                            disabled={!!interdite}
+                                            onClick={() => choisir(c)}
+                                            className={interdite
+                                                ? 'flex w-full cursor-not-allowed flex-col items-start gap-0.5 px-3 py-2 text-left text-sm opacity-60'
+                                                : 'flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left text-sm hover:bg-slate-50 transition-colors'}
+                                        >
+                                            <span className="font-medium text-slate-800">{clientDisplayName(c) || 'Client sans nom'}</span>
+                                            {/* La raison remplace le sous-titre : c'est elle qui compte ici. */}
+                                            <span className="text-xs text-slate-400">
+                                                {interdite ?? clientSubtitle(c)}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
                     )}
