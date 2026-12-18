@@ -48,7 +48,7 @@ pour laquelle le fichier `02-VARIABLES-DISPONIBLES.md` doit être suivi à la le
 | `${office.titre}` | Notaire |
 | `${office.charge}` | n°21 |
 | `${office.residence}` | Ratoma |
-| `${office.adresse}` | Nongo, 3ᵉ étage, Immeuble VISTA BANK |
+| `${office.adresse}` | Nongo, 3ème Etage, Immeuble VISTA BANK — « ème » en exposant (#175) |
 | `${office.bp}` | BP 2668/2868 |
 | `${office.commune}` | Commune de Ratoma/Lambanyi |
 | `${office.ville}` | Conakry |

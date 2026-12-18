@@ -1,0 +1,7 @@
+[
+ {"r": "Conakry, le ….Décembre 2026", "p": "${office.ville}, le ${date_acte_court}", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 2},
+ {"r": "la somme de DIX MILLIONS (10.000.000) DE FRANCS GUINEENS", "p": "la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) FRANCS GUINEENS", "n": 1},
+ {"r": "SAMEN WERK SASU", "p": "${soc.denomination} - SASU", "n": 1, "motif": "la balise prend le gras du nom (fidélité 2026-12-10)"},
+ {"r": "« ${soc.denomination} - SASU »", "p": "${soc.denomination} - SASU", "n": 1, "motif": "guillemets ôtés (décision de la session 4, à confirmer par l’étude)"}
+]

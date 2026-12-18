@@ -154,6 +154,66 @@ class ModeleActe extends Model
             ->orWhereHas('rattachements', fn ($qq) => $qq->where('type_acte_id', $typeActeId)));
     }
 
+    /**
+     * Formes de société dont un gabarit de constitution porte le nom. Les plus longues d'abord :
+     * l'ordre n'importe pas pour la détection (les bornes l'isolent), il importe pour la lecture.
+     */
+    public const FORMES_CONSTITUTION = ['SARLU', 'SARL', 'SASU', 'SAS', 'SA', 'SNC', 'GIE'];
+
+    /**
+     * Formes que ce gabarit désigne, par son **nom** ou son **fichier**.
+     *
+     * Le fichier compte autant que le nom : le 2026-12-02, l'insertion SARL a été renommée
+     * « Insertion au JORG », son fichier remplacé par `insertion-sarlu-balises.docx` et rattachée
+     * à huit procédures. Le nom ne désignait plus aucune forme, le fichier si — et toute SAS
+     * recevait une insertion qui la déclarait SARLU.
+     *
+     * Bornes faites à la main et non `\b` : `_` est un caractère de mot, et
+     * `INSERTION_SARLU_balises` ne contiendrait alors aucune forme.
+     *
+     * Le **nom** est lu tel quel, en capitales seulement : « Mainlevée de sa garantie » ne désigne
+     * pas une SA. Le **fichier** l'est sans casse, son nom étant passé par `Str::slug()`.
+     *
+     * @return array<int, string>
+     */
+    public static function formesDesignees(?string $nom, ?string $cheminFichier): array
+    {
+        $fichier = mb_strtoupper(pathinfo($cheminFichier ?? '', PATHINFO_FILENAME), 'UTF-8');
+
+        return array_values(array_filter(
+            self::FORMES_CONSTITUTION,
+            function (string $forme) use ($nom, $fichier) {
+                $motif = '/(?<![\p{L}0-9])' . $forme . '(?![\p{L}0-9])/u';
+
+                return preg_match($motif, $nom ?? '') === 1 || preg_match($motif, $fichier) === 1;
+            },
+        ));
+    }
+
+    /**
+     * Rattachements de constitution qui servent une forme **autre** que celle du gabarit.
+     *
+     * Seules les procédures `SOC-<forme>` sont jugées : une modification ou une dissolution sert
+     * toutes les formes, et les statuts d'une SARLU y servent légitimement.
+     *
+     * @param  array<int, string> $codesTypes codes des types d'actes rattachés
+     * @return array<int, string> les codes en faute
+     */
+    public static function rattachementsEtrangers(?string $nom, ?string $cheminFichier, array $codesTypes): array
+    {
+        $formes = self::formesDesignees($nom, $cheminFichier);
+
+        if ($formes === []) {
+            return [];
+        }
+
+        return array_values(array_filter($codesTypes, function (string $code) use ($formes) {
+            $forme = str_starts_with($code, 'SOC-') ? substr($code, 4) : null;
+
+            return in_array($forme, self::FORMES_CONSTITUTION, true) && ! in_array($forme, $formes, true);
+        }));
+    }
+
     public function updatedBy()
     {
         return $this->belongsTo(User::class, 'updated_by');

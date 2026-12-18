@@ -195,6 +195,90 @@ class VariantesRedactionTest extends TestCase
         }
     }
 
+    /**
+     * Un acte SA généré de bout en bout (plan `docs/kit-modeles/10`, session 2, 2026-12-11) :
+     * actionnaires personnes morales **et** physique mêlés, libération partielle, une PCA, un DG
+     * qui ne siège pas au conseil, le siège chez l'office. Valeurs de PETROSIM, anonymisées.
+     */
+    public function test_un_acte_sa_porte_comparution_liberation_organes_et_siege(): void
+    {
+        Storage::fake('local');
+
+        $word = new PhpWord();
+        $section = $word->addSection();
+        $section->addText('SIEGE=${soc.siege_texte}|LIB=${soc.capital_libere_pourcentage_lettres} pourcent (${soc.capital_libere_pourcentage}%)|SURPLUS=${soc.capital_a_liberer_lettres} (${soc.capital_a_liberer_formate})|BULL=${soc.nombre_souscripteurs_lettres} (${soc.nombre_souscripteurs})|SOUS=${soc.souscripteurs}');
+        $section->addText('${actionnaires_morales}');
+        $section->addText('PM=${actionnaires_morales.numero}°) ${actionnaires_morales.nom}, en abrégé « ${actionnaires_morales.sigle} », au capital de ${actionnaires_morales.capital_formate}, immatriculée sous le numéro ${actionnaires_morales.rccm} du ${actionnaires_morales.rccm_date_texte} / Représentée par ${actionnaires_morales.representant_legal}, ${actionnaires_morales.representant_qualite} / verse ${actionnaires_morales.libere_formate} soit ${actionnaires_morales.libere_pourcentage}% / ${actionnaires_morales.pourcentage_capital}%|');
+        $section->addText('${/actionnaires_morales}');
+        $section->addText('${actionnaires_physiques}');
+        $section->addText('PP=${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}|');
+        $section->addText('${/actionnaires_physiques}');
+        $section->addText('PCA=${pca.civilite_longue} ${pca.prenom_nom}, ${pca.fonction_accordee}|');
+        $section->addText('REQ=${requerant.civilite_longue} ${requerant.prenom_nom}, ${requerant.qualite}|');
+        $table = $section->addTable();
+        $table->addRow();
+        $table->addCell(2000)->addText('NOM');
+        $table->addRow();
+        $table->addCell(2000)->addText('ORG=${organes.prenom_nom}');
+        $table->addCell(2000)->addText('${organes.fonction_sigle}|');
+        $gabarit = Storage::disk('local')->path('modeles/test-variantes-sa.docx');
+        File::ensureDirectoryExists(dirname($gabarit));
+        $word->save($gabarit);
+
+        $user = User::factory()->create();
+        $type = TypeActe::firstOrCreate(['code' => 'SOC-SA'], ['label' => 'Constitution SA', 'categorie' => 'societe', 'prefixe_reference' => 'SOC']);
+        $dossier = Dossier::create([
+            'reference' => 'TST-SA-0001', 'type_acte_id' => $type->id, 'etape' => EtapeDossier::Edition,
+            'redacteur_id' => $user->id, 'notaire_id' => $user->id, 'objet' => 'Test SA',
+        ]);
+        Questionnaire::create(['dossier_id' => $dossier->id, 'donnees' => [
+            'soc.denomination' => 'SA TEST', 'soc.siege_chez_office' => true,
+            'soc.siege_quartier' => 'Nongo', 'soc.siege_commune' => 'Ratoma', 'soc.siege_ville' => 'Conakry',
+            'soc.capital_chiffres' => '20000000000', 'soc.capital_libere_chiffres' => '10840000000',
+            'soc.nombre_actions' => '20000', 'soc.valeur_nominale_chiffres' => '1000000',
+            'actionnaires' => [
+                ['civilite' => 'Société', 'nom' => 'SOCIETE UN', 'type_personne' => 'Personne morale', 'sigle' => 'SU',
+                 'capital_chiffres' => '5000000000', 'rccm' => 'GN.TCC.2015.B.00001', 'rccm_date' => '15/03/2015',
+                 'representant_legal' => 'Monsieur Représentant UN', 'representant_qualite' => 'Administrateur Général Adjoint',
+                 'actions_chiffres' => '14200', 'libere_chiffres' => '6200000000'],
+                ['civilite' => 'Mme', 'nom' => 'Actionnaire PHYSIQUE', 'type_personne' => 'Personne physique', 'actions_chiffres' => '2900', 'libere_chiffres' => '2900000000'],
+                ['civilite' => 'Société', 'nom' => 'SOCIETE TROIS', 'type_personne' => 'Personne morale', 'actions_chiffres' => '2900', 'libere_chiffres' => '1740000000'],
+            ],
+            'administrateurs' => [
+                ['fonction' => 'Administrateur', 'civilite' => 'M.', 'prenom_nom' => 'Administrateur UN'],
+                ['fonction' => "Président du Conseil d'Administration", 'civilite' => 'Mme', 'prenom_nom' => 'Présidente CONSEIL'],
+                ['fonction' => 'Administrateur', 'civilite' => 'M.', 'prenom_nom' => 'Administrateur TROIS'],
+            ],
+            // Le DG ne siège pas au conseil (art. 20 des statuts) : il n'est que dans ce bloc.
+            'dirigeants' => [['fonction' => 'Directeur Général', 'civilite' => 'M.', 'prenom_nom' => 'Directeur HORS CONSEIL']],
+            'requerant.civilite' => 'M.', 'requerant.prenom_nom' => 'Directeur HORS CONSEIL', 'requerant.qualite' => 'Directeur Général',
+        ]]);
+
+        try {
+            $chemin = app(ActesGeneratorService::class)->genererDocument($dossier->fresh('questionnaire'), 'test-variantes-sa.docx', 'test-variantes-sa');
+            $zip = new ZipArchive();
+            $zip->open(storage_path('app/public/' . $chemin));
+            $xml = $zip->getFromName('word/document.xml');
+            $zip->close();
+            $texte = str_replace(['&apos;', '&#8217;'], ["'", '’'], preg_replace('/<[^>]+>/', '', $xml));
+
+            $this->assertStringContainsString('SIEGE=PROVISOIREMENT A L’ETUDE NOTARIALE MAITRE AYELAMA BAH, 3ème ETAGE, IMMEUBLE VISTA BANK, NONGO, COMMUNE DE RATOMA, CONAKRY, REPUBLIQUE DE GUINEE, BP :2668|', $texte);
+            $this->assertMatchesRegularExpression('#<w:vertAlign w:val="superscript"/>.*?<w:t[^>]*>ème</w:t>#s', $xml, '« ème » de l\'office n\'est pas en exposant.');
+            $this->assertStringContainsString('LIB=cinquante-quatre virgule vingt pourcent (54,20%)|SURPLUS=NEUF MILLIARDS CENT SOIXANTE MILLIONS (9.160.000.000)|BULL=trois (03)|SOUS=une (01) personne physique et deux (02) personnes morales', $texte);
+            $this->assertStringContainsString('PM=1°) SOCIETE UN, en abrégé « SU », au capital de 5.000.000.000, immatriculée sous le numéro GN.TCC.2015.B.00001 du quinze Mars deux mille quinze / Représentée par Monsieur Représentant UN, Administrateur Général Adjoint / verse 6.200.000.000 soit 43,66% / 71%|', $texte);
+            $this->assertStringContainsString('PM=2°) SOCIETE TROIS', $texte);
+            $this->assertStringContainsString('soit 60,00% / 14,5%|', $texte);
+            $this->assertStringContainsString('PP=3°) Madame Actionnaire PHYSIQUE|', $texte);
+            $this->assertStringContainsString("PCA=Madame Présidente CONSEIL, Présidente du Conseil d'Administration|", $texte);
+            $this->assertStringContainsString('REQ=Monsieur Directeur HORS CONSEIL, Directeur Général|', $texte);
+            $this->assertStringContainsString('ORG=Présidente CONSEILPCA|', $texte);
+            $this->assertStringContainsString('ORG=Directeur HORS CONSEILDG|', $texte);
+            $this->assertStringNotContainsString('${', $texte);
+        } finally {
+            File::deleteDirectory(storage_path('app/public/documents/TST-SA-0001'));
+        }
+    }
+
     private function texteDocx(string $chemin): string
     {
         $zip = new ZipArchive();

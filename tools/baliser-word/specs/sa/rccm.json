@@ -1,0 +1,21 @@
+[
+ {"supprimerLigne": "Camayenne,C/Dixinn", "motif": "une ligne par dirigeant : la première suffit, le moteur la clone (bloc organes : PCA puis DG, DGA)"},
+ {"r": "DENOMINATION : PETROSIM", "p": "DENOMINATION : ${soc.denomination}", "n": 1},
+ {"r": "SIGLE : ", "p": "SIGLE : ${soc.sigle}", "premier": true, "motif": "le remplacement contient la cible : une seule passe"},
+ {"r": "PROVISOIREMENT A L’ETUDE NOTARIALE MAITRE AYELAMA BAH, 3ème ETAGE, IMMEUBLE VISTA BANK, NONGO, COMMUNE DE RATOMA, CONAKRY, REPUBLIQUE DE GUINEE, BP :2668", "p": "${soc.siege_texte}", "n": 2},
+ {"r": "20.000.000.000 GNF", "p": "${soc.capital_chiffres} GNF", "n": 2},
+ {"paragraphe": "DUREE : 99 ANNEES", "texte": "DUREE : ${soc.duree} ANNEES", "motif": "« 99 ANNEES » est un champ de formulaire : un remplacement partiel le tronque"},
+ {"gras": "${soc.duree} ANNEES", "motif": "la valeur du champ de formulaire était en gras"},
+ {"r": "La conception, le financement, la construction, la propriété, l’exploitation et la maintenance d’infrastructures de transport, de stockage de produits pétroliers, etc……", "p": "${soc.objet_social_ligne}, etc……", "n": 1},
+ {"r": "Le 10 Mars 2026.", "p": "Le ${soc.date_debut_activite_court}.", "n": 1},
+ {"r": "SANGARE", "p": "${organes.nom_famille}", "n": 1},
+ {"r": "Saran Djansy", "p": "${organes.prenoms}", "n": 1},
+ {"r": "Née le 10 Juin 1987, à Kamsar (Guinée)", "p": "${organes.ne} le ${organes.date_naissance_court}, à ${organes.ne_a}", "n": 1},
+ {"r": "Sangoyah Marché, C/Matoto, Conakry (Rép.Guinée).", "p": "${organes.quartier}, C/${organes.commune}, ${organes.demeurant_ville} (Rép. ${organes.pays}).", "n": 1},
+ {"r": " PCA", "p": " ${organes.fonction_sigle}", "n": 1},
+ {"r": "GRANT THORNTON GUINEE", "p": "${cac_titulaire.prenom_nom}", "n": 1},
+ {"r": "Immeuble Grant Thornton House Zone Lycée Kipé – Kipé – Ratoma, Conakry – Guinée, BP: 5731. Téléphone : +224 622 96 69. E-mail : grantthornton-gn.com", "p": "${cac_titulaire.adresse}", "n": 1},
+ {"r": "FIDUCIAIRE INTERNATIONALE D’AUDIT – GUINEE", "p": "${cac_suppleant.prenom_nom}", "n": 1},
+ {"r": "Cameroun, Résidence Feela-Près du Centre d’Autonomisation des Femmes BP.3890 CONAKRY. Téléphone : (224) 623-97-81-59/(224) 622-33-31-33.E-mail : fidu-interaudit@fidu-inter.com", "p": "${cac_suppleant.adresse}", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 1}
+]

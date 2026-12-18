@@ -1,0 +1,15 @@
+[
+ {"paragraphe": "PETROSIM", "texte": "${soc.denomination}"},
+ {"r": "CAPITAL SOCIAL : 20.000.000.000 DE FRANCS GUINEENS", "p": "CAPITAL SOCIAL : ${soc.capital_chiffres} DE FRANCS GUINEENS", "n": 1},
+ {"r": "FIXE PROVISOIREMENT A L’ETUDE DE MAITRE AYELAMA BAH, NOTAIRE, TITULAIRE DE LA CHARGE N° 21, AVEC RESIDENCE A RATOMA, (R. GUINEE), NONGO, 3ème ETAGE, IMMEUBLE VISTABANK, BP : 2668", "p": "${soc.siege_en_tete}", "n": 1, "motif": "une seule rédaction du siège, celle de la DNS SA (soc.siege_en_tete) ; le point final reste celui de l'étude"},
+ {"r": "La société LOURA BUNKER SERVICES, en abrégé « LBS », société Anonyme Unipersonnelle avec Administrateur Général, au capital de GNF 1.000.000.000,", "p": "La société ${actionnaires_morales.nom}, ${actionnaires_morales.sigle_mention}${actionnaires_morales.forme}, au capital de GNF ${actionnaires_morales.capital_chiffres},", "n": 1},
+ {"r": "ayant son siège social à Coléah, Lansébounyi, commune de Matam, Conakry, République de Guinée,", "p": "ayant son siège social à ${actionnaires_morales.quartier}, commune de ${actionnaires_morales.commune}, ${actionnaires_morales.demeurant_ville}, République de Guinée,", "n": 1},
+ {"r": "sous le numéro RCCM/GN.TCC.2025.B.06619 du 24 Avril 2025.", "p": "sous le numéro ${actionnaires_morales.rccm} du ${actionnaires_morales.rccm_date_court}.", "n": 1},
+ {"r": "Représentée par Monsieur Mamadou TRAORE, Administrateur Général Adjoint, ayant", "p": "Représentée par ${actionnaires_morales.representant_legal}, ${actionnaires_morales.representant_qualite}, ayant", "n": 1},
+ {"paragraphe": "La société PETROLE ENERGIE SIMANDOU", "texte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}), quartier ${actionnaires_physiques.quartier}, Commune de ${actionnaires_physiques.commune}, né${actionnaires_physiques.accord} à ${actionnaires_physiques.ne_a}, le ${actionnaires_physiques.date_naissance_court}, de nationalité ${actionnaires_physiques.nationalite}.", "motif": "ligne de l'actionnaire personne physique : rédaction de la feuille de présence du CA de l'étude"},
+ {"gras": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}", "motif": "le nom en gras, comme les sociétés de la feuille"},
+ {"paragraphe": "Représentée par Madame Saran Djansy SANGARE", "texte": "", "motif": "la colonne Mandataire d'une personne physique reste à remplir à la main"},
+ {"supprimerLigne": "La société GUINEE OIL", "motif": "une ligne par nature d'actionnaire : le moteur la clone"},
+ {"r": "arrêtée à trois (03) actionnaires", "p": "arrêtée à ${soc.nombre_souscripteurs_lettres} (${soc.nombre_souscripteurs}) actionnaires", "n": 1},
+ {"r": "Conakry, le  10 Mars 2026", "p": "${office.ville}, le  ${soc.date_ag_constitutive_court}", "n": 1}
+]

@@ -158,14 +158,16 @@ class Dossier extends Model
      * sert qu'à nommer un dossier qui ne l'a pas dit lui-même.
      */
     private const ROLES_CLIENT_PRIORITAIRES = [
-        'associe_unique', 'associe', 'gerant',
+        // `actionnaire` avant `dirigeant` (2026-12-11) : les administrateurs d'une SA tiennent
+        // désormais le rôle `dirigeant`, et un dossier SA se nommait par son actionnaire.
+        'associe_unique', 'associe', 'actionnaire', 'gerant', 'dirigeant', 'directeur_general',
         'acheteur', 'debiteur', 'bailleur', 'liquidateur',
         // Modification statutaire : celui qui acquiert ou entre en fonction avant celui qui
         // sort, par cohérence avec `acheteur` avant `vendeur` ci-dessus. Sans ces rôles, un
         // dossier de modification s'affichait sans nom de client dans la liste.
         'cessionnaire', 'gerant_entrant', 'cedant', 'souscripteur',
         'vendeur', 'locataire', 'creancier',
-        'actionnaire', 'administrateur', 'membre',
+        'administrateur', 'membre',
     ];
 
     public function journal()

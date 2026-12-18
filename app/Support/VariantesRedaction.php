@@ -91,6 +91,29 @@ final class VariantesRedaction
             $ajouts['soc.souscripteurs'] = $souscripteurs;
         }
 
+        $ajouts += self::liberation($donnees);
+
+        // « actions d’UN MILLION (1.000.000) Francs » : l'élision devant « un » (DNS, statuts et
+        // insertion PETROSIM, « d’Un Million »). Les gabarits écrivaient « actions de ${…_lettres} »,
+        // juste pour toutes les valeurs sauf celles qui commencent par « un ».
+        $vn = self::nombre($donnees['soc.valeur_nominale_chiffres'] ?? null);
+        if ($vn !== null && $vn > 0) {
+            $lettres = NombreEnLettres::convertir($vn, '');
+            $ajouts['soc.de_valeur_nominale_lettres'] = (preg_match('/^UN\b/u', $lettres) ? 'd’' : 'de ') . $lettres;
+        }
+
+        // « trois (03) bulletins de souscription » (DNS PETROSIM) : un bulletin par actionnaire.
+        $actionnaires = is_array($donnees['actionnaires'] ?? null) ? array_filter($donnees['actionnaires'], 'is_array') : [];
+        if ($actionnaires !== []) {
+            $n = count($actionnaires);
+            $ajouts['soc.nombre_souscripteurs'] = sprintf('%02d', $n);
+            $ajouts['soc.nombre_souscripteurs_lettres'] = mb_strtolower(NombreEnLettres::convertir((float) $n, ''), 'UTF-8');
+        }
+
+        foreach (self::siegeVariantes($donnees) as $cle => $morceaux) {
+            $ajouts[$cle] = implode('', array_column($morceaux, 0));
+        }
+
         return array_diff_key($ajouts, array_filter($donnees, fn ($v) => $v !== null && $v !== ''));
     }
 
@@ -128,10 +151,44 @@ final class VariantesRedaction
 
             if ($toutesConnues) {
                 $parts = (int) $item['parts_chiffres'];
-                $ajouts['parts_debut'] = (string) ($cumul + 1);
-                $ajouts['parts_fin'] = (string) ($cumul + $parts);
+                // « numérotées de 2.501 à 5.000 » (statuts SAPHIR 360, 2026-12-10) : le point de
+                // milliers, comme tout nombre d'acte. Sans lui, la première SAS à plus de mille
+                // actions sortait « de 2501 à 5000 ».
+                $ajouts['parts_debut'] = FormatNombre::milliers($cumul + 1);
+                $ajouts['parts_fin'] = FormatNombre::milliers($cumul + $parts);
                 $cumul += $parts;
             }
+
+            // Dirigeants d'une SAS / SASU (2026-12-10), et d'une SA (2026-12-11).
+            // Les seules fonctions de dirigeant : une fonction libre (administrateur de GIE)
+            // n'appelle ni accord ni durée de mandat rédigée.
+            $fonction = $item['fonction'] ?? null;
+            if (in_array($fonction, [...\App\Models\Partie::FONCTIONS_DIRIGEANT, ...\App\Models\Partie::FONCTIONS_ADMINISTRATEUR], true)) {
+                $accordee = self::fonctionAccordee($fonction, $item['civilite'] ?? null);
+                if ($accordee !== null) {
+                    $ajouts['fonction_accordee'] = $accordee;
+                }
+                // « PCA », « DG » : la colonne FONCTION du RCCM Mo de PETROSIM.
+                if (isset(self::SIGLES_FONCTION[$fonction])) {
+                    $ajouts['fonction_sigle'] = self::SIGLES_FONCTION[$fonction];
+                }
+                // RCCM Mo Bis : « PRESIDENTE DU CONSEIL D’ADMINISTRATION » puis « (PCA) » sur la
+                // ligne suivante ; « ADMINISTRATEUR » seul. Le second paragraphe reste vide pour
+                // un administrateur — vide et non absent, sinon le journal le dirait manquant.
+                $ajouts['fonction_capitales'] = mb_strtoupper(str_replace("'", '’', $accordee ?? $fonction), 'UTF-8');
+                $ajouts['fonction_sigle_parentheses'] = isset(self::SIGLES_FONCTION[$fonction]) ? '(' . self::SIGLES_FONCTION[$fonction] . ')' : '';
+                // La durée du mandat rédigée est celle des statuts **SAS** (« jusqu’à décision
+                // contraire des associés ») : une SA — un bloc `actionnaires` — n'a pas de
+                // rédaction connue, on n'en écrit pas.
+                if (in_array($fonction, \App\Models\Partie::FONCTIONS_DIRIGEANT, true) && ! self::estUneSa($donnees)) {
+                    $mandat = self::mandat($item['mandat_annees'] ?? null, $donnees);
+                    $ajouts['mandat_debut'] = $mandat['debut'];
+                    $ajouts['mandat_duree'] = $mandat['duree'];
+                    $ajouts['mandat_texte'] = $mandat['debut'] . $mandat['duree'];
+                }
+            }
+
+            $ajouts += self::liberationDeLActionnaire($item, $donnees);
 
             if (is_numeric($item['parts_chiffres'] ?? null) && is_numeric($vn)) {
                 $ajouts['apport_chiffres'] = (string) ((int) $item['parts_chiffres'] * (float) $vn);
@@ -141,6 +198,393 @@ final class VariantesRedaction
         }
 
         return $items;
+    }
+
+    /**
+     * Les dirigeants rangés par fonction : `president`, `directeurs_generaux`,
+     * `directeurs_generaux_adjoints` — trois blocs que les statuts lisent dans trois articles.
+     *
+     * Le bloc `dirigeants` est saisi d'un seul tenant (une ligne par personne, sa fonction en
+     * tête) parce que le RCCM et les déclarations sur l'honneur le lisent ainsi. Les statuts, eux,
+     * nomment le Président à l'article « Président » et le Directeur Général à l'article suivant :
+     * un bloc filtré par article, plutôt qu'une condition dans le gabarit, que Word ne sait pas
+     * écrire. Un bloc vide **disparaît** — l'article DG d'une SAS sans DG ne nomme personne
+     * (statuts SAARE SMART).
+     *
+     * Les lignes sont reprises **brutes** : leurs variantes (civilité longue, accords, rang
+     * « 1°) » recompté dans le sous-bloc) leur sont données ensuite, comme à tout bloc.
+     *
+     * @param  list<array<string, mixed>>  $dirigeants
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function dirigeantsParFonction(array $dirigeants): array
+    {
+        $deFonction = fn (string $f) => array_values(array_map(
+            fn (array $l) => array_diff_key($l, ['numero' => true]),
+            array_filter($dirigeants, fn ($l) => is_array($l) && ($l['fonction'] ?? null) === $f),
+        ));
+
+        return [
+            'president'                    => $deFonction('Président'),
+            'directeurs_generaux'          => $deFonction('Directeur Général'),
+            'directeurs_generaux_adjoints' => $deFonction('Directeur Général Adjoint'),
+        ];
+    }
+
+    /**
+     * Les membres du conseil et la direction d'une SA, rangés comme les actes les lisent
+     * (2026-12-11, plan `docs/kit-modeles/10`, M1 et M6) :
+     *
+     * - `actionnaires_morales` puis `actionnaires_physiques` — la comparution des statuts décrit une
+     *   société (« en abrégé …, au capital de …, immatriculée … / Représentée par … ») autrement
+     *   qu'une personne (« né le …, titulaire du passeport … ») : deux paragraphes, que Word ne sait
+     *   pas choisir par condition. **Numérotation continue** — « 1°) … 2°) … 3°) » sur l'ensemble des
+     *   comparants : les sociétés d'abord, les personnes ensuite. Le gabarit doit donc placer le
+     *   sous-bloc des sociétés en premier. Un actionnaire de nature inconnue n'est dans aucun des
+     *   deux (la nature est obligatoire à la saisie).
+     * - `pca.*`, `dg.*` — le PCA et le Directeur Général, à plat (voir plus bas).
+     * - `organes` — le PCA, puis la direction générale : les lignes du tableau des dirigeants du
+     *   RCCM Mo (« PCA », « DG »).
+     *
+     * Les lignes sont reprises **brutes** : leurs variantes leur sont données ensuite, comme à tout
+     * bloc ({@see bloc()}).
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function organesSa(array $donnees): array
+    {
+        $lignes = fn (string $bloc) => array_values(array_filter(
+            is_array($donnees[$bloc] ?? null) ? $donnees[$bloc] : [],
+            'is_array',
+        ));
+        $sansRang = fn (array $l) => array_diff_key($l, ['numero' => true]);
+
+        $morales = array_values(array_filter($lignes('actionnaires'), fn ($l) => self::nature($l) === 'morale'));
+        $physiques = array_values(array_filter($lignes('actionnaires'), fn ($l) => self::nature($l) === 'physique'));
+        $rang = 0;
+        $numeroter = function (array $l) use (&$rang) {
+            return ['numero' => (string) ++$rang] + $l;
+        };
+        $morales = array_map($numeroter, array_map($sansRang, $morales));
+        $physiques = array_map($numeroter, array_map($sansRang, $physiques));
+
+        $pca = array_values(array_map($sansRang, array_filter(
+            $lignes('administrateurs'),
+            fn ($l) => ($l['fonction'] ?? null) === \App\Models\Partie::FONCTION_PCA,
+        )));
+
+        $direction = self::dirigeantsParFonction($lignes('dirigeants'));
+
+        $ajouts = [
+            'actionnaires_morales'   => $morales,
+            'actionnaires_physiques' => $physiques,
+            'organes'                => [...$pca, ...$direction['directeurs_generaux'], ...$direction['directeurs_generaux_adjoints']],
+        ];
+
+        // `pca.*` et `dg.*` : **à plat**, parce que l'insertion les nomme dans une même phrase —
+        // « nomme Madame … en qualité de Présidente du Conseil d'Administration et Monsieur …, en
+        // qualité de Directeur Général » — et qu'un bloc Word ne tient pas au milieu d'un
+        // paragraphe. Un seul PCA (`EFFECTIFS`) ; le premier DG s'il y en avait plusieurs. Leurs
+        // variantes de personne (civilité longue, accords, dates rédigées) sont données à la
+        // racine comme pour toute section, `fonction_accordee` et `fonction_sigle` ici.
+        foreach (['pca' => $pca[0] ?? null, 'dg' => $direction['directeurs_generaux'][0] ?? null] as $prefixe => $ligne) {
+            if (! is_array($ligne)) {
+                continue;
+            }
+            foreach ($ligne as $champ => $valeur) {
+                if (is_scalar($valeur)) {
+                    $ajouts["{$prefixe}.{$champ}"] = $valeur;
+                }
+            }
+            if (($accordee = self::fonctionAccordee((string) ($ligne['fonction'] ?? ''), $ligne['civilite'] ?? null)) !== null) {
+                $ajouts["{$prefixe}.fonction_accordee"] = $accordee;
+            }
+            if (isset(self::SIGLES_FONCTION[$ligne['fonction'] ?? ''])) {
+                $ajouts["{$prefixe}.fonction_sigle"] = self::SIGLES_FONCTION[$ligne['fonction']];
+            }
+        }
+
+        // Le paragraphe du surplus — « La libération du surplus soit le montant de … interviendra
+        // selon les modalités prévues par l'article 9 » — n'existe que si la libération est
+        // partielle : un bloc d'une ligne, ou vide, que le moteur retire.
+        $ajouts['liberation_surplus'] = [];
+        $capital = self::nombre($donnees['soc.capital_chiffres'] ?? null);
+        $libere  = self::nombre($donnees['soc.capital_libere_chiffres'] ?? null);
+        if ($capital !== null && $libere !== null && $capital - $libere > 0) {
+            $ajouts['liberation_surplus'] = [['montant_chiffres' => (string) round($capital - $libere)]];
+        }
+
+        return $ajouts;
+    }
+
+    /**
+     * « Présidente » pour une femme, comme l'étude l'écrit (insertion et RCCM de SAPHIR 360), et
+     * « Présidente du Conseil d'Administration » (RCCM Mo Bis de PETROSIM, 2026-12-11).
+     *
+     * ⚠️ **Seule la présidence s'accorde.** Aucun acte fourni ne nomme une femme Directeur Général :
+     * « Directrice Générale » serait une rédaction inventée, la fonction sort donc telle que
+     * saisie. Et une civilité inconnue ne donne **aucun** accord (règle du 2026-11-20) : `null`
+     * pour un Président dont on ne sait pas s'il faut écrire « Président » ou « Présidente ».
+     */
+    private static function fonctionAccordee(string $fonction, mixed $civilite): ?string
+    {
+        if (! in_array($fonction, \App\Models\Partie::FONCTIONS_REPRESENTANT_LEGAL, true)) {
+            return $fonction;
+        }
+
+        $civilite = is_string($civilite) ? trim($civilite) : '';
+
+        $feminin = match (true) {
+            in_array($civilite, self::FEMININ, true)  => true,
+            in_array($civilite, self::MASCULIN, true) => false,
+            default                                   => null,
+        };
+
+        return $feminin === null ? null : ($feminin ? preg_replace('/^Président/u', 'Présidente', $fonction) : $fonction);
+    }
+
+    /** Sigles de la colonne FONCTION du RCCM Mo (PETROSIM). « Administrateur » n'en a pas. */
+    private const SIGLES_FONCTION = [
+        "Président du Conseil d'Administration" => 'PCA',
+        'Directeur Général'                     => 'DG',
+        'Directeur Général Adjoint'             => 'DGA',
+    ];
+
+    /** Une SA se reconnaît à son bloc `actionnaires` — aucune autre forme ne le porte. */
+    private static function estUneSa(array $donnees): bool
+    {
+        return is_array($donnees['actionnaires'] ?? null) && $donnees['actionnaires'] !== [];
+    }
+
+    /**
+     * La libération du capital d'une SA, telle que la DNS PETROSIM l'écrit (M2, M3) :
+     *
+     * - « cinquante-quatre virgule vingt pourcent (54,20%) » : `soc.capital_libere_pourcentage`
+     *   (deux décimales, toujours — « 60,00% » au bulletin de GUINEE OIL) et son `_lettres` ;
+     * - « la libération du surplus soit le montant de Neuf Milliards cent soixante millions
+     *   (9.160.000.000) » : `soc.capital_a_liberer_chiffres`, dont le moteur dérive `_lettres` et
+     *   `_formate` comme de tout montant. Rien quand tout est libéré : il n'y a pas de surplus à
+     *   écrire.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, string>
+     */
+    private static function liberation(array $donnees): array
+    {
+        $capital = self::nombre($donnees['soc.capital_chiffres'] ?? null);
+        $libere  = self::nombre($donnees['soc.capital_libere_chiffres'] ?? null);
+
+        if ($capital === null || $libere === null || $capital <= 0) {
+            return [];
+        }
+
+        $ajouts = self::pourcentage('soc.capital_libere_pourcentage', $libere / $capital * 100);
+
+        // « entièrement souscrites et libérées partiellement de leur valeur nominale » (DNS SA,
+        // PETROSIM) ; « … et libérées à concurrence de la totalité de leur valeur nominale » (DNSV
+        // SAS de l'étude) quand tout est versé.
+        $ajouts['soc.liberation_texte'] = $libere < $capital
+            ? 'partiellement de leur valeur nominale'
+            : 'à concurrence de la totalité de leur valeur nominale';
+
+        if ($capital - $libere > 0) {
+            $ajouts['soc.capital_a_liberer_chiffres'] = (string) round($capital - $libere);
+        }
+
+        return $ajouts;
+    }
+
+    /**
+     * Ce qu'un actionnaire a versé, rapporté à ce qu'il a souscrit (bulletins : « représentant
+     * quarante-trois virgule soixante-six pourcent (43,66%) du montant de la valeur nominale des
+     * actions souscrites ») et sa part du capital (liste des souscripteurs : « 71% », « 14,5% »).
+     *
+     * Deux écritures du pourcentage, parce que l'étude en a deux : deux décimales pour la
+     * libération, les décimales utiles seulement pour la part du capital (M4).
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, string>
+     */
+    private static function liberationDeLActionnaire(array $item, array $donnees): array
+    {
+        $actions = self::nombre($item['actions_chiffres'] ?? null);
+        if ($actions === null) {
+            return [];
+        }
+
+        $ajouts = [];
+        $total = self::nombre($donnees['soc.nombre_actions'] ?? null);
+        if ($total !== null && $total > 0) {
+            $ajouts['pourcentage_capital'] = self::decimalesUtiles($actions / $total * 100);
+        }
+
+        $vn = self::nombre($donnees['soc.valeur_nominale_chiffres'] ?? null);
+        // « 14.200.000.000 » : la colonne « Montant capital » de la liste des souscripteurs.
+        if ($vn !== null) {
+            $ajouts['souscrit_chiffres'] = (string) round($actions * $vn);
+        }
+
+        // « La société LOURA BUNKER SERVICES, en abrégé « LBS », société Anonyme… » : la mention
+        // n'existe qu'avec un sigle. Sans lui, la comparution enchaîne sur la forme.
+        if (is_string($item['sigle'] ?? null) && trim($item['sigle']) !== '') {
+            // Avec sa virgule **finale** : le gabarit écrit « ${nom}, ${sigle_mention}${forme} », si
+            // bien que la mention tient dans le texte maigre qui suit le nom (en gras), et
+            // disparaît sans laisser de double virgule.
+            $ajouts['sigle_mention'] = "en abrégé «\u{00A0}" . trim($item['sigle']) . ' », ';
+        }
+
+        // « LA SOCIETE LOURA BUNKER SERVICES, EN ABREGE « LBS », SAU AVEC ADMINISTRATEUR GENERAL » :
+        // la colonne « Nom des souscripteurs » de la liste, en capitales.
+        $nature = self::nature($item);
+        $nom = is_string($item['nom'] ?? null) ? trim($item['nom']) : '';
+        if ($nom !== '' && $nature !== null) {
+            $designation = $nature === 'morale'
+                ? 'La société ' . $nom . (isset($ajouts['sigle_mention']) ? ', ' . rtrim($ajouts['sigle_mention'], ', ') : '') . (filled($item['forme'] ?? null) ? ', ' . trim($item['forme']) : '')
+                : trim((self::CIVILITE_LONGUE[trim((string) ($item['civilite'] ?? ''))] ?? '') . ' ' . $nom);
+            $ajouts['designation_capitales'] = mb_strtoupper($designation, 'UTF-8');
+        }
+
+        $libere = self::nombre($item['libere_chiffres'] ?? null);
+        if ($vn !== null && $libere !== null && $actions * $vn > 0) {
+            foreach (self::pourcentage('p', $libere / ($actions * $vn) * 100) as $cle => $valeur) {
+                $ajouts['libere_pourcentage' . substr($cle, 1)] = $valeur;
+            }
+        }
+
+        return $ajouts;
+    }
+
+    /**
+     * « 54,20 » et « cinquante-quatre virgule vingt » ; « 60,00 » et « soixante » — la partie
+     * décimale nulle ne s'écrit pas en lettres (bulletin de GUINEE OIL : « Soixante pourcent
+     * (60,00%) »).
+     *
+     * @return array<string, string> `$cle` et `{$cle}_lettres`
+     */
+    private static function pourcentage(string $cle, float $valeur): array
+    {
+        $arrondi = round($valeur, 2);
+        $entier = (int) floor($arrondi);
+        $centiemes = (int) round(($arrondi - $entier) * 100);
+        $lettres = fn (int $n) => mb_strtolower(NombreEnLettres::convertir((float) $n, ''), 'UTF-8');
+
+        return [
+            $cle              => number_format($arrondi, 2, ',', ''),
+            "{$cle}_lettres"  => $lettres($entier) . ($centiemes > 0
+                ? ' virgule ' . ($centiemes < 10 ? 'zéro ' : '') . $lettres($centiemes)
+                : ''),
+        ];
+    }
+
+    /** « 71 », « 14,5 », « 33,33 » : deux décimales au plus, sans zéro final. */
+    private static function decimalesUtiles(float $valeur): string
+    {
+        return rtrim(rtrim(number_format(round($valeur, 2), 2, ',', ''), '0'), ',');
+    }
+
+    /** Un nombre saisi (« 1 000 », « 100 ») ou null — même lecture que CoherenceDonneesService. */
+    private static function nombre(mixed $valeur): ?float
+    {
+        if ($valeur === null || $valeur === '' || is_array($valeur) || is_bool($valeur)) {
+            return null;
+        }
+
+        $texte = str_replace(',', '.', preg_replace('/[\s\x{202F}\x{00A0}]/u', '', (string) $valeur));
+
+        return is_numeric($texte) ? (float) $texte : null;
+    }
+
+    /**
+     * L'adresse du siège rédigée (M8), sous les trois formes que les actes SA emploient, en
+     * morceaux `[texte, en exposant ?]` pour le « 3ème » de l'office :
+     *
+     * | Balise | Siège chez l'office | Siège ailleurs |
+     * |---|---|---|
+     * | `soc.siege_texte` (« ADRESSE DU SIEGE : … ») | PROVISOIREMENT A L’ETUDE NOTARIALE… | NONGO, COMMUNE DE …, CONAKRY, REPUBLIQUE DE GUINEE |
+     * | `soc.siege_en_tete` (« SIÈGE SOCIAL : … ») | FIXE PROVISOIREMENT A L’ETUDE… | NONGO, COMMUNE DE … |
+     * | `soc.siege_fixe` (« Le siège social est fixé … ») | PROVISOIREMENT A L’ETUDE… | à NONGO, COMMUNE DE … |
+     *
+     * Chaque colonne est attestée : la première par les actes PETROSIM (statuts, DNS, liste,
+     * insertion, RCCM), la seconde par les actes SAS / SARL balisés (« SIEGE SOCIAL : NONGO,
+     * COMMUNE DE LAMBANYI », « fixé à NONGO, COMMUNE DE LAMBANYI, CONAKRY, REPUBLIQUE DE GUINEE »).
+     *
+     * La rédaction de l'office est déclarée **ici seulement**, corrigeable en une ligne. « BP :2668 »
+     * sans espace et sans le « /2868 » d'`office.bp` : c'est ce que ces cinq actes écrivent.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, list<array{0: string, 1: bool}>>
+     */
+    public static function siegeVariantes(array $donnees): array
+    {
+        if (filter_var($donnees['soc.siege_chez_office'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $office = [
+                ['PROVISOIREMENT A L’ETUDE NOTARIALE MAITRE AYELAMA BAH, 3', false],
+                ['ème', true],
+                [' ETAGE, IMMEUBLE VISTA BANK, NONGO, COMMUNE DE RATOMA, CONAKRY, REPUBLIQUE DE GUINEE, BP :2668', false],
+            ];
+            $office[0][0] = 'FIXE ' . $office[0][0];
+            $enTete = $office;
+            $office[0][0] = substr($office[0][0], strlen('FIXE '));
+
+            return ['soc.siege_texte' => $office, 'soc.siege_en_tete' => $enTete, 'soc.siege_fixe' => $office];
+        }
+
+        $morceaux = array_map(
+            fn ($v) => is_string($v) ? mb_strtoupper(trim($v), 'UTF-8') : '',
+            [$donnees['soc.siege_quartier'] ?? null, $donnees['soc.siege_commune'] ?? null, $donnees['soc.siege_ville'] ?? null],
+        );
+        if (in_array('', $morceaux, true)) {
+            return [];
+        }
+
+        $adresse = sprintf('%s, COMMUNE DE %s, %s, REPUBLIQUE DE GUINEE', ...$morceaux);
+
+        return [
+            'soc.siege_texte'   => [[$adresse, false]],
+            'soc.siege_en_tete' => [[sprintf('%s, COMMUNE DE %s', $morceaux[0], $morceaux[1]), false]],
+            'soc.siege_fixe'    => [['à ' . $adresse, false]],
+        ];
+    }
+
+    /**
+     * « pour une durée de cinq (05) ans » ou, sans durée saisie, « jusqu’à décision contraire des
+     * associés » — les deux rédactions des statuts SAS de l'étude (SAPHIR 360, SAARE SMART). Une
+     * SASU écrit « jusqu’à la décision contraire de l’associé unique » (SAMEN WERK) : une société
+     * sans bloc `associes` est une société à associé unique.
+     *
+     * Rendue en deux morceaux, `mandat_debut` + `mandat_duree`, dont `mandat_texte` est la
+     * concaténation. Pourquoi (2026-12-10, `tools/fidelite/`) : les statuts SAS de l'étude mettent
+     * la **durée seule** en gras — « pour une durée de **cinq (05) ans** : » — alors que son
+     * insertion SAS et ses actes SASU écrivent la même valeur en maigre. Le gras dépend de l'acte,
+     * pas de la valeur : le moteur ne peut pas le décider, le gabarit le porte sur
+     * `${….mandat_duree}`. Une durée absente laisse `mandat_duree` vide, rien n'est en gras.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array{debut: string, duree: string}
+     */
+    private static function mandat(mixed $annees, array $donnees): array
+    {
+        if (is_numeric($annees) && (int) $annees > 0) {
+            $n = (int) $annees;
+            $lettres = mb_strtolower(NombreEnLettres::convertir((float) $n, ''), 'UTF-8');
+
+            // « d'un (01) an » : l'élision devant « un ».
+            return [
+                'debut' => $n === 1 ? 'pour une durée d’' : 'pour une durée de ',
+                'duree' => sprintf('%s (%02d) %s', $n === 1 ? 'un' : $lettres, $n, $n > 1 ? 'ans' : 'an'),
+            ];
+        }
+
+        $associes = $donnees['associes'] ?? null;
+
+        return [
+            'debut' => is_array($associes) && $associes !== []
+                ? 'jusqu’à décision contraire des associés'
+                : 'jusqu’à la décision contraire de l’associé unique',
+            'duree' => '',
+        ];
     }
 
     /**
@@ -249,6 +693,9 @@ final class VariantesRedaction
             'accord'          => $feminin ? 'e' : '',
             'lequel'          => $feminin ? 'Laquelle' : 'Lequel',
             'il'              => $feminin ? 'Elle' : 'Il',
+            // « la Présidente est investie » (statuts SAPHIR 360, 2026-12-10) : l'article devant une
+            // fonction accordée, en minuscule — il ouvre rarement la phrase.
+            'le'              => $feminin ? 'la' : 'le',
         ];
     }
 

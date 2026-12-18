@@ -1,0 +1,48 @@
+[
+ {"paragraphe": "SAMEN WERK", "texte": "${soc.denomination}"},
+ {"r": "SOCIETE PAR ACTIONS SIMPLIFIEE UNIPERSONELLE", "p": "SOCIETE PAR ACTIONS SIMPLIFIEE UNIPERSONNELLE", "n": 1},
+ {"r": "AU CAPITAL DE 10.000.000 FRANCS GUINEENS", "p": "AU CAPITAL DE ${soc.capital_chiffres} FRANCS GUINEENS", "n": 1},
+ {"dans": "SIEGE SOCIAL : NONGO", "r": "NONGO, COMMUNE DE LAMBANYI, CONAKRY,", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville},", "n": 1},
+ {"r": "L'AN DEUX MILLE VINGT-SIX ;", "p": "L'AN ${annee_lettres} ;", "n": 1},
+ {"r": "LE …………………DECEMBRE ;", "p": "LE ${date_acte_lettres} ;", "n": 1},
+ {"r": "Nongo, 3ème Etage, Immeuble VISTA-BANK, Commune de Ratoma", "p": "${office.adresse}, Commune de Ratoma", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}"},
+
+ {"premier": true, "r": "Monsieur El Hadji Abou SY, demeurant à Conakry, quartier Nongo village, Commune de Lambanyi, République de Guinée", "p": "${pp.civilite_longue} ${pp.prenom_nom}, demeurant à ${pp.demeurant_ville}, quartier ${pp.quartier}, Commune de ${pp.commune} (${pp.pays})"},
+ {"premier": true, "r": "Né à Dakar (Sénégal), le vingt-huit Juillet mille neuf cent soixante-quatorze", "p": "${pp.ne} à ${pp.ne_a}, le ${pp.date_naissance_texte}"},
+ {"premier": true, "r": "De nationalité Sénégalaise, titulaire du Passeport numéro A04717726, délivré le sept Mai deux-mille vingt-six par le MINT/DGPN/DPETV et expirant le six Mai deux-mille-trente et un.", "p": "De nationalité ${pp.nationalite}, titulaire du ${pp.piece_type} numéro ${pp.piece_numero}, délivré le ${pp.piece_delivree_le_texte} à ${pp.piece_delivree_a} et expirant le ${pp.piece_expire_le_texte}."},
+ {"r": "A ce, présent ;", "p": "A ce, présent${pp.accord} ;", "n": 1},
+ {"r": "Ci-après dénommé « L’ASSOCIE UNIQUE »", "p": "Ci-après dénommé${pp.accord} « L’ASSOCIE UNIQUE »", "n": 1},
+ {"r": "Le requérant, a, conformément", "p": "Le requérant${pp.accord}, a, conformément", "n": 1},
+
+ {"paragraphe": "Le conseil en stratégie ;", "texte": "${soc.activites.libelle} ;"},
+ {"supprimer": "Le management stratégique et opérationnel ;"},
+ {"supprimer": "L’ingénierie financière et d’investissement ;"},
+ {"supprimer": "La formation, l’assistance en maîtrise d’ouvrage ;"},
+ {"supprimer": "Le Développement durable et la Responsabilité Sociétale"},
+ {"supprimer": "Le négoce et l’environnement des affaires ;"},
+ {"bloc": "soc.activites", "debut": "${soc.activites.libelle}", "fin": "${soc.activites.libelle}"},
+
+ {"r": "La dénomination sociale est :  SAMEN WERK.", "p": "La dénomination sociale est : ${soc.denomination}.", "n": 1},
+ {"r": "fixé à NONGO, COMMUNE DE LAMBANYI, CONAKRY, REPUBLIQUE DE GUINEE.", "p": "fixé à ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.", "n": 1},
+ {"r": "DIX MILLIONS (10.000.000)", "p": "${soc.capital_lettres} (${soc.capital_chiffres})", "n": 3},
+ {"r": "Cent (100) actions de Cent Mille (100.000) Francs", "p": "${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_nominale_lettres} (${soc.valeur_nominale_chiffres}) Francs", "n": 1},
+ {"r": "libérée ce jour par le requérant,", "p": "libérée ce jour par le requérant${pp.accord},", "n": 1},
+ {"r": "à savoir : Monsieur El Hadji Abou SY.", "p": "à savoir : ${pp.civilite_longue} ${pp.prenom_nom}.", "n": 1},
+
+ {"r": "Dès à présent, est nommé en qualité de Président de la société, jusqu’à la décision contraire de l’associé unique :", "p": "Dès à présent, est nommé${president.accord} en qualité de ${president.fonction_accordee} de la société, ${president.mandat_texte} :", "n": 1},
+ {"r": "Monsieur El Hadji Abou SY, demeurant à Conakry, quartier Nongo village, Commune de Lambanyi, République de Guinée", "p": "${president.civilite_longue} ${president.prenom_nom}, demeurant à ${president.demeurant_ville}, quartier ${president.quartier}, Commune de ${president.commune} (${president.pays})", "n": 1},
+ {"r": "Né à Dakar (Sénégal), le vingt-huit Juillet mille neuf cent soixante-quatorze", "p": "${president.ne} à ${president.ne_a}, le ${president.date_naissance_texte}", "n": 1},
+ {"r": "De nationalité Sénégalaise, titulaire du Passeport numéro A04717726, délivré le sept Mai deux-mille vingt-six par le MINT/DGPN/DPETV et expirant le six Mai deux-mille-trente et un.", "p": "De nationalité ${president.nationalite}, titulaire du ${president.piece_type} numéro ${president.piece_numero}, délivré le ${president.piece_delivree_le_texte} à ${president.piece_delivree_a} et expirant le ${president.piece_expire_le_texte}.", "n": 1},
+ {"bloc": "president", "debut": "Dès à présent, est nommé${president.accord}", "fin": "De nationalité ${president.nationalite}"},
+
+ {"r": "Dès à présent, est nommé en qualité de Directeur Général de la société, jusqu’à la décision contraire de l’associé unique :", "p": "Dès à présent, est nommé${directeurs_generaux.accord} en qualité de Directeur Général de la société, ${directeurs_generaux.mandat_texte} :", "n": 1},
+ {"r": "Monsieur Ousmane NDIAYE, demeurant à Conakry, quartier Nongo village, Commune de Lambanyi, République de Guinée, né à Sédhiou (Sénégal), le trois Juillet mille neuf cent soixante-dix-huit, ", "p": "${directeurs_generaux.civilite_longue} ${directeurs_generaux.prenom_nom}, demeurant à ${directeurs_generaux.demeurant_ville}, quartier ${directeurs_generaux.quartier}, Commune de ${directeurs_generaux.commune} (${directeurs_generaux.pays}), né${directeurs_generaux.accord} à ${directeurs_generaux.ne_a}, le ${directeurs_generaux.date_naissance_texte}, ", "n": 1},
+ {"r": "de nationalité Sénégalaise, titulaire de la carte d’identité numéro 1 14 19780703 00001 4, délivrée le vingt-deux Mars deux-mille dix-sept et expirant le vingt et un Mars deux-mille vingt-sept.", "p": "de nationalité ${directeurs_generaux.nationalite}, titulaire du ${directeurs_generaux.piece_type} numéro ${directeurs_generaux.piece_numero}, délivré le ${directeurs_generaux.piece_delivree_le_texte} à ${directeurs_generaux.piece_delivree_a} et expirant le ${directeurs_generaux.piece_expire_le_texte}.", "n": 1},
+ {"bloc": "directeurs_generaux", "debut": "Dès à présent, est nommé${directeurs_generaux.accord}", "fin": "${directeurs_generaux.civilite_longue}"},
+
+ {"r": "L\t‘associé unique statue", "p": "L’associé unique statue", "n": 1},
+ {"r": "clos le 31 Décembre 2027.", "p": "clos le 31 Décembre ${soc.premier_exercice_annee}.", "n": 1},
+ {"r": "SUR DOUZE (12) PAGES", "p": "SUR ………… (……) PAGES", "n": 1},
+ {"r": "Et après lecture faite, le requérant, a certifié", "p": "Et après lecture faite, le requérant${pp.accord}, a certifié", "n": 1}
+]

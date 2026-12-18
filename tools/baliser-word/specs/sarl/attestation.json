@@ -1,0 +1,7 @@
+[
+ {"r": "Conakry, le 19 Novembre 2026", "p": "${office.ville}, le ${date_acte_court}", "n": 1, "brut": true},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "dans": "Je soussignée, Maîtr", "n": 1, "brut": true},
+ {"r": "CENT MILLIONS (100.000.000", "p": "${soc.capital_lettres} (${soc.capital_chiffres}", "n": 1, "brut": true},
+ {"r": "NEXIUM", "p": "${soc.denomination}", "n": 1, "brut": true},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 1, "brut": true}
+]

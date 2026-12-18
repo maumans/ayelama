@@ -9,6 +9,7 @@ use App\Models\DocumentFichier;
 use App\Models\JournalActivite;
 use App\Models\DocumentAttendu;
 use App\Models\ModeleActe;
+use App\Models\Partie;
 use App\Models\RevisionPoint;
 use App\Models\TypeActe;
 use App\Support\VariantesTypeActe;
@@ -1120,11 +1121,17 @@ class ActesGeneratorService
         $tp->setValue('office.titre',      'Notaire');
         $tp->setValue('office.charge',     'n°21');
         $tp->setValue('office.residence',  'Ratoma');
-        // « 3ème Etage », et non « 3ᵉ étage » : c'est ainsi que l'étude l'écrit dans les quatre
-        // actes finaux qui portent l'adresse (statuts et DNSV des deux dossiers de `docs/ACTES/`,
-        // relevé du 2026-11-30 — quatre occurrences, aucune en exposant). L'exposant typographique
-        // rendait l'en-tête du notaire visiblement différent de celui des actes de l'étude.
-        $tp->setValue('office.adresse',    'Nongo, 3ème Etage, Immeuble VISTA BANK');
+        // « 3ème Etage », et non « 3ᵉ étage » (caractère ᵉ) : c'est le texte de l'étude. Mais
+        // « ème » y est **en exposant** — douze occurrences sur douze dans les actes finaux de
+        // `docs/ACTES/` (SARLU, SARL, SAS, SASU), mesuré par `tools/fidelite/` le 2026-12-10. Le
+        // relevé du 2026-11-30 disait « aucune en exposant » : il lisait le texte, pas la forme, et
+        // `setValue()` rendait « 3ème » à plat dans onze gabarits de constitution.
+        $adresse = [['Nongo, 3', false], ['ème', true], [' Etage, Immeuble VISTA BANK', false]];
+        if ($tp instanceof \App\Support\GabaritWord) {
+            $tp->remplacerAvecExposants('office.adresse', $adresse);
+        } else {
+            $tp->setValue('office.adresse', implode('', array_column($adresse, 0)));
+        }
         $tp->setValue('office.bp',         'BP 2668/2868');
         $tp->setValue('office.commune',    'Commune de Ratoma/Lambanyi');
         $tp->setValue('office.ville',      'Conakry');
@@ -1173,12 +1180,23 @@ class ActesGeneratorService
         // social en liste, numérotation des parts (modèles finaux du 2026-11-20). **Après** la
         // dérivation des personnes : le gérant d'une SARLU hérite ainsi aussi de ses accords.
         $donnees = array_merge($donnees, \App\Support\VariantesRedaction::racine($donnees));
+
+        // Le siège chez l'office porte le « 3ème » de l'étude, « ème » en exposant (comme
+        // `office.adresse`) : posé avant le parcours, qui n'écrirait que le texte à plat.
+        if ($tp instanceof \App\Support\GabaritWord) {
+            foreach (\App\Support\VariantesRedaction::siegeVariantes($donnees) as $cle => $morceaux) {
+                if (count($morceaux) > 1) {
+                    $tp->remplacerAvecExposants($cle, $morceaux);
+                }
+            }
+        }
         foreach ($donnees as $cle => $valeur) {
             if (is_array($valeur) && array_is_list($valeur) && $valeur !== [] && is_array($valeur[0])) {
                 $donnees[$cle] = \App\Support\VariantesRedaction::bloc($valeur, $donnees);
             }
         }
 
+        $blocs = [];
         foreach ($donnees as $cle => $valeur) {
             if (is_array($valeur) && array_is_list($valeur)) {
                 // Liste de valeurs scalaires (choix multiple, ex. `modif.types`) : ce n'est pas
@@ -1194,8 +1212,9 @@ class ActesGeneratorService
                     continue;
                 }
 
-                // Bloc répétable (associés, gérants, administrateurs…)
-                $this->remplirBlocRepetable($tp, $cle, $valeur, $donnees);
+                // Bloc répétable (associés, gérants, administrateurs…) — rempli à la fin, après
+                // toutes les balises racine : voir `remplirBlocs()`.
+                $blocs[$cle] = $valeur;
                 continue;
             }
 
@@ -1358,17 +1377,57 @@ class ActesGeneratorService
                 // Date saisie dans un format inattendu — laisser le placeholder vide plutôt que planter.
             }
         }
+
+        $this->remplirBlocs($tp, $blocs, $donnees);
     }
 
     /**
-     * SARLU (`creation_sarlu`) et SASU (`creation_sasu`) proposent une case à cocher
-     * « le gérant/président est une personne différente de l'associé unique », décochée
+     * Les blocs répétables, **après** toutes les balises racine, et **du plus étroit au plus large**.
+     *
+     * Pourquoi (2026-12-18, bulletin de souscription SA) : un bloc cloné voit **toutes** ses balises
+     * renommées `#n` par PhpWord (`indexClonedVariables`), marqueurs de blocs internes compris. Le
+     * bulletin met le document entier dans `${actionnaires_morales}`, un bulletin par société : les
+     * balises racine remplies après lui dans l'ordre de `$donnees` — `soc.nombre_actions_lettres`,
+     * `soc.de_valeur_nominale_lettres`, dérivées par `VariantesRedaction::racine()` et fusionnées
+     * **après** les sous-blocs d'`organesSa()` — devenaient `#1`, `#2` et sortaient vides ; le bloc
+     * `${soc.activites}` qu'il contient, renommé, n'était plus jamais cloné (« - ; »). Rien ne le
+     * signalait. La déclaration SAS (document entier dans `${dirigeants}`) n'y échappait que parce
+     * qu'elle ne porte que `office.*` et `date_acte_*`, remplies avant le questionnaire.
+     *
+     * Une ligne de tableau (sans marqueurs, étendue nulle) passe la première : elle peut tenir dans
+     * un bloc, jamais l'inverse. À étendue égale, l'ordre de `$donnees` est gardé (tri stable).
+     *
+     * @param  array<string, array<int, mixed>>  $blocs
+     * @param  array<string, mixed>  $donnees
+     */
+    private function remplirBlocs(TemplateProcessor $tp, array $blocs, array $donnees): void
+    {
+        if ($tp instanceof \App\Support\GabaritWord) {
+            $etendues = [];
+            foreach (array_keys($blocs) as $bloc) {
+                $etendues[$bloc] = $tp->etendueDuBloc($bloc) ?? 0;
+            }
+            $cles = array_keys($blocs);
+            usort($cles, fn (string $a, string $b) => $etendues[$a] <=> $etendues[$b]
+                ?: array_search($a, array_keys($blocs), true) <=> array_search($b, array_keys($blocs), true));
+            $blocs = array_replace(array_flip($cles), $blocs);
+        }
+
+        foreach ($blocs as $bloc => $items) {
+            $this->remplirBlocRepetable($tp, $bloc, $items, $donnees);
+        }
+    }
+
+    /**
+     * SARLU (`creation_sarlu`) propose une case à cocher « le gérant est une personne
+     * différente de l'associé unique » (la SASU l'avait aussi pour son président jusqu'au
+     * 2026-12-10 — voir {@see dirigeantsDerives()}), décochée
      * par défaut car c'est le cas le plus fréquent — l'associé unique se nomme lui-même
      * gérant/président. Une case à cocher jamais touchée par l'utilisateur n'existe même
      * pas dans `donnees` (React ne l'ajoute qu'au premier clic) : on ne peut donc PAS se
      * fier à sa présence pour savoir si la dérivation s'applique, seulement au code du
-     * type d'acte. Tant qu'elle reste décochée (ou absente), les champs ger.xxx /
-     * soc.president_xxx ne sont jamais collectés : sans cette dérivation, les paragraphes
+     * type d'acte. Tant qu'elle reste décochée (ou absente), les champs ger.xxx ne sont
+     * jamais collectés : sans cette dérivation, les paragraphes
      * du modèle qui les utilisent (ex. statuts-sarlu.docx : "Dès à présent,
      * ${ger.civilite} ${ger.prenom_nom}…") seraient générés vides.
      */
@@ -1386,28 +1445,92 @@ class ActesGeneratorService
             }
         }
 
-        if ($typeActeCode === 'SOC-SASU' && empty($donnees['soc.president_est_different'])) {
-            $map = [
-                'soc.president_civilite'     => 'pp.civilite',
-                'soc.president_nom'          => 'pp.prenom_nom',
-                'soc.president_piece_numero' => 'pp.piece_numero',
-            ];
-            foreach ($map as $cleDestination => $cleSource) {
-                if (empty($donnees[$cleDestination]) && !empty($donnees[$cleSource])) {
-                    $donnees[$cleDestination] = $donnees[$cleSource];
-                }
-            }
-            if (empty($donnees['soc.president_adresse'])) {
-                $adresse = implode(', ', array_filter([
-                    $donnees['pp.quartier'] ?? null,
-                    $donnees['pp.commune'] ?? null,
-                    $donnees['pp.demeurant_ville'] ?? null,
-                ]));
-                if ($adresse !== '') {
-                    $donnees['soc.president_adresse'] = $adresse;
-                }
+        if ($typeActeCode === 'SOC-SAS' || $typeActeCode === 'SOC-SASU') {
+            $donnees['dirigeants'] = $this->dirigeantsDerives($donnees, $typeActeCode);
+            $donnees += \App\Support\VariantesRedaction::dirigeantsParFonction($donnees['dirigeants']);
+        }
+
+        // SA (2026-12-11, plan `docs/kit-modeles/10`) : les actionnaires par nature, le PCA, et les
+        // organes de direction que le RCCM Mo tabule. La direction générale se range comme celle
+        // d'une SAS — même bloc `dirigeants`, mêmes sous-blocs. Aucun repli de lecture : 0 dossier
+        // SOC-SA en base au moment de la refonte du questionnaire.
+        if ($typeActeCode === 'SOC-SA') {
+            $donnees += \App\Support\VariantesRedaction::organesSa($donnees);
+            $donnees += \App\Support\VariantesRedaction::dirigeantsParFonction(
+                array_values(array_filter(is_array($donnees['dirigeants'] ?? null) ? $donnees['dirigeants'] : [], 'is_array')),
+            );
+        }
+
+        // « SAMEN WERK – Société par Actions Simplifiée Unipersonnelle » : la forme en toutes
+        // lettres, du **type d'acte** d'abord (une constitution ne peut désigner qu'une forme),
+        // de `soc.forme` ensuite (modification, dissolution). Une valeur saisie l'emporte.
+        $forme = \App\Enums\FormeSociete::depuisCodeTypeActe($typeActeCode)
+            ?? \App\Enums\FormeSociete::tryFrom((string) ($donnees['soc.forme'] ?? ''));
+        if ($forme && blank($donnees['soc.forme_libelle'] ?? null)) {
+            $donnees['soc.forme_libelle'] = $forme->libelleLong();
+        }
+    }
+
+    /**
+     * Les dirigeants d'une SAS / SASU tels que les actes les nomment — le bloc `dirigeants`,
+     * complété de ce qu'il ne dit pas lui-même.
+     *
+     * 1. **Ancien format** (avant le 2026-12-10) : le président était une série de champs plats
+     *    `soc.president_*` et le Directeur Général un simple nom, `soc.dg_nom`. Un questionnaire est
+     *    un instantané : on le **lit** sous sa forme d'alors, on ne le réécrit pas. L'adresse,
+     *    saisie d'un seul tenant, n'est pas découpée en quartier, commune et ville — deviner ce
+     *    découpage écrirait une fausse adresse dans un acte authentique.
+     * 2. **SASU sans ligne « Président »** : l'associé unique préside, comme le questionnaire le dit
+     *    au libellé du bloc. Sa ligne est composée depuis la section `pp`, clé pour clé.
+     *
+     * @param  array<string, mixed> $donnees
+     * @return array<int, array<string, mixed>>
+     */
+    private function dirigeantsDerives(array $donnees, string $typeActeCode): array
+    {
+        $lignes = array_values(array_filter(
+            is_array($donnees['dirigeants'] ?? null) ? $donnees['dirigeants'] : [],
+            'is_array',
+        ));
+
+        $aUnPresident = fn () => collect($lignes)->contains(fn ($l) => ($l['fonction'] ?? null) === Partie::FONCTION_PRESIDENT);
+
+        if ($lignes === [] && filled($donnees['soc.president_nom'] ?? null)) {
+            $lignes[] = array_filter([
+                'fonction'       => Partie::FONCTION_PRESIDENT,
+                'civilite'       => $donnees['soc.president_civilite'] ?? null,
+                'prenom_nom'     => $donnees['soc.president_nom'],
+                'ne_a'           => $donnees['soc.president_ne_a'] ?? null,
+                'date_naissance' => $donnees['soc.president_date_naissance'] ?? null,
+                'nationalite'    => $donnees['soc.president_nationalite'] ?? null,
+                'piece_numero'   => $donnees['soc.president_piece_numero'] ?? null,
+            ], 'filled');
+
+            if (filled($donnees['soc.dg_nom'] ?? null)) {
+                $lignes[] = ['fonction' => 'Directeur Général', 'prenom_nom' => $donnees['soc.dg_nom']];
             }
         }
+
+        if ($typeActeCode === 'SOC-SASU' && ! $aUnPresident() && empty($donnees['soc.president_est_different'])) {
+            $associeUnique = [];
+            foreach ($donnees as $cle => $valeur) {
+                if (str_starts_with($cle, 'pp.') && ! str_starts_with($cle, 'pp.repr_') && filled($valeur)) {
+                    $associeUnique[substr($cle, 3)] = $valeur;
+                }
+            }
+
+            if (filled($associeUnique['prenom_nom'] ?? null)) {
+                array_unshift($lignes, ['fonction' => Partie::FONCTION_PRESIDENT] + $associeUnique);
+            }
+        }
+
+        return $lignes;
+    }
+
+    /** Voir {@see \App\Support\GabaritWord::estDansUneLigneDeTableau()}. */
+    private function dansUneLigne(TemplateProcessor $tp, string $ancre): bool
+    {
+        return ! $tp instanceof \App\Support\GabaritWord || $tp->estDansUneLigneDeTableau($ancre);
     }
 
     /**
@@ -1426,7 +1549,27 @@ class ActesGeneratorService
      */
     private function remplirBlocRepetable(TemplateProcessor $tp, string $bloc, array $items, array $allDonnees): void
     {
+        // ⚠️ Un bloc **vide** se retire — zéro copie, par les mêmes deux mécanismes que plus bas.
+        // Il était laissé tel quel : ses marqueurs `${bloc}` … `${/bloc}` et ses balises sortaient
+        // en clair dans l'acte, alors que le kit (`docs/kit-modeles/05`) promettait « un bloc vide
+        // disparaît proprement ». Trouvé le 2026-12-10 avec l'article « Directeur Général » des
+        // statuts SAS, qu'une SAS sans DG doit taire (SAARE SMART). `deleteBlock()` n'est pas
+        // employé : son motif gourmand (`<w:p.*>`) peut emporter tout ce qui précède le bloc.
         if (empty($items)) {
+            $variables = $tp->getVariables();
+            if (in_array($bloc, $variables, true)) {
+                for ($passe = 0; $passe < 20 && in_array($bloc, $tp->getVariables(), true); $passe++) {
+                    $tp->cloneBlock($bloc, 0, true, true);
+                }
+
+                return;
+            }
+            foreach (array_filter($variables, fn ($v) => str_starts_with($v, "{$bloc}.")) as $ancre) {
+                if ($this->dansUneLigne($tp, $ancre)) {
+                    $tp->cloneRow($ancre, 0);
+                }
+            }
+
             return;
         }
 
@@ -1453,6 +1596,9 @@ class ActesGeneratorService
             $ancres = array_filter($variables, fn ($v) => str_starts_with($v, "{$bloc}."));
             $ligneClonee = false;
             foreach ($ancres as $ancre) {
+                if (! $this->dansUneLigne($tp, $ancre)) {
+                    continue;
+                }
                 try {
                     $tp->cloneRow($ancre, count($items));
                     $ligneClonee = true;
@@ -1550,6 +1696,13 @@ class ActesGeneratorService
                         // `${associes.parts_chiffres}` — un nombre de parts. Aucun modèle actif
                         // n'emploie de `_lettres` de bloc ; le modèle apporte sa devise.
                         $tp->setValue("{$bloc}.{$champLettres}#{$index}", NombreEnLettres::convertir((float) $valeur, ''));
+                    }
+                    // `_formate`, comme à la racine. `balises-resolvables.txt` l'annonçait pour tout
+                    // bloc (`associes.apport_formate`…) sans que rien ne le remplisse : la balise
+                    // sortait vide (constaté le 2026-12-11 en outillant les montants versés de SA).
+                    $champFormate = str_replace('_chiffres', '_formate', $champ);
+                    if (!isset($item[$champFormate])) {
+                        $tp->setValue("{$bloc}.{$champFormate}#{$index}", \App\Support\FormatNombre::milliers($valeur));
                     }
                 }
 

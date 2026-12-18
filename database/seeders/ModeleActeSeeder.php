@@ -66,45 +66,51 @@ class ModeleActeSeeder extends Seeder
 
             // ════════════════════════════════════════════════════════════════
             // SARLU
+            //
+            // ⚠️ **Pas de page de garde de constitution**, pour aucune forme (SARLU, SARL, SAS,
+            // SASU, SA). L'étude les a supprimées de l'écran Modèles le 2026-12-02, et l'a
+            // confirmé le 2026-12-10 : c'est voulu. Les semer encore les aurait recréées au
+            // prochain `db:seed` (`firstOrCreate` par nom), contre sa décision. Les fichiers
+            // balisés restent dans `Documents reçus/Modèles finaux 2026-11/` — les rétablir est
+            // une ligne par forme. Les pages de garde de modification et de vente ne sont pas
+            // concernées.
+            //
+            // Version 2.1 (2026-12-10) pour les 24 actes SARLU, SARL, SAS et SASU : rebalisés pour
+            // être fidèles, dans leur mise en forme, aux actes de l'étude — `tools/fidelite/`,
+            // `FideliteGabaritsSocieteTest`, migration `2026_12_10_150000_…`.
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'statuts', 'version' => '2.0',
+                'code' => 'SOC-SARLU', 'type_document' => 'statuts', 'version' => '2.1',
                 'nom'  => 'Statuts SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/statuts-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/statuts-sarlu.docx',
             ],
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'page_garde', 'version' => '2.0',
-                'nom'  => 'Page de garde SARLU',
-                'src'  => 'Modèles finaux 2026-11/SARLU/page-garde-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
-                'dest' => 'modeles/societe/page-garde-sarlu.docx',
-            ],
-            [
-                'code' => 'SOC-SARLU', 'type_document' => 'attestation', 'version' => '2.0',
+                'code' => 'SOC-SARLU', 'type_document' => 'attestation', 'version' => '2.1',
                 'nom'  => 'Attestation de dépôt du capital SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/attestation-capital-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/attestation-capital-sarlu.docx',
             ],
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'declaration', 'version' => '2.0',
+                'code' => 'SOC-SARLU', 'type_document' => 'declaration', 'version' => '2.1',
                 'nom'  => "Déclaration sur l'honneur SARLU",
                 'src'  => 'Modèles finaux 2026-11/SARLU/declaration-honneur-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/declaration-honneur-sarlu.docx',
             ],
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'dnsv', 'version' => '2.0',
+                'code' => 'SOC-SARLU', 'type_document' => 'dnsv', 'version' => '2.1',
                 'nom'  => 'DNSV SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/dnsv-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/dnsv-sarlu.docx',
             ],
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'insertion', 'version' => '2.0',
+                'code' => 'SOC-SARLU', 'type_document' => 'insertion', 'version' => '2.1',
                 'nom'  => 'Insertion au JORG SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/insertion-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/insertion-sarlu.docx',
             ],
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'rccm', 'version' => '2.0',
+                'code' => 'SOC-SARLU', 'type_document' => 'rccm', 'version' => '2.1',
                 'nom'  => 'RCCM SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/rccm-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/rccm-sarlu.docx',
@@ -114,43 +120,37 @@ class ModeleActeSeeder extends Seeder
             // SARL
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SARL', 'type_document' => 'statuts', 'version' => '2.0',
+                'code' => 'SOC-SARL', 'type_document' => 'statuts', 'version' => '2.1',
                 'nom'  => 'Statuts de SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/statuts-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/statuts-sarl.docx',
             ],
             [
-                'code' => 'SOC-SARL', 'type_document' => 'page_garde', 'version' => '2.0',
-                'nom'  => 'Page de garde SARL',
-                'src'  => 'Modèles finaux 2026-11/SARL/page-garde-sarl.docx', // modèles finaux de l'étude, 2026-11-20
-                'dest' => 'modeles/societe/page-garde-sarl.docx',
-            ],
-            [
-                'code' => 'SOC-SARL', 'type_document' => 'attestation', 'version' => '2.0',
+                'code' => 'SOC-SARL', 'type_document' => 'attestation', 'version' => '2.1',
                 'nom'  => 'Attestation de dépôt du capital SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/attestation-capital-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/attestation-capital-sarl.docx',
             ],
             [
-                'code' => 'SOC-SARL', 'type_document' => 'declaration', 'version' => '2.0',
+                'code' => 'SOC-SARL', 'type_document' => 'declaration', 'version' => '2.1',
                 'nom'  => "Déclaration sur l'honneur SARL",
                 'src'  => 'Modèles finaux 2026-11/SARL/declaration-honneur-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/declaration-honneur-sarl.docx',
             ],
             [
-                'code' => 'SOC-SARL', 'type_document' => 'dnsv', 'version' => '2.0',
+                'code' => 'SOC-SARL', 'type_document' => 'dnsv', 'version' => '2.1',
                 'nom'  => 'DNSV SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/dnsv-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/dnsv-sarl.docx',
             ],
             [
-                'code' => 'SOC-SARL', 'type_document' => 'insertion', 'version' => '2.0',
+                'code' => 'SOC-SARL', 'type_document' => 'insertion', 'version' => '2.1',
                 'nom'  => 'Insertion au JORG SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/insertion-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/insertion-sarl.docx',
             ],
             [
-                'code' => 'SOC-SARL', 'type_document' => 'rccm', 'version' => '2.0',
+                'code' => 'SOC-SARL', 'type_document' => 'rccm', 'version' => '2.1',
                 'nom'  => 'RCCM SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/rccm-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/rccm-sarl.docx',
@@ -160,45 +160,39 @@ class ModeleActeSeeder extends Seeder
             // SAS
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SAS', 'type_document' => 'statuts', 'version' => '1.0',
+                'code' => 'SOC-SAS', 'type_document' => 'statuts', 'version' => '2.2', // durée du mandat en gras, #176
                 'nom'  => 'Statuts SAS',
-                'src'  => 'SAS/STATUTS.doc',                    // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SAS/statuts-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/statuts-sas.docx',
             ],
             [
-                'code' => 'SOC-SAS', 'type_document' => 'page_garde', 'version' => '1.0',
-                'nom'  => 'Page de garde SAS',
-                'src'  => 'SAS/PAGE DE GARDE.doc',              // .doc → inactif
-                'dest' => 'modeles/societe/page-garde-sas.docx',
-            ],
-            [
-                'code' => 'SOC-SAS', 'type_document' => 'attestation', 'version' => '1.0',
+                'code' => 'SOC-SAS', 'type_document' => 'attestation', 'version' => '2.1',
                 'nom'  => 'Attestation de dépôt du capital SAS',
-                'src'  => 'SAS/ATTESTATION DE DEPOT.docx',
+                'src'  => 'Modèles finaux 2026-12/SAS/attestation-capital-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/attestation-capital-sas.docx',
             ],
             [
-                'code' => 'SOC-SAS', 'type_document' => 'declaration', 'version' => '1.0',
+                'code' => 'SOC-SAS', 'type_document' => 'declaration', 'version' => '2.1',
                 'nom'  => "Déclaration sur l'honneur SAS",
-                'src'  => "SAS/DECLARATION SUR L'HONNEUR -.doc", // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SAS/declaration-honneur-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/declaration-honneur-sas.docx',
             ],
             [
-                'code' => 'SOC-SAS', 'type_document' => 'dnsv', 'version' => '1.0',
+                'code' => 'SOC-SAS', 'type_document' => 'dnsv', 'version' => '2.1',
                 'nom'  => 'DNSV SAS',
-                'src'  => 'SAS/DNSV.docx',
+                'src'  => 'Modèles finaux 2026-12/SAS/dnsv-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/dnsv-sas.docx',
             ],
             [
-                'code' => 'SOC-SAS', 'type_document' => 'insertion', 'version' => '1.0',
+                'code' => 'SOC-SAS', 'type_document' => 'insertion', 'version' => '2.1',
                 'nom'  => 'Insertion au JORG SAS',
-                'src'  => 'SAS/INSERTION.doc',                  // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SAS/insertion-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/insertion-sas.docx',
             ],
             [
-                'code' => 'SOC-SAS', 'type_document' => 'rccm', 'version' => '1.0',
+                'code' => 'SOC-SAS', 'type_document' => 'rccm', 'version' => '2.1',
                 'nom'  => 'RCCM SAS',
-                'src'  => 'SAS/RCCM 1.doc',                    // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SAS/rccm-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/rccm-sas.docx',
             ],
 
@@ -206,67 +200,64 @@ class ModeleActeSeeder extends Seeder
             // SASU
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SASU', 'type_document' => 'statuts', 'version' => '1.0',
+                'code' => 'SOC-SASU', 'type_document' => 'statuts', 'version' => '2.1',
                 'nom'  => 'Statuts SASU',
-                'src'  => 'SASU/STATUTS SASU.doc',              // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SASU/statuts-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/statuts-sasu.docx',
             ],
             [
-                'code' => 'SOC-SASU', 'type_document' => 'page_garde', 'version' => '1.0',
-                'nom'  => 'Page de garde SASU',
-                'src'  => 'SASU/PAGE DE GARDE.doc',             // .doc → inactif
-                'dest' => 'modeles/societe/page-garde-sasu.docx',
-            ],
-            [
-                'code' => 'SOC-SASU', 'type_document' => 'attestation', 'version' => '1.0',
+                'code' => 'SOC-SASU', 'type_document' => 'attestation', 'version' => '2.1',
                 'nom'  => 'Attestation de dépôt du capital SASU',
-                'src'  => 'SASU/ATTESTATION DE DEPOT.docx',
+                'src'  => 'Modèles finaux 2026-12/SASU/attestation-capital-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/attestation-capital-sasu.docx',
             ],
             [
-                'code' => 'SOC-SASU', 'type_document' => 'declaration', 'version' => '1.0',
+                'code' => 'SOC-SASU', 'type_document' => 'declaration', 'version' => '2.1',
                 'nom'  => "Déclaration sur l'honneur SASU",
-                'src'  => "SASU/DECLARATION SUR L'HONNEUR -.doc", // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SASU/declaration-honneur-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/declaration-honneur-sasu.docx',
             ],
             [
-                'code' => 'SOC-SASU', 'type_document' => 'dnsv', 'version' => '1.0',
+                'code' => 'SOC-SASU', 'type_document' => 'dnsv', 'version' => '2.1',
                 'nom'  => 'DNSV SASU',
-                'src'  => 'SASU/DNSV.docx',
+                'src'  => 'Modèles finaux 2026-12/SASU/dnsv-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/dnsv-sasu.docx',
             ],
             [
-                'code' => 'SOC-SASU', 'type_document' => 'insertion', 'version' => '1.0',
+                'code' => 'SOC-SASU', 'type_document' => 'insertion', 'version' => '2.1',
                 'nom'  => 'Insertion au JORG SASU',
-                'src'  => 'SASU/INSERTION.doc',                 // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SASU/insertion-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/insertion-sasu.docx',
             ],
             [
-                'code' => 'SOC-SASU', 'type_document' => 'rccm', 'version' => '1.0',
+                'code' => 'SOC-SASU', 'type_document' => 'rccm', 'version' => '2.1',
                 'nom'  => 'RCCM SASU',
-                'src'  => 'SASU/RCCM 1.doc',                   // .doc → inactif
+                'src'  => 'Modèles finaux 2026-12/SASU/rccm-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/rccm-sasu.docx',
             ],
 
             // ════════════════════════════════════════════════════════════════
-            // SA, SNC, GIE, DIS  — pas de fichiers sources, placeholder actif
+            // SA — dossier final PETROSIM, balisé le 2026-12-11 (plan `docs/kit-modeles/10`,
+            // session 3, décision #178). Six actes principaux : la liste des souscripteurs et le
+            // RCCM Mo Bis sont propres à la SA. Les noms existants sont gardés (« Statuts de SA »),
+            // la régénération d'un acte retrouvant son gabarit par le nom.
+            //
+            // ⚠️ La déclaration sur l'honneur reste un marque-place : le dossier fourni n'en a pas
+            // (question 7 du plan 10). L'attestation, marque-place jusqu'au 2026-12-18, est
+            // désormais celle de la SAS adaptée — voir plus bas.
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SA', 'type_document' => 'statuts', 'version' => '1.5',
+                'code' => 'SOC-SA', 'type_document' => 'statuts', 'version' => '2.0',
                 'nom'  => 'Statuts de SA',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SA/statuts-sa.docx',
                 'dest' => 'modeles/societe/statuts-sa.docx',
             ],
+            // Attestation : celle de la SAS, forme seule changée (2026-12-18, décision #186) — elle
+            // atteste une libération **totale**, fausse pour une SA libérée en partie (question 7).
             [
-                'code' => 'SOC-SA', 'type_document' => 'page_garde', 'version' => '1.0',
-                'nom'  => 'Page de garde SA',
-                'src'  => null,
-                'dest' => 'modeles/societe/page-garde-sa.docx',
-            ],
-            [
-                'code' => 'SOC-SA', 'type_document' => 'attestation', 'version' => '1.0',
+                'code' => 'SOC-SA', 'type_document' => 'attestation', 'version' => '2.0',
                 'nom'  => 'Attestation de dépôt du capital SA',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SA/attestation-capital-sa.docx',
                 'dest' => 'modeles/societe/attestation-capital-sa.docx',
             ],
             [
@@ -276,23 +267,71 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/declaration-honneur-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'dnsv', 'version' => '1.0',
+                'code' => 'SOC-SA', 'type_document' => 'dnsv', 'version' => '2.0',
                 'nom'  => 'DNSV SA',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SA/dnsv-sa.docx',
                 'dest' => 'modeles/societe/dnsv-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'insertion', 'version' => '1.0',
+                'code' => 'SOC-SA', 'type_document' => 'liste_souscripteurs', 'version' => '2.0',
+                'nom'  => 'Liste des souscripteurs SA',
+                'src'  => 'Modèles finaux 2026-12/SA/liste-souscripteurs-sa.docx',
+                'dest' => 'modeles/societe/liste-souscripteurs-sa.docx',
+            ],
+            [
+                'code' => 'SOC-SA', 'type_document' => 'insertion', 'version' => '2.0',
                 'nom'  => 'Insertion au JORG SA',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SA/insertion-sa.docx',
                 'dest' => 'modeles/societe/insertion-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '1.0',
+                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.0',
                 'nom'  => 'RCCM SA',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SA/rccm-sa.docx',
                 'dest' => 'modeles/societe/rccm-sa.docx',
             ],
+            [
+                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.0',
+                'nom'  => 'RCCM Mo Bis SA',
+                'src'  => 'Modèles finaux 2026-12/SA/rccm-bis-sa.docx',
+                'dest' => 'modeles/societe/rccm-bis-sa.docx',
+            ],
+            // Actes secondaires SA (2026-12-18, décision #186) — non timbrés. Le bulletin met le
+            // document entier dans `${actionnaires_morales}` : un bulletin par société souscriptrice.
+            [
+                'code' => 'SOC-SA', 'type_document' => 'bulletin', 'version' => '2.0',
+                'nom'  => 'Bulletin de souscription SA',
+                'src'  => 'Modèles finaux 2026-12/SA/bulletin-sa.docx',
+                'dest' => 'modeles/societe/bulletin-sa.docx',
+            ],
+            [
+                'code' => 'SOC-SA', 'type_document' => 'feuille_presence', 'version' => '2.0',
+                'nom'  => "Feuille de présence de l'AG constitutive SA",
+                'src'  => 'Modèles finaux 2026-12/SA/feuille-presence-ag-sa.docx',
+                'dest' => 'modeles/societe/feuille-presence-ag-sa.docx',
+            ],
+            [
+                'code' => 'SOC-SA', 'type_document' => 'feuille_presence', 'version' => '2.0',
+                'nom'  => 'Feuille de présence du CA SA',
+                'src'  => 'Modèles finaux 2026-12/SA/feuille-presence-ca-sa.docx',
+                'dest' => 'modeles/societe/feuille-presence-ca-sa.docx',
+            ],
+            [
+                'code' => 'SOC-SA', 'type_document' => 'pv_constitutif', 'version' => '2.0',
+                'nom'  => "PV de l'AG constitutive SA",
+                'src'  => 'Modèles finaux 2026-12/SA/pv-ag-sa.docx',
+                'dest' => 'modeles/societe/pv-ag-sa.docx',
+            ],
+            [
+                'code' => 'SOC-SA', 'type_document' => 'pv_ca', 'version' => '2.0',
+                'nom'  => "PV du conseil d'administration SA",
+                'src'  => 'Modèles finaux 2026-12/SA/pv-ca-sa.docx',
+                'dest' => 'modeles/societe/pv-ca-sa.docx',
+            ],
+
+            // ════════════════════════════════════════════════════════════════
+            // SNC, GIE, DIS  — pas de fichiers sources, placeholder actif
+            // ════════════════════════════════════════════════════════════════
             [
                 'code' => 'SOC-SNC', 'type_document' => 'statuts', 'version' => '1.0',
                 'nom'  => 'Statuts SNC',

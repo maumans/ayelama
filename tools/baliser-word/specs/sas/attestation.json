@@ -1,0 +1,7 @@
+[
+ {"r": "Conakry, le 30 Septembre 2026", "p": "${office.ville}, le ${date_acte_court}", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 2},
+ {"r": "la somme CINQUANTE MILLIONS (50.000.000) FRANCS GUINEENS", "p": "la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) FRANCS GUINEENS", "n": 1},
+ {"r": "SAPHIR 360-SAS", "p": "${soc.denomination} - SAS", "n": 1, "motif": "la balise prend le gras du nom (fidélité 2026-12-10)"},
+ {"r": "« ${soc.denomination} - SAS »", "p": "${soc.denomination} - SAS", "n": 1, "motif": "guillemets ôtés (décision de la session 4, à confirmer par l’étude)"}
+]

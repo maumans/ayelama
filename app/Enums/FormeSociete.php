@@ -56,6 +56,30 @@ enum FormeSociete: string
         };
     }
 
+    /**
+     * La forme **en toutes lettres**, telle qu'un acte ou un courrier l'écrit après la
+     * dénomination : « SAMEN WERK – Société par Actions Simplifiée Unipersonnelle ».
+     *
+     * Né du courrier « Transmission certificat authentique société » (2026-12-10), qui écrivait
+     * « Société à Responsabilité Limitée Unipersonnelle » en dur pour les huit procédures qu'il
+     * sert. Rédactions relevées dans les actes de l'étude pour SARLU, SARL, SAS et SASU ; les
+     * autres sont les dénominations de l'Acte uniforme, qu'aucun acte fourni n'emploie encore.
+     */
+    public function libelleLong(): string
+    {
+        return match($this) {
+            self::SA    => 'Société Anonyme',
+            self::SAU   => 'Société Anonyme Unipersonnelle',
+            self::SARL  => 'Société à Responsabilité Limitée',
+            self::SARLU => 'Société à Responsabilité Limitée Unipersonnelle',
+            self::SAS   => 'Société par Actions Simplifiée',
+            self::SASU  => 'Société par Actions Simplifiée Unipersonnelle',
+            self::SNC   => 'Société en Nom Collectif',
+            self::SCS   => 'Société en Commandite Simple',
+            self::GIE   => "Groupement d'Intérêt Économique",
+        };
+    }
+
     /** Règle 3 — classification capitaux / personnes. */
     public function nature(): NatureSociete
     {

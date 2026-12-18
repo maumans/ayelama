@@ -1,0 +1,17 @@
+[
+ {"paragraphe": "PETROSIM", "texte": "${soc.denomination}"},
+ {"r": "CAPITAL SOCIAL : 20.000.000.000 DE FRANCS", "p": "CAPITAL SOCIAL : ${soc.capital_chiffres} DE FRANCS", "n": 1},
+ {"supprimer": "MAITRE AYELAMA BAH, 3ème ETAGE, IMMEUBLE VISTA BANK,NONGO", "motif": "seconde ligne de l'en-tête du siège : ${soc.siege_en_tete} la porte entière"},
+ {"r": "SIÈGE SOCIAL : FIXE PROVISOIREMENT A L’ETUDE NOTARIALE ", "p": "SIÈGE SOCIAL : ${soc.siege_en_tete}", "n": 1},
+ {"supprimerLigne": "LA SOCIETE PETROLE ENERGIE SIMANDOU SARL", "motif": "une ligne de tableau par actionnaire : la première suffit, le moteur la clone"},
+ {"supprimerLigne": "LA SOCIETE GUINEE OIL SARL"},
+ {"r": "1", "p": "${actionnaires.numero}", "premier": true, "motif": "la cellule « N° d'ordre » : premier « 1 » du document, une fois l'en-tête balisé"},
+ {"r": "LA SOCIETE LOURA BUNKER SERVICES, EN ABREGE « LBS », SAU AVEC ADMINISTRATEUR GENERAL", "p": "${actionnaires.designation_capitales}", "n": 1},
+ {"r": "14.200.000.000", "p": "${actionnaires.souscrit_chiffres}", "n": 1},
+ {"r": "14.200", "p": "${actionnaires.actions_chiffres}", "n": 1},
+ {"r": "71%", "p": "${actionnaires.pourcentage_capital}%", "n": 1},
+ {"r": "20.000.000.000", "p": "${soc.capital_chiffres}", "n": 1},
+ {"r": "20.000", "p": "${soc.nombre_actions}", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 1},
+ {"r": "le 10 Mars 2026", "p": "le ${date_acte_court}", "n": 1}
+]

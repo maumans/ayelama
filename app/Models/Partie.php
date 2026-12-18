@@ -117,6 +117,30 @@ class Partie extends Model
     }
 
     /**
+     * Fonctions d'un dirigeant de SAS / SASU, telles que le questionnaire les enregistre dans la
+     * ligne du bloc `dirigeants`. Miroir de `FONCTIONS_DIRIGEANT` dans questionnaires.js,
+     * verrouillé par `DirigeantsSasTest`.
+     */
+    public const FONCTIONS_DIRIGEANT = ['Président', 'Directeur Général', 'Directeur Général Adjoint'];
+
+    public const FONCTION_PRESIDENT = 'Président';
+
+    /**
+     * Fonctions d'un membre du Conseil d'Administration d'une SA, telles que la ligne du bloc
+     * `administrateurs` les enregistre. Miroir de `FONCTIONS_ADMINISTRATEUR` dans questionnaires.js,
+     * verrouillé par `QuestionnaireSaTest` (2026-12-11).
+     */
+    public const FONCTIONS_ADMINISTRATEUR = [self::FONCTION_PCA, 'Administrateur'];
+
+    public const FONCTION_PCA = "Président du Conseil d'Administration";
+
+    /**
+     * Fonctions qui font d'une ligne le **représentant légal** de la société : le Président d'une
+     * SAS / SASU, le PCA d'une SA (`Societe::gerantActuel()`).
+     */
+    public const FONCTIONS_REPRESENTANT_LEGAL = [self::FONCTION_PRESIDENT, self::FONCTION_PCA];
+
+    /**
      * Pièces requises par rôle (+ type de personne pour un associé) — reflète le
      * questionnaire papier officiel (constitution SARL/SARLU). Toutes les catégories
      * listées ici doivent rester exclues du tableau générique `pieces` exposé au
@@ -212,6 +236,24 @@ class Partie extends Model
         'cessionnaire'   => 'associe_physique',
         'souscripteur'   => 'associe_physique',
         'gerant_entrant' => 'gerant',
+        // Dirigeant de SAS / SASU (2026-12-10) : le questionnaire SAS de l'étude réclame « POUR
+        // LES DIRIGEANTS » pièce d'identité, certificat de résidence et deux photos — exactement
+        // le jeu du gérant. Pas de jeu propre pour une liste identique.
+        'dirigeant'      => 'gerant',
+        // Actionnaire de SA (2026-12-11) : le questionnaire SA de l'étude, colonne « POUR LES
+        // ACTIONNAIRES », réclame d'une personne physique pièce, certificat de résidence et deux
+        // photos, d'une personne morale statuts, RCCM, PV d'autorisation et pièce du représentant
+        // légal — les deux jeux d'un associé, à la lettre. Il était « jamais arbitré » dans
+        // ROLES_SANS_PIECES ; le questionnaire l'arbitre.
+        'actionnaire'    => 'associe_physique',
+        // Directeur Général et DGA d'une SA (2026-12-11) : « Dirigeants sociaux » du questionnaire
+        // SA de l'étude, même jeu que les administrateurs (rôle `dirigeant`). Un rôle distinct
+        // parce qu'un rôle désigne une seule carte du questionnaire (formulaire public, demandes).
+        'directeur_general' => 'gerant',
+        // Requérant d'une SA (DNS, dépôt des PV) : il comparaît pour la société en formation, en
+        // vertu des pouvoirs de l'AG constitutive — un mandataire. On vérifie qui il est, rien de
+        // plus : le jeu du représentant.
+        'requerant'      => 'mandataire',
         // Représentant, quel que soit le motif : un seul rôle, la distinction étant portée
         // par le motif du lien (MotifRepresentation::ROLE). Trois rôles dupliqueraient
         // l'information, et un mandataire servant à la fois un associé et un cédant n'aurait
@@ -237,7 +279,7 @@ class Partie extends Model
      * physique.
      */
     private const ROLES_ADMETTANT_PERSONNE_MORALE = [
-        'associe', 'associe_unique', 'cedant', 'cessionnaire', 'souscripteur',
+        'associe', 'associe_unique', 'cedant', 'cessionnaire', 'souscripteur', 'actionnaire',
         // Toujours morale, jamais physique -- voir JEU_PAR_ROLE.
         'societe_mere',
     ];
@@ -265,7 +307,7 @@ class Partie extends Model
         // déclaré ici. Le comportement est donc inchangé — mais il est désormais écrit, et
         // c'est le seul endroit où le corriger le jour où l'étude tranchera.
         'vendeur', 'acheteur', 'bailleur', 'locataire', 'creancier', 'debiteur',
-        'actionnaire', 'membre',
+        'membre',
     ];
 
     public static function categoriesPiecesRequises(): array

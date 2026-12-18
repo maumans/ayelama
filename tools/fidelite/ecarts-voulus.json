@@ -1,0 +1,4059 @@
+[
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "A ce, présent${pp.accord}⍽;",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Ci-après dénommé${pp.accord} \"ASSOCIE UNIQUE\" dans tout l’acte qui va suivre.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "b3165ea5845f",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "${soc.siege_commune},",
+  "reference_sha1": "d5c2d45782f9",
+  "contexte": "Le siège social est fixé à ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.  ",
+  "motif": "virgule ajoutée entre la commune et la ville, comme partout ailleurs dans l'acte"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "de",
+  "reference_sha1": "c61161bf0c14",
+  "contexte": "L’associé unique déclare, à titre de Déclaration de Souscription et de Versement, que les parts composant le capital social ont été toutes souscrites et entière",
+  "motif": "« la somme de » : préposition absente de l'acte de l'étude, ajoutée (06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${ger.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent, est nommé${ger.accord} en qualité de Gérant Statutaire jusqu’à décision contraire de l’associé unique⍽: ${ger.civilite_longue} ${ger.prenom_nom},",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${ger.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent, est nommé${ger.accord} en qualité de Gérant Statutaire jusqu’à décision contraire de l’associé unique⍽: ${ger.civilite_longue} ${ger.prenom_nom},",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "8a0644115cc7",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "1ea51bf32497",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Et après que lecture lui en a été donnée, le requérant${pp.accord} a certifié exactes les déclarations contenues au présent acte, puis sa signature a été recuei",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "attestation-capital-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "de",
+  "reference_sha1": "c61161bf0c14",
+  "contexte": "Atteste par la présente avoir reçu en dépôt la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) FRANCS GUINEENS.",
+  "motif": "« la somme de » : préposition absente de l'acte de l'étude, ajoutée (06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "attestation-capital-sarlu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "f39967d99ec8",
+  "contexte": "Atteste par la présente avoir reçu en dépôt la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) FRANCS GUINEENS.",
+  "motif": "« de » retiré devant FRANCS GUINEENS (« … (50.000.000) de FRANCS » → « … (${soc.capital_chiffres}) FRANCS ») — rédaction alignée sur l'attestation SARL au balisage du 2026-11-20 / session 4, à confirmer par l'étude"
+ },
+ {
+  "fichier": "declaration-honneur-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${ger.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${ger.accord}, ${ger.prenom_nom}, demeurant à ${ger.demeurant_ville}, quartier ${ger.quartier}, commune de ${ger.commune} (${ger.pays}), né${ger.acc",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "declaration-honneur-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${ger.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${ger.accord}, ${ger.prenom_nom}, demeurant à ${ger.demeurant_ville}, quartier ${ger.quartier}, commune de ${ger.commune} (${ger.pays}), né${ger.acc",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "declaration-honneur-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${ger.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${ger.accord}, ${ger.prenom_nom}, demeurant à ${ger.demeurant_ville}, quartier ${ger.quartier}, commune de ${ger.commune} (${ger.pays}), né${ger.acc",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "A ce, présent${pp.accord}⍽;",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Ci-après dénommé${pp.accord} \"ASSOCIE UNIQUE\" dans tout l’acte qui va suivre",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Le requérant${pp.accord}, préalablement à la déclaration objet des présentes, a exposé au Notaire soussignée, ce qui suit :",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "b3165ea5845f",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "de",
+  "reference_sha1": "c61161bf0c14",
+  "contexte": "Son capital social est fixé à la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) FRANCS GUINEENS. Il est divisé en ${soc.nombre_parts_lettres} (${soc.",
+  "motif": "« la somme de » : préposition absente de l'acte de l'étude, ajoutée (06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "CES FAITS EXPOSES : Le requérant${pp.accord}, a, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) parts sociales de ${soc.v",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "403e52d3c3de",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "3ea6c91e241f",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Et après que lecture lui en a été donnée, le requérant${pp.accord}, ès-qualités a certifié exactes les déclarations contenues au présent acte, puis sa signature",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "insertion-sarlu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "4838d97d556a",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "insertion-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "c",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "EXERCICE SOCIAL : l’exercice social commence le premier Janvier et finit le trente un Décembre de chaque année. Par exception, le premier exercice comprendra le",
+  "motif": "« exeption » → « exception », « trente un » → « trente et un » (fautes de l'acte de l'étude, 06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "insertion-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "et ",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "EXERCICE SOCIAL : l’exercice social commence le premier Janvier et finit le trente un Décembre de chaque année. Par exception, le premier exercice comprendra le",
+  "motif": "« exeption » → « exception », « trente un » → « trente et un » (fautes de l'acte de l'étude, 06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "insertion-sarlu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${ger.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "GERANT⍽: ${ger.civilite_longue} ${ger.prenom_nom} est nommé${ger.accord} Gérant Statutaire jusqu’à décision contraire de l’Associé.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "insertion-sarlu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "57c5d4593880",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Régistre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "n° et date RCCM laissés en pointillés : inconnus à l'Édition (06 §5)"
+ },
+ {
+  "fichier": "insertion-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………………",
+  "reference_sha1": "9d891e731f75",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Régistre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "………………",
+  "reference_sha1": "5770904a3fb6",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Régistre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "bd2cb857d921",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "0a410db199e7",
+  "contexte": "Soit la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) DE FRANCS GUINEENS.",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "e",
+  "reference_sha1": "f4d77d5de845",
+  "contexte": "Le capital social est fixé à la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) de Francs Guinéens, et est divisé en ${soc.nombre_parts_lettres} (${so",
+  "motif": "« d’Un Million » → « de ${soc.valeur_nominale_lettres} » : l'élision suivait la valeur ; la balise sert toute valeur nominale"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "f7ff2395f3b5",
+  "contexte": "Total égal au nombre de parts composant le capital social : ${soc.nombre_parts_lettres} (${soc.nombre_parts}).",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "\n${gerants.civilite_longue}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent, est nommé gérant Statutaire de la société jusqu’à décision contraire des associés⍽:",
+  "motif": "le gérant passe dans son propre paragraphe, répété par le bloc ${gerants} (un ou plusieurs gérants)"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${gerants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "${gerants.civilite_longue} ${gerants.prenom_nom}, demeurant à ${gerants.demeurant_ville} (${gerants.pays}), quartier ${gerants.quartier}, Commune de ${gerants.c",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "9ee92da47dd7",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES.",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "4b581cdce628",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES.",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "declaration-honneur-sarl",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${gerants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${gerants.accord}, ${gerants.prenom_nom}, demeurant à ${gerants.demeurant_ville} (${gerants.pays}), quartier ${gerants.quartier}, Commune de ${geran",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "declaration-honneur-sarl",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${gerants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${gerants.accord}, ${gerants.prenom_nom}, demeurant à ${gerants.demeurant_ville} (${gerants.pays}), quartier ${gerants.quartier}, Commune de ${geran",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "declaration-honneur-sarl",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${gerants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${gerants.accord}, ${gerants.prenom_nom}, demeurant à ${gerants.demeurant_ville} (${gerants.pays}), quartier ${gerants.quartier}, Commune de ${geran",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sarl",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "23b4baae4604",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "dnsv-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "e",
+  "reference_sha1": "f4d77d5de845",
+  "contexte": "Son capital social est fixé à la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) de Francs Guinéens, et est divisé en ${soc.nombre_parts_lettres} (${s",
+  "motif": "« d’Un Million » → « de ${soc.valeur_nominale_lettres} » : l'élision suivait la valeur ; la balise sert toute valeur nominale"
+ },
+ {
+  "fichier": "dnsv-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "e",
+  "reference_sha1": "f4d77d5de845",
+  "contexte": "CES FAITS EXPOSES : Les Requérants, ès-noms, ont, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) parts sociales de ${soc.",
+  "motif": "« d’Un Million » → « de ${soc.valeur_nominale_lettres} » : l'élision suivait la valeur ; la balise sert toute valeur nominale"
+ },
+ {
+  "fichier": "dnsv-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "403e52d3c3de",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "3ea6c91e241f",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "e",
+  "reference_sha1": "39333920c7fe",
+  "contexte": "CAPITAL SOCIAL : ${soc.capital_lettres} (${soc.capital_chiffres}) DE FRANCS GUINEENS divisé en ${soc.nombre_parts_lettres} (${soc.nombre_parts}) parts sociales ",
+  "motif": "« d’Un Million » → « de ${soc.valeur_nominale_lettres} » : l'élision suivait la valeur ; la balise sert toute valeur nominale"
+ },
+ {
+  "fichier": "insertion-sarl",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "23b4baae4604",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "insertion-sarl",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${gerants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "GERANCE⍽: ${gerants.civilite_longue} ${gerants.prenom_nom} est nommé${gerants.accord} gérant Statutaire de la société jusqu’à décision contraire des associés.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "insertion-sarl",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "eba71a4337f7",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER : La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du ",
+  "motif": "n° et date RCCM laissés en pointillés : inconnus à l'Édition (06 §5)"
+ },
+ {
+  "fichier": "insertion-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………",
+  "reference_sha1": "9d891e731f75",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER : La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du ",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sarl",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "du ……………………",
+  "reference_sha1": "aee655773d85",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER : La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du ",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "rccm-sarl",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "dff486bfb41b",
+  "contexte": "Adresse⍽: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "« GUINEE E » : faute de frappe de l'acte de l'étude, corrigée"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "de",
+  "reference_sha1": "05cc6346d710",
+  "contexte": "Le capital social est fixé à la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) de FRANCS Guinéens. Il est divisé en ${soc.nombre_parts_lettres} (${so",
+  "motif": "« la somme de » : préposition absente de l'acte de l'étude, ajoutée (06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "f39967d99ec8",
+  "contexte": "Le capital social est fixé à la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) de FRANCS Guinéens. Il est divisé en ${soc.nombre_parts_lettres} (${so",
+  "motif": "« de » retiré devant FRANCS GUINEENS (« … (50.000.000) de FRANCS » → « … (${soc.capital_chiffres}) FRANCS ») — rédaction alignée sur l'attestation SARL au balisage du 2026-11-20 / session 4, à confirmer par l'étude"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${directeurs_generaux.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent, est nommé${directeurs_generaux.accord} Directeur Général de la société ${directeurs_generaux.mandat_texte}⍽: ${directeurs_generaux.civilite_longu",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${directeurs_generaux.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent, est nommé${directeurs_generaux.accord} Directeur Général de la société ${directeurs_generaux.mandat_texte}⍽: ${directeurs_generaux.civilite_longu",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "0e66f798a55f",
+  "contexte": "DONT ACTE EN MINUTES SUR ………… (……) PAGES.",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "0716d9708d32",
+  "contexte": "DONT ACTE EN MINUTES SUR ………… (……) PAGES.",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1124,
+  "proprietes": [
+   "ind.firstLine",
+   "jc",
+   "marque",
+   "widowControl"
+  ],
+  "gabarit_vaut": {
+   "ind.firstLine": "567",
+   "jc": null,
+   "marque": "(('font', 'Century Gothic'), ('sz', '22'))",
+   "widowControl": "False"
+  },
+  "reference_vaut": {
+   "ind.firstLine": "708",
+   "jc": "both",
+   "marque": "(('font', 'Century Gothic'), ('sz', '16'))",
+   "widowControl": null
+  },
+  "motif": "dernière ligne vide d'une répétition : l'étude ne la met pas en forme comme la ligne qui sépare deux associés, et le bloc ne répète que la seconde — écart de hauteur d'une ligne vide, inévitable"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 4427,
+  "proprietes": [
+   "ind.left",
+   "keepLines",
+   "widowControl"
+  ],
+  "gabarit_vaut": {
+   "ind.left": "927",
+   "keepLines": null,
+   "widowControl": null
+  },
+  "reference_vaut": {
+   "ind.left": "567",
+   "keepLines": "True",
+   "widowControl": "False"
+  },
+  "motif": "dernière ligne vide d'une répétition : l'étude ne la met pas en forme comme la ligne qui sépare deux associés, et le bloc ne répète que la seconde — écart de hauteur d'une ligne vide, inévitable"
+ },
+ {
+  "fichier": "attestation-capital-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "de",
+  "reference_sha1": "05cc6346d710",
+  "contexte": "Atteste par la présente avoir reçu en dépôt la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) FRANCS GUINEENS.",
+  "motif": "« la somme de » : préposition absente de l'acte de l'étude, ajoutée (06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "attestation-capital-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "3ddcfe242aa5",
+  "contexte": "Ledit montant représente la libération totale du Capital Social de la Société ${soc.denomination} - SAS, en formation.",
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "attestation-capital-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "9eced0e58125",
+  "contexte": "Ledit montant représente la libération totale du Capital Social de la Société ${soc.denomination} - SAS, en formation.",
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "attestation-capital-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "SAS",
+  "reference_sha1": "f21045a64064",
+  "contexte": "Ledit montant représente la libération totale du Capital Social de la Société ${soc.denomination} - SAS, en formation.",
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "attestation-capital-sas",
+  "type": "forme",
+  "forme": "libération totale du Capital Social de la Société ⟦$⟧{soc.denomination} - SAS, en formation.",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "attestation-capital-sas",
+  "type": "forme",
+  "forme": "apital Social de la Société ${soc.denomination} - ⟦S⟧AS, en formation.",
+  "longueur": 3,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "declaration-honneur-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "35df2c5624b9",
+  "contexte": "",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "dnsv-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "49f61772a206",
+  "contexte": "Son capital social est fixé à la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) de Francs Guinéens et est divisé en ${soc.nombre_parts_lettres} (${so",
+  "motif": "« de » retiré devant FRANCS GUINEENS (« … (50.000.000) de FRANCS » → « … (${soc.capital_chiffres}) FRANCS ») — rédaction alignée sur l'attestation SARL au balisage du 2026-11-20 / session 4, à confirmer par l'étude"
+ },
+ {
+  "fichier": "dnsv-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "f39967d99ec8",
+  "contexte": "CES FAITS EXPOSES⍽: Les Requérants, ès-noms, ont, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_",
+  "motif": "« de » retiré devant FRANCS GUINEENS (« … (50.000.000) de FRANCS » → « … (${soc.capital_chiffres}) FRANCS ») — rédaction alignée sur l'attestation SARL au balisage du 2026-11-20 / session 4, à confirmer par l'étude"
+ },
+ {
+  "fichier": "dnsv-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "403e52d3c3de",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "3ea6c91e241f",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sas",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1177,
+  "proprietes": [
+   "keepNext",
+   "widowControl"
+  ],
+  "gabarit_vaut": {
+   "keepNext": null,
+   "widowControl": "False"
+  },
+  "reference_vaut": {
+   "keepNext": "True",
+   "widowControl": null
+  },
+  "motif": "dernière ligne vide d'une répétition : l'étude ne la met pas en forme comme la ligne qui sépare deux associés, et le bloc ne répète que la seconde — écart de hauteur d'une ligne vide, inévitable"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "R",
+  "reference_sha1": "d160e0986aca",
+  "contexte": "${office.adresse}, Commune de Ratoma",
+  "motif": "adresse de l'office : ${office.adresse} (« Commune de Lambanyi » / « Ratoma » varient dans les actes de l'étude — 09 §3, à confirmer)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "to",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "${office.adresse}, Commune de Ratoma",
+  "motif": "adresse de l'office : ${office.adresse} (« Commune de Lambanyi » / « Ratoma » varient dans les actes de l'étude — 09 §3, à confirmer)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "e9d71f5ee7c9",
+  "contexte": "${office.adresse}, Commune de Ratoma",
+  "motif": "adresse de l'office : ${office.adresse} (« Commune de Lambanyi » / « Ratoma » varient dans les actes de l'étude — 09 §3, à confirmer)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "32a5e2c6066a",
+  "contexte": "${office.adresse}, Commune de Ratoma",
+  "motif": "adresse de l'office : ${office.adresse} (« Commune de Lambanyi » / « Ratoma » varient dans les actes de l'étude — 09 §3, à confirmer)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "90a27cc90c38",
+  "contexte": "${soc.denomination} SAS",
+  "motif": "« SAPHIR 360-SAS » → « ${soc.denomination} SAS » (session 4)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "${soc.siege_ville},",
+  "reference_sha1": "5320cb7ddb05",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "siège rédigé comme dans les autres rubriques (session 4) : parenthèses ôtées"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "28ed3a797da3",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "siège rédigé comme dans les autres rubriques (session 4) : parenthèses ôtées"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "e7064f0b80f6",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "siège rédigé comme dans les autres rubriques (session 4) : parenthèses ôtées"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "et ",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "EXERCICE SOCIAL : l’exercice social commence le premier Janvier et finit le trente un Décembre de chaque année. Par exception, le premier exercice comprendra le",
+  "motif": "« exeption » → « exception », « trente un » → « trente et un » (fautes de l'acte de l'étude, 06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${dirigeants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "c1bf0d137447",
+  "contexte": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "lad",
+  "reference_sha1": "84a516841ba7",
+  "contexte": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "te",
+  "reference_sha1": "d122031b45f8",
+  "contexte": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "d3a216a2dde3",
+  "contexte": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "ociété",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "espace",
+  "gabarit": " ",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "\n${dirigeants.il}",
+  "reference_sha1": "4298a4b6b262",
+  "contexte": "",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "a",
+  "reference_sha1": "5b78082a866a",
+  "contexte": "${dirigeants.il} a les pouvoirs les plus étendus prévus par la loi et les statuts pour agir au nom et pour le compte de la société.",
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "RCCM/",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "n° et date RCCM laissés en pointillés : inconnus à l'Édition (06 §5)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "N.TCC.",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "n° et date RCCM laissés en pointillés : inconnus à l'Édition (06 §5)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…… du ……………………",
+  "reference_sha1": "3a52ce780950",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "forme",
+  "forme": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ⟦$⟧{dirigeants.prenom_nom} est nommé${dirigeants.acc",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "forme",
+  "forme": "rigeants.civilite_longue} ${dirigeants.prenom_nom}⟦ ⟧est nommé${dirigeants.accord} ${dirigeants.foncti",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la forme reprend celle de la phrase de l'étude (nom gras, fonction grasse en SASU) — contrôlée à l'œil"
+ },
+ {
+  "fichier": "rccm-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "776b826d9981",
+  "contexte": "ACTIVITES⍽: La société a pour objet tant en Guinée qu’à l’étranger et sous réserve de l’obtention des autorisations nécessaires auprès des autorités compétentes",
+  "motif": "objet social en ligne : ${soc.objet_social_ligne} (décision #125, M5)"
+ },
+ {
+  "fichier": "rccm-sas",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": " ",
+  "reference_sha1": "9d891e731f75",
+  "contexte": "ACTIVITES⍽: La société a pour objet tant en Guinée qu’à l’étranger et sous réserve de l’obtention des autorisations nécessaires auprès des autorités compétentes",
+  "motif": "objet social en ligne : ${soc.objet_social_ligne} (décision #125, M5)"
+ },
+ {
+  "fichier": "rccm-sas",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 2456,
+  "proprietes": [
+   "jc"
+  ],
+  "gabarit_vaut": {
+   "jc": "both"
+  },
+  "reference_vaut": {
+   "jc": "center"
+  },
+  "motif": "ligne du dirigeant retirée (une ligne par dirigeant, cloneRow) : la cellule vide est appariée à celle de la ligne retirée — contrôlé à l'œil, même justification que sa propre ligne"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "N",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "SOCIETE PAR ACTIONS SIMPLIFIEE UNIPERSONNELLE",
+  "motif": "« UNIPERSONELLE » → « UNIPERSONNELLE » (faute de l'acte de l'étude, 09 §3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "(${pp.pays})",
+  "reference_sha1": "5fc105ce88b8",
+  "contexte": "${pp.civilite_longue} ${pp.prenom_nom}, demeurant à ${pp.demeurant_ville}, quartier ${pp.quartier}, Commune de ${pp.commune} (${pp.pays}) ; ",
+  "motif": "pays entre parenthèses, comme dans les autres actes (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "à",
+  "reference_sha1": "afe526a6c998",
+  "contexte": "De nationalité ${pp.nationalite}, titulaire du ${pp.piece_type} numéro ${pp.piece_numero}, délivré le ${pp.piece_delivree_le_texte} à ${pp.piece_delivree_a} et ",
+  "motif": "lieu de délivrance de la pièce ajouté : « à ${….piece_delivree_a} » (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "A ce, présent${pp.accord}⍽;",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Ci-après dénommé${pp.accord} «⍽L’ASSOCIE UNIQUE⍽» dans tout l’acte qui va suivre.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Le requérant${pp.accord}, a, conformément aux dispositions des articles 853-1 et suivants de l’Acte Uniforme, rédigé comme suit les statuts d’une Société par Ac",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Laquelle somme de ${soc.capital_lettres} (${soc.capital_chiffres}) de Francs Guinéens correspondant aux apports en numéraire a été entièrement libérée ce jour p",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${president.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent, est nommé${president.accord} en qualité de ${president.fonction_accordee} de la société, ${president.mandat_texte}⍽: ",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "(${president.pays})",
+  "reference_sha1": "5fc105ce88b8",
+  "contexte": "${president.civilite_longue} ${president.prenom_nom}, demeurant à ${president.demeurant_ville}, quartier ${president.quartier}, Commune de ${president.commune} ",
+  "motif": "pays entre parenthèses, comme dans les autres actes (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "à",
+  "reference_sha1": "afe526a6c998",
+  "contexte": "De nationalité ${president.nationalite}, titulaire du ${president.piece_type} numéro ${president.piece_numero}, délivré le ${president.piece_delivree_le_texte} ",
+  "motif": "lieu de délivrance de la pièce ajouté : « à ${….piece_delivree_a} » (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${directeurs_generaux.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent, est nommé${directeurs_generaux.accord} en qualité de Directeur Général de la société, ${directeurs_generaux.mandat_texte}⍽: ",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "(${directeurs_generaux.pays})",
+  "reference_sha1": "5fc105ce88b8",
+  "contexte": "${directeurs_generaux.civilite_longue} ${directeurs_generaux.prenom_nom}, demeurant à ${directeurs_generaux.demeurant_ville}, quartier ${directeurs_generaux.qua",
+  "motif": "pays entre parenthèses, comme dans les autres actes (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${directeurs_generaux.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "${directeurs_generaux.civilite_longue} ${directeurs_generaux.prenom_nom}, demeurant à ${directeurs_generaux.demeurant_ville}, quartier ${directeurs_generaux.qua",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "u",
+  "reference_sha1": "58e6b3a414a1",
+  "contexte": "${directeurs_generaux.civilite_longue} ${directeurs_generaux.prenom_nom}, demeurant à ${directeurs_generaux.demeurant_ville}, quartier ${directeurs_generaux.qua",
+  "motif": "« demeurant à … » : accord et ponctuation de la phrase du DG rédigée pour toute personne (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "58e6b3a414a1",
+  "contexte": "${directeurs_generaux.civilite_longue} ${directeurs_generaux.prenom_nom}, demeurant à ${directeurs_generaux.demeurant_ville}, quartier ${directeurs_generaux.qua",
+  "motif": "« demeurant à … » : accord et ponctuation de la phrase du DG rédigée pour toute personne (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "à",
+  "reference_sha1": "1778011d76ab",
+  "contexte": "${directeurs_generaux.civilite_longue} ${directeurs_generaux.prenom_nom}, demeurant à ${directeurs_generaux.demeurant_ville}, quartier ${directeurs_generaux.qua",
+  "motif": "lieu de délivrance de la pièce ajouté : « à ${….piece_delivree_a} » (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "’",
+  "reference_sha1": "950861395083",
+  "contexte": "L’associé unique statue sur ce rapport lors de la décision statuant sur les comptes de cet exercice. ",
+  "motif": "« L\\t‘associé » : tabulation et apostrophe ouvrante parasites de l'acte de l'étude, corrigées (session 3)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "d9a6a3dc4e3e",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : nombre de pages inconnu à l'Édition (06 §5)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "7b52009b64fd",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Et après lecture faite, le requérant${pp.accord}, a certifié exactes les déclarations contenues au présent acte puis sa signature a été recueilli par le Notaire",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "attestation-capital-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "21b4ced8d5c9",
+  "contexte": "Atteste par la présente avoir reçu en dépôt la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) FRANCS GUINEENS.",
+  "motif": "« de » retiré devant FRANCS GUINEENS (« … (50.000.000) de FRANCS » → « … (${soc.capital_chiffres}) FRANCS ») — rédaction alignée sur l'attestation SARL au balisage du 2026-11-20 / session 4, à confirmer par l'étude"
+ },
+ {
+  "fichier": "attestation-capital-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "-",
+  "reference_sha1": "51c68d04bca5",
+  "contexte": "Ledit montant représente la libération totale du Capital Social de la Société ${soc.denomination} - SASU, en formation.",
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "attestation-capital-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "6aa6adf42884",
+  "contexte": "Ledit montant représente la libération totale du Capital Social de la Société ${soc.denomination} - SASU, en formation.",
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "attestation-capital-sasu",
+  "type": "forme",
+  "forme": "libération totale du Capital Social de la Société ⟦$⟧{soc.denomination} - SASU, en formation.",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "« « SAPHIR 360-SAS » » → « ${soc.denomination} - SAS » : guillemets ôtés à la session 4 (à confirmer par l'étude) ; l'alignement apparie la balise au guillemet — contrôlé à l'œil : la balise est grasse comme le nom qu'elle remplace"
+ },
+ {
+  "fichier": "declaration-honneur-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${dirigeants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${dirigeants.accord}, ${dirigeants.prenom_nom}, demeurant à ${dirigeants.demeurant_ville}, quartier ${dirigeants.quartier}, Commune de ${dirigeants.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "declaration-honneur-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${dirigeants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${dirigeants.accord}, ${dirigeants.prenom_nom}, demeurant à ${dirigeants.demeurant_ville}, quartier ${dirigeants.quartier}, Commune de ${dirigeants.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "declaration-honneur-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "à",
+  "reference_sha1": "afe526a6c998",
+  "contexte": "Je soussigné${dirigeants.accord}, ${dirigeants.prenom_nom}, demeurant à ${dirigeants.demeurant_ville}, quartier ${dirigeants.quartier}, Commune de ${dirigeants.",
+  "motif": "lieu de délivrance de la pièce ajouté : « à ${….piece_delivree_a} » (session 3)"
+ },
+ {
+  "fichier": "declaration-honneur-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${dirigeants.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${dirigeants.accord}, ${dirigeants.prenom_nom}, demeurant à ${dirigeants.demeurant_ville}, quartier ${dirigeants.quartier}, Commune de ${dirigeants.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "declaration-honneur-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "763f6ebc45e7",
+  "contexte": "",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "N",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "SOCIETE PAR ACTIONS SIMPLIFIEE UNIPERSONNELLE",
+  "motif": "« UNIPERSONELLE » → « UNIPERSONNELLE » (faute de l'acte de l'étude, 09 §3)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "(${pp.pays})",
+  "reference_sha1": "5fc105ce88b8",
+  "contexte": "${pp.civilite_longue} ${pp.prenom_nom}, demeurant à ${pp.demeurant_ville}, quartier ${pp.quartier}, Commune de ${pp.commune} (${pp.pays}) ; ",
+  "motif": "pays entre parenthèses, comme dans les autres actes (session 3)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "à",
+  "reference_sha1": "afe526a6c998",
+  "contexte": "De nationalité ${pp.nationalite}, titulaire du ${pp.piece_type} numéro ${pp.piece_numero}, délivré le ${pp.piece_delivree_le_texte} à ${pp.piece_delivree_a} et ",
+  "motif": "lieu de délivrance de la pièce ajouté : « à ${….piece_delivree_a} » (session 3)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Ci-après dénommé${pp.accord} «⍽L’ASSOCIE UNIQUE⍽» dans tout l’acte qui va suivre.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Le requérant${pp.accord}, ès-qualités, préalablement à la déclaration objet des présentes, a exposé au Notaire soussignée, ce qui suit⍽:",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "CES FAITS EXPOSES⍽: Le requérant${pp.accord}, a, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_n",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "403e52d3c3de",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "3ea6c91e241f",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${pp.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Et après que lecture lui en a été donnée, le requérant${pp.accord} ès-qualité, a certifié exactes les déclarations contenues au présent acte, puis sa signature ",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "OMMUNE",
+  "reference_sha1": "a3547f4493ea",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "rubrique SIEGE SOCIAL en capitales comme dans les autres insertions (session 3) — à confirmer par l'étude"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "DE",
+  "reference_sha1": "600ccd1b7156",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "rubrique SIEGE SOCIAL en capitales comme dans les autres insertions (session 3) — à confirmer par l'étude"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "EPUBLIQUE",
+  "reference_sha1": "7ee37061486d",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "rubrique SIEGE SOCIAL en capitales comme dans les autres insertions (session 3) — à confirmer par l'étude"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "DE",
+  "reference_sha1": "600ccd1b7156",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "rubrique SIEGE SOCIAL en capitales comme dans les autres insertions (session 3) — à confirmer par l'étude"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "UINEE",
+  "reference_sha1": "31c93173b977",
+  "contexte": "SIEGE SOCIAL: ${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.",
+  "motif": "rubrique SIEGE SOCIAL en capitales comme dans les autres insertions (session 3) — à confirmer par l'étude"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "c",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "EXERCICE SOCIAL : l’exercice social commence le premier Janvier et finit le trente un Décembre de chaque année. Par exception, le premier exercice comprendra le",
+  "motif": "« exeption » → « exception », « trente un » → « trente et un » (fautes de l'acte de l'étude, 06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "et ",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "EXERCICE SOCIAL : l’exercice social commence le premier Janvier et finit le trente un Décembre de chaque année. Par exception, le premier exercice comprendra le",
+  "motif": "« exeption » → « exception », « trente un » → « trente et un » (fautes de l'acte de l'étude, 06 §6 ; 09 §3)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "ADMINIST",
+  "reference_sha1": "78414175292d",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "TIO",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "b77da9422330",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": ":",
+  "reference_sha1": "8b14319354fe",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "s",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "dc4e467b6695",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "ommé${dirigeants.accord}",
+  "reference_sha1": "58e6b3a414a1",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "cdfcf8c9a6c9",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "d6edf74aa888",
+  "contexte": "ADMINISTRATION : ${dirigeants.civilite_longue} ${dirigeants.prenom_nom} est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite socié",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "a",
+  "reference_sha1": "5b78082a866a",
+  "contexte": "${dirigeants.il} a les pouvoirs les plus étendus prévus par la loi et les statuts pour agir au nom et pour le compte de la société.",
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "e",
+  "reference_sha1": "bf15be717ac1",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "« Régistre » → « Registre » (faute de l'acte de l'étude)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "b858cb282617",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "n° et date RCCM laissés en pointillés : inconnus à l'Édition (06 §5)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "1aa0b5cceed0",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "n° et date RCCM laissés en pointillés : inconnus à l'Édition (06 §5)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………………",
+  "reference_sha1": "9d891e731f75",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "………………",
+  "reference_sha1": "44024710bcf9",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Registre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "forme",
+  "forme": "ADMINISTRATION⟦ ⟧: ${dirigeants.civilite_longue} ${dirigeants.pren",
+  "longueur": 1,
+  "proprietes": [
+   "b",
+   "u"
+  ],
+  "gabarit_vaut": {
+   "b": true,
+   "u": "single"
+  },
+  "reference_vaut": {
+   "b": null,
+   "u": null
+  },
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "forme",
+  "forme": "ADMINISTRATION ⟦:⟧ ${dirigeants.civilite_longue} ${dirigeants.preno",
+  "longueur": 1,
+  "proprietes": [
+   "u"
+  ],
+  "gabarit_vaut": {
+   "u": "single"
+  },
+  "reference_vaut": {
+   "u": null
+  },
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "forme",
+  "forme": "ADMINISTRATION :⟦ ⟧${dirigeants.civilite_longue} ${dirigeants.prenom",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "forme",
+  "forme": "rigeants.civilite_longue} ${dirigeants.prenom_nom}⟦ ⟧est nommé${dirigeants.accord} ${dirigeants.foncti",
+  "longueur": 11,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "rubrique « GERANCE » d'une SASU devenue « ADMINISTRATION » (09 §3), un dirigeant par ligne (bloc ${dirigeants}) — forme contrôlée à l'œil"
+ },
+ {
+  "fichier": "rccm-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "a6d5aa7aa014",
+  "contexte": "ACTIVITE⍽: La société a pour objet tant en Guinée qu’à l’étranger et sous réserve de l’obtention des autorisations nécessaires auprès des autorités compétentes⍽",
+  "motif": "objet social en ligne : ${soc.objet_social_ligne} (décision #125, M5)"
+ },
+ {
+  "fichier": "rccm-sasu",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "de ${dirigeants.commune}",
+  "reference_sha1": "b68eabb5d822",
+  "contexte": "${dirigeants.quartier}, Commune de ${dirigeants.commune}, ${dirigeants.demeurant_ville}, ${dirigeants.pays}",
+  "motif": "« Commune de » ajouté devant la commune du dirigeant (session 4)"
+ },
+ {
+  "fichier": "insertion-sas",
+  "type": "forme",
+  "forme": "ADMINISTRATION⍽: ${dirigeants.civilite_longue} ⟦$⟧{dirigeants.prenom_nom} est nommé${dirigeants.acc",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la phrase n'a pas d'homologue caractère pour caractère ; forme contrôlée à l'œil (nom gras, fonction grasse comme « Président Statutaire »)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "forme",
+  "forme": "rigeants.prenom_nom} est nommé${dirigeants.accord}⟦ ⟧${dirigeants.fonction_accordee} Statutaire de lad",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la phrase n'a pas d'homologue caractère pour caractère ; forme contrôlée à l'œil (nom gras, fonction grasse comme « Président Statutaire »)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "forme",
+  "forme": "igeants.prenom_nom} est nommé${dirigeants.accord} ⟦$⟧{dirigeants.fonction_accordee} Statutaire de ladi",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la phrase n'a pas d'homologue caractère pour caractère ; forme contrôlée à l'œil (nom gras, fonction grasse comme « Président Statutaire »)"
+ },
+ {
+  "fichier": "insertion-sasu",
+  "type": "forme",
+  "forme": "igeants.prenom_nom} est nommé${dirigeants.accord} ⟦$⟧{dirigeants.fonction_accordee} Statutaire de ladi",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "rubrique des dirigeants réécrite pour un dirigeant par ligne (bloc ${dirigeants}, sessions 3 et 4 du plan 09) : la phrase n'a pas d'homologue caractère pour caractère ; forme contrôlée à l'œil (nom gras, fonction grasse comme « Président Statutaire »)"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "demeuran",
+  "reference_sha1": "30baeb170723",
+  "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "bf15be717ac1",
+  "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "q",
+  "reference_sha1": "86f7e437faa5",
+  "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "artier",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": ";",
+  "reference_sha1": "46c22e6b1e3c",
+  "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "fcc49417fe7e",
+  "contexte": "${actionnaires_physiques.ne} à ${actionnaires_physiques.ne_a}, le ${actionnaires_physiques.date_naissance_texte}",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "${actionnaires_physiques.date_naissance_texte}\nDe",
+  "reference_sha1": "d318a3da9da2",
+  "contexte": "${actionnaires_physiques.ne} à ${actionnaires_physiques.ne_a}, le ${actionnaires_physiques.date_naissance_texte}",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "nationalité ${actionnaires_physiques.nationalite}, titulaire",
+  "reference_sha1": "2a0284924247",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "n",
+  "reference_sha1": "58668e7669fd",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "méro",
+  "reference_sha1": "75f3e6be57cb",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "d",
+  "reference_sha1": "54fd1711209f",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "liv",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "é",
+  "reference_sha1": "5a37b041b34d",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "le",
+  "reference_sha1": "045f83bd7dd6",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "3c363836cf4e",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "t",
+  "reference_sha1": "a0f1490a20d0",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "dc6ec265fbff",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "xpira",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": " l",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": " ${actionnaires_physiques.piece_expire_le_texte}",
+  "reference_sha1": "a0f1490a20d0",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "1144bb04f1ef",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "………………………",
+  "reference_sha1": "f8e1d7c442ce",
+  "contexte": "Il est fait apport à la société la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) DE FRANCS GUINEENS correspondant à ${soc.nombre_actions_lettres} ($",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "bfb76a3e34e7",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "632667547e7c",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "Représentée par ⟦$⟧{actionnaires_morales.representant_legal}, ${acti",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "représentant de la société actionnaire saisi d'un tenant (« Monsieur … ») : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "Représentée par ⟦$⟧{actionnaires_morales.representant_legal}, ${acti",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "représentant de la société actionnaire saisi d'un tenant (« Monsieur … ») : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{actionnaires_physiques.numero}°) ${actionnaires_",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "${actionnaires_physiques.numero}⟦°⟧) ${actionnaires_physiques.civilite_longue} ${act",
+  "longueur": 4,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "umero}°) ${actionnaires_physiques.civilite_longue}⟦ ⟧${actionnaires_physiques.nom}, demeurant à ${acti",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "mero}°) ${actionnaires_physiques.civilite_longue} ⟦$⟧{actionnaires_physiques.nom}, demeurant à ${actio",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "ues.civilite_longue} ${actionnaires_physiques.nom}⟦,⟧ demeurant à ${actionnaires_physiques.demeurant_v",
+  "longueur": 15,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "eurant à ${actionnaires_physiques.demeurant_ville}⟦,⟧ quartier ${actionnaires_physiques.quartier}, com",
+  "longueur": 11,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "actionnaires_physiques.demeurant_ville}, quartier ⟦$⟧{actionnaires_physiques.quartier}, commune de ${a",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b, vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b, vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b, vertAlign": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "actionnaires_physiques.demeurant_ville}, quartier ⟦$⟧{actionnaires_physiques.quartier}, commune de ${a",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "ille}, quartier ${actionnaires_physiques.quartier}⟦,⟧ commune de ${actionnaires_physiques.commune}, ${",
+  "longueur": 14,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "ier}, commune de ${actionnaires_physiques.commune}⟦,⟧ ${actionnaires_physiques.pays} ;",
+  "longueur": 3,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "physiques.commune}, ${actionnaires_physiques.pays}⟦ ⟧;",
+  "longueur": 2,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{actionnaires_physiques.ne} à ${actionnaires_phys",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{actionnaires_physiques.ne} à ${actionnaires_phys",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "${actionnaires_physiques.ne}⟦ ⟧à ${actionnaires_physiques.ne_a}, le ${actionnair",
+  "longueur": 4,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "res_physiques.ne} à ${actionnaires_physiques.ne_a}⟦,⟧ le ${actionnaires_physiques.date_naissance_texte",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "es_physiques.ne} à ${actionnaires_physiques.ne_a},⟦ ⟧le ${actionnaires_physiques.date_naissance_texte}",
+  "longueur": 1,
+  "proprietes": [
+   "b",
+   "sz"
+  ],
+  "gabarit_vaut": {
+   "b": false,
+   "sz": "22"
+  },
+  "reference_vaut": {
+   "b": null,
+   "sz": "16"
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "s_physiques.ne} à ${actionnaires_physiques.ne_a}, ⟦l⟧e ${actionnaires_physiques.date_naissance_texte}",
+  "longueur": 2,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "physiques.ne} à ${actionnaires_physiques.ne_a}, le⟦ ⟧${actionnaires_physiques.date_naissance_texte}",
+  "longueur": 1,
+  "proprietes": [
+   "b",
+   "sz"
+  ],
+  "gabarit_vaut": {
+   "b": false,
+   "sz": "22"
+  },
+  "reference_vaut": {
+   "b": null,
+   "sz": "16"
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "hysiques.ne} à ${actionnaires_physiques.ne_a}, le ⟦$⟧{actionnaires_physiques.date_naissance_texte}",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "⟦D⟧e nationalité ${actionnaires_physiques.nationalit",
+  "longueur": 14,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "De nationalité ⟦$⟧{actionnaires_physiques.nationalite}, titulaire d",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": " nationalité ${actionnaires_physiques.nationalite}⟦,⟧ titulaire du ${actionnaires_physiques.piece_type",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "ationalité ${actionnaires_physiques.nationalite}, ⟦t⟧itulaire du ${actionnaires_physiques.piece_type} ",
+  "longueur": 14,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": " titulaire du ${actionnaires_physiques.piece_type}⟦ ⟧numéro ${actionnaires_physiques.cni}, délivré le ",
+  "longueur": 9,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "s.piece_type} numéro ${actionnaires_physiques.cni}⟦,⟧ délivré le ${actionnaires_physiques.piece_delivr",
+  "longueur": 14,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": " ${actionnaires_physiques.piece_delivree_le_texte}⟦ ⟧à ${actionnaires_physiques.piece_delivree_a} et e",
+  "longueur": 4,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "exte} à ${actionnaires_physiques.piece_delivree_a}⟦ ⟧et expirant le ${actionnaires_physiques.piece_exp",
+  "longueur": 12,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "ionnaires_physiques.piece_delivree_a} et expirant ⟦l⟧e ${actionnaires_physiques.piece_expire_le_texte}",
+  "longueur": 2,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "naires_physiques.piece_delivree_a} et expirant le ⟦$⟧{actionnaires_physiques.piece_expire_le_texte}.",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "le ${actionnaires_physiques.piece_expire_le_texte}⟦.⟧",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "paragraphe",
+  "paragraphe": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville}, quartier ${actionnaires_physiques.quartier}, commune de ${actionnaires_physiques.commune}, ${actionnaires_physiques.pays} ;",
+  "position": 1514,
+  "proprietes": [
+   "marque"
+  ],
+  "gabarit_vaut": {
+   "marque": "(('b', False), ('font', 'Century Gothic'), ('sz', '22'))"
+  },
+  "reference_vaut": {
+   "marque": "(('font', 'Century Gothic'), ('sz', '22'))"
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "paragraphe",
+  "paragraphe": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actionnaires_physiques.piece_delivree_le_texte} à ${actionnaires_physiques.piece_delivree_a} et expirant le ${actionnaires_physiques.piece_expire_le_texte}.",
+  "position": 1939,
+  "proprietes": [
+   "marque"
+  ],
+  "gabarit_vaut": {
+   "marque": "(('b', False), ('font', 'Century Gothic'), ('sz', '22'))"
+  },
+  "reference_vaut": {
+   "marque": "(('font', 'Century Gothic'), ('sz', '22'))"
+  },
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${requerant.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "A ce présent${requerant.accord}⍽;",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "1144bb04f1ef",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "403e52d3c3de",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "3ea6c91e241f",
+  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "forme",
+  "forme": "}) Francs Guinéens et ayant son siège social fixé ⟦$⟧{soc.siege_fixe}, et en vertu des pouvoirs qui lu",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b, vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b, vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b, vertAlign": null
+  },
+  "motif": "siège de la DNS ramené à la rédaction des statuts (${soc.siege_fixe}) : une balise pour une valeur de forme mêlée"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "dnsv-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "e",
+  "reference_sha1": "bf15be717ac1",
+  "contexte": "I/ ${office.notaire}, Notaire, titulaire de la charge numéro 21, avec résidence à Ratoma, a reçu le ${date_acte_court}, un acte relatif à la constitution d’une ",
+  "motif": "« rélatif » → « relatif » (faute de l'acte de l'étude)"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "1144bb04f1ef",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "46428771fbec",
+  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "e",
+  "reference_sha1": "51e69892ab49",
+  "contexte": "Le conseil d’Administration, après en avoir délibéré, nomme ${pca.civilite_longue} ${pca.prenom_nom} en qualité de ${pca.fonction_accordee} et ${dg.civilite_lon",
+  "motif": "« en qualité du Président » → « en qualité de ${pca.fonction_accordee} » : accord de la PCA (plan 10 §3)"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………",
+  "reference_sha1": "0b60da672a3d",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Régistre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………",
+  "reference_sha1": "c5843218af7b",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Régistre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "forme",
+  "forme": "urs.civilite_longue} ${administrateurs.prenom_nom}⟦ ⟧;",
+  "longueur": 2,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "un administrateur par ligne (bloc ${administrateurs}) : l'étude mettait en gras l'espace avant « ; » d'une seule ligne"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "forme",
+  "forme": "${pca.fonction_accordee} et ${dg.civilite_longue} ⟦$⟧{dg.prenom_nom}, en qualité de ${dg.fonction_acco",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« Monsieur Monsieur Mamadou TRAORE » corrigé : la balise du nom prend le gras du nom, la civilité reste maigre"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "forme",
+  "forme": "c_titulaire.prenom_nom}, ayant son siège social à ⟦$⟧{cac_titulaire.adresse}",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color, u"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "motif": "adresse du commissaire aux comptes saisie d'un tenant : l'étude y soulignait l'adresse électronique — une balise, une forme"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "forme",
+  "forme": "c_suppleant.prenom_nom}, ayant son siège social à ⟦$⟧{cac_suppleant.adresse}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color, font, fontH, sz, u"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color, font, fontH, sz, u": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color, font, fontH, sz, u": null
+  },
+  "motif": "adresse du commissaire aux comptes saisie d'un tenant : l'étude y soulignait l'adresse électronique — une balise, une forme"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "« d’Un Million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « Un Million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${soc.sigle}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "SIGLE⍽: ${soc.sigle}",
+  "motif": "SIGLE : la case vide de l'étude reçoit le sigle saisi (PETROSIM n'en a pas)"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": " ${organes.fonction_sigle}",
+  "reference_sha1": "a4784e0e02f2",
+  "contexte": " ${organes.fonction_sigle}",
+  "motif": "une ligne par organe (cloneRow) : la ligne du DG est retirée, l'alignement apparie « PCA » à « DG » — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{cac_titulaire.adresse}",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color, u"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "motif": "adresse du commissaire aux comptes saisie d'un tenant : l'étude y soulignait l'adresse électronique — une balise, une forme"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{cac_suppleant.adresse}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color, u"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "motif": "adresse du commissaire aux comptes saisie d'un tenant : l'étude y soulignait l'adresse électronique — une balise, une forme"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 50,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2340')] vMerge=[('val', 'continue')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2340')] vMerge=[]"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 904,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '10877')] gridSpan=[('val', '7')] vMerge=[('val', 'continue')] tcBorders=t><w:bottom w:val=\"nil\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '10877')] gridSpan=[('val', '7')] vMerge=[] tcBorders=t><w:bottom w:val=\"nil\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "NOM",
+  "position": 1644,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "ADRESSE",
+  "position": 1685,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '4397')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '4397')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1688,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=ficeDocument/2013/wpsCustomData\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=e/word/2010/wordprocessingShape\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1689,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2880')] tcBorders=ficeDocument/2013/wpsCustomData\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2880')] tcBorders=e/word/2010/wordprocessingShape\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "NOM",
+  "position": 1973,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "FONCTION (***)",
+  "position": 2029,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "${organes.nom_famille}",
+  "position": 2053,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "${organes.quartier}, C/${organes.commune}, ${organes.demeurant_ville} (Rép. ${organes.pays}).",
+  "position": 2234,
+  "proprietes": [
+   "marque"
+  ],
+  "gabarit_vaut": {
+   "marque": "(('b', True), ('font', 'Arial'), ('sz', '16'))"
+  },
+  "reference_vaut": {
+   "marque": "(('b', True), ('font', 'Arial'), ('sz', '18'))"
+  },
+  "motif": "une ligne par organe : la ligne gardée (PCA) est appariée à celle du DG retirée, dont la marque de paragraphe est en 9 pt — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": " ${organes.fonction_sigle}",
+  "position": 2261,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 2707,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 2709,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 2711,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "La  conformité  de  la  déclaration  avec  les  pièces  justificatives  produites en application de l’Acte Uniforme sur le Droit  commercial  général  a  été  vérifiée  par  le  Greffier  en  Chef  soussigné  qui  a  procédé  à  l’inscription le …………………………………………...…….………sous le NUMERO⍽: …………………………….…………………..",
+  "position": 3024,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "LE CHEF DU GREFFE DU TCC ",
+  "position": 3050,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3052,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3054,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'continue')] tcBorders=www.wps.cn/officeDocument/2013/wpsCustomData\"><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[] tcBorders=oft.com/office/word/2010/wordprocessingShape\"><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3056,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3058,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'continue')] tcBorders=sCustomData\"><w:left w:val=\"nil\"></w:left><w:bottom w:val=\"nil\"></w:bottom><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[] tcBorders=essingShape\"><w:left w:val=\"nil\"></w:left><w:bottom w:val=\"nil\"></w:bottom><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3060,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "attestation-capital-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "02aa629c8b16",
+  "contexte": "Ledit montant représente la libération totale du Capital Social de la Société ${soc.denomination} - SA, en formation.",
+  "motif": "attestation de la SAS adaptée à la SA (#186) : « - SAS » devient « - SA », rien d'autre — elle atteste une libération totale, fausse pour une SA libérée en partie (question 7 du plan 10)"
+ },
+ {
+  "fichier": "bulletin-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "c46cc507ebc8",
+  "contexte": "-${soc.activites.libelle} ;",
+  "motif": "objet social en bloc ${soc.activites} : une ligne par activité, la seconde activité de l'étude retirée (procédé de la DNS SA)"
+ },
+ {
+  "fichier": "bulletin-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "aca6207996db",
+  "contexte": "Fait en deux (02) exemplaires à ${office.ville} le …………………….  ",
+  "motif": "le bulletin est daté à la main par le souscripteur : le mois et l'année de l'étude ôtés, le blanc gardé"
+ },
+ {
+  "fichier": "bulletin-sa",
+  "type": "forme",
+  "forme": "ffres}) de Francs Guinéens à souscrire, divisé en ⟦$⟧{soc.nombre_actions_lettres} (${soc.nombre_action",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color": null
+  },
+  "motif": "« vingt mille » : la balise ${soc.nombre_actions_lettres} pour une valeur dont les mots n'avaient pas la même couleur — une balise, une forme"
+ },
+ {
+  "fichier": "bulletin-sa",
+  "type": "forme",
+  "forme": "ormation ainsi que des modalités de l’émission de ⟦$⟧{soc.nombre_actions_lettres} (${soc.nombre_action",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color": null
+  },
+  "motif": "« vingt mille » : la balise ${soc.nombre_actions_lettres} pour une valeur dont les mots n'avaient pas la même couleur — une balise, une forme"
+ },
+ {
+  "fichier": "bulletin-sa",
+  "type": "forme",
+  "forme": " souscrire⍽au nom et pour le compte de la société ⟦$⟧{actionnaires_morales.nom} à ${actionnaires_moral",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b, color"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b, color": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b, color": null
+  },
+  "motif": "dénomination de la souscriptrice : la balise prend la forme du nom ; la forme abrégée « SAU » qui le suivait, que le questionnaire ne saisit pas, est retirée"
+ },
+ {
+  "fichier": "bulletin-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 0,
+  "proprietes": [
+   "pageBreakBefore"
+  ],
+  "gabarit_vaut": {
+   "pageBreakBefore": "True"
+  },
+  "reference_vaut": {
+   "pageBreakBefore": null
+  },
+  "motif": "un bulletin par société souscriptrice, document entier dans ${actionnaires_morales} : chaque bulletin commence sur sa page (le premier paragraphe du bloc ; à la tête du document, Word n'ajoute pas de page)"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "demeuran",
+  "reference_sha1": "30baeb170723",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "bf15be717ac1",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "(${actionnaires_physiques.pays})",
+  "reference_sha1": "c268fd910d2e",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "q",
+  "reference_sha1": "86f7e437faa5",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "artier",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "${actionnaires_physiques.quartier}, Commune",
+  "reference_sha1": "5d8df9b1deff",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "6ae67d87b784",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "é${actionnaires_physiques.accord}",
+  "reference_sha1": "0b90c9930089",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": "${actionnaires_physiques.date_naissance_court},",
+  "reference_sha1": "d318a3da9da2",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "de",
+  "reference_sha1": "c780593329e4",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "nationalité",
+  "reference_sha1": "fa114377ef35",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "6d15a0ca98a8",
+  "contexte": "",
+  "motif": "colonne Mandataire de la personne physique vidée (à remplir à la main) et ligne de la troisième société retirée : le moteur clone une ligne par nature d'actionnaire"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "SIÈGE SOCIAL : ⟦$⟧{soc.siege_en_tete}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "motif": "siège ramené à la rédaction de la DNS SA (${soc.siege_en_tete}) au lieu de celle des PV de l'étude : une balise pour une valeur de forme mêlée — le moteur pose lui-même l'exposant de « 3ème » (siegeVariantes)"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "Représentée par ⟦$⟧{actionnaires_morales.representant_legal}, ${acti",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "représentant de la société actionnaire saisi d'un tenant (« Monsieur … ») : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "Représentée par ⟦$⟧{actionnaires_morales.representant_legal}, ${acti",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "représentant de la société actionnaire saisi d'un tenant (« Monsieur … ») : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{actionnaires_physiques.civilite_longue} ${action",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "${actionnaires_physiques.civilite_longue}⟦ ⟧${actionnaires_physiques.nom}, demeurant à ${acti",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "${actionnaires_physiques.civilite_longue} ⟦$⟧{actionnaires_physiques.nom}, demeurant à ${actio",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "ues.civilite_longue} ${actionnaires_physiques.nom}⟦,⟧ demeurant à ${actionnaires_physiques.demeurant_v",
+  "longueur": 2,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "es.commune}, né${actionnaires_physiques.accord} à ⟦$⟧{actionnaires_physiques.ne_a}, le ${actionnaires_",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1371,
+  "proprietes": [
+   "keepLines",
+   "spacing.after",
+   "spacing.line"
+  ],
+  "gabarit_vaut": {
+   "keepLines": "True",
+   "spacing.after": "0",
+   "spacing.line": "240"
+  },
+  "reference_vaut": {
+   "keepLines": null,
+   "spacing.after": "160",
+   "spacing.line": "259"
+  },
+  "motif": "cellule Mandataire de la personne physique vidée : l'alignement la compare à la ligne de société retirée"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1372,
+  "proprietes": [
+   "marque"
+  ],
+  "gabarit_vaut": {
+   "marque": "(('font', 'Times New Roman'), ('sz', '24'))"
+  },
+  "reference_vaut": {
+   "marque": "(('b', True), ('font', 'Times New Roman'), ('sz', '24'))"
+  },
+  "motif": "cellule Mandataire de la personne physique vidée : l'alignement la compare à la ligne de société retirée"
+ },
+ {
+  "fichier": "feuille-presence-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "64a7f9da472c",
+  "contexte": "La feuille de présence arrêtée à ………… (……) administrateurs est certifiée conforme et véritable par le président.",
+  "motif": "nombre d'administrateurs en lettres : aucune balise ne le dérive — donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "feuille-presence-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "28a5c2818590",
+  "contexte": "La feuille de présence arrêtée à ………… (……) administrateurs est certifiée conforme et véritable par le président.",
+  "motif": "nombre d'administrateurs en lettres : aucune balise ne le dérive — donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "feuille-presence-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………",
+  "reference_sha1": "f8e1d7c442ce",
+  "contexte": "${office.ville}, le ……………………",
+  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "feuille-presence-ca-sa",
+  "type": "forme",
+  "forme": "SIÈGE SOCIAL : ⟦$⟧{soc.siege_en_tete}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "motif": "siège ramené à la rédaction de la DNS SA (${soc.siege_en_tete}) au lieu de celle des PV de l'étude : une balise pour une valeur de forme mêlée — le moteur pose lui-même l'exposant de « 3ème » (siegeVariantes)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………",
+  "reference_sha1": "a74a39170d1d",
+  "contexte": "L'an ……………………………,",
+  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………",
+  "reference_sha1": "c597e3de2f18",
+  "contexte": "Le ……………………, ",
+  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "b1d5781111d8",
+  "contexte": "A Conakry, à ………… heures",
+  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………………………",
+  "reference_sha1": "7dafbf9b779a",
+  "contexte": "Les actionnaires de la société ${soc.denomination} SA se sont réunis en Assemblée Générale constitutive à Conakry, sur convocation faite par …………………………………………………",
+  "motif": "auteur de la convocation : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "Conformément aux dispositions de l'article 407 de l'Acte Uniforme de l'OHADA relatif au droit des sociétés commerciales et du GIE, l'Assemblée est présidée par ",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "43624a6b61b2",
+  "contexte": "→…………………………………… et ……………………………………, sont désignés comme scrutateurs. ",
+  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "680e2e4fc168",
+  "contexte": "→…………………………………… et ……………………………………, sont désignés comme scrutateurs. ",
+  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "15f3de714de7",
+  "contexte": "……………………………………, est désigné secrétaire de séance",
+  "motif": "secrétaire de séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, dépose sur le bureau, et met à la disposition des membres de l'Assemblée :",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "Déclaration de conformité de ……………………………………, sur la création de la société ${soc.denomination} SA ; ",
+  "motif": "auteur de la déclaration de conformité : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, porte à la connaissance des souscripteurs qu'il a établi un projet de déclaration notariée de souscription et de versement pour un capital socia",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "A la suite de cette déclaration ……………………………………, donne lecture des dispositions des articles 404 et 405 de l'acte uniforme de l'OHADA relatif au droit des sociét",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, constate alors que les souscripteurs présents possèdent 100% des actions ayant droit de vote.",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, déclare que le projet de déclaration notariée de souscription et de versement partielle, du capital a été établi par le Notaire. Le montant du c",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, donne lecture des dispositions du projet de statuts et les commente.  ",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, porte à la connaissance des actionnaires les dispositions pertinentes des statuts.",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "503c02f0c435",
+  "contexte": "L'Assemblée Générale constitutive nomme comme premiers Administrateurs de la société ${soc.denomination} SA, pour une durée de ………… (……) ans qui prendra fin à l",
+  "motif": "durée du mandat des administrateurs et exercice de fin : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……",
+  "reference_sha1": "bcac9d1d8eab",
+  "contexte": "L'Assemblée Générale constitutive nomme comme premiers Administrateurs de la société ${soc.denomination} SA, pour une durée de ………… (……) ans qui prendra fin à l",
+  "motif": "durée du mandat des administrateurs et exercice de fin : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "64e0cfdcb9cb",
+  "contexte": "L'Assemblée Générale constitutive nomme comme premiers Administrateurs de la société ${soc.denomination} SA, pour une durée de ………… (……) ans qui prendra fin à l",
+  "motif": "durée du mandat des administrateurs et exercice de fin : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "0ed18ab521ec",
+  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
+  "motif": "un administrateur par ligne dans ${administrateurs} : la première ligne suffit, le moteur la clone ; elle garde « ; » au lieu du « . » final"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, propose comme premiers commissaires aux comptes de la société pour les deux (02) premiers exercices sociaux (${soc.premier_exercice_annee} et ……",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "64e0cfdcb9cb",
+  "contexte": "……………………………………, propose comme premiers commissaires aux comptes de la société pour les deux (02) premiers exercices sociaux (${soc.premier_exercice_annee} et ……",
+  "motif": "second exercice des commissaires aux comptes : aucune balise ne le dérive — donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "8.  Déclaration de conformité de …………………………………… sur la création de la société ${soc.denomination} SA.",
+  "motif": "auteur de la déclaration de conformité : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "L'Assemblée Générale constitutive prend acte de la déclaration de régularité et de conformité de ……………………………………, relative à la création de la société ${soc.deno",
+  "motif": "auteur de la déclaration de conformité : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "7b52009b64fd",
+  "contexte": "Toutes les questions inscrites à l'ordre du jour ayant été examinées et plus personne ne demandant la parole, le Président déclare la séance levée à ………… heures",
+  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "f1abd670358e",
+  "contexte": "Toutes les questions inscrites à l'ordre du jour ayant été examinées et plus personne ne demandant la parole, le Président déclare la séance levée à ………… heures",
+  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………                                                  ……………………………………",
+  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "15f3de714de7",
+  "contexte": "……………………………………                                                  ……………………………………",
+  "motif": "secrétaire de séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "43624a6b61b2",
+  "contexte": "……………………………………",
+  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "680e2e4fc168",
+  "contexte": "……………………………………",
+  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "SIÈGE SOCIAL : ⟦$⟧{soc.siege_en_tete}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "motif": "siège ramené à la rédaction de la DNS SA (${soc.siege_en_tete}) au lieu de celle des PV de l'étude : une balise pour une valeur de forme mêlée — le moteur pose lui-même l'exposant de « 3ème » (siegeVariantes)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’un million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « un million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "« d’un million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « un million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "s_lettres} (${soc.nombre_actions}) actions égales ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’un million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « un million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "s_lettres} (${soc.nombre_actions}) actions égales ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "« d’un million » → « ${soc.de_valeur_nominale_lettres} » : l'élision est dérivée (d’UN / de DIX), une balise pour une valeur dont « d’ » et « un million » n'avaient pas la même forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "c_titulaire.prenom_nom}, ayant son siège social à ⟦$⟧{cac_titulaire.adresse}",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color, u"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "motif": "adresse du commissaire aux comptes saisie d'un tenant : l'étude y soulignait l'adresse électronique — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "c_suppleant.prenom_nom}, ayant son siège social à ⟦$⟧{cac_suppleant.adresse}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : color, u"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : color, u": null
+  },
+  "motif": "adresse du commissaire aux comptes saisie d'un tenant : l'étude y soulignait l'adresse électronique — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………",
+  "reference_sha1": "a74a39170d1d",
+  "contexte": "L'an ……………………………,",
+  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………",
+  "reference_sha1": "edd9406c0c0e",
+  "contexte": "Le ……………………⍽;",
+  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "b1d5781111d8",
+  "contexte": "A Conakry, à ………… heures",
+  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………………………",
+  "reference_sha1": "7dafbf9b779a",
+  "contexte": "Les administrateurs de la société ${soc.denomination} SA, se sont réunis en Conseil d’Administration, au siège de la société, sur convocation faite par ……………………",
+  "motif": "auteur de la convocation : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "0ed18ab521ec",
+  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
+  "motif": "un administrateur par ligne dans ${administrateurs} : la première ligne suffit, le moteur la clone ; elle garde « ; » au lieu du « . » final"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "43624a6b61b2",
+  "contexte": "La réunion est présidée par ……………………………………⍽;",
+  "motif": "président de séance du CA (pas nécessairement le PCA, que la séance nomme) : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "……………………………………, est désigné secrétaire de séance. ",
+  "motif": "secrétaire de séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "64e0cfdcb9cb",
+  "contexte": "Le conseil d’Administration, après en avoir délibéré, nomme ${pca.civilite_longue} ${pca.prenom_nom}⍽en qualité du Président du Conseil d’Administration pour to",
+  "motif": "fin du mandat d'administrateur : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………",
+  "reference_sha1": "64e0cfdcb9cb",
+  "contexte": "Le conseil d’Administration, après en avoir délibéré, nomme ${dg.civilite_longue} ${dg.prenom_nom} en qualité de Directeur Général de la société ${soc.denominat",
+  "motif": "fin du mandat d'administrateur : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "Le Conseil d’Administration, sur le fondement de l’article 437 de l’Acte Uniforme relatif au droit des sociétés commerciales et du groupement d’Intérêt Economiq",
+  "motif": "mandataire du CA pour les formalités (le requérant tient ses pouvoirs de l'AG, pas du CA) : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "……………………………………",
+  "reference_sha1": "18381e7bd205",
+  "contexte": "Le mandat spécial ainsi donné à ……………………………………, emporte parfait pouvoir de signature au nom et pour le compte de la société, par délégation de pouvoir de Consei",
+  "motif": "mandataire du CA pour les formalités (le requérant tient ses pouvoirs de l'AG, pas du CA) : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "forme",
+  "forme": "SIÈGE SOCIAL : ⟦$⟧{soc.siege_en_tete}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "motif": "siège ramené à la rédaction de la DNS SA (${soc.siege_en_tete}) au lieu de celle des PV de l'étude : une balise pour une valeur de forme mêlée — le moteur pose lui-même l'exposant de « 3ème » (siegeVariantes)"
+ }
+]

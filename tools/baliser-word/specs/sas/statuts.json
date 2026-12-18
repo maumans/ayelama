@@ -1,0 +1,53 @@
+[
+ {"paragraphe": "SAPHIR 360", "texte": "${soc.denomination}"},
+ {"r": "AU CAPITAL DE 50.000.000 FRANCS GUINEENS", "p": "AU CAPITAL DE ${soc.capital_chiffres} FRANCS GUINEENS", "n": 1},
+ {"dans": "SIEGE SOCIAL : PLAZA", "r": "PLAZA PLATINUM, KIPE, COMMUNE DE RATOMA, ", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ", "n": 1},
+ {"dans": "CONAKRY, REPUBLIQUE DE GUINEE.", "r": "CONAKRY,", "p": "${soc.siege_ville},", "n": 1},
+ {"r": "L'AN DEUX MILLE VINGT-SIX ;", "p": "L'AN ${annee_lettres} ;", "n": 1},
+ {"r": "LE TRENTE SEPTEMBRE ;", "p": "LE ${date_acte_lettres} ;", "n": 1},
+ {"r": "Nongo, 3ème Etage, Immeuble VISTA-BANK, Commune de Ratoma", "p": "${office.adresse}, Commune de Ratoma", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 2},
+
+ {"supprimer": "2°) Madame Salimatou BAH", "et_suivants": 3, "motif": "le second associé et la ligne vide qui le suit : la ligne vide du premier entre dans le bloc"},
+ {"r": "1°) Monsieur Elhadj Mamadou Aliou BAH, demeurant à Conakry, quartier Kipé, commune de Ratoma, République de Guinée ;", "p": "${associes.numero}°) ${associes.civilite_longue} ${associes.nom}, demeurant à ${associes.demeurant_ville}, quartier ${associes.quartier}, commune de ${associes.commune}, ${associes.pays} ;", "n": 1},
+ {"r": "Né à Labé (Guinée), le vingt-cinq Mars mille neuf-cent quatre-vingt-onze", "p": "${associes.ne} à ${associes.ne_a}, le ${associes.date_naissance_texte}", "n": 1},
+ {"r": "De nationalité Guinéenne, titulaire du passeport numéro O05282260, délivré le dix Mars deux mille vingt-cinq à Conakry et expirant le dix Mars deux mille trente-cinq.", "p": "De nationalité ${associes.nationalite}, titulaire du ${associes.piece_type} numéro ${associes.cni}, délivré le ${associes.piece_delivree_le_texte} à ${associes.piece_delivree_a} et expirant le ${associes.piece_expire_le_texte}.", "n": 1},
+ {"bloc": "associes", "debut": "${associes.numero}°)", "fin": "De nationalité ${associes.nationalite}", "fin_plus": 1},
+
+ {"paragraphe": "L’intermédiation immobilière sous toutes ses formes", "texte": " ${soc.activites.libelle} ;"},
+ {"supprimer": "La gestion locative pour son propre compte"},
+ {"supprimer": "Les études, le conseil, l'assistance et l'accompagnement"},
+ {"supprimer": "Le marketing, la communication et la valorisation"},
+ {"supprimer": "La conception, le développement et l'exploitation"},
+ {"bloc": "soc.activites", "debut": "${soc.activites.libelle}", "fin": "${soc.activites.libelle}"},
+
+ {"r": "La dénomination de la société est SAPHIR 360.", "p": "La dénomination de la société est ${soc.denomination}.", "n": 1},
+ {"r": "PLAZA PLATINUM, KIPE, COMMUNE DE RATOMA, CONAKRY, REPUBLIQUE DE GUINEE.", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.", "n": 1},
+
+ {"r": "fixé à la somme CINQUANTE MILLIONS (50.000.000)", "p": "fixé à la somme de ${soc.capital_lettres} (${soc.capital_chiffres})", "n": 1},
+ {"r": "CINQUANTE MILLIONS (50.000.000)", "p": "${soc.capital_lettres} (${soc.capital_chiffres})", "n": 4},
+ {"r": "cinq-mille (5.000) actions de Dix Mille (10.000) de Francs", "p": "${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_nominale_lettres} (${soc.valeur_nominale_chiffres}) Francs", "n": 1},
+ {"r": "CINQ MILLE (5.000)", "p": "${soc.nombre_parts_lettres} (${soc.nombre_parts})", "n": 1},
+
+ {"supprimer": "Madame Salimatou BAH, la somme de", "et_suivants": 1},
+ {"r": "Monsieur Elhadj Mamadou Aliou BAH, la somme de Vingt Cinq Millions (25.000.000) de Francs Guinéens", "p": "${associes.civilite_longue} ${associes.nom}, la somme de ${associes.apport_lettres} (${associes.apport_chiffres}) de Francs Guinéens", "n": 1},
+ {"bloc": "associes", "debut": "${associes.civilite_longue} ${associes.nom}, la somme de", "fin": "${associes.civilite_longue} ${associes.nom}, la somme de", "fin_plus": 1},
+
+ {"supprimer": "Madame Salimatou BAH, à concurrence", "et_suivants": 1},
+ {"r": "Monsieur Elhadj Mamadou Aliou BAH, à concurrence de deux mille cinq cent (2.500) actions, numérotées de 1 à 2.500", "p": "${associes.civilite_longue} ${associes.nom}, à concurrence de ${associes.parts_lettres} (${associes.parts_chiffres}) actions, numérotées de ${associes.parts_debut} à ${associes.parts_fin}", "n": 1},
+ {"bloc": "associes", "debut": "${associes.civilite_longue} ${associes.nom}, à concurrence", "fin": "${associes.civilite_longue} ${associes.nom}, à concurrence", "fin_plus": 1},
+
+ {"r": "Dès à présent, est nommée Présidente de la société pour une durée de cinq (05) ans : Madame Salimatou BAH, demeurant à Conakry, quartier Kaporo rails, commune de Ratoma, République de Guinée, née à Conakry (Guinée), ", "p": "Dès à présent, est nommé${president.accord} ${president.fonction_accordee} de la société pour une durée de ${president.mandat_duree} : ${president.civilite_longue} ${president.prenom_nom}, demeurant à ${president.demeurant_ville}, quartier ${president.quartier}, commune de ${president.commune}, ${president.pays}, né${president.accord} à ${president.ne_a}, ", "n": 1},
+ {"r": "pour une durée de ${president.mandat_duree}", "p": "${president.mandat_debut}${president.mandat_duree}", "n": 1, "motif": "la durée seule en gras, comme dans les statuts de l’étude (fidélité 2026-12-10)"},
+ {"r": "le trente et un Mars mille neuf-cent quatre-vingt-quinze, de nationalité Guinéenne, titulaire du passeport numéro O05215251, délivré le vingt-quatre Juillet deux mille vingt-quatre à Conakry et expirant le vingt-quatre Juillet deux mille trente-quatre.", "p": "le ${president.date_naissance_texte}, de nationalité ${president.nationalite}, titulaire du ${president.piece_type} numéro ${president.piece_numero}, délivré le ${president.piece_delivree_le_texte} à ${president.piece_delivree_a} et expirant le ${president.piece_expire_le_texte}.", "n": 1},
+ {"r": "la présidente est investie", "p": "${president.le} ${president.fonction_accordee} est investi${president.accord}", "n": 1},
+ {"bloc": "president", "debut": "Dès à présent, est nommé${president.accord}", "fin": "${president.le} ${president.fonction_accordee} est investi"},
+
+ {"r": "Dès à présent, est nommé Directeur Général de la société pour une durée de cinq (05) ans : Monsieur Elhadj Mamadou Aliou BAH, demeurant à Conakry, quartier Kipé, commune de Ratoma, République de Guinée, né à Labé (Guinée), ", "p": "Dès à présent, est nommé${directeurs_generaux.accord} Directeur Général de la société pour une durée de ${directeurs_generaux.mandat_duree} : ${directeurs_generaux.civilite_longue} ${directeurs_generaux.prenom_nom}, demeurant à ${directeurs_generaux.demeurant_ville}, quartier ${directeurs_generaux.quartier}, commune de ${directeurs_generaux.commune}, ${directeurs_generaux.pays}, né${directeurs_generaux.accord} à ${directeurs_generaux.ne_a}, ", "n": 1},
+ {"r": "pour une durée de ${directeurs_generaux.mandat_duree}", "p": "${directeurs_generaux.mandat_debut}${directeurs_generaux.mandat_duree}", "n": 1, "motif": "la durée seule en gras, comme dans les statuts de l’étude (fidélité 2026-12-10)"},
+ {"r": "le vingt-cinq Mars mille neuf-cent quatre-vingt-onze, de nationalité Guinéenne, titulaire du passeport numéro O05282260, délivré le dix Mars deux mille vingt-cinq à Conakry et expirant le dix Mars deux mille trente-cinq.", "p": "le ${directeurs_generaux.date_naissance_texte}, de nationalité ${directeurs_generaux.nationalite}, titulaire du ${directeurs_generaux.piece_type} numéro ${directeurs_generaux.piece_numero}, délivré le ${directeurs_generaux.piece_delivree_le_texte} à ${directeurs_generaux.piece_delivree_a} et expirant le ${directeurs_generaux.piece_expire_le_texte}.", "n": 1},
+ {"bloc": "directeurs_generaux", "debut": "Dès à présent, est nommé${directeurs_generaux.accord}", "fin": "Dès à présent, est nommé${directeurs_generaux.accord}"},
+
+ {"r": "31 décembre 2027.", "p": "31 décembre ${soc.premier_exercice_annee}.", "n": 1},
+ {"r": "SUR DIX-SEPT (17) PAGES.", "p": "SUR ………… (……) PAGES.", "n": 1}
+]

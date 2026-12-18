@@ -115,7 +115,7 @@ const ajouter = (id, type) => {
     // Civilité longue et accords, dérivés de toute civilité (VariantesRedaction::personne()).
     if (id.endsWith('.civilite')) {
         const p = id.slice(0, -'civilite'.length);
-        for (const s of ['civilite_longue', 'ne', 'accord', 'lequel', 'il']) balises.add(p + s);
+        for (const s of ['civilite_longue', 'ne', 'accord', 'lequel', 'il', 'le']) balises.add(p + s);
     }
     if (id.endsWith('heure')) { balises.add(`${id}_lettres`); balises.add(`${id}_formate`); }
     if (id.endsWith('_chiffres')) {
@@ -181,6 +181,72 @@ for (const emplacement of emplacements) {
         ajouter(`${emplacement}.${suffixe}`, suffixe === 'repr_titre_date' ? 'date' : 'text');
     }
 }
+
+// Dirigeants d'une SAS / SASU (2026-12-10) — miroir de VariantesRedaction::bloc() et
+// ::dirigeantsParFonction(). Toute ligne portant une `fonction` gagne son accord et la durée de
+// son mandat rédigée ; et le bloc se décline en trois sous-blocs par fonction, que les statuts
+// lisent dans trois articles. Les sous-blocs reprennent **toutes** les balises du bloc source,
+// variantes comprises : ce sont les mêmes lignes, filtrées.
+// Le seul bloc dont la `fonction` est une fonction de dirigeant (`FONCTIONS_DIRIGEANT`) — celle
+// d'un administrateur de SA est un libellé libre, que le moteur ne touche pas.
+balises.add('dirigeants.fonction_accordee');
+balises.add('dirigeants.mandat_texte');
+// … et ses deux morceaux, pour qu'un gabarit mette la durée seule en gras (statuts SAS de
+// l'étude : « pour une durée de **cinq (05) ans** », 2026-12-10).
+balises.add('dirigeants.mandat_debut');
+balises.add('dirigeants.mandat_duree');
+for (const sousBloc of ['president', 'directeurs_generaux', 'directeurs_generaux_adjoints']) {
+    balises.add(sousBloc);
+    for (const b of [...balises]) {
+        if (b.startsWith('dirigeants.')) balises.add(sousBloc + b.slice('dirigeants'.length));
+    }
+}
+// SA (2026-12-11, plan `docs/kit-modeles/10`, M1 à M8 et M10) — miroir de
+// VariantesRedaction::racine(), ::bloc() et ::organesSa().
+//
+// La présidence du conseil s'accorde (« Présidente du Conseil d'Administration ») et la colonne
+// FONCTION du RCCM Mo écrit « PCA », « DG » ; la direction générale d'une SA est le bloc
+// `dirigeants`, déjà décliné plus haut.
+for (const b of ['administrateurs.fonction_accordee', 'administrateurs.fonction_sigle', 'dirigeants.fonction_sigle',
+                 // RCCM Mo Bis : « PRESIDENTE DU CONSEIL D’ADMINISTRATION » / « (PCA) ».
+                 'administrateurs.fonction_capitales', 'administrateurs.fonction_sigle_parentheses',
+                 'dirigeants.fonction_capitales', 'dirigeants.fonction_sigle_parentheses',
+                 'directeurs_generaux.fonction_sigle', 'directeurs_generaux_adjoints.fonction_sigle']) balises.add(b);
+// Libération : par actionnaire (bulletins, liste des souscripteurs) et au total (DNS).
+for (const b of ['actionnaires.libere_pourcentage', 'actionnaires.libere_pourcentage_lettres', 'actionnaires.pourcentage_capital',
+                 'soc.capital_libere_pourcentage', 'soc.capital_libere_pourcentage_lettres',
+                 'soc.nombre_souscripteurs', 'soc.nombre_souscripteurs_lettres',
+                 // Le siège sous ses trois formes — VariantesRedaction::siegeVariantes().
+                 'soc.siege_texte', 'soc.siege_en_tete', 'soc.siege_fixe',
+                 'soc.liberation_texte', 'soc.de_valeur_nominale_lettres',
+                 'actionnaires.sigle_mention', 'actionnaires.designation_capitales',
+                 // Le paragraphe du surplus, bloc d'une ligne ou vide.
+                 'liberation_surplus', 'liberation_surplus.numero']) balises.add(b);
+ajouter('soc.capital_a_liberer_chiffres', 'number');
+ajouter('actionnaires.souscrit_chiffres', 'number');
+ajouter('liberation_surplus.montant_chiffres', 'number');
+// Sous-blocs : les mêmes lignes, filtrées — toutes les balises du bloc source, variantes comprises.
+const decliner = (source, sousBloc) => {
+    balises.add(sousBloc);
+    for (const b of [...balises]) {
+        if (b.startsWith(`${source}.`)) balises.add(sousBloc + b.slice(source.length));
+    }
+};
+decliner('actionnaires', 'actionnaires_morales');
+decliner('actionnaires', 'actionnaires_physiques');
+// Le PCA et le DG **à plat** (`pca.*`, `dg.*`) : l'insertion les nomme dans une même phrase.
+for (const prefixe of ['pca', 'dg']) {
+    for (const b of [...balises]) {
+        if (b.startsWith('administrateurs.')) balises.add(prefixe + b.slice('administrateurs'.length));
+    }
+}
+// `organes` : le PCA puis la direction générale, même schéma d'identité.
+decliner('administrateurs', 'organes');
+decliner('dirigeants', 'organes');
+
+// La forme en toutes lettres — FormeSociete::libelleLong(), posée par
+// ActesGeneratorService::deriverPersonnesParDefaut() d'après le type d'acte ou `soc.forme`.
+balises.add('soc.forme_libelle');
 
 fs.writeFileSync(SORTIE, [...balises].sort().join('\n') + '\n');
 console.log(`${balises.size} balises résolvables → ${path.relative(RACINE, SORTIE)}`);

@@ -1,0 +1,15 @@
+[
+ {"supprimerLigne": "NDIAYE"},
+ {"r": "SAMEN WERK", "p": "${soc.denomination}", "n": 1},
+ {"r": "NONGO, COMMUNE DE LAMBANYI, CONAKRY, REPUBLIQUE DE GUINEE", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE", "n": 2},
+ {"r": "10.000.000 GNF", "p": "${soc.capital_chiffres} GNF", "n": 2},
+ {"r": "Le conseil en stratégie, le management stratégique et opérationnel, l’ingénierie financière et d’investissement, la formation, l’assistance à maîtrise d’ouvrage, ", "p": "${soc.objet_social_ligne}"},
+ {"r": "le Développement durable et la Responsabilité Sociétale des Entreprises (RSE), le négoce et l’environnement des affaires….etc. (Voir Statuts).", "p": ", etc. (Voir Statuts)."},
+ {"r": "Le ………. Décembre 2026", "p": "Le ${soc.date_debut_activite_court}", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 1},
+ {"r": "SY", "p": "${dirigeants.nom_famille}", "n": 1},
+ {"r": "El Hadji Abou", "p": "${dirigeants.prenoms}", "n": 1},
+ {"r": "Né le 28 Juillet 1974 à Dakar (Sénégal)", "p": "${dirigeants.ne} le ${dirigeants.date_naissance_court} à ${dirigeants.ne_a}", "n": 1},
+ {"r": "Nongo village, Commune Lambanyi, Conakry, Guinée", "p": "${dirigeants.quartier}, Commune de ${dirigeants.commune}, ${dirigeants.demeurant_ville}, ${dirigeants.pays}", "n": 1},
+ {"r": "Président", "p": "${dirigeants.fonction_accordee}", "n": 1}
+]

@@ -1,0 +1,15 @@
+[
+ {"supprimer": "L’import et l’export ;", "et_suivants": 4, "brut": true},
+ {"r": "Nongo, Immeuble FiBank, 3ème étage", "p": "${office.adresse}", "n": 1, "brut": true},
+ {"r": "KOUMI INVESTMENTS LTD", "p": "${soc.denomination}", "dans": "KOUMI INVESTMENTS LT", "n": 1, "brut": true},
+ {"r": "KOUMI INVESTMENTS LTD", "p": "${soc.denomination}", "n": 1, "brut": true},
+ {"r": "DIX MILLIONS (10.000.000) DE FRANCS GUINEENS divisé en CENT (100) parts sociales de CENT MILLE (100.000", "p": "${soc.capital_lettres} (${soc.capital_chiffres}) DE FRANCS GUINEENS divisé en ${soc.nombre_parts_lettres} (${soc.nombre_parts}) parts sociales de ${soc.valeur_nominale_lettres} (${soc.valeur_nominale_chiffres}", "n": 1, "brut": true},
+ {"r": "LAMBANYI, COMMUNE DE LAMBANYI, CONAKRY", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}", "n": 1, "brut": true},
+ {"r": "Le commerce Général ", "p": "${soc.activites.libelle} ", "n": 1, "brut": true},
+ {"r": "un Décembre Deux Mille vingt Sept", "p": "et un Décembre ${soc.premier_exercice_annee_lettres}", "n": 1, "brut": true},
+ {"r": "exeption", "p": "exception", "n": 1, "brut": true},
+ {"r": "Monsieur Ousman JALLOH est nommé", "p": "${ger.civilite_longue} ${ger.prenom_nom} est nommé${ger.accord}", "n": 1, "brut": true},
+ {"r": "Il a", "p": "${ger.il} a", "n": 1, "brut": true},
+ {"r": " 2026.B….. du ……. Octobre 2026.", "p": "…………………… du …………………….", "n": 1, "brut": true},
+ {"bloc": "soc.activites", "debut": "${soc.activites.libelle} ", "fin": "${soc.activites.libelle} ", "brut": true}
+]

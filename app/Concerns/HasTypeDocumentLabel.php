@@ -33,6 +33,19 @@ trait HasTypeDocumentLabel
         'dnsv'             => 'DNSV',
         'insertion'        => 'Insertion au JORG',
         'rccm'             => 'RCCM',
+        // SA (2026-12-11, D9 du plan `docs/kit-modeles/10`) : la liste notariée des souscripteurs,
+        // annexe de la DNS. Un type propre plutôt qu'`annexe` : l'écran Modèles la nomme, et elle
+        // n'est **pas** timbrée (`CompteurPagesActes` : l'étude a dit « statuts + DNSV »).
+        'liste_souscripteurs' => 'Liste des souscripteurs',
+        // Actes secondaires de la SA (2026-12-18, D9 du plan `docs/kit-modeles/10`, gabarits de
+        // `docs/ACTES/SA_BALISES/`). Types propres et non `annexe` / `pv_modification` : ce dernier
+        // sert les modifications statutaires (`TypeModificationStatutaire::documentsRequis()`), et
+        // l'y ranger ferait compter un PV de constitution parmi les pièces d'une modification.
+        // **Aucun n'est timbré** : `CompteurPagesActes` ne compte que les types qu'il nomme.
+        'bulletin'         => 'Bulletin de souscription',
+        'feuille_presence' => 'Feuille de présence',
+        'pv_constitutif'   => "PV d'assemblée générale constitutive",
+        'pv_ca'            => "PV du conseil d'administration",
         // Modification statutaire (CR de juillet 2026, règle 9) — voir
         // App\Enums\TypeModificationStatutaire::documentsRequis().
         'acte_cession'     => 'Acte de cession de parts',

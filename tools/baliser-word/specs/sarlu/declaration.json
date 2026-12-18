@@ -1,0 +1,9 @@
+[
+ {"r": "Monsieur Ousman JALLOH", "p": "${ger.civilite_longue} ${ger.prenom_nom}", "n": 1, "brut": true},
+ {"r": "Conakry", "p": "${ger.demeurant_ville}", "dans": "Demeurant à Conakry", "n": 1, "brut": true},
+ {"r": "Lambanyi, Commune de Lambanyi", "p": "${ger.quartier}, Commune de ${ger.commune}", "n": 1, "brut": true},
+ {"r": "SLR149762, délivré le six Février deux mille vingt-cinq à Freetown et expirant le six Février deux mille trente, atteste sur l’honneur n’être frappé", "p": "${ger.piece_numero}, délivré le ${ger.piece_delivree_le_texte} à ${ger.piece_delivree_a} et expirant le ${ger.piece_expire_le_texte}, atteste sur l’honneur n’être frappé${ger.accord}", "n": 1, "brut": true},
+ {"r": "Guinée), né à Tongo Filed (Sierra Leone), le quinze Février mille neuf cent quatre-vingt, de nationalité Sierra-Léonaise, titulaire du passeport", "p": "${ger.pays}), né${ger.accord} à ${ger.ne_a}, le ${ger.date_naissance_texte}, de nationalité ${ger.nationalite}, titulaire du ${ger.piece_type}", "n": 1, "brut": true},
+ {"r": ", Ousman JALLOH, demeurant à Conakry, quartier Lambanyi, commune de Lambanyi", "p": "${ger.accord}, ${ger.prenom_nom}, demeurant à ${ger.demeurant_ville}, quartier ${ger.quartier}, commune de ${ger.commune}", "n": 1, "brut": true},
+ {"r": "Conakry, le 19 Novembre 2026", "p": "${office.ville}, le ${date_acte_court}", "n": 1, "brut": true}
+]

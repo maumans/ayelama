@@ -1,0 +1,12 @@
+[
+ {"supprimerDepuis": "Monsieur Elhadj Mamadou Aliou BAH"},
+ {"r": "Madame Salimatou BAH", "p": "${dirigeants.civilite_longue} ${dirigeants.prenom_nom}", "n": 1},
+ {"r": "Demeurant à Kaporo rails", "p": "Demeurant à ${dirigeants.quartier}", "n": 1},
+ {"r": "Commune de Ratoma", "p": "Commune de ${dirigeants.commune}", "n": 1},
+ {"r": "(République de Guinée).", "p": "(${dirigeants.pays}).", "n": 1},
+ {"r": "Je soussignée, Salimatou BAH, demeurant à Conakry, quartier Kaporo rails, commune de Ratoma, République de Guinée, née à Conakry (Guinée), ", "p": "Je soussigné${dirigeants.accord}, ${dirigeants.prenom_nom}, demeurant à ${dirigeants.demeurant_ville}, quartier ${dirigeants.quartier}, commune de ${dirigeants.commune}, ${dirigeants.pays}, né${dirigeants.accord} à ${dirigeants.ne_a}, ", "n": 1},
+ {"r": "le trente et un Mars mille neuf-cent quatre-vingt-quinze, de nationalité Guinéenne, titulaire du passeport numéro O05215251, délivré le vingt-quatre Juillet deux mille vingt-quatre à Conakry et expirant le vingt-quatre Juillet deux mille trente-quatre,", "p": "le ${dirigeants.date_naissance_texte}, de nationalité ${dirigeants.nationalite}, titulaire du ${dirigeants.piece_type} numéro ${dirigeants.piece_numero}, délivré le ${dirigeants.piece_delivree_le_texte} à ${dirigeants.piece_delivree_a} et expirant le ${dirigeants.piece_expire_le_texte},", "n": 1},
+ {"r": "n’être frappée d’aucune", "p": "n’être frappé${dirigeants.accord} d’aucune", "n": 1},
+ {"r": "A Conakry, le 30 Septembre 2026", "p": "A ${office.ville}, le ${date_acte_court}", "n": 1},
+ {"blocJusquALaFin": "dirigeants", "debut": "${dirigeants.civilite_longue}"}
+]

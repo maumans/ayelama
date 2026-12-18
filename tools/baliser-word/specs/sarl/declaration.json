@@ -1,0 +1,11 @@
+[
+ {"r": "Monsieur Thierno Diafar DIALLO", "p": "${gerants.civilite_longue} ${gerants.prenom_nom}", "n": 1, "brut": true},
+ {"r": "Kipé", "p": "${gerants.quartier}", "dans": "Demeurant à Kipé", "n": 1, "brut": true},
+ {"r": "Ratoma, Conakry", "p": "${gerants.commune}, ${gerants.demeurant_ville}", "n": 1, "brut": true},
+ {"r": "République de Guinée", "p": "${gerants.pays}", "n": 1, "brut": true},
+ {"r": "huit Avril deux mille vingt-quatre à Conakry par la D.C.P.A.F et expirant le huit Avril deux mille trente-quatre, atteste sur l’honneur n’être frappé", "p": "${gerants.piece_delivree_le_texte} à ${gerants.piece_delivree_a} et expirant le ${gerants.piece_expire_le_texte}, atteste sur l’honneur n’être frappé${gerants.accord}", "n": 1, "brut": true},
+ {"r": "Ratoma, né à Conakry (Guinée), le six Mars mille neuf cent quatre-vingt-treize ; de nationalité Guinéenne, titulaire du passeport numéro O05182213", "p": "${gerants.commune}, né${gerants.accord} à ${gerants.ne_a}, le ${gerants.date_naissance_texte} ; de nationalité ${gerants.nationalite}, titulaire du ${gerants.piece_type} numéro ${gerants.piece_numero}", "n": 1, "brut": true},
+ {"r": ", Thierno Diafar DIALLO, demeurant à Conakry (Guinée), quartier Kipé", "p": "${gerants.accord}, ${gerants.prenom_nom}, demeurant à ${gerants.demeurant_ville} (${gerants.pays}), quartier ${gerants.quartier}", "n": 1, "brut": true},
+ {"r": "Conakry, le ….. Novembre 2026", "p": "${office.ville}, le ${date_acte_court}", "n": 1, "brut": true},
+ {"bloc": "gerants", "debut": "${gerants.civilite_longue", "fin": "Signature", "brut": true}
+]

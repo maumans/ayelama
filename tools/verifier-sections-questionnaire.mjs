@@ -14,6 +14,7 @@
  *   L. Le payload porte le `partie_id` des sections scalaires (sinon le serveur les recrée).
  *   M. Les champs obligatoires **des lignes** d'un bloc répétable bloquent bien l'étape.
  *   N. Aucun type de champ de ligne ne tombe sur le repli texte de RepeatableGroup.
+ *   P. Un rôle ne désigne qu'**une** carte par questionnaire (demandes, formulaire public).
  *
  * **Le défaut que ce contrôle attrape.** `groupFieldsBySection()` ouvre une carte au **premier**
  * champ portant `section`. Un champ déclaré avant ce marqueur tombe donc dans la carte
@@ -1065,4 +1066,44 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
         `O. ${blocsN} bloc(s) avec représentation — ${identitesN} champ(s) d'identité du représentant ` +
         `masqués, titres préservés.`,
     );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// P. Un rôle, une carte
+//
+// La demande de pièces au client (`Pages/Demandes/Index.jsx`) propose un rôle par carte, et le
+// formulaire public (`getPublicIntakeFields`) retrouve la carte **par son rôle** : la première qui
+// le porte. Deux cartes au même rôle, et le client de la seconde remplit la première — sans
+// erreur, avec deux options de même valeur dans la liste.
+//
+// C'est arrivé le 2026-12-11, à la refonte du questionnaire SA : les administrateurs et la
+// direction générale portaient tous deux le rôle `dirigeant`, et un Directeur Général invité à
+// compléter son identité aurait rempli une ligne d'administrateur.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+    const doublons = [];
+    let roles = 0;
+
+    for (const [nom, champs] of Object.entries(QUESTIONNAIRES)) {
+        const vus = new Map();
+        for (const groupe of groupFieldsBySection(champs)) {
+            if (!groupe.clientRole) continue;
+            roles++;
+            if (vus.has(groupe.clientRole)) {
+                doublons.push(`  ${nom} → rôle ${groupe.clientRole} : « ${vus.get(groupe.clientRole)} » et « ${groupe.name} »`);
+            } else {
+                vus.set(groupe.clientRole, groupe.name);
+            }
+        }
+    }
+
+    if (doublons.length > 0) {
+        console.error(
+            `\n${doublons.length} rôle(s) portés par deux cartes :\n\n${doublons.join('\n')}\n\n` +
+            'Donnez à chaque carte son rôle (Partie::JEU_PAR_ROLE ou ROLES_SANS_PIECES).',
+        );
+        process.exit(1);
+    }
+
+    console.log(`P. ${roles} carte(s) de rôle — aucun rôle n'en désigne deux.`);
 }

@@ -70,7 +70,7 @@ par le code. Chacune est déclarée **à un seul endroit** (colonne de droite).
 | **Date d'état civil / de pièce** | « le **quinze Février mille neuf cent quatre-vingt** » — jour en lettres minuscules, mois **Capitale initiale**, année en lettres minuscules et **invariable** ; le 1er se dit « premier » | `VariantesRedaction::dateRedigee()` |
 | **Date courte** (RCCM, en-têtes) | « 19 Novembre 2026 » — jour sur 2 chiffres, mois en toutes lettres capitale initiale | `VariantesRedaction::dateCourte()` |
 | **Millésime** | invariable : « mille neuf cent quatre-vingt », jamais « quatre-vingts » | `NombreEnLettres::millesime()` — §5 |
-| **Adresse de l'office** | « Nongo, **3ème Etage**, Immeuble VISTA BANK » — 4 occurrences, aucune en exposant | `ActesGeneratorService::remplirConstantesOffice()` |
+| **Adresse de l'office** | « Nongo, **3ème Etage**, Immeuble VISTA BANK » — ⚠️ « aucune en exposant » était **faux** : ce relevé lisait le texte, pas la forme. Mesuré le 2026-12-10 (`tools/fidelite/`) : 12 occurrences sur 12, « ème » en exposant ; le moteur le rend ainsi depuis (`GabaritWord::remplacerAvecExposants()`, décision #175) | `ActesGeneratorService::remplirConstantesOffice()` |
 
 ### Ce qu'on ne déduit pas du document
 
@@ -121,7 +121,7 @@ Mesurés sur le dossier réel `SOC-2026-0028`, les 7 actes SARLU générés et r
 |---|---|---|---|
 | 1 | `Monsieur Michel Oliano` | `Monsieur Michel OLIANO` | `VariantesRedaction::nomNotarial()`, appliqué dans `remplirQuestionnaire()` et `remplirBlocRepetable()`. **Jamais de découpage** : la composition n'a lieu que si `prenoms` **et** `nom_famille` sont connus (5 questionnaires sur 33, plus toute fiche client liée) ; sinon la saisie sort telle quelle |
 | 2 | `UN MILLION CINQ CENTS MILLE (1.500.000)` | `… CINQ CENT MILLE …` | `NombreEnLettres` : `cent` / `quatre-vingt` perdent le `s` devant `mille` (invariable) et le gardent devant `millions`. **6 valeurs nominales de parts en base** le déclenchaient — c'est l'article 7 de chaque statuts |
-| 3 | `Nongo, 3ᵉ étage, Immeuble VISTA BANK` | `Nongo, 3ème Etage, …` | constante `office.adresse` |
+| 3 | `Nongo, 3ᵉ étage, Immeuble VISTA BANK` | `Nongo, 3ème Etage, …` (« ème » en exposant — rétabli le 2026-12-10, #175) | constante `office.adresse` |
 | 4 | `MILLE NEUF CENT QUATRE-VINGTS` dans `_lettres`, `… QUATRE-VINGT` dans `_texte` — **dans le même acte** | invariable partout | `NombreEnLettres::millesime()`, désormais employé aux **six** endroits qui écrivaient une année en lettres (ils étaient cinq à l'ignorer) |
 
 Garde-fous : `tests/Unit/NombreEnLettresTest.php` (les trois positions du pluriel + le millésime,

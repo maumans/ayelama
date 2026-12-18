@@ -1,0 +1,21 @@
+[
+ {"r": "Nongo, Immeuble Vista Bank, 3ème étage, Commune de Lambanyi", "p": "${office.adresse}, Commune de Ratoma", "n": 1},
+ {"r": "SAPHIR 360-SAS", "p": "${soc.denomination} SAS", "n": 1},
+ {"r": "SAPHIR 360", "p": "${soc.denomination}", "n": 1},
+ {"r": "CINQUANTE MILLIONS (50.000.000)", "p": "${soc.capital_lettres} (${soc.capital_chiffres})", "n": 1},
+ {"r": "divisé en cinq-mille (5.000) actions de Dix Mille (10.000) FRANCS", "p": "divisé en ${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_nominale_lettres} (${soc.valeur_nominale_chiffres}) FRANCS", "n": 1},
+ {"r": "PLAZA PLATINUM, KIPE, COMMUNE DE RATOMA, CONAKRY (REPUBLIQUE DE GUINEE).", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.", "n": 1},
+ {"paragraphe": "L’intermédiation immobilière sous toutes ses formes", "texte": "${soc.activites.libelle} ;"},
+ {"supprimer": "La gestion locative pour son propre compte"},
+ {"supprimer": "Les études, le conseil, l'assistance et l'accompagnement"},
+ {"supprimer": "Le marketing, la communication et la valorisation"},
+ {"supprimer": "La conception, le développement et l'exploitation"},
+ {"bloc": "soc.activites", "debut": "${soc.activites.libelle}", "fin": "${soc.activites.libelle}"},
+ {"r": "trente un Décembre Deux Mille vingt-sept", "p": "trente et un Décembre ${soc.premier_exercice_annee_lettres}", "n": 1},
+ {"supprimer": "Monsieur Elhadj Mamadou Aliou BAH est nommé"},
+ {"r": "Madame Salimatou BAH", "p": "${dirigeants.civilite_longue} ${dirigeants.prenom_nom}", "n": 1},
+ {"r": " est nommée Présidente Statutaire pour une durée de cinq (05) ans, renouvelable.", "p": " est nommé${dirigeants.accord} ${dirigeants.fonction_accordee} Statutaire de ladite société, ${dirigeants.mandat_texte}.", "n": 1},
+ {"r": "Ils ont les pouvoirs", "p": "${dirigeants.il} a les pouvoirs", "n": 1},
+ {"bloc": "dirigeants", "debut": "${dirigeants.civilite_longue}", "fin": "${dirigeants.il} a les pouvoirs"},
+ {"r": "sous le numéro G………………..", "p": "sous le numéro RCCM/GN.TCC.…………………… du …………………….", "n": 1}
+]

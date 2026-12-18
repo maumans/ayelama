@@ -630,7 +630,7 @@ class DossierSeeder extends Seeder
 
             // ═══════════════════════════════════════════════════════════════
             // SOC-2026-0003 — Constitution SAS
-            // Questionnaire : creation_sas (soc.*, associes[], president)
+            // Questionnaire : creation_sas (soc.*, associes[], dirigeants[])
             // ═══════════════════════════════════════════════════════════════
             [
                 'reference'     => 'SOC-2026-0003',
@@ -684,19 +684,31 @@ class DossierSeeder extends Seeder
                             'cni'           => 'SN-DKR-2022-B-04567',
                         ],
                     ],
-                    // Président
-                    'soc.president_nom'           => 'Mamadou Alpha Diallo',
-                    'soc.president_civilite'      => 'M.',
-                    'soc.president_ne_a'          => 'Conakry',
-                    'soc.president_date_naissance'=> '03/03/1988',
-                    'soc.president_nationalite'   => 'Guinéenne',
-                    'soc.president_adresse'       => 'Kipé, Ratoma, Conakry',
-                    'soc.president_piece_numero'  => 'GN00112233',
+                    // Dirigeants — bloc unique depuis le 2026-12-10 (`DIRIGEANT_SCHEMA`), en lieu et
+                    // place des champs plats `soc.president_*`.
+                    'dirigeants' => [
+                        [
+                            'fonction'       => 'Président',
+                            'civilite'       => 'M.',
+                            'prenom_nom'     => 'Mamadou Alpha Diallo',
+                            'ne_a'           => 'Conakry',
+                            'date_naissance' => '03/03/1988',
+                            'nationalite'    => 'Guinéenne',
+                            'demeurant_ville'=> 'Conakry',
+                            'commune'        => 'Ratoma',
+                            'quartier'       => 'Kipé',
+                            'pays'           => 'Guinée',
+                            'piece_type'     => 'CNI',
+                            'piece_numero'   => 'GN00112233',
+                        ],
+                    ],
                 ],
                 'parties' => [
                     [
                         'nom'      => 'Mamadou Alpha Diallo',
-                        'role'     => 'president',
+                        'role'     => 'dirigeant',
+                        'donnees_bloc'  => 'dirigeants',
+                        'donnees_index' => 0,
                         'cni'      => 'GN00112233',
                         'telephone'=> '+224 625 77 88 99',
                         'email'    => 'malpha@guineetech.gn',

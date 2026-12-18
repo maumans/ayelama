@@ -1,0 +1,577 @@
+{
+ "_lisez-moi": "Empreintes des 24 gabarits de constitution jugés fidèles aux actes de l'étude par tools/fidelite/verifier-fidelite.py. Ne pas modifier à la main : relancer « python -I -X utf8 tools/fidelite/verifier-fidelite.py --empreintes ».",
+ "_verifie_le": "2026-12-18",
+ "gabarits": {
+  "attestation-capital-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/attestation-capital-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "6919791b091a670ef0d36f91efabe03bed6ef1bc888ad72a7fe4af3fabc44f0e",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "39d811869b2287b29fdaf5fc0339d61aedca14d1e83b817b82bb2b27290283ea",
+    "word/document.xml": "416836d251ef16ac47128cdd7e18a05f4717c275bbc8050f7ccd67dcaed20b84",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "e3b6f81b10a9a5112360666f44eda0ef3a042772ccb71381bb9a0b89c0b109a1",
+    "word/footer1.xml": "dddce4819f6acc4844bbe2bc4c4da39dfec6e92c835f78a9418d1f3977774d4a",
+    "word/footnotes.xml": "9ea78ee96847bd4b11feef7dd5a5b55c251c921ff0910aa1104f978f8812a50c",
+    "word/header1.xml": "3d4ea29db7303308d1d47fbe7a64b16e637a4f221843088e26d7865f7152f45b",
+    "word/settings.xml": "85a77a0f21b0c4fef25d24a801720687d4318a072e46b25906df29c6bd38c9c2",
+    "word/styles.xml": "fbf1f68ae7087ec5f99748def8168ae6056ab2bfc7efcc1fc9c74eb4edea6cb0",
+    "word/theme/theme1.xml": "bff028882a5ee23003a2dec4a0f23a6e87f82b71d4a6f39f318064f22fcf7630"
+   }
+  },
+  "attestation-capital-sarl": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARL/attestation-capital-sarl.docx",
+   "parties": {
+    "[Content_Types].xml": "4feea5e97113469cb0eae5c611a5515dfed8af845017ba2e5d033f717d5457c0",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "2db28b74006c4630128bc4bb13bfc893effc412060f74276609efc7cd16b8a4f",
+    "word/document.xml": "c5924ed478639985bcc69a2331e0788c16b1e941a95cd1d96a84fa6f6b5bed71",
+    "word/fontTable.xml": "dc83f982a63ee48693645ed2e8f75b41efa990f18616346a21137e994acd4cf0",
+    "word/footer1.xml": "277188e1933f87e2fd3c1976b0b7b47ca6b78350f617d95695839b20e5ef55b2",
+    "word/header1.xml": "3ce87439c1580cfa1aaeb0f791dca0652006e8cf3495cba9705c0a0c99fca0ea",
+    "word/settings.xml": "b121e5389c63ff4efa0a7907416bc7e6deef72f4d31356569b4854d93686c833",
+    "word/styles.xml": "96e5a9ddfdf690ca5005c611fcb339616beffa36e6ac200a3837f56f94b8e774",
+    "word/theme/theme1.xml": "bff028882a5ee23003a2dec4a0f23a6e87f82b71d4a6f39f318064f22fcf7630"
+   }
+  },
+  "attestation-capital-sarlu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARLU/attestation-capital-sarlu.docx",
+   "parties": {
+    "[Content_Types].xml": "4feea5e97113469cb0eae5c611a5515dfed8af845017ba2e5d033f717d5457c0",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "2db28b74006c4630128bc4bb13bfc893effc412060f74276609efc7cd16b8a4f",
+    "word/document.xml": "ab8dd2a1df8ec017a15643070d2b23179b5e4f63e1feebe074db88430f702ce1",
+    "word/fontTable.xml": "6a7076e14acfafddadd74cca06b327511ec4f028ec10366f77fc91601c92ca30",
+    "word/footer1.xml": "0c91c265d60e4e1a573e169de86d923ed98ab408107e0412d99e9515ad377d1d",
+    "word/header1.xml": "2b334a24780cae17d7a2aceb684c6fe532eefeda04b456dacdea901b2529d6c9",
+    "word/settings.xml": "d74ce8bdb938169ab27536e60f1c18b9998ffba914d0a7519fb385aa5ba84bd8",
+    "word/styles.xml": "66470f054eb6aaccf391f5e7423fadd9824c511eed980911d725f8b2d2347fec",
+    "word/theme/theme1.xml": "bff028882a5ee23003a2dec4a0f23a6e87f82b71d4a6f39f318064f22fcf7630"
+   }
+  },
+  "attestation-capital-sas": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SAS/attestation-capital-sas.docx",
+   "parties": {
+    "[Content_Types].xml": "6919791b091a670ef0d36f91efabe03bed6ef1bc888ad72a7fe4af3fabc44f0e",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "39d811869b2287b29fdaf5fc0339d61aedca14d1e83b817b82bb2b27290283ea",
+    "word/document.xml": "23f3fe3793d0401f485fec50874cea2354b427c346c3056e94b2f932ac8fabab",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "18817e0513b3207bac3a5413faf258d8f28d09c67a60c6dc29f2fc90be53dfb8",
+    "word/footer1.xml": "dddce4819f6acc4844bbe2bc4c4da39dfec6e92c835f78a9418d1f3977774d4a",
+    "word/footnotes.xml": "9ea78ee96847bd4b11feef7dd5a5b55c251c921ff0910aa1104f978f8812a50c",
+    "word/header1.xml": "3d4ea29db7303308d1d47fbe7a64b16e637a4f221843088e26d7865f7152f45b",
+    "word/settings.xml": "92b05c122aa4daeb6e495602880ee087ce778cb09a2b945657aa05813c26797c",
+    "word/styles.xml": "d83f86b324e09e6c2020a1f5c464da60bc7d35ef33a7b7b8eee023dcb357bb62",
+    "word/theme/theme1.xml": "bff028882a5ee23003a2dec4a0f23a6e87f82b71d4a6f39f318064f22fcf7630"
+   }
+  },
+  "attestation-capital-sasu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SASU/attestation-capital-sasu.docx",
+   "parties": {
+    "[Content_Types].xml": "6919791b091a670ef0d36f91efabe03bed6ef1bc888ad72a7fe4af3fabc44f0e",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "39d811869b2287b29fdaf5fc0339d61aedca14d1e83b817b82bb2b27290283ea",
+    "word/document.xml": "6f600f40c6c51afd771b59520bd4925dfabae7e41bbf5af233ff69bc83ca4262",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "95263efe71f6b5741907c7ad064ac764eade63b7947f7144056a8b7cc39c5d5a",
+    "word/footer1.xml": "e790744408a8846b1e57e033e1f75fe09f9a25a3443eddc7ea921f56aab57acf",
+    "word/footnotes.xml": "9ea78ee96847bd4b11feef7dd5a5b55c251c921ff0910aa1104f978f8812a50c",
+    "word/header1.xml": "5a3790ea5a05de9ee967d5bbfd32679605af2d7c10a77901268619f16e2c2388",
+    "word/settings.xml": "06a254a4c0612fbfd2057b83eebd46c5b724a310bb0f95badc0e61f0e7415a31",
+    "word/styles.xml": "d59b4c0449c64498eff75ea3300bc4a8a01139698ee85f73e881f96fbaaddb37",
+    "word/theme/theme1.xml": "bff028882a5ee23003a2dec4a0f23a6e87f82b71d4a6f39f318064f22fcf7630"
+   }
+  },
+  "bulletin-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/bulletin-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "5e4f540d05ff5e4d012d47bbf5c44be669cbbb9237f9c803e58b66e2c300eb69",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "cce57c0d9804e9ce53032c0cbd892b54d741af3ea0f7f573968838d231952879",
+    "word/document.xml": "9c1f6aeca35ce325d6c93c54f8de384dc652d7f110e03082a1e2fd8224212480",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "2bae5bb784eed07fad23287347596ed5c31bd34c4f446ec8b9ca65b204dafc5c",
+    "word/footer1.xml": "163a9a8f13e55056a52e9287beb2b06b6a49df6f32fbb330c345606ceba77284",
+    "word/footnotes.xml": "5f5cb846155bc3471e7f143486dbb322c2aa2a0de6ac2a77650f2a47b21d9f7b",
+    "word/settings.xml": "95b25c71df9496e3e7936e1344b5c8f44361c38c8c28403a01f13fca268e8416",
+    "word/styles.xml": "651903c00d7c460b2d0f5aa2a0823d8283c9908317b132bfdfdfa96e6d35199e",
+    "word/theme/theme1.xml": "e02f98382e7c2c9f88d5bdccc91a0e7f6c34288b062defb4d91c60508f831a46"
+   }
+  },
+  "declaration-honneur-sarl": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARL/declaration-honneur-sarl.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "34715b9508c49517415a3c298af481871588b9184b76ef5dfb32a701ef27cb53",
+    "word/fontTable.xml": "c4516b43fc38104bcffe5c5c104af1b19343cbeda2a1c6a6cf2d76a6be0e5f65",
+    "word/numbering.xml": "8d48ca1e52fd0bff3871b79320b963a4074d8a60c114d9e5cd92f38b26bfb7b2",
+    "word/settings.xml": "58a78eafee398d1490e6f2d0742bc4cc55171a0a31f8f86253313ac169831db5",
+    "word/styles.xml": "bd486e6cc3587971025362a2548b4961200621ba832c63fb53644e6d6da061e3",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "declaration-honneur-sarlu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARLU/declaration-honneur-sarlu.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "2e20b333c20adbf07c13ff9e992f9cbcade15cbfece2be6ab03cc5233f354a11",
+    "word/fontTable.xml": "c4516b43fc38104bcffe5c5c104af1b19343cbeda2a1c6a6cf2d76a6be0e5f65",
+    "word/numbering.xml": "8d48ca1e52fd0bff3871b79320b963a4074d8a60c114d9e5cd92f38b26bfb7b2",
+    "word/settings.xml": "6b99690c63ab3ed0c44817a51bdd2ac31e6ecb975f5dafd05d0e57a7b03238b9",
+    "word/styles.xml": "deea83b38e2d7e49c8a8bcf150115cb18b74bdf5af059c36774ac69d58d4de15",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "declaration-honneur-sas": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SAS/declaration-honneur-sas.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "50f30c0d0289bc4af8edf5fe6636352c88982f5f99bc6c7d1657799abcfa1aae",
+    "word/fontTable.xml": "c4516b43fc38104bcffe5c5c104af1b19343cbeda2a1c6a6cf2d76a6be0e5f65",
+    "word/numbering.xml": "8d48ca1e52fd0bff3871b79320b963a4074d8a60c114d9e5cd92f38b26bfb7b2",
+    "word/settings.xml": "a92041459a293838eb291351374441a541325a78dfed52774c3aaf841ebfd092",
+    "word/styles.xml": "68ae43f83ad4fd16b3a6e3912280fc17a8fc931a1ffbed5902bc052348c8c16c",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "declaration-honneur-sasu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SASU/declaration-honneur-sasu.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "6f81fc0092aeb3bfaf1d1ca3584dc0a19ca9f637edea5dae7eaf3e9591c19af1",
+    "word/fontTable.xml": "c4516b43fc38104bcffe5c5c104af1b19343cbeda2a1c6a6cf2d76a6be0e5f65",
+    "word/numbering.xml": "8d48ca1e52fd0bff3871b79320b963a4074d8a60c114d9e5cd92f38b26bfb7b2",
+    "word/settings.xml": "116b702e1b96f8cebb4077ee0b62aead287457870f27aca405e2d6cf138f7228",
+    "word/styles.xml": "310418cacb462dab4a6b460a839f42b0ad279cadad35e6bf07cf37030f4b0019",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "dnsv-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/dnsv-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "7447637c3ae826ff9b729d3d7f4765182ee52331ef91ee0de99ec84ee3c27cb6",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "0cd425000d06ebbf8d40d435ad21cee374996c9b03f38b9e935bec6247a83748",
+    "word/document.xml": "6e7ca96ed17e5d68de9312f296ac25ca62c459d8eb3793a17d82fcd17604b185",
+    "word/fontTable.xml": "612e4552d0e6066edc56bedc18165cd69455e84b9db625712efc6b825c5004db",
+    "word/header1.xml": "6940f8621a3c94df1cda9fcdc2e60f9d4b5eb93163afa41b5daa168fec439bdc",
+    "word/header2.xml": "9cda8b67cecc0ec5d4043e43552cee4ba74dd96b3c3d05c3b05ac2cff161fbbb",
+    "word/header3.xml": "4c068690ec4da0753800b09478c9ae38c3b2cc5e0e685db24958d11dde46df5e",
+    "word/numbering.xml": "228b429950abaf71dacbbfbf49c90090d998a17ae3a5dd2c69933f674105809d",
+    "word/settings.xml": "947d9a1f23c2cd294cf6a3a2321f45bac5fc280e8f493c68a3c6daec47f7d6f5",
+    "word/styles.xml": "6b0b29b9978ad5e21339d3ab9460ecd6201af1f99e81fe439aa09dd026351ce6",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "dnsv-sarl": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARL/dnsv-sarl.docx",
+   "parties": {
+    "[Content_Types].xml": "e90ca394d9f5bf4d62ea461ae2b1953616a435bf0096644dfa863c89d3b0f293",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "4e015530d0dc70fe8279c2684b2ccc6a2f7759977753206559307c03f3633768",
+    "word/document.xml": "d87648d24db8f296748c000ee650355fc4ae3203f6278683f49632f16c64d660",
+    "word/fontTable.xml": "8af8f1baf2acff8fca189f1f70c5dff43d3f58c42048919b7dd461e7b4d15808",
+    "word/footer1.xml": "bba84d68963b6827fe6343c4983132593003070f7d069bc9d57e955331a2dab9",
+    "word/header1.xml": "60a11cca96a23799c8523e099e63c7862898fcce3764e5af5c861336d13ddb5d",
+    "word/numbering.xml": "9eb92ca25a0c70591cfc8de6c5808b478c0e7a8f7f85459fe69ed48fa7df5517",
+    "word/settings.xml": "9cf4938178a08cb555d68a7e6803216fba880f6d47539f024e5b095a04be1bbe",
+    "word/styles.xml": "1f5e4f17e166b3b7ac7ac2bb9b8bebb13bd2bc0bbb5ffc71296c26f989f94f3d",
+    "word/theme/theme1.xml": "3ec29f087abb612b66e6d8d8c62c0aba8c974bd7347cf60baf4b3e5e169deb16"
+   }
+  },
+  "dnsv-sarlu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARLU/dnsv-sarlu.docx",
+   "parties": {
+    "[Content_Types].xml": "e90ca394d9f5bf4d62ea461ae2b1953616a435bf0096644dfa863c89d3b0f293",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "4e015530d0dc70fe8279c2684b2ccc6a2f7759977753206559307c03f3633768",
+    "word/document.xml": "607eb0517bfa981942d771e85c2df4fb43786e94f0b73844c9a8efdbf1dacb0a",
+    "word/fontTable.xml": "a0c2c6763bf815ab266c9121803941d155499ebea35f55d842d7110be7e3f26a",
+    "word/footer1.xml": "a7c2882fdb16a1b5efa76786154bf8262dcf8edcf72ffc4b4a35b8c49821fc85",
+    "word/header1.xml": "90cc36ebe77c9da704b770cbc3070917561307a1abaee37654e4dec57c7fa43a",
+    "word/numbering.xml": "f203f5af8ed3f13555a41826ed16387074d580b71c773d737d5a6ee1a58e18d4",
+    "word/settings.xml": "10d280126ab67069f5a518ac8eb2ebde009a26885ee0589de7b4d4e40f79c7cc",
+    "word/styles.xml": "465ce3ec8a0faf9be0349bdedf3477271f00168f59607bf7f1b0eb9ac2974fac",
+    "word/theme/theme1.xml": "3ec29f087abb612b66e6d8d8c62c0aba8c974bd7347cf60baf4b3e5e169deb16"
+   }
+  },
+  "dnsv-sas": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SAS/dnsv-sas.docx",
+   "parties": {
+    "[Content_Types].xml": "ee2968d6cb2600781f6c9521fa6028cb0443de33caf6e9e8279c3f794ec7e53d",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "customXml/_rels/item1.xml.rels": "80482f86e196171d66001e0e74d1900408a3aaf2463e54005d251b5f2db9a0b0",
+    "customXml/item1.xml": "f3b453b1755b133356885f27dfd8d96ac1d03abab49d28b11a2960c34226ed8a",
+    "customXml/itemProps1.xml": "ed9886c19af0941aad56315b812833afa1ca92b172de109ca1ee03ab67b4e417",
+    "word/_rels/document.xml.rels": "50e6f5f63b15c79ae0d0015c9624a557fb02c3dfa65e159454c14917cda26c31",
+    "word/document.xml": "29eb9b7ff574e00eb1d67b518a254cdc6925979d705972a7be8d9d29f00d0a08",
+    "word/fontTable.xml": "39cdf4719a90341de4ad8411d9a4339d398b01a49675afd411cfc350b5b2b8c7",
+    "word/footer1.xml": "af1b55b3eaf51eec6e4c0af25a106fa74da00684e541c5b7fdcbc3800227e316",
+    "word/header1.xml": "80b83030a7befa3052a3eb7edea7e0e853d0e58f6bf791c88ae22d824121c361",
+    "word/numbering.xml": "c8c6d221ff19d7a647ac40b3fec4e4a164149a798ad55198e79b1bbeec295881",
+    "word/settings.xml": "8b867f53d2de3b1328bb05c56ea3e7df03ba6352bad8bbc86fc8a29b078c16e6",
+    "word/styles.xml": "5e9584687af6f29a69da1a95fcb708e4298917c4bca0a261526dd90afd1df388",
+    "word/theme/theme1.xml": "3ec29f087abb612b66e6d8d8c62c0aba8c974bd7347cf60baf4b3e5e169deb16"
+   }
+  },
+  "dnsv-sasu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SASU/dnsv-sasu.docx",
+   "parties": {
+    "[Content_Types].xml": "4c8365d1fdb8fe2046af72a676cacb0d35e112c994efecc1e64cea384d05d0c2",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "customXml/_rels/item1.xml.rels": "80482f86e196171d66001e0e74d1900408a3aaf2463e54005d251b5f2db9a0b0",
+    "customXml/item1.xml": "f3b453b1755b133356885f27dfd8d96ac1d03abab49d28b11a2960c34226ed8a",
+    "customXml/itemProps1.xml": "88ccf3ea922f8dab8ad580576361009abf494ce1fa90ed7032d5057e9f28226b",
+    "word/_rels/document.xml.rels": "435a456e5003b248e223532d21be2c611948e896b1c26632e389488a5dd9810e",
+    "word/document.xml": "d2fa36d54513a0764372603e5d7d2adf79179ad5dd900a0358284980a93bebb0",
+    "word/fontTable.xml": "402e661c0376004b67187542fe1bb82a3acddd3e7961652cbae34b3176c8cd47",
+    "word/footer1.xml": "bd9e39ad0f1bc40faa9aee6b62e3dd7dd8cbcd20418299dbd0613a4b2062c000",
+    "word/numbering.xml": "423b625e6c8f19413799f3774793d2ff94c745dcd43a8c3aafabda55e69d6cb5",
+    "word/settings.xml": "8aa0aac8ad2ad19f72ae8459cc55e41df187891610dfbe1459f4e9198aa29f58",
+    "word/styles.xml": "34796d16f356eec76e465f826086937f48185b5d5f796544e3d97c74077c7ac4",
+    "word/theme/theme1.xml": "3ec29f087abb612b66e6d8d8c62c0aba8c974bd7347cf60baf4b3e5e169deb16"
+   }
+  },
+  "feuille-presence-ag-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/feuille-presence-ag-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "ec69de3eb5b43ef1d9462f3ba79faa4f2a9875cd094e5e7ea3be67e527897c8d",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "7a3b2bb000dbc8e3b725f9e1e882e325583607993d91a7f40d6c63aaae925ce7",
+    "word/document.xml": "1ed44c4b0db662b43be561748c648133f9b0b7d7e315f72d71a0997f50006d7f",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "461b8b31ed82eb07f9a8e66a8fc89dfaa2a1e00bc0065345bdcbb70549bbd1ac",
+    "word/footnotes.xml": "077dd16981864c404fe7ccd118aed52dfae7c1b2cc569ac515e6e2c012475cc5",
+    "word/settings.xml": "285954996a23ebdc99a76b879eedc0af3d99eeea67d1887e1ca26d6800081f22",
+    "word/styles.xml": "5ce12f341835fa7172858d6fee789a2da2b16349587c5d3be4ff10a505d80502",
+    "word/theme/theme1.xml": "e02f98382e7c2c9f88d5bdccc91a0e7f6c34288b062defb4d91c60508f831a46"
+   }
+  },
+  "feuille-presence-ca-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/feuille-presence-ca-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "ec69de3eb5b43ef1d9462f3ba79faa4f2a9875cd094e5e7ea3be67e527897c8d",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "7a3b2bb000dbc8e3b725f9e1e882e325583607993d91a7f40d6c63aaae925ce7",
+    "word/document.xml": "2df50cb267aa7d53f0d1ee54321895c415743caa3af679a31dc4f934a63940d5",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "f09fe802014cdff68dbe0afdb007ba3ae25a17602d29cc5a108fbc10a22dda2e",
+    "word/footnotes.xml": "077dd16981864c404fe7ccd118aed52dfae7c1b2cc569ac515e6e2c012475cc5",
+    "word/settings.xml": "effa18b61d2e9b01b14172179e6cac26cb635fbce9f33ebac24ffe7bacea1ab6",
+    "word/styles.xml": "f1747a3e8d5c3e31a4cc65ed16ab6dab903104b76e566b820fb19682874b37fb",
+    "word/theme/theme1.xml": "e02f98382e7c2c9f88d5bdccc91a0e7f6c34288b062defb4d91c60508f831a46"
+   }
+  },
+  "insertion-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/insertion-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "27a160c5d1bd41f327ccbe350089a56b7a6c94c3c31f52d147bd7b6bb60522fb",
+    "word/fontTable.xml": "53dc20f6e0aa085630a6a76bd4648d659d9be4363bf4a78fcc866e63f56c7dca",
+    "word/numbering.xml": "77be77af7545df510c37444c37fc367f16183105219997e51b41760d4ca9209a",
+    "word/settings.xml": "fbf173482561bd60a2824e1ec15852abd29b1549f4f625f5b07acbaa15509eb9",
+    "word/styles.xml": "56836ec8b52dfc8f3123dd90fdde26337419e9559b2563789e07b82fe4237fba",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "insertion-sarl": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARL/insertion-sarl.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "c8cf651c46022d64e9f1350ffb5d17abb0bb972a0d5c3fbdb32158c64327b4a9",
+    "word/fontTable.xml": "f48aea5a52ee29199451beaa6fd9e672764a72a4f5d41438f2dfe977865f772e",
+    "word/numbering.xml": "bca13c25a74aa2caabc21453db73b06519f3728183105e9a160eba32c1cb1073",
+    "word/settings.xml": "dfef40b37b9d1174df9a2c1e9679db4f6398918bf019d5b757b67f277bb0e8fc",
+    "word/styles.xml": "650a76d8410a982d32b13e9a1be39effa218c3a528c28bf032071eec49157a60",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "insertion-sarlu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARLU/insertion-sarlu.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "73d0ebc29713068339905423ca8e32e9edb0cc34e05b9660735529852b81da99",
+    "word/fontTable.xml": "a106146133e3bcb3028d50de819a147558754304243ffe29654f6efa5116ba2a",
+    "word/numbering.xml": "f203f5af8ed3f13555a41826ed16387074d580b71c773d737d5a6ee1a58e18d4",
+    "word/settings.xml": "381b79d378b65e720a74a32216c56690d5d639fce4815ed9f8d9a2b8f94d6f85",
+    "word/styles.xml": "9771305ae4b0d542f2bf5273115e4a0a104b81d534ecde7fb43dfa6c0ce7fdea",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "insertion-sas": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SAS/insertion-sas.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "1b3f13afa25c2adedbd60417c92536ed8b8531a60e8637388e85d6e3ba322dd3",
+    "word/fontTable.xml": "a798c7d39f0ba46c2dff468171ca0a4d8d5ee8ee8289221cb9c863ab796b580e",
+    "word/numbering.xml": "c8c6d221ff19d7a647ac40b3fec4e4a164149a798ad55198e79b1bbeec295881",
+    "word/settings.xml": "838c6055ad6d23b63d4239c3030cfe0a7f68cf465d646213ad536c8c352810bf",
+    "word/styles.xml": "76f4efc73f26225f73f5a8f9245c432c62da902cce6c5657fc06cfa4cfad6e63",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "insertion-sasu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SASU/insertion-sasu.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "3b1c22c088b0f1b98328d12083bed13e188bfb0a956904ea03ffea2dca0f49ce",
+    "word/fontTable.xml": "d4feb8cc7efb6de2f5454bd516fe1e51e314dbfd3c35114c3d761640dd6364c0",
+    "word/numbering.xml": "f49f168a6b2b87834875de327ec79f0967e633f38036adf69eda9bf376d8f2f8",
+    "word/settings.xml": "dece42ef31bcfd5404ac0326e48b6bdc49c72d5da34ffb6a4308d29660c4bb68",
+    "word/styles.xml": "5cc38feebbf86d2282600b19459a7511086bada1b8ecb12e65a8a7a4d824e6cd",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "liste-souscripteurs-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/liste-souscripteurs-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "00c55d2c3cbad80fb87cf9ff101babcf97d7d322abd1f66dc29f8b0751976099",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "a176ca322f73afd6e406a382e21c30538f01233f760dfcb1a36ac719f1e127d5",
+    "word/document.xml": "7a6d21fd69e36b61593bb3209ca77b181ecf222634c76ec2060a8abd366c57d8",
+    "word/fontTable.xml": "2f054dcc17cdd0088e41eb81785b7c0b5d925ce8c7f09e409799838e74bbfc2c",
+    "word/header1.xml": "0c2c563b9d72ce8069b9a88d643695a092b12e6dc4cf45e30d2589b416338f7a",
+    "word/settings.xml": "ea822bfb09cddcb7c10717f4cfef26de00572d98bef158b7113208dd971f0601",
+    "word/styles.xml": "5304051d12475745313127098378f56cd3122c6e9dc27f99883c1e8023ec9327",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "pv-ag-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/pv-ag-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "ee76052b866404ce9ca59dd9809e17b3574205e217043c45cafd1e3f60492f2a",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "eb80c88e79b09a0c72c6c82a49035091ab41e4a15df96c6ee5c17e8a5936c617",
+    "word/document.xml": "c725178760ee296d1a86d06d4778491dc8bf2c3f1c4b9e0dfebeefe60d71e98d",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "f851526ca9b45da98a7d0615752a637afbf819eb9b47575f4c34ae5186228519",
+    "word/footer1.xml": "d128257ed04606496aadd0edd0c6cd4464bc162b7fc7c059ea68204dbbaa1a41",
+    "word/footnotes.xml": "300abdfe8f47a0ddd24a3a69361084308ae5e6eef64e877d867c648fbf5e055e",
+    "word/numbering.xml": "978df0d9b716f6eaf848bf9d17b2d2977517b6f640ad3b1e0279759521df8274",
+    "word/settings.xml": "74837b01cd4ac9358576519460eabf5d5c9e713f9024f9a2db8f49739c19f5eb",
+    "word/styles.xml": "f19004035cf4ef18fc05de2639a954a6e9a03c6a4c80a0d685a5d6bcc00c7902",
+    "word/theme/theme1.xml": "bff028882a5ee23003a2dec4a0f23a6e87f82b71d4a6f39f318064f22fcf7630"
+   }
+  },
+  "pv-ca-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/pv-ca-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "ee76052b866404ce9ca59dd9809e17b3574205e217043c45cafd1e3f60492f2a",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "eb80c88e79b09a0c72c6c82a49035091ab41e4a15df96c6ee5c17e8a5936c617",
+    "word/document.xml": "1e112a7fc4dee6a4d3d344d4a05dde19ed0951b5b3fc102a7ecfc8c6f9b08a9c",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "3828a4acf7e89ffc328d9b063e4a01ca05ba44861f46d4cc75efaf976977d3c3",
+    "word/footer1.xml": "246a323a66a5439c217740eba98b30704e3976f0e4a0e19f8edaf674c1e6c586",
+    "word/footnotes.xml": "300abdfe8f47a0ddd24a3a69361084308ae5e6eef64e877d867c648fbf5e055e",
+    "word/numbering.xml": "a0e4b777b800e75cbb1b5aeae1fe0ff7fe27bea80a8b6da04c9014b9d6a58f1a",
+    "word/settings.xml": "c81a2850b321c27ee3f9882aa8e938e2894082bcb7028e03322e3a891e8164e3",
+    "word/styles.xml": "4838e6f1d4569d9d1608ded8e631d4e9138a5653c6d3e46354eccf697f89bb58",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "rccm-bis-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/rccm-bis-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "301c4248ebd8ee7407f0152d116140aef26bc8482849804a8a8c20ce27febe58",
+    "word/fontTable.xml": "b86e0f0f25360ff352581a10058bdab359ffc974ef9c843a5317c862de9320e7",
+    "word/numbering.xml": "40f5268649528ef3211ab6656a06829d9869d60a57689d8e969c65026e2c8013",
+    "word/settings.xml": "518d5ea17c85f7d56a32909fd80f7d2e5a425b4181594d3dfe5a415c1d81d956",
+    "word/styles.xml": "5fe12c2b57563f5b8c62cfc998c1439c3380f36588d9884f4b09063f9926220b",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "rccm-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/rccm-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "ec69de3eb5b43ef1d9462f3ba79faa4f2a9875cd094e5e7ea3be67e527897c8d",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "7a3b2bb000dbc8e3b725f9e1e882e325583607993d91a7f40d6c63aaae925ce7",
+    "word/document.xml": "16d640df9833e964b7acf9eea4ad8c7a75762f8f8753e17c668b943bf3112696",
+    "word/endnotes.xml": "ec9d0d77547041f8cf3d9c9cf1c9859e55474af7fb35a600a2ba16722631c178",
+    "word/fontTable.xml": "6307e07d94f586eb8535b38f6ff2bbb8ebe8b068a128dea8a5db875c8bcfc80a",
+    "word/footnotes.xml": "6bdc2dca40dd6451e2c3f05b042dfe2568b4631490d5b49aa536c13a5e9e2991",
+    "word/settings.xml": "b6e8e448df480f15b19083e013caf404e96aaf9fdfa121d4999f57dfe21f7f8b",
+    "word/styles.xml": "610ee23e6b1f258e608d4cd60399f18cd189be28618dbdd8c7c74824dce277ab",
+    "word/theme/theme1.xml": "bff028882a5ee23003a2dec4a0f23a6e87f82b71d4a6f39f318064f22fcf7630"
+   }
+  },
+  "rccm-sarl": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARL/rccm-sarl.docx",
+   "parties": {
+    "[Content_Types].xml": "ec69de3eb5b43ef1d9462f3ba79faa4f2a9875cd094e5e7ea3be67e527897c8d",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "7a3b2bb000dbc8e3b725f9e1e882e325583607993d91a7f40d6c63aaae925ce7",
+    "word/document.xml": "8bd0f491c81cf48b52503d66ef6c69649e685a75d7a48168903228dd69ebd8bf",
+    "word/endnotes.xml": "ec9d0d77547041f8cf3d9c9cf1c9859e55474af7fb35a600a2ba16722631c178",
+    "word/fontTable.xml": "e9bdb86c0e08c41c2334681c9f4c4b26e0ad4357ecb4c4514bd4583182b7ff9b",
+    "word/footnotes.xml": "6bdc2dca40dd6451e2c3f05b042dfe2568b4631490d5b49aa536c13a5e9e2991",
+    "word/settings.xml": "96712d893f2ea6176f0a5a3950d33295eceab6b11e4a1d1c4e46b938c4dd2ab9",
+    "word/styles.xml": "4a148b66e5cb40566368112aaefc03ea564fdcb4e2a8b0a202f414427e442294",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "rccm-sarlu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARLU/rccm-sarlu.docx",
+   "parties": {
+    "[Content_Types].xml": "d47da9184ab4e0b46dba92700bce38c2e13847dd7b8968a649f3f6a0d55ae139",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "09d690dfe4089251401691fb640f55c70669587ca157904cf260c7d30f6dc92f",
+    "word/document.xml": "d6949778151c39faa6405cd5960eab7a8dc5850e5a5613c97730605613079e92",
+    "word/fontTable.xml": "b28ee2ead551dc6b1efc6b6f8ddf0020b45f3f9024b15b249281fa3fa8392191",
+    "word/numbering.xml": "513894691a72eb5b3b882c8f40a72deedb54ef9c22775d9fb79523a0535ed577",
+    "word/settings.xml": "78123b9583670567e5a9cad393f7578cdd954f731fda59a23f85ebeb1987cbb2",
+    "word/styles.xml": "20c8b8fae88a500917f976625622b696154ef20c3b8fece3c2778b94b8040b3e",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "rccm-sas": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SAS/rccm-sas.docx",
+   "parties": {
+    "[Content_Types].xml": "ec69de3eb5b43ef1d9462f3ba79faa4f2a9875cd094e5e7ea3be67e527897c8d",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "7a3b2bb000dbc8e3b725f9e1e882e325583607993d91a7f40d6c63aaae925ce7",
+    "word/document.xml": "70d379dcf18a92aa2e7101ed4d513b00555eb084abff0b8bd7517eabd8ac30dd",
+    "word/endnotes.xml": "ec9d0d77547041f8cf3d9c9cf1c9859e55474af7fb35a600a2ba16722631c178",
+    "word/fontTable.xml": "afa83f6833202e36e59bae0a87cc1b5e6d617e70fa0d13170465ef9f5bf7e1d0",
+    "word/footnotes.xml": "6bdc2dca40dd6451e2c3f05b042dfe2568b4631490d5b49aa536c13a5e9e2991",
+    "word/settings.xml": "9a6bd217fec91830d2e5c15da910b2fff0bd05e653fa7bd4ecb7a1506a0a9154",
+    "word/styles.xml": "fc0aa29903c08b43e4ac3b281fcd80a6fffb9e0c2ca3bb0b39eebb0c03c4c9e8",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "rccm-sasu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SASU/rccm-sasu.docx",
+   "parties": {
+    "[Content_Types].xml": "ec69de3eb5b43ef1d9462f3ba79faa4f2a9875cd094e5e7ea3be67e527897c8d",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "7a3b2bb000dbc8e3b725f9e1e882e325583607993d91a7f40d6c63aaae925ce7",
+    "word/document.xml": "051a3dbc219b7388dd55e037fb54963d12a332b9a37420abb8e4087932f42ee7",
+    "word/endnotes.xml": "ec9d0d77547041f8cf3d9c9cf1c9859e55474af7fb35a600a2ba16722631c178",
+    "word/fontTable.xml": "a02fde8c3de8b4dd4668c4a50ac5b2303f1b9100dfcc3b5e078bf11f66840966",
+    "word/footnotes.xml": "6bdc2dca40dd6451e2c3f05b042dfe2568b4631490d5b49aa536c13a5e9e2991",
+    "word/settings.xml": "37419481fe3a6d4bbe2b2ffc685e159fe0a948d7c8e3b13956390f8958295d95",
+    "word/styles.xml": "5d0ecfcf01b3c1a7716e1c564fd4ac68c9423ae02a26f88663fa8ce8c8079532",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "statuts-sa": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SA/statuts-sa.docx",
+   "parties": {
+    "[Content_Types].xml": "04a77b62bcf1cfe60b3ce69a4157ccdeabc6716b2861f687e0c3437dd13193eb",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "eab726d762d424050b3cacf75ebcf7374ce9f177d8f858303d75fb3d2904c96e",
+    "word/document.xml": "6121ffcf44ba740c99bc0c2d188f2a026e4f395ccd7157d656b79e56e51b7380",
+    "word/fontTable.xml": "72e41e2e37f4138507abf3e0d561e9a83ed8b0b7bf5e2a57771fa30bd65ea8d8",
+    "word/footer1.xml": "548550ab91f64dac5aa859c224275d953adef766e604c5a580f5b13969cd289f",
+    "word/header1.xml": "3d1ad6f63e51ba6be8e9b95c0a752bb32cf4d23c0469d3ff12c980ecb209bb1e",
+    "word/header2.xml": "b29e39af652bcd87eea185dcc9ba57d81d3686303ee6737dc97cbee1c498be32",
+    "word/header3.xml": "615141761f15f24f01a159c2d51413efea6b0165128babd7f7a72cb7c046782d",
+    "word/numbering.xml": "136a4a201e20f74c3c10bcd910188b0aab7cef6015456f7ad9a4bf12a3403162",
+    "word/settings.xml": "cd40dbecd22fc48d82ef9b888b2d5514a666c52dc6654400cbfaafcb0377c686",
+    "word/styles.xml": "67c8794fccfb00b4a7862a03a3033dbcb8eefff58fb3b2da0728f947d1c44bc8",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "statuts-sarl": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARL/statuts-sarl.docx",
+   "parties": {
+    "[Content_Types].xml": "4a9b55c113b0f7da332da1a10101dc669f1cc1737bf730fd69752f085e8d2702",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "302bfd8c7581b2d66dd50fe7e24d06520766e8c6205754b449787394d7cf1a38",
+    "word/document.xml": "8bc9697206d93acb0715565a6f97f329c4324e91d0428e2d3199b382749d1b5e",
+    "word/fontTable.xml": "71a880f53ffc3d96b7681c90a5f24cedd5758ba9cb7600b641ee582a9fd75de1",
+    "word/footer1.xml": "be9d7cfe0bf7c9ac7d52112df0aaf3f4adcaeca94922d2acd11f09697a8597a6",
+    "word/footer2.xml": "abb6461b892cfccb3e1d1ebd5d39b31d08aae51fd09e5c4a80ad95181d6e2d14",
+    "word/header1.xml": "bb7ec4a1e82d47b18959ff334ff241354208bb0f82155888c5991fd406f015d9",
+    "word/header2.xml": "89c01f7b2dd1d0337189a886e66ced36111a4a1685ea9b9a027b3db757183f19",
+    "word/header3.xml": "637e694c1a09e11f699b34d1b8c6e3d564b180bcafd94e5e96e147a44715aa1b",
+    "word/numbering.xml": "a5073d6acd92b104b3920f7be119653c6d361c200c3715be82c789240c28bc40",
+    "word/settings.xml": "4c9c8e3839a126e83449fed202f14ba7748c70ff72ff182bc6f0f867a26c76bb",
+    "word/styles.xml": "83d3faf9d6f46a775886efb9262f3151a7f6885aac5f8609900febfa9e3c1c13",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "statuts-sarlu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-11/SARLU/statuts-sarlu.docx",
+   "parties": {
+    "[Content_Types].xml": "eeaf35e032451c2adc147c2f72b9aaf7e5cc95a711609c73baff613f5f4c7dfd",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "customXml/_rels/item1.xml.rels": "80482f86e196171d66001e0e74d1900408a3aaf2463e54005d251b5f2db9a0b0",
+    "customXml/item1.xml": "f055588a21be742092ad1c7ddde523cbfe9e30190ef4fc2220dd8f5672e335ae",
+    "customXml/itemProps1.xml": "16c9a9ab07e137bbf93dbcfe36c21a778cdccdd1d2b152085354b53a2f17d1c1",
+    "word/_rels/document.xml.rels": "dee902c0fc1974d077071d9b5cb41c9e1ca7b3c8700ea9451ca94f9c01180a32",
+    "word/document.xml": "95511f6351ddac30e3995eb357b98f73a492f3251ca08499df08f6c491d2b10a",
+    "word/fontTable.xml": "f8a23449c51c48f834308bdd524f6e4b1d93cffc22bdf4296b2f8f2ce4b061b2",
+    "word/footer1.xml": "886c12bd841184241a4665ed2e34a856b01e5cd42662cab4990d8c74bfba99b5",
+    "word/footer2.xml": "7cbf66dfcdd8f314b83b100772f8748c9173bce26893b42bb8dafc8aac498a37",
+    "word/header1.xml": "2ed7927a2ce2b8b10de469290e0962a40fcdc6904c3a31dc40e31066735ec376",
+    "word/numbering.xml": "cc1fb00569b89b37f4f0203b97b87b039e50292b11abd9bcdc0a118e68c12475",
+    "word/settings.xml": "989ea3a72b15c159422ccd167b3c741dc549e3544c8afb8bd0bba011297a0c82",
+    "word/styles.xml": "309fa8afe5ebf70189a8d681c7de1769e29133eecd0d2abba32438b855942c66",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "statuts-sas": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SAS/statuts-sas.docx",
+   "parties": {
+    "[Content_Types].xml": "c72c2ebf4fc622762318c60ea6028611e5111ae3bc40f4703588d0fefe8d3166",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "b8732da08c265598e6925eff42673aee9df7bf5328c065de698fb3d0f9b297a8",
+    "word/document.xml": "c41adec2e96d0e96a1d2ebc32a71d48804df3e87307e73ab084802af5f61bd43",
+    "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
+    "word/fontTable.xml": "c7826fd6c2912b2e81f560daab1474f38c3c8099acb13f19c4c9da8981a66d39",
+    "word/footer1.xml": "e2f25127ea1db7254e267b7e1d04a9c49bbf80a6ff5e3e9ee0281e18cc664bfd",
+    "word/footer2.xml": "2d571076f9ffc6d259b9eacb0299d61305e1bf01bbb64997b8f715845cab1efa",
+    "word/footnotes.xml": "300abdfe8f47a0ddd24a3a69361084308ae5e6eef64e877d867c648fbf5e055e",
+    "word/header1.xml": "3d2d45152981ba74ec4b171198186d43ab79872d3ce4a6ccaa4b35ff23df64f5",
+    "word/header2.xml": "7293eba828a13af13c3d0dd025c780a44ff6262080689af55c232cc2844a78ba",
+    "word/header3.xml": "390ac807822b705ea78375ad35dae93799dbe245337126b18db0ad042ecaec00",
+    "word/numbering.xml": "3f5f2c675a0704448bb62d67315e4ac8dac9c68becda79d623034f1c3532a02b",
+    "word/settings.xml": "ec87dd90c1910d7d720badbfc3fd581aaeca2a87d7d8aafedbfdc340c6dbd417",
+    "word/styles.xml": "e6db6058eb507b949310158d58ebbc1718119e23b63ed8b6fdba2d09eb050679",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  },
+  "statuts-sasu": {
+   "fichier": "Documents reçus/Modèles finaux 2026-12/SASU/statuts-sasu.docx",
+   "parties": {
+    "[Content_Types].xml": "9474a70a7a019ec058bc3b1eb42feb85a065d90929badeb1b8b4a384d1224c89",
+    "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
+    "word/_rels/document.xml.rels": "cf5fabb72d5581b8aa90f54ec661d112914a99ca6e6d7ff03ad36060d00fc7e0",
+    "word/document.xml": "7889e46213277812ad7b41f05bd991c3e5dd2eef1565220912db68d988b43bf2",
+    "word/fontTable.xml": "b1f44d47e6b84b15fc023c527269e3079395895c7a8088b20eb8740e279d5953",
+    "word/footer1.xml": "4a2ed52f3062f0ce8af66b6dd024bc9a25ac9361ac58abe509a95ecd1e734374",
+    "word/footer2.xml": "135028821445f5e7daf0113e8ba661587e6b50354ad181ea1ef0995fc5278fdb",
+    "word/header1.xml": "b6d595d716767699648c4647010b79034c5c3d746c6020eb11e9dfe3eada2036",
+    "word/header2.xml": "cb2d4f735c69477e062d22716745e11bb5f61e7cc893da20e7687f8653d3cb80",
+    "word/numbering.xml": "a42b4fbb64b8fa0fc48ea735b64a8f512b91ba30ecd92388df74ff3251f2c685",
+    "word/settings.xml": "e8439428fd7f347930ffdb6098858806a333dc9310e2be5a5bf9d3ec20448984",
+    "word/styles.xml": "a3af60e406fc57def451a0bc51e9d4ef7a90f0624f0c08710056866dbd7fa4f8",
+    "word/theme/theme1.xml": "bea0a0590dea0ed9e97fa4391c1b7980640249387153014388eaaa628837b32c"
+   }
+  }
+ }
+}

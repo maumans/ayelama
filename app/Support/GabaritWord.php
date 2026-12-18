@@ -26,6 +26,92 @@ class GabaritWord extends TemplateProcessor
     private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
     /**
+     * Un texte qui porte une balise garde ses espaces de bord. Sans `xml:space="preserve"`, Word
+     * supprime l'espace qui commence ou finit un `<w:t>` : une valeur « pour une durée de »
+     * collait à la balise suivante (« durée decinq (05) ans », vu au rendu le 2026-12-10, quand
+     * `mandat_texte` a été scindé en `mandat_debut` + `mandat_duree`). Une balise seule dans son
+     * run n'a pas d'espace à elle ; c'est sa valeur qui en apporte.
+     */
+    public function __construct($documentTemplate)
+    {
+        parent::__construct($documentTemplate);
+
+        $preserver = fn (string $xml) => preg_replace('/<w:t>(?=[^<]*\$\{)/', '<w:t xml:space="preserve">', $xml) ?? $xml;
+        $this->tempDocumentMainPart = $preserver($this->tempDocumentMainPart);
+        foreach ($this->tempDocumentHeaders as $i => $xml) {
+            $this->tempDocumentHeaders[$i] = $preserver($xml);
+        }
+        foreach ($this->tempDocumentFooters as $i => $xml) {
+            $this->tempDocumentFooters[$i] = $preserver($xml);
+        }
+    }
+
+    /**
+     * `cloneBlock()` de PhpWord, **sans échec silencieux**.
+     *
+     * Son expression régulière commence par un `.*` gourmand sur tout le document : sur les statuts
+     * SA de l'étude (31 pages, 2026-12-11) elle dépassait `pcre.backtrack_limit` (1 000 000).
+     * `preg_match()` rendait alors `false`, le bloc n'était pas cloné, et `effacerMacrosResiduelles()`
+     * vidait ensuite ses balises : la comparution des actionnaires sortait « °) La société , , au
+     * capital de GNF , … », sans une ligne au journal. La limite est relevée le temps de l'appel,
+     * et une erreur PCRE restante lève une exception plutôt que de produire un acte troué.
+     */
+    public function cloneBlock($blockname, $clones = 1, $replace = true, $indexVariables = false, $variableReplacements = null)
+    {
+        $limite = ini_get('pcre.backtrack_limit');
+        ini_set('pcre.backtrack_limit', '100000000');
+
+        try {
+            $bloc = parent::cloneBlock($blockname, $clones, $replace, $indexVariables, $variableReplacements);
+            if (preg_last_error() !== PREG_NO_ERROR) {
+                throw new \RuntimeException("Bloc « {$blockname} » : le gabarit n'a pas pu être lu (" . preg_last_error_msg() . ').');
+            }
+
+            return $bloc;
+        } finally {
+            ini_set('pcre.backtrack_limit', (string) $limite);
+        }
+    }
+
+    /**
+     * La balise `${variable}` se trouve-t-elle **à l'intérieur** d'une ligne de tableau ?
+     *
+     * `cloneRow()` de PhpWord cherche le début de ligne en arrière depuis la balise, sans vérifier
+     * que la ligne trouvée la contient : pour une balise de paragraphe placée après un tableau, il
+     * dupliquait — ou, à zéro copie, supprimait — tout ce qui sépare la dernière ligne du tableau
+     * de la balise. Garde posée le 2026-12-10, avec le retrait des blocs vides.
+     */
+    /**
+     * Longueur du XML que couvre le bloc `${bloc}` … `${/bloc}` (sa dernière occurrence ouvrante
+     * avant sa dernière fermante), ou null s'il n'a pas de marqueurs — bloc de ligne de tableau,
+     * ou absent du gabarit. Sert à remplir les blocs **du plus étroit au plus large** : voir
+     * `ActesGeneratorService::remplirBlocs()`.
+     */
+    public function etendueDuBloc(string $bloc): ?int
+    {
+        $fin = strrpos($this->tempDocumentMainPart, '${/' . $bloc . '}');
+        if ($fin === false) {
+            return null;
+        }
+        $debut = strrpos(substr($this->tempDocumentMainPart, 0, $fin), '${' . $bloc . '}');
+
+        return $debut === false ? null : $fin - $debut;
+    }
+
+    public function estDansUneLigneDeTableau(string $variable): bool
+    {
+        $position = strpos($this->tempDocumentMainPart, '${' . $variable . '}');
+        if ($position === false) {
+            return false;
+        }
+
+        $avant = substr($this->tempDocumentMainPart, 0, $position);
+        $ouverture = max((int) strrpos($avant, '<w:tr '), (int) strrpos($avant, '<w:tr>'));
+
+        return $ouverture > 0 && strrpos($avant, '</w:tr>') < $ouverture;
+    }
+
+    /**
      * Met en gras chaque occurrence de ces balises, dans le corps, les en-têtes et les pieds.
      * À appeler **avant** le remplissage : on repère les balises `${…}` elles-mêmes.
      *
@@ -41,6 +127,109 @@ class GabaritWord extends TemplateProcessor
         foreach ($this->tempDocumentFooters as $i => $xml) {
             $this->tempDocumentFooters[$i] = $this->engraisser($xml, $balises);
         }
+    }
+
+    /**
+     * Remplace `${variable}` par un texte dont certains morceaux sont en **exposant** — « 3ème »
+     * de l'adresse de l'office, que l'étude écrit « ème » surélevé dans les douze actes finaux où
+     * il figure (mesuré le 2026-12-10, `tools/fidelite/`). `setValue()` rendait un texte brut.
+     *
+     * Même principe que la mise en gras : chaque morceau est un **clone du run** de la balise
+     * (police, taille, gras du gabarit conservés), l'exposant n'y ajoute que `<w:vertAlign>`.
+     * Une occurrence logée dans un run composite (texte + tabulation…) reçoit le texte sans
+     * exposant, par `setValue()` — le texte reste juste, seule la forme manque.
+     *
+     * @param array<int, array{0: string, 1: bool}> $morceaux [texte, en exposant ?]
+     */
+    public function remplacerAvecExposants(string $variable, array $morceaux): void
+    {
+        $this->tempDocumentMainPart = $this->exposer($this->tempDocumentMainPart, $variable, $morceaux);
+        foreach ($this->tempDocumentHeaders as $i => $xml) {
+            $this->tempDocumentHeaders[$i] = $this->exposer($xml, $variable, $morceaux);
+        }
+        foreach ($this->tempDocumentFooters as $i => $xml) {
+            $this->tempDocumentFooters[$i] = $this->exposer($xml, $variable, $morceaux);
+        }
+
+        $this->setValue($variable, implode('', array_column($morceaux, 0)));
+    }
+
+    private function exposer(string $xml, string $variable, array $morceaux): string
+    {
+        $balise = '${' . $variable . '}';
+        if (! str_contains($xml, $balise)) {
+            return $xml;
+        }
+
+        $dom = new DOMDocument();
+        $dom->preserveWhiteSpace = true;
+        if (! @$dom->loadXML($xml)) {
+            return $xml; // XML inattendu : setValue() posera le texte, sans exposant.
+        }
+        $xp = new DOMXPath($dom);
+        $xp->registerNamespace('w', self::W);
+
+        foreach (iterator_to_array($xp->query('//w:r[w:t]')) as $run) {
+            /** @var DOMElement $run */
+            $textes = $xp->query('w:t', $run);
+            $simple = $textes->length === 1 && $xp->query('*[not(self::w:rPr) and not(self::w:t)]', $run)->length === 0;
+            $contenu = $textes->item(0)->textContent;
+            if (! $simple || ! str_contains($contenu, $balise)) {
+                continue;
+            }
+
+            $pieces = [];
+            foreach (explode($balise, $contenu) as $k => $avant) {
+                if ($k > 0) {
+                    array_push($pieces, ...$morceaux);
+                }
+                if ($avant !== '') {
+                    $pieces[] = [$avant, false];
+                }
+            }
+            foreach ($pieces as [$texte, $exposant]) {
+                $nouveau = $run->cloneNode(true);
+                $t = $xp->query('w:t', $nouveau)->item(0);
+                $t->textContent = $texte;
+                $t->setAttribute('xml:space', 'preserve');
+                if ($exposant) {
+                    $this->mettreEnExposant($dom, $nouveau);
+                }
+                $run->parentNode->insertBefore($nouveau, $run);
+            }
+            $run->parentNode->removeChild($run);
+        }
+
+        return $this->avecEntete($xml, $dom);
+    }
+
+    private function mettreEnExposant(DOMDocument $dom, DOMElement $run): void
+    {
+        $rPr = null;
+        foreach ($run->childNodes as $enfant) {
+            if ($enfant instanceof DOMElement && $enfant->localName === 'rPr') {
+                $rPr = $enfant;
+                break;
+            }
+        }
+        if (! $rPr) {
+            $rPr = $dom->createElementNS(self::W, 'w:rPr');
+            $run->insertBefore($rPr, $run->firstChild);
+        }
+        foreach (iterator_to_array($rPr->getElementsByTagNameNS(self::W, 'vertAlign')) as $existant) {
+            $rPr->removeChild($existant);
+        }
+        // Ordre du schéma : `vertAlign` précède rtl, cs, em, lang… — Word refuse un rPr désordonné.
+        $apres = null;
+        foreach ($rPr->childNodes as $enfant) {
+            if ($enfant instanceof DOMElement && in_array($enfant->localName, ['rtl', 'cs', 'em', 'lang', 'eastAsianLayout', 'specVanish', 'oMath'], true)) {
+                $apres = $enfant;
+                break;
+            }
+        }
+        $va = $dom->createElementNS(self::W, 'w:vertAlign');
+        $va->setAttributeNS(self::W, 'w:val', 'superscript');
+        $rPr->insertBefore($va, $apres);
     }
 
     private function engraisser(string $xml, array $balises): string

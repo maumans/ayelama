@@ -21,6 +21,12 @@ use Illuminate\Support\Facades\Storage;
  *
  * Avant : SARLU 5 gabarits actifs sur 7, SARL 2 sur 7. Après : 7 sur 7 pour chacune.
  *
+ * ⚠️ **Ne fait plus foi depuis le 2026-12-02.** Les pages de garde et l'insertion SARLU ont
+ * été supprimées depuis l'écran Modèles, et l'insertion SARL transformée en insertion
+ * générique ; `continue` ci-dessous saute en silence une ligne absente. Les pages de garde
+ * restent supprimées (voulu, confirmé le 2026-12-10) ; les insertions par forme sont
+ * rétablies par `2026_12_10_100000_rendre_son_insertion_a_chaque_forme`.
+ *
  * ⚠️ Le **nom** de chaque modèle n'est pas touché : la régénération d'un acte retrouve son
  * gabarit par le nom (`ActesGeneratorService::regenererDocument()`).
  *

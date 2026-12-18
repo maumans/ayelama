@@ -33,9 +33,6 @@ class NormalisationActesSocieteTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Les formes dont le nom ne doit apparaître que sur leurs propres gabarits. */
-    private const FORMES = ['SARLU', 'SARL', 'SASU', 'SAS', 'SA', 'SNC', 'GIE'];
-
     /**
      * Le référentiel des types d'acte, et lui seul.
      *
@@ -62,22 +59,13 @@ class NormalisationActesSocieteTest extends TestCase
 
         $fautifs = [];
 
+        // La règle est celle de l'écran Modèles (`ModeleActe::rattachementsEtrangers()`), qui lit
+        // le nom **et** le fichier : une règle écrite deux fois aurait fini par diverger.
         foreach ($rattachements as $r) {
             $code = $r->typeActe?->code;
 
-            if (! $code || ! str_starts_with($code, 'SOC-')) {
-                continue;
-            }
-
-            $formeDuType = str_replace('SOC-', '', $code);
-            $formeDuType = in_array($formeDuType, self::FORMES, true) ? $formeDuType : null;
-            $nom         = mb_strtoupper($r->modeleActe?->nom ?? '');
-
-            foreach (self::FORMES as $forme) {
-                if (preg_match('/\b' . $forme . '\b/u', $nom) && $forme !== $formeDuType) {
-                    $fautifs[] = "{$code} ← « {$r->modeleActe->nom} »";
-                    break;
-                }
+            if ($code && ModeleActe::rattachementsEtrangers($r->modeleActe?->nom, $r->modeleActe?->chemin_fichier, [$code]) !== []) {
+                $fautifs[] = "{$code} ← « {$r->modeleActe->nom} » ({$r->modeleActe->chemin_fichier})";
             }
         }
 

@@ -178,9 +178,15 @@ class ModeleActeController extends Controller
         $roles         = $data['roles'] ?? [];
         unset($data['type_acte_ids'], $data['rattachements'], $data['roles']);
 
+        $this->refuserUneFormeEtrangere(
+            $data['nom'],
+            $request->hasFile('fichier') ? $this->nomDeFichier($request) : ($data['chemin_fichier'] ?? null),
+            $rattachements,
+        );
+
         if ($request->hasFile('fichier')) {
             $file     = $request->file('fichier');
-            $filename = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.docx';
+            $filename = $this->nomDeFichier($request);
             $file->storeAs('modeles', $filename, 'local');
             $data['chemin_fichier'] = $filename;
             unset($data['fichier']);
@@ -230,6 +236,44 @@ class ModeleActeController extends Controller
         return [];
     }
 
+    private function nomDeFichier(Request $request): string
+    {
+        return Str::slug(pathinfo($request->file('fichier')->getClientOriginalName(), PATHINFO_FILENAME)) . '.docx';
+    }
+
+    private function cheminStocke(string $cheminFichier): string
+    {
+        return str_starts_with($cheminFichier, 'modeles/') ? $cheminFichier : 'modeles/' . $cheminFichier;
+    }
+
+    /**
+     * Refuse un gabarit nommé — ou dont le **fichier** est nommé — pour une forme, et rattaché à la
+     * constitution d'une autre. Mieux vaut l'acte manquant que le mauvais : c'est ainsi qu'une
+     * modification de SA a sorti un RCCM de SARLU, puis que toute SAS a reçu, du 2026-12-02 au
+     * 2026-12-10, une insertion la déclarant SARLU. La règle vit dans
+     * {@see ModeleActe::rattachementsEtrangers()} ; `NormalisationActesSocieteTest` l'applique au
+     * seeder.
+     *
+     * @param  array<int, array{type_acte_id: int, variante: ?string}> $rattachements
+     */
+    private function refuserUneFormeEtrangere(?string $nom, ?string $cheminFichier, array $rattachements): void
+    {
+        $codes = TypeActe::whereIn('id', array_column($rattachements, 'type_acte_id'))->pluck('code')->all();
+        $fautifs = ModeleActe::rattachementsEtrangers($nom, $cheminFichier, $codes);
+
+        if ($fautifs === []) {
+            return;
+        }
+
+        $formes = implode(', ', ModeleActe::formesDesignees($nom, $cheminFichier));
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'type_acte_ids' => "Ce gabarit est celui d'une {$formes} (par son nom ou son fichier) : il ne peut pas "
+                . 'servir ' . implode(', ', $fautifs) . '. Un acte de constitution porte la forme '
+                . 'en toutes lettres — rattaché à une autre, il la déclarerait fausse.',
+        ]);
+    }
+
     /** @param array<int, array{type_acte_id: int, variante: ?string}> $rattachements */
     private function ecrireRattachements(ModeleActe $modele, array $rattachements): void
     {
@@ -267,15 +311,41 @@ class ModeleActeController extends Controller
 
         $data = $request->validate($rules, self::FICHIER_MESSAGES);
 
+        // ⚠️ `null` quand la requête ne parle pas des rattachements — l'interrupteur
+        // Actif/Inactif n'envoie que `est_actif`. Réécrire alors les rattachements avec une liste
+        // vide détachait le gabarit de **toutes** ses procédures, en silence : il restait actif et
+        // n'était plus généré nulle part. Constaté le 2026-12-10 sur « Procès-verbal de
+        // l'assemblée » (actif, zéro rattachement depuis le 2026-12-02). Même règle que
+        // `ModeleCourrierController::update()`, qui l'avait déjà.
+        $rattachements = array_key_exists('rattachements', $data) || array_key_exists('type_acte_ids', $data)
+            ? $this->rattachementsDemandes($data, $modele)
+            : null;
+        $roles         = array_key_exists('roles', $data) ? $data['roles'] : null;
+        unset($data['type_acte_ids'], $data['rattachements'], $data['roles']);
+
+        // Un gabarit inactif n'est généré nulle part : le désactiver reste toujours possible,
+        // y compris quand il est mal rattaché — c'est même le premier geste pour réparer.
+        if ($data['est_actif'] ?? $modele->est_actif) {
+            $this->refuserUneFormeEtrangere(
+                $data['nom'] ?? $modele->nom,
+                $request->hasFile('fichier') ? $this->nomDeFichier($request) : ($data['chemin_fichier'] ?? $modele->chemin_fichier),
+                $rattachements ?? $modele->rattachements->map->only(['type_acte_id', 'variante'])->all(),
+            );
+        }
+
         if ($request->hasFile('fichier')) {
             $file     = $request->file('fichier');
-            $filename = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.docx';
+            $filename = $this->nomDeFichier($request);
 
-            $ancienChemin = $modele->chemin_fichier
-                ? (str_starts_with($modele->chemin_fichier, 'modeles/') ? $modele->chemin_fichier : 'modeles/' . $modele->chemin_fichier)
-                : null;
-            
-            if ($ancienChemin && $ancienChemin !== 'modeles/' . $filename && Storage::disk('local')->exists($ancienChemin)) {
+            $ancienChemin = $modele->chemin_fichier ? $this->cheminStocke($modele->chemin_fichier) : null;
+
+            // ⚠️ Un fichier peut servir **plusieurs** gabarits : « Dupliquer » recopie le chemin.
+            // Le supprimer en remplaçant celui de l'un laissait l'autre actif sans fichier.
+            $partage = $ancienChemin && ModeleActe::whereKeyNot($modele->id)
+                ->whereIn('chemin_fichier', [$ancienChemin, Str::after($ancienChemin, 'modeles/')])
+                ->exists();
+
+            if ($ancienChemin && ! $partage && $ancienChemin !== 'modeles/' . $filename && Storage::disk('local')->exists($ancienChemin)) {
                 Storage::disk('local')->delete($ancienChemin);
             }
 
@@ -284,16 +354,14 @@ class ModeleActeController extends Controller
             unset($data['fichier']);
         }
 
-        $rattachements = $this->rattachementsDemandes($data, $modele);
-        $roles         = array_key_exists('roles', $data) ? $data['roles'] : null;
-        unset($data['type_acte_ids'], $data['rattachements'], $data['roles']);
-
         $modele->update(array_merge($data, ['updated_by' => Auth::id()]));
 
         // Les rattachements sont la seule source de vérité de l'applicabilité ; l'ancien
         // type d'origine et suit le premier rattachement, pour que l'affichage et les seeders
         // continuent de fonctionner.
-        $this->ecrireRattachements($modele, $rattachements);
+        if ($rattachements !== null) {
+            $this->ecrireRattachements($modele, $rattachements);
+        }
 
         if ($roles !== null) {
             $modele->definirRoles($roles !== [] ? $roles : [$modele->type_document]);

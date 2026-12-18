@@ -453,12 +453,176 @@ const GERANT_SCHEMA = [
     { id: 'piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
 ];
 
-// Schéma d'un administrateur (SA — Conseil d'Administration)
-const ADMIN_SCHEMA = [
-    { id: 'prenom_nom', label: 'Nom et prénoms', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
-    { id: 'nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-    { id: 'domicile', label: 'Domicile', type: 'text', placeholder: 'Conakry, Guinée', required: false },
-    { id: 'fonction', label: 'Fonction au CA', type: 'text', placeholder: 'Administrateur', required: false },
+/**
+ * Fonctions de direction d'une SAS ou d'une SASU — miroir de `Partie::FONCTIONS_DIRIGEANT`,
+ * verrouillé par `DirigeantsSasTest`.
+ *
+ * Relevées sur les actes de l'étude (`docs/ACTES/SAS`, `SASU`, 2026-12-10) : un Président,
+ * obligatoire ; un ou plusieurs Directeurs Généraux et Directeurs Généraux Adjoints, facultatifs.
+ * Le questionnaire SAS de l'étude les nomme dans le même ordre (« h.1) Obligatoire. PRESIDENT ;
+ * h.2) Facultatif. DIRECTEUR GENERAL, DIRECTEUR GENERAL ADJOINT »).
+ */
+export const FONCTIONS_DIRIGEANT = ['Président', 'Directeur Général', 'Directeur Général Adjoint'];
+
+/**
+ * Un dirigeant de SAS / SASU : sa fonction, puis la même identité complète qu'un gérant.
+ *
+ * Un **bloc unique** plutôt qu'une section par fonction (choix de l'étude, 2026-12-10) : il colle
+ * au RCCM, qui donne une ligne par dirigeant avec sa fonction, et aux déclarations sur l'honneur,
+ * une par dirigeant. Les statuts, qui nomment le Président et le Directeur Général dans deux
+ * articles distincts, les retrouvent par la fonction.
+ *
+ * Le président y était une série de champs plats (`soc.president_nom`, `_adresse`…) sans quartier,
+ * sans dates de pièce ni fiche liable, et le Directeur Général un simple texte : les actes nomment
+ * chacun avec son état civil complet. Les anciens champs restent lus en repli
+ * (`ActesGeneratorService::deriverPersonnesParDefaut()`), un questionnaire étant un instantané.
+ *
+ * `mandat_annees` vide = « jusqu'à décision contraire des associés », l'autre rédaction des actes.
+ * ⚠️ Président **personne morale** non pris en charge : les statuts l'admettent, aucun acte fourni
+ * n'en donne la rédaction.
+ */
+const DIRIGEANT_SCHEMA = [
+    { id: 'fonction', label: 'Fonction', type: 'select', options: FONCTIONS_DIRIGEANT, required: true },
+    ...GERANT_SCHEMA,
+    { id: 'mandat_annees', label: 'Durée du mandat (années)', type: 'number', placeholder: "Vide : jusqu’à décision contraire", required: false, mono: true },
+];
+
+/**
+ * Une SAS et une SASU divisent leur capital en **actions**, pas en parts sociales : les actes de
+ * l'étude ne disent jamais « parts ». Seuls les **libellés** changent — les clés restent
+ * `soc.nombre_parts` et `parts_chiffres`, que les gabarits, les sommes de bloc et les dossiers
+ * existants emploient déjà.
+ */
+const LIBELLES_ACTIONS = {
+    'soc.nombre_parts': "Nombre d'actions",
+    'soc.valeur_nominale_chiffres': "Valeur nominale d'une action (GNF)",
+    parts_chiffres: "Nombre d'actions",
+};
+
+function enActions(champs) {
+    return champs.map(f => (LIBELLES_ACTIONS[f.id] ? { ...f, label: LIBELLES_ACTIONS[f.id] } : f));
+}
+
+// ─── Société anonyme (plan `docs/kit-modeles/10`, session 1, 2026-12-11) ──────
+//
+// Mesuré sur le dossier réel PETROSIM (`docs/ACTES/SA/`) : le questionnaire SA ne savait pas
+// décrire ce que les actes nomment — actionnaires sans identité, administrateurs sans état civil,
+// PCA et DG à plat, ni requérant, ni banque, ni montant versé par souscripteur. 0 dossier SOC-SA
+// en base : la refonte se fait **sans repli de lecture**, il n'y a aucun instantané à préserver.
+//
+// ⚠️ Seule la SA **avec Conseil d'Administration, PCA + DG** est outillée. La SA à Administrateur
+// Général et la SA à PDG, que le questionnaire de l'étude prévoit, attendent sa réponse
+// (question 5 du plan 10) : aucun acte fourni n'en donne la rédaction.
+
+/**
+ * Fonctions d'un membre du Conseil d'Administration — miroir de `Partie::FONCTIONS_ADMINISTRATEUR`,
+ * verrouillé par `QuestionnaireSaTest`.
+ *
+ * Le PCA est **un administrateur** désigné par le conseil, d'où une fonction portée par la ligne
+ * plutôt qu'une section à part (décision D2 du plan 10) : le RCCM Mo Bis et la feuille de présence
+ * du CA l'écrivent parmi les administrateurs, avec la même identité.
+ */
+export const FONCTIONS_ADMINISTRATEUR = ["Président du Conseil d'Administration", 'Administrateur'];
+
+/**
+ * Un administrateur de SA : sa fonction au conseil, puis l'identité complète d'un gérant — le
+ * Mo Bis et la feuille de présence du CA donnent civilité, nom, quartier, commune, ville, lieu et
+ * date de naissance, nationalité. Le bloc ne portait que nom, nationalité, un domicile d'un seul
+ * tenant et une fonction en texte libre.
+ *
+ * ⚠️ Administrateur **personne morale** (art. 14 des statuts PETROSIM, représentant permanent) non
+ * pris en charge : aucun acte fourni n'en donne la rédaction (question 10 du plan 10).
+ */
+const ADMINISTRATEUR_SCHEMA = [
+    { id: 'fonction', label: 'Fonction au conseil', type: 'select', options: FONCTIONS_ADMINISTRATEUR, required: true },
+    ...GERANT_SCHEMA,
+];
+
+/**
+ * La direction générale d'une SA : un Directeur Général, et des Directeurs Généraux Adjoints
+ * facultatifs. Un bloc à part des administrateurs, parce que le DG **peut ne pas siéger** au
+ * conseil (art. 20 des statuts PETROSIM) ; s'il y siège, il figure dans les deux blocs, comme il
+ * figure dans le Mo Bis (administrateur) et dans le Mo (DG).
+ *
+ * Pas de durée de mandat : la rédaction des statuts SAS (« jusqu'à décision contraire des
+ * associés ») ne vaut pas pour une SA, et les actes PETROSIM ne la donnent pas.
+ */
+const DIRIGEANT_SA_SCHEMA = [
+    { id: 'fonction', label: 'Fonction', type: 'select', options: FONCTIONS_DIRIGEANT.filter(f => f !== 'Président'), required: true },
+    ...GERANT_SCHEMA,
+];
+
+/** Mentions propres à un actionnaire personne morale. */
+const SI_MORALE = { field: 'type_personne', equals: 'Personne morale' };
+
+/**
+ * Un actionnaire de SA : le schéma des associés — bimodal, représentation comprise — et ce que la
+ * comparution de l'étude écrit d'une société actionnaire : « La société LOURA BUNKER SERVICES,
+ * **en abrégé** « LBS », société Anonyme Unipersonnelle avec Administrateur Général **au capital
+ * de** GNF …, ayant son siège social à …, **immatriculée** … sous le numéro … **du** … /
+ * Représentée par Monsieur …, Administrateur Général Adjoint ».
+ *
+ * - `actions_chiffres` : **clé inchangée** (balise `${actionnaires.actions_chiffres}` et somme
+ *   `SOMMES`), au lieu du `parts_chiffres` des associés.
+ * - `libere_chiffres` : le montant **versé** par ce souscripteur — 100 %, 60 % et 43,66 % chez
+ *   PETROSIM. Les bulletins et la liste des souscripteurs l'écrivent un par un ; il n'existait
+ *   qu'un total, `soc.capital_libere_chiffres`. La somme des lignes doit lui être égale (`SOMMES`).
+ * - `sigle`, `capital_chiffres`, `rccm_date` : saisis sur la ligne, **pas** sur la fiche — la
+ *   table `clients` ne porte ni sigle, ni capital, ni date d'immatriculation. Ils ne sont donc pas
+ *   des suffixes d'identité : un rattachement ne les masque pas (sinon : masqués **et** vides).
+ * - `representant_qualite` : « Administrateur Général Adjoint ». Projetée de la fiche, comme le
+ *   nom du représentant légal.
+ *
+ * `type_personne` redevient **obligatoire** : le commentaire qui l'avait rendu facultatif le
+ * 2026-09-30 l'annonçait — « le jour où un gabarit ou un jeu de pièces l'emploie, il redeviendra
+ * exigible ». Les deux l'emploient désormais (jeu `associe_morale`, sous-blocs
+ * `actionnaires_morales` / `actionnaires_physiques`).
+ */
+const ACTIONNAIRE_SCHEMA = ASSOCIE_SCHEMA.flatMap((f) => {
+    if (f.id === 'parts_chiffres') {
+        return [
+            { id: 'actions_chiffres', label: "Nombre d'actions souscrites", type: 'number', placeholder: '1000', required: true, mono: true },
+            { id: 'libere_chiffres', label: 'Montant versé (GNF)', type: 'number', placeholder: '10000000', required: true, mono: true,
+              note: 'Ce que ce souscripteur libère à la constitution. Les montants versés totalisent le capital libéré.' },
+        ];
+    }
+    if (f.id === 'forme') {
+        return [
+            { id: 'sigle', label: 'Sigle', type: 'text', placeholder: 'LBS', required: false, showIf: SI_MORALE },
+            { ...f, placeholder: 'SA avec Conseil d’Administration, SARL…' },
+            { id: 'capital_chiffres', label: 'Capital social (GNF)', type: 'number', placeholder: '1000000000', required: false, mono: true, showIf: SI_MORALE },
+        ];
+    }
+    if (f.id === 'rccm') {
+        return [f, { id: 'rccm_date', label: "Date d'immatriculation", type: 'date', placeholder: '15/03/2015', required: false, showIf: SI_MORALE }];
+    }
+    if (f.id === 'representant_legal') {
+        return [f, { id: 'representant_qualite', label: 'Qualité du représentant légal', type: 'text', placeholder: 'Administrateur Général', required: false, showIf: SI_MORALE }];
+    }
+
+    return [f];
+});
+
+/**
+ * Le requérant de la DNS et de l'acte de dépôt des PV : « A LA REQUETE DE : Monsieur …, agissant
+ * en vertu des pouvoirs qui lui ont été conférés aux termes de l'Assemblée Générale constitutive ».
+ * Une personne physique, avec l'état civil et la pièce d'un gérant — le préfixe est dérivé de
+ * `GER_FIELDS`, comme `gerant_entrant.*` et `liquidateur.*`, et se déclare donc dans
+ * `TRIPLETS_GEO` et `PAIRES_DATES` comme eux.
+ *
+ * ⚠️ **a_verifier** — qui est le requérant (question 6 du plan 10) : chez PETROSIM, le Directeur
+ * Général ; mais est-ce toujours lui, ou la personne que l'AG désigne pour les formalités ? Saisi
+ * plutôt que dérivé du DG : dériver serait trancher. Si c'est le DG, sa fiche se désigne ici.
+ */
+const REQUERANT_SA_FIELDS = [
+    ...GER_FIELDS.map((f, i) => ({
+        ...f,
+        id: f.id.replace(/^ger\./, 'requerant.'),
+        section: i === 0 ? 'Requérant (DNS, dépôt des PV)' : undefined,
+        ...(i === 0 ? { label: 'Civilité du requérant', clientRole: 'requerant' } : {}),
+    })),
+    { id: 'requerant.qualite', label: 'Qualité à l’acte', type: 'text', placeholder: 'Directeur Général', required: false,
+      note: "À confirmer par l'étude : le requérant est-il toujours le Directeur Général, ou la personne que l'Assemblée Générale constitutive désigne ?" },
 ];
 
 // Formes juridiques — miroir de App\Enums\FormeSociete (9 cas depuis le CR de juillet
@@ -898,12 +1062,20 @@ export const QUESTIONNAIRES = {
         { id: 'soc.denomination', label: 'Dénomination sociale', type: 'text', placeholder: 'Ex : Faya Holdings SA', required: true, section: 'Société', publicIntake: true },
         { id: 'soc.sigle', label: 'Sigle (facultatif)', type: 'text', placeholder: 'Ex : FH', required: false, publicIntake: true },
         { id: 'soc.capital_chiffres', label: 'Capital social (GNF — min. 140 000 000)', type: 'number', placeholder: '140000000', required: true, mono: true, publicIntake: true },
-        { id: 'soc.capital_libere_chiffres', label: 'Capital libéré à la constitution (min. 35 000 000)', type: 'number', placeholder: '35000000', required: true, mono: true, publicIntake: true },
+        { id: 'soc.capital_libere_chiffres', label: 'Capital libéré à la constitution (au moins le quart)', type: 'number', placeholder: '35000000', required: true, mono: true, publicIntake: true },
         { id: 'soc.nombre_actions', label: "Nombre d'actions", type: 'number', placeholder: '14000', required: true, mono: true, publicIntake: true },
         { id: 'soc.valeur_nominale_chiffres', label: "Valeur nominale d'une action (GNF)", type: 'number', placeholder: '10000', required: true, mono: true, readonly: true, publicIntake: true },
         { id: 'soc.siege_ville', label: 'Ville du siège social', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
         { id: 'soc.siege_commune', label: 'Commune du siège social', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
         { id: 'soc.siege_quartier', label: 'Quartier du siège social', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },
+        // « Le siège social est fixé PROVISOIREMENT A L'ETUDE NOTARIALE MAITRE AYELAMA BAH… »
+        // (statuts, DNS, liste des souscripteurs, insertion et RCCM PETROSIM). La case ne change
+        // que la **rédaction** (`${soc.siege_texte}`, VariantesRedaction) : le quartier, la commune
+        // et la ville restent saisis, parce que ce sont l'adresse réelle de la société en formation,
+        // que la fiche du registre et le formulaire RCCM reprennent case par case. Les masquer les
+        // aurait laissés vides au registre.
+        { id: 'soc.siege_chez_office', label: "Siège fixé provisoirement à l'office notarial", type: 'checkbox', required: false, publicIntake: true,
+          note: "Renseignez alors l'adresse de l'office : Nongo, Ratoma, Conakry." },
         champObjetSocial(),
         { id: 'soc.duree', label: 'Durée (années)', type: 'number', placeholder: '99', required: false, publicIntake: true },
         { id: 'soc.premier_exercice_annee', label: '1er exercice — année', type: 'year', placeholder: String(anneePremierExercice()), required: false, publicIntake: true },
@@ -911,68 +1083,84 @@ export const QUESTIONNAIRES = {
         { id: 'soc.date_debut_activite', label: "Date de début d'activité", type: 'date', placeholder: '01/01/2027', required: false, publicIntake: true },
         { id: 'soc.email_societe', label: 'Email de la société', type: 'text', placeholder: 'contact@societe.com', required: false, publicIntake: true },
         { id: 'soc.telephone_societe', label: 'Téléphone de la société', type: 'tel', placeholder: '622 XX XX XX', required: false, publicIntake: true },
+        // La DNS, les bulletins et le PV d'AG nomment la banque où les fonds sont déposés — sous
+        // quatre orthographes chez PETROSIM (« CORIS INTERNATIONAL BANK », « CORIS BANK
+        // INTERNATIONALE »…) : un champ, une orthographe. Facultatif : le questionnaire de l'étude
+        // admet le dépôt « à la Comptabilité du Notaire », sans banque.
+        { id: 'soc.banque_depot', label: 'Banque dépositaire des fonds', type: 'text', placeholder: 'Ecobank Guinée SA', required: false, datalist: BANQUES,
+          note: 'Vide si le capital est déposé à la comptabilité du notaire.' },
+        // « en vertu des pouvoirs qui lui ont été conférés par l'Assemblée Générale constitutive des
+        // Actionnaires en date du 02 Mars 2026 » (DNS PETROSIM). ⚠️ **a_verifier** — question 1 du
+        // plan 10 : chez PETROSIM la DNS (10 mars) vise l'AG du 2 mars, et le PV de cette AG se dit
+        // tenu « après l'établissement de la DNS ». Facultative : sans elle, la DNS sort avec la date
+        // en blanc, consignée au journal.
+        { id: 'soc.date_ag_constitutive', label: "Date de l'Assemblée Générale constitutive", type: 'date', placeholder: '02/03/2026', required: false,
+          note: "Celle que la DNS cite pour les pouvoirs du requérant. L'ordre DNS / AG est à confirmer par l'étude." },
         {
             id: 'actionnaires', type: 'repeatable', label: 'Actionnaires', section: 'Actionnaires', clientRole: 'actionnaire',
             min: 2, max: 20,
-            fields: [
-                { id: 'nom', label: 'Nom / Dénomination', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
-                // `required: false` depuis le 2026-09-30, et c'est une décision mesurée : ici le
-                // type de personne **ne commande rien**. Aucun `showIf` du bloc ne le consulte,
-                // le rôle n'est pas dans `Partie::ROLES_ADMETTANT_PERSONNE_MORALE` (donc aucun
-                // jeu de pièces n'en dépend) et **aucun des 37 gabarits .docx ne cite la
-                // balise**. Un champ obligatoire sans conséquence est de la friction pure.
-                //
-                // Il n'est pas supprimé pour autant : l'information est réelle — un actionnaire peut être une société — et sa
-                // balise est documentée. Le jour où un gabarit ou un jeu de pièces l'emploie,
-                // il redeviendra exigible. C'est l'inverse des blocs d'associés, où il pilote
-                // neuf champs conditionnels.
-                { id: 'type_personne', label: 'Type', type: 'select', options: ['Personne physique', 'Personne morale'], required: false },
-                { id: 'actions_chiffres', label: "Nombre d'actions", type: 'number', placeholder: '1000', required: true, mono: true },
-                { id: 'nationalite', label: 'Nationalité / Pays', type: 'text', placeholder: 'Guinéenne', required: false },
-            ],
+            fields: ACTIONNAIRE_SCHEMA,
         },
         {
-            id: 'administrateurs', type: 'repeatable', label: "Membres du Conseil d'Administration", section: "Conseil d'Administration", clientRole: 'administrateur',
+            // Rôle `dirigeant`, et non `administrateur` : le questionnaire SA de l'étude range les
+            // administrateurs parmi les « Dirigeants sociaux », dont il exige pièce d'identité,
+            // certificat de résidence et deux photos — le jeu du gérant, celui du rôle `dirigeant`.
+            // `administrateur` reste au GIE, sans pièce : son questionnaire n'a pas été fourni, et
+            // lui donner ce jeu serait inventer une exigence.
+            id: 'administrateurs', type: 'repeatable', label: "Membres du Conseil d'Administration", section: "Conseil d'Administration", clientRole: 'dirigeant',
             min: 3, max: 12,
-            fields: ADMIN_SCHEMA,
+            fields: ADMINISTRATEUR_SCHEMA,
+            // « Administrateurs : Minimum (3), Maximum (12) » (questionnaire de l'étude). Un PCA et un
+            // seul : le premier se vérifie ici, le second aussi au serveur (`EFFECTIFS`).
+            exige: [{ champ: 'fonction', valeur: "Président du Conseil d'Administration", message: "Désignez le Président du Conseil d'Administration parmi les administrateurs." }],
         },
-        { id: 'soc.pca_nom', label: "Président du Conseil d'Administration (PCA)", type: 'text', placeholder: 'Nom du PCA', required: true, section: 'Direction' },
-        { id: 'soc.pca_civilite', label: 'Civilité PCA', type: 'select', options: ['M.', 'Mme'], required: true },
-        { id: 'soc.pca_adresse', label: 'Adresse du PCA', type: 'text', placeholder: 'Quartier, Commune, Ville', required: false },
-        { id: 'soc.dg_nom', label: 'Directeur Général (DG)', type: 'text', placeholder: 'Nom du DG', required: false },
-        { id: 'soc.dg_civilite', label: 'Civilité DG', type: 'select', options: ['M.', 'Mme'], required: false },
+        {
+            // Rôle propre, `directeur_general`, et non `dirigeant` : un rôle désigne **une** carte. La
+            // demande de pièces au client (`Demandes/Index`) et le formulaire public
+            // (`getPublicIntakeFields`) retrouvent la carte par son rôle — deux cartes `dirigeant`
+            // auraient envoyé un Directeur Général remplir une ligne d'administrateur.
+            // `node tools/verifier-sections-questionnaire.mjs`, contrôle P.
+            id: 'dirigeants', type: 'repeatable', label: 'Direction générale', section: 'Direction générale', clientRole: 'directeur_general',
+            min: 1, max: 6,
+            fields: DIRIGEANT_SA_SCHEMA,
+            exige: [{ champ: 'fonction', valeur: 'Directeur Général', message: 'Désignez le Directeur Général.' }],
+        },
+        ...REQUERANT_SA_FIELDS,
         ...SOC_COMMISSAIRES_REQUIS,
     ],
 
     // ── SAS — Multi-associés ────────────────────────────────────────────────
     creation_sas: [
-        ...SOC_BASE,
+        ...enActions(SOC_BASE),
         {
             id: 'associes', type: 'repeatable', label: 'Associés', section: 'Associés', clientRole: 'associe',
             min: 2, max: 20,
-            fields: ASSOCIE_SCHEMA,
+            fields: enActions(ASSOCIE_SCHEMA),
         },
-        { id: 'soc.president_nom', label: 'Président de la SAS', type: 'text', placeholder: 'Ibrahima DIALLO', required: true, section: 'Président' },
-        { id: 'soc.president_civilite', label: 'Civilité', type: 'select', options: ['M.', 'Mme', 'Mlle'], required: true },
-        { id: 'soc.president_ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'soc.president_date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
-        { id: 'soc.president_nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-        { id: 'soc.president_adresse', label: 'Adresse', type: 'text', placeholder: 'Quartier, Commune, Ville', required: false },
-        { id: 'soc.president_piece_numero', label: "N° pièce d'identité", type: 'text', placeholder: 'GN00123456', required: false, mono: true },
-        { id: 'soc.dg_nom', label: 'Directeur Général (facultatif)', type: 'text', placeholder: 'Nom du DG', required: false, section: 'Direction' },
+        {
+            id: 'dirigeants', type: 'repeatable', label: 'Dirigeants', section: 'Dirigeants', clientRole: 'dirigeant',
+            min: 1, max: 6,
+            fields: DIRIGEANT_SCHEMA,
+            // Un Président et un seul : le premier se vérifie ici (une obligation de saisie vit dans
+            // le schéma, décision #33), le second aussi côté serveur (`EFFECTIFS`).
+            exige: [{ champ: 'fonction', valeur: 'Président', message: 'Désignez le Président : il est obligatoire dans une SAS.' }],
+        },
         ...SOC_COMMISSAIRES,
     ],
 
     // ── SASU — Associé unique ───────────────────────────────────────────────
     creation_sasu: [
-        ...SOC_BASE,
+        ...enActions(SOC_BASE),
         ...PP_ASSOCIE_UNIQUE,
-        // Président : souvent l'associé unique → champs masqués par défaut
-        { id: 'soc.president_est_different', label: "Le président est une personne différente de l'associé unique", type: 'checkbox', section: 'Président', required: false },
-        { id: 'soc.president_civilite', label: 'Civilité', type: 'select', options: ['M.', 'Mme', 'Mlle'], required: false, showIf: { field: 'soc.president_est_different' } },
-        { id: 'soc.president_nom', label: 'Nom et prénoms du président', type: 'text', placeholder: 'Ibrahima DIALLO', required: false, showIf: { field: 'soc.president_est_different' } },
-        { id: 'soc.president_adresse', label: 'Adresse', type: 'text', placeholder: 'Quartier, Commune, Ville', required: false, showIf: { field: 'soc.president_est_different' } },
-        { id: 'soc.president_piece_numero', label: "N° pièce d'identité", type: 'text', placeholder: 'GN00123456', required: false, mono: true, showIf: { field: 'soc.president_est_different' } },
+        // Le président est le plus souvent l'associé unique : sans ligne « Président », c'est lui
+        // qui préside (`ActesGeneratorService::deriverPersonnesParDefaut()`). La case « le
+        // président est une personne différente » disparaît avec les champs plats qu'elle
+        // dévoilait — la ligne Président dit la même chose, en nommant la personne.
+        {
+            id: 'dirigeants', type: 'repeatable', label: "Dirigeants — sans ligne « Président », l'associé unique préside", section: 'Dirigeants', clientRole: 'dirigeant',
+            min: 0, max: 6,
+            fields: DIRIGEANT_SCHEMA,
+        },
         ...SOC_COMMISSAIRES,
     ],
 
@@ -1850,6 +2038,8 @@ export const TRIPLETS_GEO = [
     // préfixe, donc ses champs géo existent sans figurer ici. Sans cette ligne, le liquidateur
     // serait le seul dirigeant du projet à saisir sa commune en texte libre.
     { ville: 'liquidateur.demeurant_ville',  commune: 'liquidateur.commune',            quartier: 'liquidateur.quartier' },
+    // Requérant d'une SA (2026-12-11) — dérivé de GER_FIELDS lui aussi.
+    { ville: 'requerant.demeurant_ville',    commune: 'requerant.commune',              quartier: 'requerant.quartier' },
     // Siège **de la liquidation**, distinct du siège social de la société dissoute.
     { ville: 'dissolution.siege_ville',      commune: 'dissolution.siege_commune',      quartier: 'dissolution.siege_quartier' },
     // Blocs répétables (associés, gérants) : les champs y sont nommés sans préfixe.
@@ -1893,6 +2083,8 @@ export const PAIRES_DATES = [
     { naissance: 'gerant_entrant.date_naissance',  delivree: 'gerant_entrant.piece_delivree_le',  expire: 'gerant_entrant.piece_expire_le' },
     // Bloc dérivé lui aussi (voir LIQUIDATEUR_FIELDS) : ses dates n'existent en clair nulle part.
     { naissance: 'liquidateur.date_naissance',     delivree: 'liquidateur.piece_delivree_le',     expire: 'liquidateur.piece_expire_le' },
+    // Requérant d'une SA (2026-12-11) — même dérivation, même déclaration en clair.
+    { naissance: 'requerant.date_naissance',       delivree: 'requerant.piece_delivree_le',       expire: 'requerant.piece_expire_le' },
     // Blocs répétables (associés, gérants, souscripteurs) : champs nommés sans préfixe.
     { naissance: 'date_naissance',                 delivree: 'piece_delivree_le',                 expire: 'piece_expire_le' },
     // Le président d'une SASU n'a qu'une date de naissance déclarée.
@@ -1972,6 +2164,32 @@ export const PLAFONDS = [
         plafond: 'soc.nombre_parts',
         message: 'Les parts présentes ou représentées ne peuvent dépasser le nombre de parts de la société.',
     },
+    // SA (2026-12-11) : on ne libère pas plus que le capital souscrit.
+    {
+        champ: 'soc.capital_libere_chiffres',
+        plafond: 'soc.capital_chiffres',
+        message: 'Le capital libéré ne peut pas dépasser le capital social.',
+    },
+];
+
+/**
+ * Planchers : un champ ne peut pas descendre sous une fraction d'un autre (2026-12-11).
+ *
+ * Né de la SA : « les actions souscrites en numéraire doivent être libérées d'un quart au moins »
+ * — article 9 des statuts PETROSIM, et le questionnaire SA de l'étude (« la possibilité de le
+ * libérer le quart […] à la constitution »). La règle est **écrite dans les actes de l'étude**,
+ * elle n'est pas inventée. Contrôlée sur le total : le quart par souscripteur, que l'article vise
+ * aussi, n'est pas vérifié ici.
+ *
+ * Miroir de `CoherenceDonneesService::PLANCHERS` ; `QuestionnaireSaTest` verrouille l'égalité.
+ */
+export const PLANCHERS = [
+    {
+        champ: 'soc.capital_libere_chiffres',
+        base: 'soc.capital_chiffres',
+        fraction: 0.25,
+        message: 'Le capital doit être libéré du quart au moins à la constitution.',
+    },
 ];
 
 /**
@@ -2005,6 +2223,14 @@ export const SOMMES = [
         message: "Les actions réparties entre les actionnaires doivent totaliser le nombre d'actions de la société.",
     },
     {
+        // SA (2026-12-11) : les montants versés ligne à ligne (bulletins, liste des souscripteurs)
+        // et le total que la DNS écrit doivent être la même somme.
+        bloc: 'actionnaires',
+        champ: 'libere_chiffres',
+        total: 'soc.capital_libere_chiffres',
+        message: 'Les montants versés par les actionnaires doivent totaliser le capital libéré.',
+    },
+    {
         bloc: 'modif.souscripteurs',
         champ: 'parts_souscrites',
         total: 'modif.augmentation_parts_nouvelles',
@@ -2023,6 +2249,33 @@ export const SOMMES = [
         champ: 'parts_acquises',
         total: { bloc: 'modif.cedants', champ: 'parts_cedees' },
         message: 'Les parts acquises par les cessionnaires doivent égaler les parts cédées.',
+    },
+];
+
+/**
+ * Effectifs plafonnés dans un bloc répétable : au plus `max` lignes portant `valeur`.
+ *
+ * Né du bloc des dirigeants (2026-12-10) : deux lignes « Président » donneraient des statuts qui
+ * nomment deux présidents. Le **plafond** se vérifie aussi au serveur, qui n'a pas besoin du schéma
+ * pour compter ; le **minimum** (« désignez le Président ») est une obligation de saisie, déclarée
+ * sur le bloc (`exige`) et vérifiée par `blocantsEtape` seul.
+ *
+ * Miroir de `CoherenceDonneesService::EFFECTIFS` ; `CoherenceDonneesTest` verrouille l'égalité.
+ */
+export const EFFECTIFS = [
+    {
+        bloc: 'dirigeants',
+        champ: 'fonction',
+        valeur: 'Président',
+        max: 1,
+        message: "Une société n'a qu'un Président.",
+    },
+    {
+        bloc: 'administrateurs',
+        champ: 'fonction',
+        valeur: "Président du Conseil d'Administration",
+        max: 1,
+        message: "Le conseil n'a qu'un Président.",
     },
 ];
 

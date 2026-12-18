@@ -1,0 +1,12 @@
+[
+ {"paragraphe": "PETROSIM", "texte": "${soc.denomination}"},
+ {"r": "CAPITAL SOCIAL : 20.000.000.000 DE FRANCS GUINEENS", "p": "CAPITAL SOCIAL : ${soc.capital_chiffres} DE FRANCS GUINEENS", "n": 1},
+ {"r": "FIXE PROVISOIREMENT A L’ETUDE DE MAITRE AYELAMA BAH, NOTAIRE, TITULAIRE DE LA CHARGE N° 21, AVEC RESIDENCE A RATOMA, (R. GUINEE), NONGO, 3ème ETAGE, IMMEUBLE VISTABANK, BP : 2668", "p": "${soc.siege_en_tete}", "n": 1, "motif": "une seule rédaction du siège, celle de la DNS SA (soc.siege_en_tete) ; le point final reste celui de l'étude"},
+ {"r": "Madame Saran Djansy SANGARE, demeurant à Conakry (Guinée), quartier Sangoyah, Commune de Matoto, née à Kamsar (Guinée), le 10 Juin 1987, de nationalité Guinéenne.", "p": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom}, demeurant à ${administrateurs.demeurant_ville} (${administrateurs.pays}), quartier ${administrateurs.quartier}, Commune de ${administrateurs.commune}, né${administrateurs.accord} à ${administrateurs.ne_a}, le ${administrateurs.date_naissance_court}, de nationalité ${administrateurs.nationalite}.", "n": 1},
+ {"supprimerLigne": "Monsieur Mamadou TRAORE, demeurant", "motif": "une ligne par administrateur : la première suffit, le moteur la clone"},
+ {"supprimerLigne": "Monsieur Boubacar HANN, demeurant"},
+ {"supprimerLigne": "Monsieur Badara Aliou DOUKOURE"},
+ {"supprimerLigne": "Madame Corine Floreale Assiba PEDRO"},
+ {"r": "arrêtée à cinq (05) administrateurs", "p": "arrêtée à ………… (……) administrateurs", "n": 1, "motif": "nombre d'administrateurs en lettres : aucune balise ne le dérive"},
+ {"r": "Conakry, le 10 Mars 2026", "p": "${office.ville}, le ……………………", "n": 1, "motif": "date du CA : aucun champ"}
+]

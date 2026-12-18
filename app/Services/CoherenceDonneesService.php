@@ -39,6 +39,7 @@ class CoherenceDonneesService
         ['naissance' => 'acq.date_naissance',            'delivree' => 'acq.piece_delivree_le',            'expire' => 'acq.piece_expire_le'],
         ['naissance' => 'gerant_entrant.date_naissance', 'delivree' => 'gerant_entrant.piece_delivree_le', 'expire' => 'gerant_entrant.piece_expire_le'],
         ['naissance' => 'liquidateur.date_naissance', 'delivree' => 'liquidateur.piece_delivree_le', 'expire' => 'liquidateur.piece_expire_le'],
+        ['naissance' => 'requerant.date_naissance', 'delivree' => 'requerant.piece_delivree_le', 'expire' => 'requerant.piece_expire_le'],
         ['naissance' => 'date_naissance',                'delivree' => 'piece_delivree_le',                'expire' => 'piece_expire_le'],
         ['naissance' => 'soc.president_date_naissance',  'delivree' => null,                               'expire' => null],
         // Sous-espace du représentant (2026-09-24). Sa pièce d'identité mérite les mêmes
@@ -108,6 +109,30 @@ class CoherenceDonneesService
             'plafond' => 'soc.nombre_parts',
             'message' => 'Les parts présentes ou représentées ne peuvent dépasser le nombre de parts de la société.',
         ],
+        // SA (2026-12-11) : on ne libère pas plus que le capital souscrit.
+        [
+            'champ'   => 'soc.capital_libere_chiffres',
+            'plafond' => 'soc.capital_chiffres',
+            'message' => 'Le capital libéré ne peut pas dépasser le capital social.',
+        ],
+    ];
+
+    /**
+     * Planchers — un champ ne peut descendre sous une fraction d'un autre (2026-12-11).
+     *
+     * « Libérées d'un quart au moins » : article 9 des statuts SA de l'étude (PETROSIM) et son
+     * questionnaire SA. Écrit dans ses actes, pas inventé. Miroir de `PLANCHERS` dans
+     * questionnaires.js, verrouillé par `QuestionnaireSaTest`.
+     *
+     * @var list<array{champ: string, base: string, fraction: float, message: string}>
+     */
+    public const PLANCHERS = [
+        [
+            'champ'    => 'soc.capital_libere_chiffres',
+            'base'     => 'soc.capital_chiffres',
+            'fraction' => 0.25,
+            'message'  => 'Le capital doit être libéré du quart au moins à la constitution.',
+        ],
     ];
 
     /**
@@ -148,6 +173,13 @@ class CoherenceDonneesService
             'message' => "Les actions réparties entre les actionnaires doivent totaliser le nombre d'actions de la société.",
         ],
         [
+            // SA (2026-12-11) : versé ligne à ligne (bulletins, liste) = total de la DNS.
+            'bloc'    => 'actionnaires',
+            'champ'   => 'libere_chiffres',
+            'total'   => 'soc.capital_libere_chiffres',
+            'message' => 'Les montants versés par les actionnaires doivent totaliser le capital libéré.',
+        ],
+        [
             'bloc'    => 'modif.souscripteurs',
             'champ'   => 'parts_souscrites',
             'total'   => 'modif.augmentation_parts_nouvelles',
@@ -166,6 +198,33 @@ class CoherenceDonneesService
             'champ'   => 'parts_acquises',
             'total'   => ['bloc' => 'modif.cedants', 'champ' => 'parts_cedees'],
             'message' => 'Les parts acquises par les cessionnaires doivent égaler les parts cédées.',
+        ],
+    ];
+
+    /**
+     * Effectifs plafonnés : au plus `max` lignes d'un bloc portant `valeur`.
+     *
+     * Deux lignes « Président » dans les dirigeants d'une SAS donneraient des statuts nommant deux
+     * présidents. Compter ne demande aucune connaissance du schéma, d'où sa place ici ; le
+     * **minimum** (« désignez le Président ») est une obligation de saisie et reste au schéma.
+     * Miroir de `EFFECTIFS` dans questionnaires.js, verrouillé par `CoherenceDonneesTest`.
+     *
+     * @var list<array{bloc: string, champ: string, valeur: string, max: int, message: string}>
+     */
+    public const EFFECTIFS = [
+        [
+            'bloc'    => 'dirigeants',
+            'champ'   => 'fonction',
+            'valeur'  => 'Président',
+            'max'     => 1,
+            'message' => "Une société n'a qu'un Président.",
+        ],
+        [
+            'bloc'    => 'administrateurs',
+            'champ'   => 'fonction',
+            'valeur'  => \App\Models\Partie::FONCTION_PCA,
+            'max'     => 1,
+            'message' => "Le conseil n'a qu'un Président.",
         ],
     ];
 
@@ -271,6 +330,15 @@ class CoherenceDonneesService
             }
         }
 
+        foreach (self::PLANCHERS as $p) {
+            $valeur    = $this->nombre($donnees[$p['champ']] ?? null);
+            $reference = $this->nombre($donnees[$p['base']] ?? null);
+
+            if ($valeur !== null && $reference !== null && $valeur < $reference * $p['fraction'] - 0.0001) {
+                $erreurs["donnees.{$p['champ']}"] = $p['message'];
+            }
+        }
+
         foreach (self::SOMMES as $somme) {
             $total = $this->sommeDuBloc($donnees, $somme['bloc'], $somme['champ']);
 
@@ -291,6 +359,19 @@ class CoherenceDonneesService
                 $this->lisible($total),
                 $this->lisible($attendu),
             );
+        }
+
+        foreach (self::EFFECTIFS as $effectif) {
+            $lignes = $donnees[$effectif['bloc']] ?? null;
+            $nb = is_array($lignes)
+                ? count(array_filter($lignes, fn ($l) => is_array($l) && ($l[$effectif['champ']] ?? null) === $effectif['valeur']))
+                : 0;
+
+            if ($nb > $effectif['max']) {
+                $erreurs["donnees.{$effectif['bloc']}"] = sprintf(
+                    '%s (%d lignes « %s »).', rtrim($effectif['message'], '.'), $nb, $effectif['valeur'],
+                );
+            }
         }
 
         return $erreurs;

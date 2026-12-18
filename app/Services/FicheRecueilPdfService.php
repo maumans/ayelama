@@ -242,6 +242,29 @@ class FicheRecueilPdfService
     {
         $groupes = [];
         foreach ($dossier->questionnaire?->donnees ?? [] as $cle => $valeur) {
+            // Un bloc répétable — associés, dirigeants — devient un groupe par ligne. Les blocs
+            // étaient écartés avec les autres tableaux : la fiche que le client signe pour une SAS
+            // ne montrait ni ses associés ni, depuis le bloc `dirigeants` (2026-12-10), son
+            // président, qu'elle montrait jusque-là en champs plats.
+            if (is_array($valeur) && array_is_list($valeur)) {
+                foreach ($valeur as $i => $ligne) {
+                    if (!is_array($ligne)) {
+                        continue;
+                    }
+                    foreach ($ligne as $champ => $v) {
+                        if (is_array($v) || $v === null || $v === '' || str_starts_with((string) $champ, 'repr_')) {
+                            continue;
+                        }
+                        $groupes[$cle . ' n° ' . ($i + 1)][] = [
+                            'label'  => ucfirst(str_replace('_', ' ', (string) $champ)),
+                            'valeur' => is_bool($v) ? ($v ? 'Oui' : 'Non') : (string) $v,
+                        ];
+                    }
+                }
+
+                continue;
+            }
+
             if (is_array($valeur) || $valeur === null || $valeur === '') {
                 continue;
             }

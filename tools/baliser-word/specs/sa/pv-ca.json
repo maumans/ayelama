@@ -1,0 +1,21 @@
+[
+ {"paragraphe": "PETROSIM", "texte": "${soc.denomination}"},
+ {"r": "CAPITAL SOCIAL : 20.000.000.000 DE FRANCS GUINEENS", "p": "CAPITAL SOCIAL : ${soc.capital_chiffres} DE FRANCS GUINEENS", "n": 1},
+ {"r": "FIXE PROVISOIREMENT A L’ETUDE DE MAITRE AYELAMA BAH, NOTAIRE, TITULAIRE DE LA CHARGE N° 21, AVEC RESIDENCE A RATOMA, (R. GUINEE), NONGO, 3ème ETAGE, IMMEUBLE VISTABANK, BP : 2668", "p": "${soc.siege_en_tete}", "n": 1, "motif": "une seule rédaction du siège, celle de la DNS SA (soc.siege_en_tete) ; le point final reste celui de l'étude"},
+ {"r": "L'an deux mille vingt-six,", "p": "L'an ……………………………,", "n": 1, "motif": "date du CA : aucun champ"},
+ {"r": "Le 02 Mars ;", "p": "Le …………………… ;", "n": 1},
+ {"r": "à 10 heures", "p": "à ………… heures", "n": 1, "motif": "heure : aucun champ"},
+ {"r": "PETROSIM SA", "p": "${soc.denomination} SA", "n": 5},
+ {"r": "sur convocation faite par Monsieur Mamadou TRAORE, Administrateur Général Adjoint de la société LOURA BUNKER SERVICES en abrégé « LBS », Actionnaire majoritaire.", "p": "sur convocation faite par …………………………………………………….", "n": 1, "motif": "auteur de la convocation : aucun champ"},
+ {"paragraphe": "Monsieur Mamadou TRAORE ;", "texte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;"},
+ {"supprimer": "Monsieur Badra Aliou DOUKOURE ;", "et_suivants": 3},
+ {"bloc": "administrateurs", "debut": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;", "fin": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;", "motif": "un administrateur par ligne ; le dernier garde « ; » au lieu du « . » de l'étude"},
+ {"gras": "${administrateurs.prenom_nom} ;", "motif": "le nom et le point-virgule en gras, la civilité en maigre, comme l'étude"},
+ {"r": "La réunion est présidée par Madame Saran Djansy SANGARE ;", "p": "La réunion est présidée par …………………………………… ;", "n": 1, "motif": "président de séance : aucun champ (pas nécessairement le PCA, que la séance nomme)"},
+ {"r": "Monsieur Mamadou TRAORE, est désigné secrétaire", "p": "……………………………………, est désigné secrétaire", "n": 1, "motif": "secrétaire de séance : aucun champ"},
+ {"r": "Madame Saran Djansy SANGARE", "p": "${pca.civilite_longue} ${pca.prenom_nom}", "n": 6},
+ {"r": "exercice clos le 31 décembre 2027", "p": "exercice clos le 31 décembre …………", "n": 2, "motif": "fin du mandat d'administrateur : aucun champ"},
+ {"r": "pouvoirs à Monsieur Mamadou TRAORE, à l’effet", "p": "pouvoirs à ……………………………………, à l’effet", "n": 1, "motif": "mandataire du CA pour les formalités : aucun champ (le requérant tient ses pouvoirs de l'AG, pas du CA)"},
+ {"r": "donné à Monsieur Mamadou TRAORE, emporte", "p": "donné à ……………………………………, emporte", "n": 1},
+ {"r": "Monsieur Mamadou TRAORE", "p": "${dg.civilite_longue} ${dg.prenom_nom}", "n": 5}
+]

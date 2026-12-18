@@ -1,0 +1,15 @@
+[
+ {"supprimerLigne": "Elhadj Mamadou Aliou"},
+ {"r": "SAPHIR 360", "p": "${soc.denomination}", "n": 1},
+ {"r": "PLAZA PLATINUM, KIPE, COMMUNE DE RATOMA, CONAKRY, REPUBLIQUE DE GUINEE.", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}, REPUBLIQUE DE GUINEE.", "n": 2},
+ {"r": "GNF 50.000.000", "p": "GNF ${soc.capital_chiffres}", "n": 2},
+ {"r": " Ingénierie de Projet & Développement : L’intermédiation immobilière sous toutes ses formes : commercialisation, promotion commerciale et vente de biens et programmes immobiliers pour le compte de tiers, ", "p": " : ${soc.objet_social_ligne}"},
+ {"r": "en ce compris la vente en l'état futur d'achèvement (VEFA) en qualité d'intermédiaire, l'apport d'affaires, la mise en relation, la négociation et l'assistance à la transaction, à la vente comme à la location, etc...(Voir Statuts).", "p": ", etc. (Voir Statuts)."},
+ {"r": "Le 30 Septembre 2026", "p": "Le ${soc.date_debut_activite_court}", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 1},
+ {"r": "BAH", "p": "${dirigeants.nom_famille}", "n": 1},
+ {"r": "Salimatou", "p": "${dirigeants.prenoms}", "n": 1},
+ {"r": "Née le 31 Mars 1995 à Conakry (Guinée)", "p": "${dirigeants.ne} le ${dirigeants.date_naissance_court} à ${dirigeants.ne_a}", "n": 1},
+ {"r": "Kaporo rails, commune de Ratoma, Conakry, Guinée", "p": "${dirigeants.quartier}, commune de ${dirigeants.commune}, ${dirigeants.demeurant_ville}, ${dirigeants.pays}", "n": 1},
+ {"r": "Présidente", "p": "${dirigeants.fonction_accordee}", "n": 1}
+]

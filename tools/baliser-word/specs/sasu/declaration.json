@@ -1,0 +1,13 @@
+[
+ {"supprimerDepuis": "Monsieur Ousmane NDIAYE"},
+ {"r": "Monsieur El Hadji Abou SY, ", "p": "${dirigeants.civilite_longue} ${dirigeants.prenom_nom}, ", "n": 1},
+ {"r": "Demeurant à Conakry, ", "p": "Demeurant à ${dirigeants.demeurant_ville}, ", "n": 1},
+ {"r": "Quartier Nongo village, ", "p": "Quartier ${dirigeants.quartier}, ", "n": 1},
+ {"r": "Commune de Lambanyi ", "p": "Commune de ${dirigeants.commune} ", "n": 1},
+ {"r": "(République de Guinée).", "p": "(${dirigeants.pays}).", "n": 1},
+ {"r": "Je soussigné, El Hadji Abou SY, demeurant à Conakry, quartier Nongo village, Commune de Lambanyi, République de Guinée, né à", "p": "Je soussigné${dirigeants.accord}, ${dirigeants.prenom_nom}, demeurant à ${dirigeants.demeurant_ville}, quartier ${dirigeants.quartier}, Commune de ${dirigeants.commune}, ${dirigeants.pays}, né${dirigeants.accord} à", "n": 1},
+ {"r": "Dakar (Sénégal), le vingt-huit Juillet mille neuf cent soixante-quatorze, de nationalité Sénégalaise, titulaire du Passeport numéro A04717726, délivré le sept Mai deux-mille vingt-six par le MINT/DGPN/DPETV et expirant le six Mai deux-mille-trente et un", "p": "${dirigeants.ne_a}, le ${dirigeants.date_naissance_texte}, de nationalité ${dirigeants.nationalite}, titulaire du ${dirigeants.piece_type} numéro ${dirigeants.piece_numero}, délivré le ${dirigeants.piece_delivree_le_texte} à ${dirigeants.piece_delivree_a} et expirant le ${dirigeants.piece_expire_le_texte}", "n": 1},
+ {"r": "n’être frappé d’aucune", "p": "n’être frappé${dirigeants.accord} d’aucune", "n": 1},
+ {"r": "A Conakry, le .....… Décembre 2026.", "p": "A ${office.ville}, le ${date_acte_court}.", "n": 1},
+ {"blocJusquALaFin": "dirigeants", "debut": "${dirigeants.civilite_longue} ${dirigeants.prenom_nom}, "}
+]

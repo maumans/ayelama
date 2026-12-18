@@ -1,0 +1,14 @@
+[
+ {"r": "KOUMI INVESTMENTS LTD", "p": "${soc.denomination}", "n": 1, "brut": true},
+ {"r": "LAMBANYI, COMMUNE DE LAMBANYI, CONAKRY", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}", "dans": "ADRESSE DU SIEGE : L", "n": 1, "brut": true},
+ {"r": "10.000.000", "p": "${soc.capital_chiffres}", "dans": "CAPITALSOCIAL : 10.0", "n": 1, "brut": true},
+ {"r": "10.000.000", "p": "${soc.capital_chiffres}", "n": 1, "brut": true},
+ {"r": "L’import et l’export, l’industrie, la location de véhicule et d’engin, l’immobilier, la location, l’achat et la vente d’immeuble, l’agriculture et l’élevage, le commerce Général", "p": "${soc.objet_social_ligne}", "n": 1, "brut": true},
+ {"r": "19 Novembre 2026", "p": "${soc.date_debut_activite_court}", "n": 1, "brut": true},
+ {"r": "LAMBANYI, COMMUNE DE LAMBANYI, CONAKRY", "p": "${soc.siege_quartier}, COMMUNE DE ${soc.siege_commune}, ${soc.siege_ville}", "n": 1, "brut": true},
+ {"r": "JALLOH", "p": "${ger.nom_famille}", "n": 1, "brut": true},
+ {"r": "Ousman", "p": "${ger.prenoms}", "n": 1, "brut": true},
+ {"r": "Né à Tongo Filed (Sierra Leone), le 15 Février 1980", "p": "${ger.ne} à ${ger.ne_a}, le ${ger.date_naissance_court}", "n": 1, "brut": true},
+ {"r": "Lambanyi, Commune de Lambanyi, Conakry, Guinée", "p": "${ger.quartier}, Commune de ${ger.commune}, ${ger.demeurant_ville}, ${ger.pays}", "n": 1, "brut": true},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 1, "brut": true}
+]

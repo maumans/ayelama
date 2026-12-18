@@ -1,0 +1,9 @@
+[
+ {"supprimerLigne": "Monsieur Mamadou TRAORE, demeurant", "motif": "une ligne de tableau par administrateur : la première suffit, le moteur la clone"},
+ {"supprimerLigne": "Monsieur Boubacar HANN, demeurant"},
+ {"supprimerLigne": "Monsieur Badara Aliou DOUKOURE, demeurant"},
+ {"supprimerLigne": "Madame Corine Floreale Assiba PEDRO, demeurant"},
+ {"r": "Madame Saran Djansy SANGARE, demeurant à Conakry (Guinée), quartier Sangoyah, Commune de Matoto, née à Kamsar (Guinée), le 10  Juin 1987, de nationalité Guinéenne.", "p": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom}, demeurant à ${administrateurs.demeurant_ville} (${administrateurs.pays}), quartier ${administrateurs.quartier}, Commune de ${administrateurs.commune}, né${administrateurs.accord} à ${administrateurs.ne_a}, le ${administrateurs.date_naissance_court}, de nationalité ${administrateurs.nationalite}.", "n": 1},
+ {"paragraphe": "PRESIDENTE DU CONSEIL D’ADMINIDTRATION", "texte": "${administrateurs.fonction_capitales}", "motif": "« ADMINIDTRATION » : coquille de l'étude"},
+ {"paragraphe": "(PCA)", "texte": "${administrateurs.fonction_sigle_parentheses}"}
+]

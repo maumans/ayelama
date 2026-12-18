@@ -255,10 +255,12 @@ class ValeursDeduitesQuestionnaireTest extends TestCase
             'BANQUES doit etre declaree une seule fois.',
         );
 
+        // Quatre depuis le 2026-12-11 : la banque depositaire des fonds d'une SA
+        // (`soc.banque_depot`), que la DNS PETROSIM ecrivait sous quatre orthographes.
         $this->assertSame(
-            3,
+            4,
             substr_count($schema, 'datalist: BANQUES'),
-            'Les trois champs qui nomment une banque doivent proposer la meme liste.',
+            'Les quatre champs qui nomment une banque doivent proposer la meme liste.',
         );
 
         // Declaree avant son usage : `vite build` ignore la zone morte temporelle, et une

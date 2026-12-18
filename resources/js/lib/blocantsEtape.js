@@ -10,7 +10,7 @@
 // langage que la fiche.
 
 import { groupFieldsBySection, roleRepresentant } from '@/lib/partiesPayload';
-import { CONTRAINTES_DATES, EFFECTIFS, PAIRES_DATES, PLAFONDS, SOMMES, getVisibleFields, roleGeo } from '@/data/questionnaires';
+import { CONTRAINTES_DATES, EFFECTIFS, PAIRES_DATES, PLAFONDS, PLANCHERS, SOMMES, getVisibleFields, roleGeo } from '@/data/questionnaires';
 import { estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
 import { incoherenceOrdre, incoherencePassee, incoherencesTriplet } from '@/lib/coherenceDates';
 
@@ -139,6 +139,14 @@ function blocantsCoherence(visibleFields, formValues) {
         const valeur = nombre(formValues[champ]);
         const max = nombre(formValues[plafond]);
         if (valeur !== null && max !== null && valeur > max) ajouter(champ, message);
+    }
+
+    // Planchers (2026-12-11, SA : libéré du quart au moins) — miroir de CoherenceDonneesService::PLANCHERS.
+    for (const { champ, base, fraction, message } of PLANCHERS) {
+        if (!parId.has(champ)) continue;
+        const valeur = nombre(formValues[champ]);
+        const reference = nombre(formValues[base]);
+        if (valeur !== null && reference !== null && valeur < reference * fraction - 0.0001) ajouter(champ, message);
     }
 
     /*

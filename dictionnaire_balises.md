@@ -41,7 +41,7 @@
 | `${office.titre}` | `Notaire` | `Notaire` (déjà correct en général) |
 | `${office.charge}` | `n°21` | `n°…`, `N° DE CHARGE` |
 | `${office.residence}` | `Ratoma` | `COMMUNE DE RÉSIDENCE`, `Ratoma` |
-| `${office.adresse}` | `Nongo, 3ᵉ étage, Immeuble VISTA BANK` | `ADRESSE DE L'OFFICE`, `Nongo……` |
+| `${office.adresse}` | `Nongo, 3ème Etage, Immeuble VISTA BANK` (« ème » en exposant) | `ADRESSE DE L'OFFICE`, `Nongo……` |
 | `${office.bp}` | `BP 2668/2868` | `BP …………` |
 | `${office.commune}` | `Commune de Ratoma/Lambanyi` | `COMMUNE DE RATOMA`, `……………` |
 | `${office.telephones}` | `622 49 69 44 / 664 20 96 07 / 655 61 38 38` | `Tél : …………`, `TEL :` |
@@ -171,10 +171,18 @@
 | Balise | Description | Type |
 |--------|------------|------|
 | `${actionnaires#N.nom}` | Nom / dénomination | Texte |
-| `${actionnaires#N.type_personne}` | PP / PM | Énumération |
+| `${actionnaires#N.type_personne}` | PP / PM (obligatoire depuis le 2026-12-11) | Énumération |
 | `${actionnaires#N.actions_chiffres}` | Nombre d'actions | Entier |
 | `${actionnaires#N.actions_lettres}` | Nombre d'actions en lettres | **Auto** |
-| `${actionnaires#N.nationalite}` | Nationalité / Pays | Texte |
+| `${actionnaires#N.libere_chiffres}` / `_lettres` / `_formate` | Montant versé par ce souscripteur | Montant |
+| `${actionnaires#N.libere_pourcentage}` / `_lettres` | « 43,66 » / « quarante-trois virgule soixante-six » — versé ÷ souscrit | **Auto** |
+| `${actionnaires#N.pourcentage_capital}` | « 71 », « 14,5 » — part du capital | **Auto** |
+| `${actionnaires#N.sigle}`, `.forme`, `.capital_chiffres`, `.rccm`, `.rccm_date` (`_texte`…) | Personne morale | Texte / date |
+| `${actionnaires#N.representant_legal}`, `.representant_qualite` | Représentant de la personne morale | Texte |
+| … | Toute l'identité d'un associé (état civil, pièce, `repr_*`) | |
+
+Sous-blocs **dérivés** (2026-12-11) : `${actionnaires_morales}` puis `${actionnaires_physiques}`, mêmes
+balises, numérotation `numero` continue (les sociétés d'abord).
 
 ### Bloc `gerants` — Gérants (SARL multi-gérants)
 
@@ -192,10 +200,16 @@
 
 | Balise | Description | Type |
 |--------|------------|------|
+| `${administrateurs#N.fonction}` | SA : « Président du Conseil d'Administration » / « Administrateur » ; GIE : texte libre | Texte |
+| `${administrateurs#N.fonction_accordee}` | SA : « Présidente du Conseil d'Administration » pour une femme | **Auto** |
+| `${administrateurs#N.fonction_sigle}` | SA : « PCA » | **Auto** |
 | `${administrateurs#N.prenom_nom}` | Nom et prénoms | Texte |
-| `${administrateurs#N.nationalite}` | Nationalité | Texte |
-| `${administrateurs#N.domicile}` | Domicile | Texte |
-| `${administrateurs#N.fonction}` | Fonction au CA | Texte |
+| SA : identité complète du gérant | civilité, état civil, adresse, pièce | |
+| GIE : `${administrateurs#N.adresse}` | Adresse | Texte |
+
+SA (2026-12-11) : la direction générale est le bloc `${dirigeants}` (DG, DGA — `fonction_sigle` « DG »,
+« DGA »), décliné en `${directeurs_generaux}` / `${directeurs_generaux_adjoints}` ; `${pca.*}` et `${dg.*}` à plat ;
+`${organes}` le PCA puis la direction générale (tableau des dirigeants du RCCM Mo).
 
 ### Bloc `membres` — Membres GIE
 
@@ -382,14 +396,20 @@ trompait de vingt jours, et un calcul ne s'y trompe pas.
 
 #### SA — PCA + Conseil d'Administration + DG
 
+Les champs plats `soc.pca_*` et `soc.dg_*` ont quitté le questionnaire SA le 2026-12-11 (0 dossier SA en
+base) : le PCA est une ligne du bloc `administrateurs`, le DG une ligne du bloc `dirigeants`.
+
 | Balise | Description | Marqueurs |
 |--------|------------|-----------|
-| `${soc.pca_nom}` | Nom du PCA | `PRÉSIDENT DU CONSEIL …………`, `PCA : …………` |
-| `${soc.pca_civilite}` | Civilité PCA | `M./Mme` (PCA) |
-| `${soc.pca_adresse}` | Adresse PCA | `DEMEURANT …………` |
-| `${soc.dg_nom}` | Nom du DG | `DIRECTEUR GÉNÉRAL : …………` |
-| `${soc.dg_civilite}` | Civilité DG | `M./Mme` (DG) |
+| `${pca.*}`, `${dg.*}` | Le PCA et le DG **à plat** (2026-12-11) : identité complète, `fonction_accordee`, `fonction_sigle` | `NOMME …………  EN QUALITÉ DE …` |
+| Bloc `${directeurs_generaux}…` | Le DG | `DIRECTEUR GÉNÉRAL : …………` |
 | Bloc `${administrateurs}…${/administrateurs}` | Liste des administrateurs (3-12) | Voir section **Blocs répétables** |
+| `${requerant.*}` | Requérant de la DNS et du dépôt des PV (identité d'un gérant, `qualite`) | `A LA REQUETE DE …………` |
+| `${soc.siege_texte}`, `${soc.siege_en_tete}` (« FIXE PROVISOIREMENT… »), `${soc.siege_fixe}` (« fixé à … ») | « PROVISOIREMENT A L’ETUDE NOTARIALE… » (case `soc.siege_chez_office`) ou « QUARTIER, COMMUNE DE …, VILLE, REPUBLIQUE DE GUINEE » | `SIÈGE SOCIAL : …………` |
+| `${soc.banque_depot}` | Banque dépositaire | `DANS LES LIVRES DE …………` |
+| `${soc.capital_libere_pourcentage}` / `_lettres` | « 54,20 » / « cinquante-quatre virgule vingt » | `… POURCENT (…%)` |
+| `${soc.capital_a_liberer_chiffres}` / `_lettres` / `_formate` | Surplus à libérer (absent si tout est libéré) | `LE SURPLUS SOIT …………` |
+| `${soc.nombre_souscripteurs}` / `_lettres` | « 03 » / « trois » — un bulletin par actionnaire | `… BULLETINS DE SOUSCRIPTION` |
 
 #### GIE — Administrateurs
 

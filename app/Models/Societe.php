@@ -756,9 +756,19 @@ class Societe extends Model
      *
      * L'ordre compte : sans lui, une SA rendrait son directeur général là où son PCA est le
      * représentant légal.
+     *
+     * `dirigeant` (2026-12-10) : le bloc des dirigeants d'une SAS / SASU, qui remplace la partie
+     * `president` — gardée pour les dossiers antérieurs. Un seul rôle pour Président, DG et DGA :
+     * c'est la ligne **Président** qui représente la société ({@see presidentParmi()}).
+     *
+     * SA (2026-12-11) : les administrateurs et la direction générale tiennent eux aussi le rôle
+     * `dirigeant` (blocs `administrateurs` et `dirigeants`) — c'est la ligne **PCA** qui représente
+     * la société. La direction générale, rôle `directeur_general`, ne vient qu'après : le DG n'est
+     * pas le représentant légal d'une SA à conseil. `pca` et `dg` restent pour mémoire : aucune
+     * partie ne les a jamais portés (mesuré le 2026-12-11).
      */
     private const ROLES_DIRECTION = [
-        'gerant', 'president', 'pca', 'dg', 'administrateur', 'associe_unique',
+        'gerant', 'president', 'dirigeant', 'pca', 'dg', 'directeur_general', 'administrateur', 'associe_unique',
     ];
 
     /**
@@ -791,11 +801,17 @@ class Societe extends Model
             return null;
         }
 
-        $parNom = Partie::query()
+        $parties = Partie::query()
             ->where('dossier_id', $this->dossier_id)
             ->whereIn('role', self::ROLES_DIRECTION)
-            ->get()
-            ->keyBy('role');
+            ->get();
+
+        $parNom = $parties->keyBy('role');
+
+        $dirigeants = $parties->where('role', 'dirigeant');
+        if ($dirigeants->isNotEmpty()) {
+            $parNom->put('dirigeant', $this->presidentParmi($dirigeants));
+        }
 
         foreach (self::ROLES_DIRECTION as $role) {
             $nom = $parNom->get($role)?->nom;
@@ -806,6 +822,31 @@ class Societe extends Model
         }
 
         return null;
+    }
+
+    /**
+     * La ligne « Président » — ou « Président du Conseil d'Administration » — parmi les dirigeants
+     * du dossier de constitution.
+     *
+     * Une partie ne porte pas sa fonction : elle vit dans la ligne du questionnaire que la partie
+     * désigne (`donnees_bloc` / `donnees_index`). **Aucun Président** — une SASU que l'associé
+     * unique préside — rend `null` : le dirigeant est alors trouvé plus loin, à `associe_unique`,
+     * et non attribué à un Directeur Général qui n'est pas le représentant légal.
+     *
+     * La ligne se lit dans **le bloc de la partie** : une SA a deux blocs de dirigeants
+     * (`administrateurs`, `dirigeants`), et le même index y désigne deux personnes différentes.
+     *
+     * @param  \Illuminate\Support\Collection<int, Partie> $dirigeants
+     */
+    private function presidentParmi($dirigeants): ?Partie
+    {
+        $donnees = Dossier::find($this->dossier_id)?->questionnaire?->donnees ?? [];
+
+        return $dirigeants->first(function (Partie $p) use ($donnees) {
+            $ligne = $donnees[$p->donnees_bloc ?: 'dirigeants'][$p->donnees_index] ?? null;
+
+            return is_array($ligne) && in_array($ligne['fonction'] ?? null, Partie::FONCTIONS_REPRESENTANT_LEGAL, true);
+        });
     }
 
     /**
