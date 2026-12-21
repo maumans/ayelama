@@ -76,10 +76,7 @@ class CompteurPagesActes
      */
     public function pourDossier(Dossier $dossier): ?array
     {
-        $actes = $dossier->documents()
-            ->whereIn('categorie', self::CATEGORIES_TIMBREES)
-            ->get()
-            ->filter(fn (DocumentFichier $d) => $d->versionActuelle?->chemin_fichier);
+        $actes = $this->actesTimbres($dossier);
 
         if ($actes->isEmpty() || ! $this->convertisseurDisponible()) {
             return null;
@@ -100,6 +97,154 @@ class CompteurPagesActes
         }
 
         return ['total' => array_sum($detail), 'detail' => $detail];
+    }
+
+    /**
+     * Pourquoi aucune page n'a été comptée pour cette note, si c'est le cas — lu par l'en-tête de
+     * la note. Gardé en cache : la raison tient à la machine (LibreOffice absent), pas au dossier,
+     * et la recalculer à chaque affichage lancerait une conversion.
+     */
+    public static function raisonPourLaNote(int $factureId): ?string
+    {
+        return \Illuminate\Support\Facades\Cache::get(self::cleRaison($factureId));
+    }
+
+    private static function cleRaison(int $factureId): string
+    {
+        return "pages-non-comptees:{$factureId}";
+    }
+
+    /**
+     * Compte les pages des actes timbrés et les porte sur la note du dossier ; dit ce qui s'est
+     * passé. Appelée à l'entrée en Édition et à chaque « Recalculer la note » (2026-12-17).
+     *
+     * ⚠️ **Un échec se dit.** Jusqu'au 2026-12-17, une conversion impossible rendait `null` et
+     * l'appelant se taisait : sur un poste sans LibreOffice, les timbres et les rôles restaient à
+     * 0 sans qu'aucune ligne de l'historique ni de la note ne dise pourquoi — l'étude l'a demandé.
+     * Et le comptage n'avait lieu **qu'une fois**, à l'entrée en Édition : installer LibreOffice
+     * ensuite, ou retoucher un acte, ne changeait plus rien.
+     *
+     * ⚠️ **Ne touche qu'une proforma sans paiement** : une note émise porte un numéro légal, et
+     * rien ne bouge sous un encaissement. Le champ reste modifiable à la main : le comptage
+     * propose, le clerc tranche.
+     *
+     * @return string|null le message à montrer, `null` quand il n'y a rien à dire
+     */
+    public function reporterSurLaNote(Dossier $dossier, ?\App\Models\User $user = null): ?string
+    {
+        $note = $dossier->factures()->principales()->latest('id')->first();
+
+        // Pas de note, ou pas encore de statuts ni de DNSV : rien à compter, rien à dire.
+        if (! $note || $this->actesTimbres($dossier)->isEmpty()) {
+            return null;
+        }
+
+        $comptage = $this->pourDossier($dossier);
+
+        if ($comptage === null) {
+            // Deux phrases : celle de la note, pour l'étude, en clair ; celle de l'historique, qui
+            // ajoute de quoi diagnostiquer. « php artisan … » sous l'en-tête d'une facture ne
+            // parlait à personne (signalé le 2026-12-17).
+            $raison = $this->convertisseurRepond()
+                ? "Pages non comptées automatiquement : la conversion d'un acte en PDF a échoué. "
+                    . "Indiquez le nombre de pages dans « En-tête »."
+                : "Pages non comptées automatiquement : LibreOffice n'est pas installé sur ce poste. "
+                    . "Indiquez le nombre de pages dans « En-tête ».";
+
+            \Illuminate\Support\Facades\Cache::put(self::cleRaison($note->id), $raison, now()->addDays(30));
+            \App\Models\JournalActivite::enregistrer(
+                $dossier,
+                $raison . ' (Diagnostic : php artisan actes:verifier-conversion — réglage LIBREOFFICE_BIN.)',
+                'facturation',
+                ['facture_id' => $note->id],
+                $user,
+            );
+
+            return '⚠ ' . $raison;
+        }
+
+        \Illuminate\Support\Facades\Cache::forget(self::cleRaison($note->id));
+
+        if (! $note->estProforma() || $note->paiements()->exists()) {
+            return null;
+        }
+
+        /*
+         * ⚠️ **Compter sans rien pouvoir appliquer est un silence, pas un succès.** `definirPages()`
+         * ne touche que les lignes dont le barème est « à la page ». Si aucune ne l'est, la quantité
+         * reste celle du barème et rien n'explique pourquoi (constaté sur SOC-2026-0006).
+         */
+        if (! $note->comptePages()) {
+            $message = "{$comptage['total']} page(s) comptée(s) sur les actes, mais aucune ligne de la note "
+                . "n'est facturée à la page : les timbres et les rôles gardent la quantité de leur "
+                . 'barème. Cochez « Quantité = nombre de pages des actes » sur ces barèmes.';
+            \App\Models\JournalActivite::enregistrer($dossier, $message, 'facturation', ['facture_id' => $note->id], $user);
+
+            return '⚠ ' . $message;
+        }
+
+        if ((int) $note->nb_pages === $comptage['total']) {
+            return null;
+        }
+
+        $note->definirPages($comptage['total']);
+
+        $detail = collect($comptage['detail'])
+            ->map(fn (int $pages, string $nom) => "{$nom} : {$pages}")
+            ->implode(', ');
+
+        $message = "Timbres et rôles : {$comptage['total']} page(s) comptée(s) sur les actes ({$detail}).";
+        \App\Models\JournalActivite::enregistrer($dossier, rtrim($message, '.'), 'facturation', ['facture_id' => $note->id], $user);
+
+        return $message;
+    }
+
+    /** @return \Illuminate\Support\Collection<int, DocumentFichier> */
+    private function actesTimbres(Dossier $dossier)
+    {
+        return $dossier->documents()
+            ->whereIn('categorie', self::CATEGORIES_TIMBREES)
+            ->get()
+            ->filter(fn (DocumentFichier $d) => $d->versionActuelle?->chemin_fichier);
+    }
+
+    /**
+     * Le convertisseur configuré répond-il ? Une seule règle, lue par la note et par
+     * `actes:verifier-conversion`.
+     */
+    public function convertisseurRepond(): bool
+    {
+        $binaire = trim((string) config('actes.conversion_pdf.binaire'));
+
+        if ($binaire === '') {
+            return false;
+        }
+
+        try {
+            $process = $this->processus([$binaire, '--version']);
+            $process->setTimeout(30);
+            $process->run();
+
+            return $process->isSuccessful();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Un processus LibreOffice, avec **tout** l'environnement du processus PHP.
+     *
+     * ⚠️ Sans `setEnv(getenv())`, Symfony Process ne transmet sous Windows que les variables de
+     * `getenv()` dont le nom figure aussi dans `$_SERVER`. En console, `$_SERVER` contient tout
+     * l'environnement : rien ne se perd, et `actes:verifier-conversion` réussit. Sous le serveur
+     * web, une fois Laravel démarré, `$_SERVER` porte les variables du `.env` mais ni
+     * `SystemRoot`, ni `TEMP`, ni `USERPROFILE` : LibreOffice partait sans elles, tournait
+     * quarante secondes et sortait en code 1, sans un mot (2026-12-17). La commande de
+     * vérification ne pouvait donc pas voir la panne — elle ne se produit que dans une requête.
+     */
+    private function processus(array $commande): Process
+    {
+        return new Process($commande, null, getenv());
     }
 
     /** Le convertisseur est-il configuré ? Sans lui, on ne compte pas. */
@@ -143,11 +288,106 @@ class CompteurPagesActes
         }
 
         try {
-            $pdf = $this->convertir($source, $sortie);
+            $pdf = $this->sousVerrou(fn () => $this->convertirAvecProfil($source, $sortie));
 
             return $pdf === null ? null : $this->compterPdf($pdf);
         } finally {
             $this->effacer($sortie);
+        }
+    }
+
+    /**
+     * Le profil LibreOffice **partagé**, qui survit d'une conversion à l'autre (décision #184).
+     *
+     * Jusqu'au 2026-12-17, chaque conversion recevait un profil neuf, effacé ensuite. Mesuré ce
+     * jour-là sur le poste de l'étude : **48 s** pour convertir les statuts avec un profil neuf,
+     * **20 s** avec un profil déjà initialisé — l'essentiel du temps passait à créer le profil
+     * (inscription des extensions livrées), à refaire pour chaque acte. Un recalcul de note
+     * convertissant statuts et DNSV prenait près de deux minutes.
+     *
+     * Le prix : deux LibreOffice ne doivent pas écrire en même temps dans le même profil. D'où
+     * le verrou de {@see sousVerrou()}.
+     */
+    private function dossierProfil(): string
+    {
+        return rtrim((string) config('actes.conversion_pdf.profil'), '/\\');
+    }
+
+    /**
+     * Convertit avec le profil partagé ; s'il échoue, **le refait une fois à neuf**.
+     *
+     * Un profil qui dure peut se corrompre — un LibreOffice tué en pleine écriture, une mise à
+     * jour du logiciel — et toutes les conversions suivantes échoueraient alors, sans fin. Un
+     * échec sur un profil **existant** le fait donc effacer, puis l'acte est retenté. Un échec sur
+     * un profil neuf est un vrai échec : on ne recommence pas.
+     *
+     * Éprouvé le 2026-12-17 en remplaçant `user/` par un fichier : le profil a été refait et les
+     * 12 pages retrouvées. ⚠️ Mais LibreOffice ne **sort** pas sur un profil corrompu, il attend :
+     * l'incident coûte donc un `timeout` entier (120 s) avant que la réparation ne commence.
+     *
+     * @return string|null le chemin du PDF produit
+     */
+    private function convertirAvecProfil(string $source, string $sortie): ?string
+    {
+        $profil  = $this->dossierProfil();
+        $existait = is_dir($profil);
+
+        $pdf = $this->convertir($source, $sortie, $profil);
+
+        if ($pdf === null && $existait) {
+            Log::info('Profil LibreOffice effacé après un échec, conversion retentée', [
+                'acte' => basename($source),
+            ]);
+            $this->effacer($profil);
+            $pdf = $this->convertir($source, $sortie, $profil);
+        }
+
+        return $pdf;
+    }
+
+    /**
+     * Exécute une conversion en tenant le verrou du profil partagé.
+     *
+     * `flock` plutôt qu'un verrou de cache : il tient entre processus quel que soit le pilote de
+     * cache, et le système le relâche de lui-même si PHP meurt — pas de verrou orphelin à
+     * attendre. On n'attend pas indéfiniment : au-delà du délai d'une conversion, la quantité
+     * reste « non comptée » et se retente au recalcul suivant (décision #183).
+     */
+    private function sousVerrou(callable $conversion): ?string
+    {
+        $dossier = dirname($this->dossierProfil());
+
+        if (! @mkdir($dossier, 0700, true) && ! is_dir($dossier)) {
+            Log::warning('Conversion en PDF impossible : dossier du profil non inscriptible', ['dossier' => $dossier]);
+
+            return null;
+        }
+
+        $verrou = @fopen($dossier . DIRECTORY_SEPARATOR . 'conversion.lock', 'c');
+
+        if ($verrou === false) {
+            Log::warning('Conversion en PDF impossible : verrou du profil inaccessible', ['dossier' => $dossier]);
+
+            return null;
+        }
+
+        $limite = microtime(true) + (float) config('actes.conversion_pdf.timeout');
+
+        try {
+            while (! flock($verrou, LOCK_EX | LOCK_NB)) {
+                if (microtime(true) >= $limite) {
+                    Log::warning('Conversion en PDF abandonnée : une autre conversion tient le profil');
+
+                    return null;
+                }
+
+                usleep(250_000);
+            }
+
+            return $conversion();
+        } finally {
+            flock($verrou, LOCK_UN);
+            fclose($verrou);
         }
     }
 
@@ -167,7 +407,7 @@ class CompteurPagesActes
     }
 
     /** @return string|null le chemin du PDF produit */
-    private function convertir(string $source, string $sortie): ?string
+    private function convertir(string $source, string $sortie, string $profil): ?string
     {
         /*
          * ⚠️ **`-env:UserInstallation` n'est pas une précaution de confort.**
@@ -178,17 +418,28 @@ class CompteurPagesActes
          * seule. Le programme échoue alors sans rien écrire d'utile, et la panne ne se voit que
          * sur le serveur — jamais depuis un terminal, où tout marche.
          *
-         * On lui donne donc un profil jetable dans le dossier de travail, propre à chaque
-         * conversion. Il part avec le reste (voir le `finally` de l'appelant).
+         * On lui donne donc un profil dans `storage/`, que le serveur web peut écrire. Il est
+         * partagé entre conversions (voir dossierProfil()) ; il n'était, jusqu'au 2026-12-17,
+         * propre qu'à une seule.
          *
-         * `--norestore` et `--nolockcheck` : deux conversions simultanées ne doivent ni se
-         * bloquer l'une l'autre, ni tenter de « récupérer » un document d'une session morte.
+         * `--norestore` : ne pas tenter de « récupérer » un document d'une session morte.
+         * `--nolockcheck` : un LibreOffice tué laisse un `.lock` dans le profil ; sans cette
+         * option, le suivant attendrait une réponse à une boîte de dialogue que personne ne voit.
+         * C'est le verrou de sousVerrou(), et non celui de LibreOffice, qui sépare les conversions.
          */
-        $profil = $sortie . DIRECTORY_SEPARATOR . 'profil';
 
-        $process = new Process([
+        /*
+         * `file:///` puis le chemin sans sa barre initiale. L'ancienne forme, `file://` + chemin,
+         * ne tenait que sous Linux, où le chemin commence par `/` : sous Windows elle donnait
+         * `file://C:/Users/…`, où `C:` est lu comme un **nom d'hôte**. LibreOffice ne trouvait
+         * pas son profil et la conversion échouait sur le poste de développement (2026-12-17),
+         * alors que la même commande, tapée à la main avec `file:///C:/…`, réussissait.
+         */
+        $url = 'file:///' . ltrim(str_replace(DIRECTORY_SEPARATOR, '/', $profil), '/');
+
+        $process = $this->processus([
             config('actes.conversion_pdf.binaire'),
-            '-env:UserInstallation=file://' . str_replace(DIRECTORY_SEPARATOR, '/', $profil),
+            '-env:UserInstallation=' . $url,
             '--headless',
             '--norestore',
             '--nolockcheck',
@@ -204,9 +455,15 @@ class CompteurPagesActes
         } catch (ProcessFailedException|\Throwable $e) {
             // Signalé, jamais tu : sans cette trace, un serveur sans LibreOffice laisserait la
             // quantité à la main sans que personne sache pourquoi.
+            // Code de sortie et sorties à part : le message de l'exception commence par la ligne
+            // de commande entière, qui remplissait à elle seule les 300 caractères retenus — la
+            // cause de l'échec n'apparaissait jamais.
             Log::warning('Conversion en PDF impossible', [
                 'acte'   => basename($source),
-                'erreur' => mb_substr($e->getMessage(), 0, 300),
+                'code'   => $process->getExitCode(),
+                'sortie' => mb_substr(trim($process->getErrorOutput() . "\n" . $process->getOutput()), 0, 500),
+                // Sans code (binaire introuvable, délai dépassé), seule l'exception dit pourquoi.
+                'erreur' => $process->getExitCode() === null ? mb_substr($e->getMessage(), 0, 300) : null,
             ]);
 
             return null;

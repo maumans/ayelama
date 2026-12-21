@@ -135,21 +135,13 @@ class Bareme extends Model
     /**
      * Le montant de cette ligne n'est-il connu qu'**au retour** de la formalité ?
      *
-     * Les droits d'enregistrement des statuts et de la DNSV sont liquidés par les Impôts : le
-     * barème ne porte donc aucun tarif (`montant_fixe = 0`), et le vrai montant se saisit au
-     * retour, où il établit une facture complémentaire (décision du 2026-11-23,
-     * `FacturationService::etablirComplementaire`).
+     * Les droits d'enregistrement des statuts et de la DNSV sont liquidés par les Impôts. Le barème
+     * porte le prix par défaut (0) ; le montant saisi au retour le remplace sur la note
+     * (`FacturationService::appliquerMontantDuRetour`). La ligne se comporte comme toutes les
+     * autres : ni mention à part, ni facture complémentaire — choix de l'étude du 2026-12-17,
+     * qui n'avait jamais demandé la facture séparée mise en place le 2026-11-23.
      *
-     * ⚠️ **Ce n'est pas `a_confirmer`**, et les confondre serait dire autre chose au client :
-     * `a_confirmer` signifie « aucune note de frais de l'étude ne donne ce montant », une
-     * incertitude **de l'étude** ; ici le montant est parfaitement déterminé, simplement pas
-     * encore connu — il viendra des Impôts. La déclaration existe déjà et se lit ici plutôt que
-     * de se recopier : `donnees_au_retour` contient `montant_droits`.
-     *
-     * Pourquoi cette question est posée : jusqu'au 2026-12-08, `FacturationService` écartait
-     * toute ligne calculée à zéro, et celle-ci disparaissait **entièrement** de la note — alors
-     * que la formalité, elle, s'affichait. L'étude l'a signalé : « même si son montant est 0 il
-     * doit apparaître ».
+     * La déclaration se lit dans `donnees_au_retour` (`montant_droits`) plutôt que de se recopier.
      */
     public function montantConnuAuRetour(): bool
     {
@@ -162,30 +154,13 @@ class Bareme extends Model
 
     public function calculerMontant(float $valeurActe): float
     {
-        // Le débours des constitutions (2026-11-20) dépend du capital, par tranche : 10 M → 500 000,
-        // 100 M → 1 000 000. La grille est portée par la ligne, pas par le code : c'est l'étude qui
-        // la fixe, et elle n'en a donné que deux points.
-        if (! empty($this->tranches)) {
-            return $this->montantParTranche($valeurActe);
-        }
-
+        // Le débours des constitutions n'a plus de grille par capital (2026-12-17) : une valeur
+        // par défaut, modifiable comme toute ligne. La colonne `tranches` demeure, vide.
         if ($this->base_calcul === 'montant_fixe') {
             return (float) ($this->montant_fixe ?? 0);
         }
 
         return round($valeurActe * ((float) $this->taux / 100), 2);
-    }
-
-    /**
-     * Le montant de la tranche la plus haute que l'assiette atteint. Sous la première tranche (une
-     * assiette inconnue, donc à 0), c'est la première qui s'applique : un débours n'est jamais nul.
-     */
-    public function montantParTranche(float $assiette): float
-    {
-        $tranches = collect($this->tranches)->sortBy('a_partir_de')->values();
-        $retenue = $tranches->last(fn ($t) => $assiette >= (float) $t['a_partir_de']) ?? $tranches->first();
-
-        return (float) ($retenue['montant'] ?? 0);
     }
 
     public function organismeLabel(): string

@@ -207,8 +207,9 @@ class ReglesGestionFormalitesSeeder extends Seeder
                     'actif'                  => true,
                     'description'            => $d['motif'],
                     'source'                 => self::SOURCE . ' — ' . $d['motif'],
-                    // Le montant, lui, n'est pas sourcé : la démarche l'est, son coût non.
-                    'a_confirmer'            => true,
+                    // Le montant n'est pas sourcé : c'est la valeur par défaut, modifiable sur la
+                    // note (plus de mention « à confirmer » depuis le 2026-12-17).
+                    'a_confirmer'            => false,
                 ],
             );
         }

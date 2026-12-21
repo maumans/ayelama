@@ -181,7 +181,9 @@ class ComptagePagesActesTest extends TestCase
      */
     public function test_le_comptage_se_plaint_si_aucune_ligne_nest_a_la_page(): void
     {
-        $source = file_get_contents(app_path('Services/DossierStepService.php'));
+        // Logique déplacée le 2026-12-17 dans CompteurPagesActes::reporterSurLaNote(), partagée par
+        // l'entrée en Édition et le recalcul de la note.
+        $source = file_get_contents(app_path('Services/CompteurPagesActes.php'));
 
         $this->assertStringContainsString(
             'comptePages()',

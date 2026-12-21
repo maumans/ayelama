@@ -181,25 +181,26 @@ class NormalisationActesSocieteTest extends TestCase
         }
     }
 
-    public function test_un_tarif_sans_note_de_frais_se_signale(): void
+    public function test_un_tarif_sans_note_de_frais_porte_sa_provenance(): void
     {
         // Les trois couches de tarifs, dans l'ordre de `DatabaseSeeder` — et cet ordre est la
         // règle : le seeder d'honoraires ne crée presque rien, il **confronte** aux notes de
         // frais ce que les deux premiers ont posé. Le jouer seul ne trouverait aucune ligne.
         $this->semerLesTarifs();
 
-        // Le cœur du dispositif : un montant que personne n'a communiqué part quand même sur
-        // une facture. Il doit au moins le dire — à l'écran **et** sur la ligne de note.
+        // Un montant que personne n'a communiqué part quand même sur une facture : sa provenance
+        // reste lisible à l'écran Barèmes. Plus de mention « à confirmer » sur la note depuis le
+        // 2026-12-17 — l'étude la trouvait inutile : c'est la valeur par défaut, modifiable.
         $nonSources = Bareme::where('actif', true)->whereNull('source')->get();
 
         $this->assertCount(
             0,
             $nonSources,
-            'Tout tarif actif porte sa provenance, ou se déclare à confirmer : ' .
+            'Tout tarif actif porte sa provenance : ' .
             $nonSources->pluck('libelle')->implode(', '),
         );
 
-        // Et le marqueur n'est pas décoratif : les formes sans note de frais le portent.
+        // Les formes sans note de frais le disent par leur provenance, sans mention sur la note.
         $sa = TypeActe::where('code', 'SOC-SA')->first();
 
         if ($sa) {
@@ -207,11 +208,8 @@ class NormalisationActesSocieteTest extends TestCase
                 ->where('libelle', 'Honoraires Forfaitaires')
                 ->first();
 
-            $this->assertTrue(
-                $honoraires?->a_confirmer,
-                "L'étude n'a fourni aucune note de frais pour la SA : son forfait est une reprise "
-                . 'de celui de la SARL, et doit se signaler comme tel.',
-            );
+            $this->assertFalse($honoraires?->a_confirmer, 'Plus aucun barème ne se marque « à confirmer » (2026-12-17).');
+            $this->assertNotEmpty($honoraires?->source, "Le forfait SA, sans note de l'étude, garde sa provenance.");
         }
     }
 

@@ -29,6 +29,12 @@ return [
         'binaire'  => env('LIBREOFFICE_BIN', 'libreoffice'),
         // Une conversion qui s'éternise ne doit pas retenir l'entrée en Édition.
         'timeout'  => (int) env('LIBREOFFICE_TIMEOUT', 120),
+        // Profil partagé entre conversions, sous un verrou (décision #184) : le créer coûtait
+        // l'essentiel du temps de chaque conversion. Doit être inscriptible par le serveur web.
+        // ⚠️ Sous Windows, viser un chemin **court** : LibreOffice y crée des chemins relatifs de
+        // 169 caractères (mesuré le 2026-12-17). Au-delà de 260 au total, l'Explorateur et
+        // PowerShell ne savent plus les effacer — PHP le peut, la réparation du profil tient.
+        'profil'   => env('LIBREOFFICE_PROFIL', storage_path('app/libreoffice/profil')),
     ],
 
 ];

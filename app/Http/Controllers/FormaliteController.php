@@ -337,47 +337,47 @@ class FormaliteController extends Controller
             $request->user(),
         );
 
-        // Droits d'enregistrement liquidés par les Impôts (2026-11-23) : connus ici seulement, ils
-        // font l'objet d'une facture complémentaire — la principale est déjà émise, donc figée.
-        $complement = $this->factureComplementaire($formalite, $saisies, $request->user());
+        // Droits d'enregistrement liquidés par les Impôts : connus ici seulement, ils remplacent
+        // le prix du barème sur la note de frais (2026-12-17).
+        $complement = $this->montantSurLaNote($formalite, $saisies, $request->user());
 
         return back()->with('success', trim($this->messageDeRetour($bilan) . ' ' . $complement));
     }
 
     /**
-     * Établit la facture complémentaire si le retour porte un montant de droits, et dit ce qui
-     * s'est passé — y compris quand rien ne s'est fait parce que la complémentaire est déjà émise.
+     * Reporte sur la note le montant saisi au retour (droits d'enregistrement, 2026-12-17), et dit
+     * ce qui s'est passé — y compris quand rien n'a pu changer.
      */
-    private function factureComplementaire(Formalite $formalite, array $saisies, ?\App\Models\User $user): string
+    private function montantSurLaNote(Formalite $formalite, array $saisies, ?\App\Models\User $user): string
     {
         $montant = $saisies[\App\Enums\DonneeAuRetour::MontantDroits->value] ?? null;
 
-        // ⚠️ **Ne rien faire, mais le dire.** Jusqu'au 2026-12-08 ce cas rendait la chaîne vide :
-        // le clerc enregistrait le retour, ne voyait aucun message, et ne pouvait pas savoir si
-        // la facture complémentaire avait été établie. Un montant absent ou nul est légitime —
-        // les Impôts n'ont pas toujours liquidé — mais le silence, lui, ne l'est pas (règle 2).
-        if (! is_numeric($montant) || (float) $montant <= 0) {
-            return $formalite->bareme?->montantConnuAuRetour()
-                ? "Aucun montant de droits saisi : pas de facture complémentaire. La ligne reste "
-                    . 'à zéro sur la note, à compléter dès que les Impôts auront liquidé.'
-                : '';
+        // Aucun montant saisi : la ligne garde le prix du barème. Rien à dire — c'est le
+        // comportement de toutes les autres lignes.
+        if (! is_numeric($montant)) {
+            return '';
         }
 
-        ['facture' => $facture, 'etat' => $etat] = app(\App\Services\FacturationService::class)
-            ->etablirComplementaire($formalite->fresh(['dossier', 'bareme']), (float) $montant);
+        ['etat' => $etat, 'facture' => $facture, 'avant' => $avant] = app(\App\Services\FacturationService::class)
+            ->appliquerMontantDuRetour($formalite->fresh(['dossier']), (float) $montant);
 
-        $fmt = \App\Support\FormatNombre::milliers($montant);
+        $fmt     = \App\Support\FormatNombre::milliers($montant);
+        $libelle = $formalite->bareme?->libelle ?? $formalite->labelAffiche();
 
         $message = match ($etat) {
-            'creee'            => "Facture complémentaire de {$fmt} GNF établie (proforma) : à émettre dans l'onglet Facturation.",
-            'mise_a_jour'      => "Facture complémentaire mise à jour : {$fmt} GNF.",
-            'inchangee'        => '',
-            'emise_differente' => "⚠ La facture complémentaire est déjà émise ({$facture->note_numero}) pour un autre montant : "
-                . 'elle n\'a pas été modifiée — une facture émise ne se réécrit pas. Signalez l\'écart au comptable.',
+            'mise_a_jour' => "« {$libelle} » porté à {$fmt} GNF sur la note de frais (au lieu de "
+                . \App\Support\FormatNombre::milliers($avant) . ').',
+            'inchangee'   => '',
+            'sans_note'   => "Montant de {$fmt} GNF enregistré : il figurera sur la note de frais quand elle sera établie.",
+            // ⚠️ Jamais en silence (règle 2) : le formaliste doit savoir que la note n'a pas suivi.
+            'sans_ligne'  => "⚠ Montant de {$fmt} GNF enregistré, mais la note de frais n'a pas de ligne « {$libelle} » : "
+                . 'ajoutez-la dans l\'onglet Facturation.',
+            'paiements'   => "⚠ Montant de {$fmt} GNF enregistré, mais la note de frais n'a pas été modifiée : un paiement "
+                . 'y est déjà enregistré, et les lignes ne bougent plus sous un encaissement. Voyez avec le comptable.',
         };
 
         if ($message !== '') {
-            JournalActivite::enregistrer($formalite->dossier, $message, 'facturation', ['facture_id' => $facture->id, 'formalite_id' => $formalite->id], $user);
+            JournalActivite::enregistrer($formalite->dossier, $message, 'facturation', ['facture_id' => $facture?->id, 'formalite_id' => $formalite->id], $user);
         }
 
         return $message;

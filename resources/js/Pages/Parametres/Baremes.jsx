@@ -3,7 +3,7 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import {
     Scale, Plus, Trash2, ChevronDown, ChevronUp,
-    Percent, X, ClipboardCheck, Pencil, AlertTriangle, Search,
+    Percent, X, ClipboardCheck, Pencil, Search,
     ArrowUp, ArrowDown,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
@@ -35,7 +35,7 @@ const EMPTY_BAREME_FORM = {
 
 const FILTRES_VIDES = {
     recherche: '', categorie: '', organisme: '', statut: '', calcul: '',
-    formalite: false, aConfirmer: false, masquerVides: false,
+    formalite: false, masquerVides: false,
 };
 
 /** Un barème passe-t-il les filtres portant sur le barème lui-même (pas sur son type d'acte) ? */
@@ -45,25 +45,7 @@ function baremeCorrespond(b, f) {
     if (f.statut === 'inactifs' && b.actif) return false;
     if (f.calcul && b.base_calcul !== f.calcul) return false;
     if (f.formalite && !b.genere_formalite) return false;
-    if (f.aConfirmer && !b.a_confirmer) return false;
     return true;
-}
-
-/**
- * « moins de 100 M : 500 000 · dès 100 M : 1 000 000 » — la grille d'un barème par tranche de
- * capital (débours des constitutions, 2026-11-23). Déclarée hors de tout composant : une `const`
- * placée sous son premier usage rendrait la page blanche (CLAUDE.md, règle 2).
- */
-function grilleTranches(tranches = []) {
-    const millions = (n) => `${Number(n) / 1_000_000} M`;
-    const tri = [...tranches].sort((a, b) => a.a_partir_de - b.a_partir_de);
-    return tri.map((t, i) => {
-        const suivante = tri[i + 1];
-        const borne = i === 0 && suivante
-            ? `moins de ${millions(suivante.a_partir_de)}`
-            : `dès ${millions(t.a_partir_de)}`;
-        return `${borne} : ${Number(t.montant).toLocaleString('fr-GN')}`;
-    }).join(' · ');
 }
 
 const ORGANISME_COLORS = {
@@ -246,18 +228,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                         </Select>
                     </div>
 
-                    {bareme?.tranches?.length ? (
-                        <div className="space-y-1.5">
-                            <Label>Montant par tranche de capital (GNF)</Label>
-                            <p className="text-sm text-slate-700 bg-slate-50 rounded-lg px-3 py-2 font-ref">
-                                {grilleTranches(bareme.tranches)}
-                            </p>
-                            <p className="text-xs text-slate-400">
-                                Grille fixée par l'étude, non modifiable ici : elle se corrige dans
-                                ReglesGestionHonorairesSeeder::GRILLE_DEBOURS.
-                            </p>
-                        </div>
-                    ) : form.base_calcul === 'valeur_acte' ? (
+                    {form.base_calcul === 'valeur_acte' ? (
                         <div className="space-y-1.5">
                             <Label>Taux (%)</Label>
                             <div className="relative">
@@ -637,16 +608,10 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
                                                     Dépend de : {typeActe.baremes?.find(x => String(x.id) === String(b.depend_de_bareme_id))?.libelle ?? '—'}
                                                 </div>
                                             )}
-                                            {/* D'où vient ce montant. Un tarif qu'aucune note de frais de
-                                                l'étude ne donne part quand même sur une facture : il doit
-                                                au moins le dire, ici et sur la note. Voir la migration
-                                                `ajouter_source_aux_baremes`. */}
-                                            {b.a_confirmer ? (
-                                                <div className="mt-0.5 flex items-start gap-1 text-[10px] font-normal text-amber-700" title={b.source ?? ''}>
-                                                    <AlertTriangle className="mt-px h-2.5 w-2.5 shrink-0" />
-                                                    <span>Montant non confirmé par l'étude</span>
-                                                </div>
-                                            ) : b.source && b.actif ? (
+                                            {/* D'où vient ce montant (migration `ajouter_source_aux_baremes`).
+                                                Plus de mention « non confirmé » depuis le 2026-12-17 : un
+                                                montant de barème est la valeur par défaut, modifiable. */}
+                                            {b.source && b.actif ? (
                                                 <div className="mt-0.5 text-[10px] font-normal text-slate-400" title={b.source}>
                                                     {b.source.length > 64 ? b.source.slice(0, 64) + '…' : b.source}
                                                 </div>
@@ -657,12 +622,10 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
                                             ) : null}
                                         </td>
                                         <td className="text-xs text-slate-500">
-                                            {b.tranches?.length ? 'Par tranche de capital' : b.base_calcul === 'valeur_acte' ? '% valeur acte' : 'Montant fixe'}
+                                            {b.base_calcul === 'valeur_acte' ? '% valeur acte' : 'Montant fixe'}
                                         </td>
                                         <td className="font-ref text-seal font-semibold text-sm">
-                                            {b.tranches?.length
-                                                ? <span className="text-xs">{grilleTranches(b.tranches)}</span>
-                                                : b.base_calcul === 'valeur_acte'
+                                            {b.base_calcul === 'valeur_acte'
                                                 ? `${parseFloat(b.taux ?? 0).toFixed(4).replace(/\.?0+$/, '')} %`
                                                 : `${Number(b.montant_fixe ?? 0).toLocaleString('fr-GN')} GNF`
                                             }
@@ -781,7 +744,7 @@ export default function ParametresBaremes() {
     // Filtres portant sur le barème lui-même (hors recherche) : quand l'un d'eux est posé, un
     // type d'acte sans barème correspondant n'a plus rien à montrer et disparaît.
     const filtreSurBaremes = Boolean(
-        filtres.organisme || filtres.statut || filtres.calcul || filtres.formalite || filtres.aConfirmer,
+        filtres.organisme || filtres.statut || filtres.calcul || filtres.formalite,
     );
     const filtreActif = filtreSurBaremes || filtres.recherche.trim() !== '';
 
@@ -837,11 +800,8 @@ export default function ParametresBaremes() {
                     <p className="text-slate-500 text-sm mt-1">Taux fiscaux et honoraires notariaux par type d'acte</p>
                 </div>
 
-                {/* KPIs. Le troisième compte ce que l'étude doit relire : un tarif qu'aucune de
-                    ses notes de frais ne donne part quand même sur une facture. Affiché même à
-                    zéro serait trompeur — une carte à zéro invite à cliquer pour rien.
-                    « Actifs » et « À confirmer » sont cliquables : ils posent le filtre. */}
-                <div className={cn('grid gap-3', stats.aConfirmer > 0 ? 'grid-cols-3' : 'grid-cols-2')}>
+                {/* KPIs. « Actifs » est cliquable : il pose le filtre. */}
+                <div className="grid gap-3 grid-cols-2">
                     <Card className="p-4 text-center">
                         <div className="text-2xl font-bold text-ink">{stats.total ?? 0}</div>
                         <div className="text-xs text-slate-500 mt-0.5">Barèmes configurés</div>
@@ -854,16 +814,6 @@ export default function ParametresBaremes() {
                         <div className="text-2xl font-bold text-success">{stats.actifs ?? 0}</div>
                         <div className="text-xs text-slate-500 mt-0.5">Actifs</div>
                     </Card>
-                    {stats.aConfirmer > 0 && (
-                        <Card
-                            className={cn('p-4 text-center border-amber-200 bg-amber-50/60 cursor-pointer transition-colors hover:border-amber-300',
-                                filtres.aConfirmer && 'border-amber-400')}
-                            onClick={() => majFiltre('aConfirmer', !filtres.aConfirmer)}
-                        >
-                            <div className="text-2xl font-bold text-amber-700">{stats.aConfirmer}</div>
-                            <div className="text-xs text-amber-700/80 mt-0.5">À confirmer par l'étude</div>
-                        </Card>
-                    )}
                 </div>
 
                 {/* Barre de filtres. Le bouton de création global y est rangé, juste au-dessus de
@@ -902,9 +852,6 @@ export default function ParametresBaremes() {
                     <div className="flex flex-wrap items-center gap-2">
                         <FiltreBascule actif={filtres.formalite} onChange={v => majFiltre('formalite', v)}>
                             <ClipboardCheck className="h-3.5 w-3.5" /> Génère une formalité
-                        </FiltreBascule>
-                        <FiltreBascule actif={filtres.aConfirmer} onChange={v => majFiltre('aConfirmer', v)}>
-                            <AlertTriangle className="h-3.5 w-3.5" /> Montant à confirmer
                         </FiltreBascule>
                         <FiltreBascule actif={filtres.masquerVides} onChange={v => majFiltre('masquerVides', v)}>
                             Masquer les types sans barème

@@ -39,8 +39,8 @@ class FacturationService
         // La régénération supprime la facture existante (voir plus bas) — refusée dès
         // qu'un paiement a déjà été enregistré dessus, pour ne jamais perdre
         // l'historique des encaissements du dossier.
-        // ⚠️ La **principale** seulement (2026-11-23) : une facture complémentaire de droits
-        // d'enregistrement ne se régénère jamais, et ses paiements ne bloquent pas la principale.
+        // La **principale** seulement : une facture complémentaire (mécanisme abandonné le
+        // 2026-12-17, aucune n'a jamais été établie) ne se régénère pas.
         if ($dossier->factures()->principales()->whereHas('paiements')->exists()) {
             throw ValidationException::withMessages([
                 'facture' => ["Impossible de régénérer la facture : des paiements ont déjà été enregistrés sur ce dossier."],
@@ -98,7 +98,7 @@ class FacturationService
                 ?->only(['compte_bancaire_id', 'banque', 'compte_numero', 'nb_pages', 'expediteur']) ?? [];
 
             // Supprimer l'ancienne facture si elle existe (regénération)
-            // La principale seule : les complémentaires (droits connus au retour) restent.
+            // La principale seule (une complémentaire, s'il en existait, ne se régénère pas).
             $dossier->factures()->principales()->delete();
 
             // Créer la facture
@@ -118,7 +118,10 @@ class FacturationService
             $total = 0;
 
             foreach ($baremes as $bareme) {
-                $montant = $bareme->calculerMontant((float) ($assiette ?? 0));
+                // Le montant liquidé au retour d'une formalité prime sur le prix du barème
+                // (droits d'enregistrement, 2026-12-17) — voir appliquerMontantDuRetour().
+                $montant = $this->montantDuRetour($dossier, $bareme)
+                    ?? $bareme->calculerMontant((float) ($assiette ?? 0));
 
                 /*
                  * ⚠️ **Aucune ligne n'est écartée parce qu'elle vaut zéro.**
@@ -399,78 +402,68 @@ class FacturationService
     }
 
     /**
-     * Établit — ou met à jour — la facture **complémentaire** des droits liquidés au retour d'une
-     * formalité (décision de l'étude du 2026-11-23).
+     * Le montant saisi au retour d'une formalité remplace celui de **sa** ligne sur la note du
+     * dossier (choix de l'étude, 2026-12-17).
      *
-     * Les droits d'enregistrement des statuts et de la DNSV ne sont connus qu'au retour des Impôts,
-     * quand la facture principale est déjà émise, donc figée. Le montant saisi au retour devient
-     * une facture à part : proforma, rattachée à la principale, une ligne au libellé du barème,
-     * même banque de règlement. Le comptable l'émet — elle prend le numéro suivant du registre.
+     * Les droits d'enregistrement des statuts et de la DNSV ne sont connus qu'au retour des Impôts.
+     * Le barème porte le prix par défaut (0) ; le montant liquidé, saisi au retour, s'y substitue.
+     * La ligne se comporte comme toutes les autres : pas de facture à part. Le 2026-11-23, la
+     * réponse de l'étude (« connu au retour, 0 par défaut ») avait été lue comme une facture
+     * complémentaire, ce qu'elle n'avait jamais demandé.
      *
-     * **Idempotent** : un retour réenregistré (correction de saisie) met à jour la même
-     * complémentaire tant qu'elle est proforma. Émise, elle ne bouge plus — un montant différent
-     * est alors **signalé**, jamais appliqué en silence.
+     * Même règle que la modification d'une ligne à la main (`FactureController::
+     * assertLignesModifiables`) : une note **émise** se met à jour tant qu'aucun paiement n'y est
+     * enregistré ; au-delà, rien ne bouge sous les encaissements — et l'appelant le dit.
      *
-     * @return array{facture: Facture, etat: 'creee'|'mise_a_jour'|'inchangee'|'emise_differente'}
+     * @return array{etat: 'sans_note'|'sans_ligne'|'inchangee'|'mise_a_jour'|'paiements', facture: ?Facture, avant: ?float}
      */
-    public function etablirComplementaire(\App\Models\Formalite $formalite, float $montant): array
+    public function appliquerMontantDuRetour(\App\Models\Formalite $formalite, float $montant): array
     {
         return DB::transaction(function () use ($formalite, $montant) {
-            $dossier = $formalite->dossier;
-            $libelle = $formalite->bareme?->libelle ?? $formalite->labelAffiche();
+            $facture = $formalite->dossier->factures()->principales()->latest('id')->lockForUpdate()->first();
 
-            $existante = Facture::where('formalite_id', $formalite->id)->lockForUpdate()->first();
-
-            if ($existante) {
-                $actuel = (float) $existante->total_chiffres;
-
-                if (abs($actuel - $montant) < 0.01) {
-                    return ['facture' => $existante, 'etat' => 'inchangee'];
-                }
-
-                if (! $existante->estProforma()) {
-                    return ['facture' => $existante, 'etat' => 'emise_differente'];
-                }
-
-                $existante->lignes()->update(['montant' => $montant, 'quantite' => 1]);
-                $existante->recalculerTotal();
-
-                return ['facture' => $existante->fresh('lignes'), 'etat' => 'mise_a_jour'];
+            if (! $facture) {
+                // La note n'existe pas encore : sa génération reprendra ce montant
+                // (`montantDuRetour()`).
+                return ['etat' => 'sans_note', 'facture' => null, 'avant' => null];
             }
 
-            $principale = $dossier->factures()->principales()->latest('id')->first();
+            $ligne = $facture->lignes()->where('bareme_id', $formalite->bareme_id)->first();
 
-            $facture = Facture::create([
-                'dossier_id'         => $dossier->id,
-                'statut'             => \App\Enums\StatutFacture::Proforma,
-                'nature'             => \App\Enums\NatureFacture::Complementaire,
-                'facture_origine_id' => $principale?->id,
-                'formalite_id'       => $formalite->id,
-                'note_numero'        => null,
-                'note_date'          => now(),
-                'objet'              => trim(($dossier->objet ?? '') . ' — ' . $libelle, ' —'),
-                'assiette_chiffres'  => 0,
-                'total_chiffres'     => 0,
-                // La banque de la principale : le client règle au même endroit.
-                'compte_bancaire_id' => $principale?->compte_bancaire_id,
-                'banque'             => $principale?->banque,
-                'compte_numero'      => $principale?->compte_numero,
-            ]);
+            if (! $ligne) {
+                return ['etat' => 'sans_ligne', 'facture' => $facture, 'avant' => null];
+            }
 
-            LigneFacture::create([
-                'facture_id'       => $facture->id,
-                'bareme_id'        => $formalite->bareme_id,
-                'designation'      => $libelle,
-                'quantite'         => 1,
-                'montant'          => $montant,
-                // Un droit reversé aux Impôts ne se remise pas : c'est un débours.
-                'remise_autorisee' => false,
-                'nature'           => \App\Enums\NatureLigne::Debours,
-            ]);
+            $avant = (float) $ligne->montant;
 
+            if (abs($avant - $montant) < 0.01) {
+                return ['etat' => 'inchangee', 'facture' => $facture, 'avant' => $avant];
+            }
+
+            if ($facture->paiements()->exists()) {
+                return ['etat' => 'paiements', 'facture' => $facture, 'avant' => $avant];
+            }
+
+            $ligne->update(['montant' => $montant]);
             $facture->recalculerTotal();
 
-            return ['facture' => $facture->fresh('lignes'), 'etat' => 'creee'];
+            return ['etat' => 'mise_a_jour', 'facture' => $facture->fresh('lignes'), 'avant' => $avant];
         });
+    }
+
+    /**
+     * Le montant saisi au retour de la formalité de ce barème, s'il y en a un — il prime sur le
+     * prix du barème quand la note est (re)calculée, sans quoi un recalcul de la proforma
+     * effacerait les droits liquidés par les Impôts.
+     */
+    private function montantDuRetour(Dossier $dossier, Bareme $bareme): ?float
+    {
+        $valeur = \App\Models\Formalite::where('dossier_id', $dossier->id)
+            ->where('bareme_id', $bareme->id)
+            ->get()
+            ->map(fn ($f) => $f->donnees_recues[\App\Enums\DonneeAuRetour::MontantDroits->value] ?? null)
+            ->first(fn ($v) => is_numeric($v));
+
+        return $valeur !== null ? (float) $valeur : null;
     }
 }

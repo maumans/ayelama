@@ -7,7 +7,6 @@ use App\Models\DocumentFichier;
 use App\Services\CompteurPagesActes;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\Process\Process;
 
 /**
  * Le convertisseur PDF est-il en place, et compte-t-il juste ?
@@ -68,7 +67,7 @@ class VerifierConversionPdf extends Command
             return self::FAILURE;
         }
 
-        if (! $this->repond($binaire)) {
+        if (! $compteur->convertisseurRepond()) {
             $this->error("  « {$binaire} » ne répond pas.");
 
             // Installé ailleurs, plutôt qu'absent : sur un hébergement mutualisé, LibreOffice
@@ -106,9 +105,11 @@ class VerifierConversionPdf extends Command
          * le même `HOME` ni les mêmes droits. C'est la panne classique : tout marche au shell,
          * rien ne marche depuis l'application.
          *
-         * Le service s'en protège en donnant à LibreOffice un profil jetable
+         * Le service s'en protège en donnant à LibreOffice un profil sous `storage/`
          * (`-env:UserInstallation`, voir CompteurPagesActes) ; on le dit quand même, parce qu'un
-         * droit d'exécution refusé, lui, ne se contourne pas.
+         * droit d'exécution refusé, lui, ne se contourne pas — ni un `storage/app/libreoffice`
+         * que le serveur web ne peut pas écrire, s'il a été créé par cette commande sous un
+         * autre utilisateur.
          */
         $utilisateur = function_exists('posix_getpwuid') && function_exists('posix_geteuid')
             ? (posix_getpwuid(posix_geteuid())['name'] ?? get_current_user())
@@ -123,15 +124,6 @@ class VerifierConversionPdf extends Command
     }
 
     /** Le binaire existe-t-il et s'exécute-t-il ? */
-    private function repond(string $binaire): bool
-    {
-        $process = new Process([$binaire, '--version']);
-        $process->setTimeout(30);
-        $process->run();
-
-        return $process->isSuccessful();
-    }
-
     /** Convertit un acte quelconque, pour prouver que la chaîne entière fonctionne. */
     private function compterUnActe(CompteurPagesActes $compteur): int
     {

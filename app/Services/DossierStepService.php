@@ -37,73 +37,6 @@ class DossierStepService
         private CompteurPagesActes $pagesActes,
     ) {}
 
-    /**
-     * Porte le nombre de pages des actes timbrés sur la note, et dit d'où il vient.
-     *
-     * ⚠️ **Ne touche qu'une proforma sans paiement** : `definirPages()` recalcule les lignes à la
-     * page, et une note émise porte un numéro légal — on ne réécrit pas ce qui est parti chez le
-     * client. Le champ reste modifiable : le comptage propose, le clerc tranche.
-     *
-     * ⚠️ **Silencieux sans convertisseur**, par construction : la quantité reste celle qui était
-     * saisie. Un nombre deviné serait pire que pas de nombre — il se présenterait comme un fait.
-     */
-    private function reporterPagesSurLaNote(Dossier $dossier, User $user): void
-    {
-        $comptage = $this->pagesActes->pourDossier($dossier);
-
-        if ($comptage === null) {
-            return;
-        }
-
-        $note = $dossier->factures()->principales()->latest('id')->first();
-
-        if (! $note || ! $note->estProforma() || $note->paiements()->exists()) {
-            return;
-        }
-
-        /*
-         * ⚠️ **Compter sans rien pouvoir appliquer est un silence, pas un succès.**
-         *
-         * `definirPages()` ne touche que les lignes dont le barème est marqué « à la page ».
-         * Si aucune ne l'est — le cas des barèmes saisis à la main, où ce drapeau n'était ni
-         * visible ni réglable avant le 2026-12-09 —, la quantité reste celle du barème et
-         * **rien à l'écran n'explique pourquoi**. L'étude l'a constaté sur SOC-2026-0006 : ses
-         * timbres affichaient 52, leur quantité par défaut, alors que les actes faisaient
-         * 12 pages. On le dit désormais, au lieu de laisser chercher.
-         */
-        if (! $note->comptePages()) {
-            JournalActivite::enregistrer(
-                $dossier,
-                "{$comptage['total']} page(s) comptée(s) sur les actes, mais aucune ligne de la note "
-                . "n'est facturée à la page : les timbres et les rôles gardent la quantité de leur "
-                . 'barème. Cochez « Quantité = nombre de pages des actes » sur ces barèmes.',
-                'facturation',
-                ['facture_id' => $note->id],
-                $user,
-            );
-
-            return;
-        }
-
-        if ((int) $note->nb_pages === $comptage['total']) {
-            return;
-        }
-
-        $note->definirPages($comptage['total']);
-
-        $detail = collect($comptage['detail'])
-            ->map(fn (int $pages, string $nom) => "{$nom} : {$pages}")
-            ->implode(', ');
-
-        JournalActivite::enregistrer(
-            $dossier,
-            "Timbres et rôles : {$comptage['total']} page(s) comptée(s) sur les actes ({$detail})",
-            'facturation',
-            ['facture_id' => $note->id],
-            $user,
-        );
-    }
-
     public function avancer(Dossier $dossier, User $user): Dossier
     {
         $this->verifierPrerequis($dossier);
@@ -139,7 +72,8 @@ class DossierStepService
             // Les timbres et les rôles se comptent à la page : c'est **ici**, les actes une fois
             // produits, que leur nombre devient un fait. Il était tapé à la main dans l'en-tête
             // de la note (voir CompteurPagesActes).
-            $this->reporterPagesSurLaNote($dossier, $user);
+            // Un échec du comptage est désormais consigné (CompteurPagesActes::reporterSurLaNote).
+            $this->pagesActes->reporterSurLaNote($dossier, $user);
         }
 
         // Créer la révision automatiquement si on arrive en révision

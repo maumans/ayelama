@@ -31,7 +31,7 @@ class LigneFacture extends Model
      * Une ligne naît **en dernier** sur sa note, sauf rang explicite.
      *
      * Posé ici et non sur les trois appels de `LigneFacture::create()` — la generation depuis les
-     * baremes, la facture complementaire d'une formalite, l'ajout a la main depuis l'ecran du
+     * baremes, la reprise d'une note, l'ajout a la main depuis l'ecran du
      * dossier — parce qu'un quatrieme appel finirait par oublier le rang, et que des lignes a
      * `ordre = 0` se classeraient alors toutes ensemble, en tete, dans l'ordre de leur `id`.
      * C'est le genre de defaut qu'on ne voit qu'une fois la note sous les yeux du client.

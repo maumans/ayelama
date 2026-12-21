@@ -31,9 +31,10 @@ use Illuminate\Database\Seeder;
  * **Trois traitements, et la distinction est la règle de ce seeder :**
  *
  *  1. un montant que la note de l'étude donne → posé, `source` renseignée, `a_confirmer` faux ;
- *  2. un montant qu'**aucune** note ne donne et qu'aucune ne contredit → laissé en place, mais
- *     marqué `a_confirmer` : il reste facturable et le dit. C'est le cas des trois formes sans
- *     note (SA, SNC, GIE), de l'hypothèque et du bail commercial ;
+ *  2. un montant qu'**aucune** note ne donne et qu'aucune ne contredit → laissé en place, sa
+ *     provenance notée (`source`). C'est le cas des trois formes sans note (SA, SNC, GIE), de
+ *     l'hypothèque et du bail commercial. Ils étaient aussi marqués `a_confirmer`, mention
+ *     retirée de la note à la demande de l'étude le 2026-12-17 ;
  *  3. un montant qu'une note de l'étude **contredit** → désactivé. On ne facture pas contre un
  *     document fourni par l'étude elle-même. Jamais supprimé : une facture émise le référence,
  *     et son montant doit rester explicable.
@@ -45,8 +46,8 @@ use Illuminate\Database\Seeder;
  * l'addendum v1.2 § 7.3 annonce un forfait de **5 500 000 GNF** pour une création de SARL et dit
  * remplacer l'estimation antérieure ; la note de frais SARL de l'étude porte **4 500 000**. Deux
  * documents du même client se contredisent. La note l'emporte ici — c'est elle qui part au
- * client, et son total est cohérent (5 140 000 GNF) — mais la ligne est marquée `a_confirmer`
- * pour que l'écart se voie au lieu de se perdre.
+ * client, et son total est cohérent (5 140 000 GNF). L'écart reste noté ici, sans mention sur la
+ * note depuis le 2026-12-17.
  */
 class ReglesGestionHonorairesSeeder extends Seeder
 {
@@ -60,22 +61,15 @@ class ReglesGestionHonorairesSeeder extends Seeder
     public const TYPES_CONSTITUTION = ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'];
 
     /**
-     * Le **débours** d'une constitution, par tranche de capital — déclaré ici seulement, et repris
-     * par la migration `2026_11_23_100000` qui l'installe sur une base existante.
+     * Le **débours** d'une constitution : une valeur par défaut, modifiable dans Paramètres →
+     * Barèmes & Taux et sur la note, comme toute autre ligne (demandé par l'étude le 2026-12-17).
      *
-     * Notes réelles du 2026-11-20 : KOUMI (capital 10 000 000) → 500 000 ; NEXIUM (100 000 000) →
-     * 1 000 000. L'étude a confirmé la règle « selon le capital » et son application à toutes les
-     * formes, mais **n'a donné que ces deux points**. La coupure à 100 000 000 est donc une
-     * lecture, pas une grille communiquée : la ligne porte `a_confirmer`, visible à l'écran
-     * Barèmes et sur la facture. Corriger la grille = corriger ce tableau, ou les tranches de la
-     * ligne en base.
-     *
-     * @var list<array{a_partir_de: int, montant: int}>
+     * Du 2026-11-23 au 2026-12-17, il suivait une grille par tranche de capital (moins de 100 M →
+     * 500 000, dès 100 M → 1 000 000) marquée « à confirmer » : une lecture des deux seules notes
+     * fournies (KOUMI, NEXIUM), que l'étude n'a pas voulue. 500 000 est le montant de KOUMI, et
+     * celui de la plupart des capitaux en base.
      */
-    public const GRILLE_DEBOURS = [
-        ['a_partir_de' => 0,           'montant' => 500_000],
-        ['a_partir_de' => 100_000_000, 'montant' => 1_000_000],
-    ];
+    public const DEBOURS_PAR_DEFAUT = 500_000;
 
     public const SOURCE_DEBOURS = "Notes de frais de l'étude KOUMI (325/MAB/2026) et NEXIUM (324/MAB/26) : "
         . '10 M de capital → 500 000, 100 M → 1 000 000. Tranches intermédiaires non communiquées : '
@@ -319,14 +313,14 @@ class ReglesGestionHonorairesSeeder extends Seeder
             [
                 'organisme'        => 'Autre',
                 'base_calcul'      => 'montant_fixe',
-                'montant_fixe'     => null,
-                'tranches'         => self::GRILLE_DEBOURS,
+                'montant_fixe'     => self::DEBOURS_PAR_DEFAUT,
+                'tranches'         => null,
                 'quantite_defaut'  => 1,
                 'remise_autorisee' => false,
                 'genere_formalite' => false,
-                'description'      => 'Débours selon le capital social (tranches).',
+                'description'      => 'Débours (valeur par défaut, modifiable sur la note).',
                 'source'           => self::SOURCE_DEBOURS,
-                'a_confirmer'      => true,
+                'a_confirmer'      => false,
                 'actif'            => true,
                 'ordre'            => 22,
             ],
@@ -334,27 +328,19 @@ class ReglesGestionHonorairesSeeder extends Seeder
     }
 
     /**
-     * Marque « à confirmer » tout tarif actif dont aucune note de frais ne donne le montant.
+     * Note la provenance de tout tarif actif dont aucune note de frais ne donne le montant.
      *
-     * ⚠️ **C'est le cœur de la normalisation, et il est volontairement large.** On n'énumère pas
-     * les lignes douteuses — on marque tout ce qui n'est pas sourcé, pour qu'une ligne ajoutée
-     * demain sans source se signale toute seule. Une liste d'exceptions se périme ; une règle
-     * par défaut, non.
-     *
-     * Concerne aujourd'hui : les trois formes sans note (SA, SNC, GIE), l'hypothèque, le bail
-     * commercial, la cession de fonds de commerce, la vente de véhicule, et les tarifs de
-     * modification issus du compte rendu de juillet 2026 — ceux-là ont bien une source écrite,
-     * mais pas une note de frais, et la ligne 14 du tableau de validation signé le 2026-10-28
-     * dit justement qu'une modification **n'a pas de forfait** : une proforma est établie au cas
-     * par cas. Les laisser muets aurait fait partir des montants que l'étude n'applique pas.
+     * Ces tarifs étaient en plus marqués « à confirmer », mention affichée sur la note du client
+     * (2026-10-30). L'étude l'a fait retirer le 2026-12-17 : un montant de barème est la valeur
+     * par défaut, que l'on modifie sur la note comme toute ligne. Seule la provenance reste,
+     * à l'écran Barèmes — c'est une information, pas un avertissement.
      */
     private function marquerLeReste(): void
     {
         Bareme::where('actif', true)
             ->whereNull('source')
             ->update([
-                'a_confirmer' => true,
-                'source'      => "Aucune note de frais de l'étude ne donne ce montant (constat du 2026-10-30).",
+                'source' => "Aucune note de frais de l'étude ne donne ce montant (constat du 2026-10-30).",
             ]);
     }
 }

@@ -163,8 +163,8 @@ class FactureController extends Controller
      * note sur laquelle un **paiement** a été encaissé. Le refus remonte en message, il n'est
      * pas prévenu par un bouton grisé — on dit pourquoi, on ne ferme pas la porte sans écriteau.
      *
-     * Les notes **complémentaires** ne sont pas touchées : elles naissent d'un retour de
-     * formalité, pas des barèmes (voir etablirComplementaire).
+     * Un montant saisi au retour d'une formalité (droits d'enregistrement) survit au recalcul :
+     * il prime sur le prix du barème (`FacturationService::montantDuRetour()`).
      */
     public function recalculer(Dossier $dossier, \App\Services\FacturationService $facturation)
     {
@@ -182,9 +182,14 @@ class FactureController extends Controller
             request()->user(),
         );
 
+        // Les pages des statuts et de la DNSV se recomptent ici aussi (2026-12-17) : elles ne
+        // l'étaient qu'à l'entrée en Édition, si bien qu'installer LibreOffice ensuite, ou
+        // retoucher un acte, ne changeait plus les timbres ni les rôles.
+        $pages = app(\App\Services\CompteurPagesActes::class)->reporterSurLaNote($dossier, request()->user());
+
         return back()->with(
             'success',
-            'Note recalculée depuis les barèmes. Remises, en-tête et lignes ajoutées à la main conservés.',
+            trim('Note recalculée depuis les barèmes. Remises, en-tête et lignes ajoutées à la main conservés. ' . ($pages ?? '')),
         );
     }
 

@@ -17,10 +17,8 @@ use Tests\TestCase;
  * La cause : les droits sont liquidés par les Impôts, leur barème ne porte donc aucun tarif
  * (`montant_fixe = 0`), et `FacturationService` écartait sans un mot toute ligne calculée à zéro.
  *
- * ⚠️ Ce test verrouille aussi la **distinction** entre deux mentions que l'écran ne doit pas
- * confondre : `a_confirmer` dit que l'étude n'a pas de tarif pour la ligne, une incertitude de
- * l'étude ; `montantConnuAuRetour()` dit que le montant est déterminé mais viendra des Impôts.
- * Les écrire pareil mentirait au client sur la nature de l'incertitude.
+ * `montantConnuAuRetour()` dit que le montant viendra des Impôts — il remplace alors le prix du
+ * barème sur la note, sans mention particulière ni facture à part (choix de l'étude, 2026-12-17).
  */
 class LigneDroitsEnregistrementTest extends TestCase
 {
@@ -60,48 +58,21 @@ class LigneDroitsEnregistrementTest extends TestCase
         );
     }
 
-    /** Les deux mentions sont distinctes à l'écran, et le restent. */
-    public function test_les_deux_mentions_ne_se_confondent_pas(): void
+    /**
+     * Aucune mention sur la ligne de note (2026-12-17) : ni « montant connu au retour — facturé à
+     * part », ni « montant à confirmer ». Un montant de barème est la valeur par défaut, modifiable
+     * comme toute ligne ; l'étude a fait retirer les deux.
+     */
+    public function test_aucune_mention_sur_la_ligne_de_note(): void
     {
         $facture = file_get_contents(app_path('Models/Facture.php'));
+        $ecran   = file_get_contents(base_path('resources/js/Pages/Dossiers/Show.jsx'));
 
-        foreach (['montantAConfirmer', 'montantAuRetour'] as $drapeau) {
-            $this->assertStringContainsString(
-                "'{$drapeau}'",
-                $facture,
-                "La ligne doit porter {$drapeau} jusqu'à l'écran.",
-            );
+        foreach (["'montantAConfirmer'", "'montantAuRetour'"] as $drapeau) {
+            $this->assertStringNotContainsString($drapeau, $facture);
         }
-
-        $ecran = file_get_contents(base_path('resources/js/Pages/Dossiers/Show.jsx'));
-
-        $this->assertStringContainsString('montant à confirmer', $ecran);
-        $this->assertStringContainsString('montant connu au retour', $ecran);
-    }
-
-    /**
-     * Enregistrer un retour sans montant est légitime — les Impôts n'ont pas toujours liquidé —
-     * mais le taire ne l'est pas : le clerc ne pouvait pas savoir si la complémentaire existait.
-     */
-    public function test_un_retour_sans_montant_ne_se_fait_plus_en_silence(): void
-    {
-        $source = file_get_contents(app_path('Http/Controllers/FormaliteController.php'));
-
-        $this->assertSame(
-            1,
-            preg_match(
-                '/if \(! is_numeric\(\$montant\).*?\{(.*?)\n        \}/s',
-                $source,
-                $garde,
-            ),
-            'La garde du montant de droits est introuvable : ce test ne sait plus où regarder.',
-        );
-
-        $this->assertStringContainsString(
-            'montantConnuAuRetour',
-            $garde[1],
-            "Un retour sans montant de droits doit le dire quand le barème en attendait un, au "
-            . "lieu de rendre une chaîne vide que personne ne voit.",
-        );
+        foreach (['montant à confirmer', 'facturé à part'] as $mention) {
+            $this->assertStringNotContainsString($mention, $ecran);
+        }
     }
 }

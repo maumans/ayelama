@@ -323,6 +323,11 @@ class Facture extends Model
             'compte_numero'     => $this->compte_numero,
             'nb_pages'          => $this->nb_pages,
             'comptePages'       => $this->comptePages(),
+            // Pourquoi les pages n'ont pas été comptées (LibreOffice absent…), tant qu'aucun
+            // nombre n'est saisi : l'en-tête le dit au lieu d'un « à indiquer » sans raison.
+            'pagesRaison'       => $this->comptePages() && ! ($this->nb_pages > 0)
+                ? \App\Services\CompteurPagesActes::raisonPourLaNote($this->id)
+                : null,
             'assiette_chiffres' => (float) ($this->assiette_chiffres ?? 0),
             'total_chiffres'    => (float) ($this->total_chiffres ?? 0),
             'totalPaye'         => $this->totalPaye(),
@@ -354,19 +359,6 @@ class Facture extends Model
                 'remisePourcentage' => $l->remisePourcentage(),
                 'remiseAutorisee'   => $l->remiseAutorisee(),
                 'remiseDepasse'     => $l->remiseDepasseLaLigne(),
-                // Le montant vient-il d'une note de frais de l'étude, ou de nulle part ?
-                // Porté jusqu'ici parce que c'est **sur la note** que la question se pose :
-                // la relire à l'écran d'administration suppose d'y penser, la voir sur la
-                // ligne qu'on s'apprête à envoyer ne le suppose pas.
-                //
-                // Une ligne saisie à la main n'a pas de barème : elle n'est pas « à
-                // confirmer » pour autant — quelqu'un l'a voulue.
-                'montantAConfirmer' => (bool) $l->bareme?->a_confirmer,
-                // ⚠️ **À ne pas confondre avec le précédent.** « À confirmer » dit que l'étude
-                // n'a pas de tarif pour cette ligne ; celui-ci dit que le montant est déterminé
-                // mais pas encore connu — les Impôts le liquident, et il reviendra avec la
-                // formalité, sur une facture complémentaire. Voir Bareme::montantConnuAuRetour().
-                'montantAuRetour'   => (bool) $l->bareme?->montantConnuAuRetour(),
             ]),
             'paiements' => $this->paiements->map(fn ($p) => [
                 'id'             => $p->id,

@@ -731,9 +731,6 @@ class ParametresController extends Controller
             'libelle'             => $b->libelle,
             'taux'                => $b->taux,
             'montant_fixe'        => $b->montant_fixe,
-            // Montant par tranche de capital (débours des constitutions, 2026-11-23) : quand elles
-            // existent, elles remplacent `montant_fixe`.
-            'tranches'            => $b->tranches,
             'quantite_defaut'     => $b->quantite_defaut ?? 1,
             // ⚠️ **Rendu visible le 2026-12-09.** Une ligne « à la page » tire sa quantité du
             // nombre de pages des actes, et sa quantité par défaut est alors ignorée. Le drapeau
@@ -749,7 +746,6 @@ class ParametresController extends Controller
             // communiqué part quand même sur une facture : il doit au moins le dire. Voir la
             // migration `ajouter_source_aux_baremes` pour les trois états.
             'source'              => $b->source,
-            'a_confirmer'         => (bool) $b->a_confirmer,
             'actif'               => $b->actif,
             'ordre'               => $b->ordre,
             'genere_formalite'    => $b->genere_formalite,
@@ -798,7 +794,6 @@ class ParametresController extends Controller
                 'actifs' => Bareme::where('actif', true)->count(),
                 // Combien de tarifs facturés ne viennent d'aucune note de frais de l'étude.
                 // Compté plutôt que deviné : c'est ce que l'étude doit relire avant d'émettre.
-                'aConfirmer' => Bareme::where('actif', true)->where('a_confirmer', true)->count(),
             ],
         ]);
     }

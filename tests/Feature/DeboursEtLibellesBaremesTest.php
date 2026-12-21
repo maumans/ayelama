@@ -15,8 +15,8 @@ use Tests\TestCase;
 
 /**
  * Décisions de l'étude du 2026-11-23 sur ses notes de frais (`docs/ANALYSE-NOTES-DE-FRAIS-2026-11.md`) :
- * débours par tranche de capital sur toutes les constitutions, libellés des notes, retrait du
- * greffe en modification. Joue la vraie chaîne des seeders, dans l'ordre de `DatabaseSeeder`.
+ * débours sur toutes les constitutions — valeur par défaut depuis le 2026-12-17, la grille par
+ * capital ayant été retirée —, libellés des notes, retrait du greffe en modification. Joue la vraie chaîne des seeders, dans l'ordre de `DatabaseSeeder`.
  */
 class DeboursEtLibellesBaremesTest extends TestCase
 {
@@ -37,27 +37,28 @@ class DeboursEtLibellesBaremesTest extends TestCase
             ->where('libelle', $libelle)->first();
     }
 
-    public function test_le_debours_suit_la_tranche_de_capital(): void
+    /**
+     * Une valeur par défaut, quel que soit le capital (demandé par l'étude le 2026-12-17) : la
+     * grille par tranche du 2026-11-23 est retirée.
+     */
+    public function test_le_debours_a_une_valeur_par_defaut_quel_que_soit_le_capital(): void
     {
         $debours = $this->bareme('SOC-SARL', 'Débours');
 
-        // Les deux points que donnent les notes réelles, et les deux côtés de la coupure.
-        $this->assertSame(500_000.0, $debours->calculerMontant(10_000_000));    // KOUMI
-        $this->assertSame(500_000.0, $debours->calculerMontant(99_999_999));
-        $this->assertSame(1_000_000.0, $debours->calculerMontant(100_000_000)); // NEXIUM
-        $this->assertSame(1_000_000.0, $debours->calculerMontant(1_000_000_000));
-        // Capital inconnu : la première tranche, jamais un débours nul.
-        $this->assertSame(500_000.0, $debours->calculerMontant(0));
+        foreach ([0, 10_000_000, 100_000_000, 1_000_000_000] as $capital) {
+            $this->assertSame((float) ReglesGestionHonorairesSeeder::DEBOURS_PAR_DEFAUT, $debours->calculerMontant($capital));
+        }
+        $this->assertNull($debours->tranches);
     }
 
-    public function test_toutes_les_constitutions_portent_le_debours_a_confirmer_et_non_remisable(): void
+    public function test_toutes_les_constitutions_portent_le_debours_sans_mention_et_non_remisable(): void
     {
         foreach (ReglesGestionHonorairesSeeder::TYPES_CONSTITUTION as $code) {
             $debours = $this->bareme($code, 'Débours');
             $this->assertNotNull($debours, "{$code} n'a pas de débours");
             $this->assertTrue($debours->actif);
-            // La grille n'est connue qu'en deux points : elle doit le dire.
-            $this->assertTrue($debours->a_confirmer, "{$code} : grille de débours non confirmée, à signaler");
+            // Une ligne comme les autres : pas de « montant à confirmer » sur la note.
+            $this->assertFalse($debours->a_confirmer, "{$code} : le débours ne porte plus de mention");
             $this->assertFalse($debours->remise_autorisee, 'Un débours ne se remise pas : il est reversé.');
             $this->assertFalse($debours->genere_formalite);
         }
@@ -67,7 +68,7 @@ class DeboursEtLibellesBaremesTest extends TestCase
         $this->assertNull($this->bareme('SOC-DIS', 'Débours'));
     }
 
-    public function test_une_facture_de_constitution_porte_le_debours_de_sa_tranche(): void
+    public function test_une_facture_de_constitution_porte_le_debours_par_defaut(): void
     {
         $dossier = Dossier::create([
             'reference' => 'SOC-2026-8001', 'type_acte_id' => TypeActe::where('code', 'SOC-SARL')->value('id'),
@@ -78,7 +79,8 @@ class DeboursEtLibellesBaremesTest extends TestCase
         $facture = app(FacturationService::class)->genererFacture($dossier->fresh('questionnaire'))->load('lignes');
         $lignes = $facture->lignes->pluck('montant', 'designation')->map(fn ($m) => (float) $m);
 
-        $this->assertSame(1_000_000.0, $lignes['Débours']);
+        // Capital de 100 M : la grille aurait donné 1 000 000 ; la valeur par défaut s'applique.
+        $this->assertSame(500_000.0, $lignes['Débours']);
         $this->assertSame(4_500_000.0, $lignes['Honoraires Forfaitaires']);
         $this->assertSame(250_000.0, $lignes["Insertion dans un Journal d'Annonces Légales"]);
         // Les tarifs retirés le 2026-11-20 n'y figurent plus.

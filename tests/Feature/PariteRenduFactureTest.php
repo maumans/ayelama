@@ -160,7 +160,8 @@ class PariteRenduFactureTest extends TestCase
      *
      * « Montant à confirmer » et « montant connu au retour » disent à l'étude où elle en est dans
      * son propre travail. La facture remise au client ne porte que des chiffres : un montant non
-     * encore liquidé s'y lit « 0 », et le complément part sur une note complémentaire.
+     * encore liquidé s'y lit « 0 ». (Depuis le 2026-12-17, ces mentions ont aussi quitté l'écran,
+     * et le montant liquidé met la ligne à jour — ce test garde le papier, au cas où.)
      *
      * Ce test existe parce que la décision est **contre-intuitive** : voyant « 0 » sur une ligne
      * de droits d'enregistrement, on aura un jour la bonne intention d'expliquer au client ce que

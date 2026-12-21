@@ -36,8 +36,9 @@ enum DonneeAuRetour: string
     case DepotGreffeNumero             = 'depot_greffe_numero';
     case QuittanceNumero               = 'quittance_numero';
     case DeclarationModificativeNumero = 'declaration_modificative_numero';
-    // Le montant des droits d'enregistrement liquidés par les Impôts (2026-11-23) : connu au seul
-    // retour, il établit la facture complémentaire (FacturationService::etablirComplementaire).
+    // Le montant des droits d'enregistrement liquidés par les Impôts : connu au seul retour, il
+    // remplace le prix du barème sur la note du dossier (FacturationService::
+    // appliquerMontantDuRetour, 2026-12-17 — il établissait une facture complémentaire avant).
     case MontantDroits                 = 'montant_droits';
 
     public function label(): string
