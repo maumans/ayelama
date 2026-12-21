@@ -275,10 +275,38 @@ class CompteurPagesActes
     /** Convertit l'acte en PDF dans un dossier temporaire, puis le compte. */
     private function pagesDuDocument(DocumentFichier $acte): ?int
     {
-        $source = Storage::disk('public')->path($acte->versionActuelle->chemin_fichier);
+        return $this->pagesDuFichier(Storage::disk('public')->path($acte->versionActuelle->chemin_fichier));
+    }
 
-        if (! is_file($source)) {
+    /**
+     * Pages déjà comptées, par empreinte du fichier, le temps du processus.
+     *
+     * La génération compte les statuts et la DNSV pour écrire « SUR … PAGES » (décision #190) ;
+     * l'entrée en Édition les recompte ensuite pour la note, dans la même requête. Une conversion
+     * coûte 20 à 48 s : la seconde ne doit pas la refaire.
+     *
+     * @var array<string, int>
+     */
+    private static array $dejaComptes = [];
+
+    /** Retient le nombre de pages d'un fichier que l'on vient d'écrire en le connaissant. */
+    public function memoriser(string $chemin, int $pages): void
+    {
+        if (is_file($chemin)) {
+            self::$dejaComptes[sha1_file($chemin)] = $pages;
+        }
+    }
+
+    /** Le nombre de pages d'un .docx, par son chemin absolu — null si la conversion échoue. */
+    public function pagesDuFichier(string $source): ?int
+    {
+        if (! is_file($source) || ! $this->convertisseurDisponible()) {
             return null;
+        }
+
+        $empreinte = sha1_file($source);
+        if (isset(self::$dejaComptes[$empreinte])) {
+            return self::$dejaComptes[$empreinte];
         }
 
         $sortie = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ayelama-pages-' . bin2hex(random_bytes(6));
@@ -289,8 +317,12 @@ class CompteurPagesActes
 
         try {
             $pdf = $this->sousVerrou(fn () => $this->convertirAvecProfil($source, $sortie));
+            $pages = $pdf === null ? null : $this->compterPdf($pdf);
+            if ($pages !== null) {
+                self::$dejaComptes[$empreinte] = $pages;
+            }
 
-            return $pdf === null ? null : $this->compterPdf($pdf);
+            return $pages;
         } finally {
             $this->effacer($sortie);
         }

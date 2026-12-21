@@ -30,6 +30,7 @@ class ReconciliationModelesProductionTest extends TestCase
         '2026_12_11_100000_installer_les_actes_principaux_sa',
         '2026_12_18_100000_installer_les_actes_secondaires_sa',
         '2026_12_21_110000_installer_le_bulletin_des_personnes_physiques',
+        '2026_12_21_120000_installer_les_pages_et_les_cases_des_constitutions',
     ];
 
     /** Les modèles de constitution de la production : [nom, rôle, fichier, type d'acte, actif]. */
@@ -108,11 +109,11 @@ class ReconciliationModelesProductionTest extends TestCase
             'liste_souscripteurs', 'pv_ca', 'pv_constitutif', 'rccm', 'rccm', 'statuts'], $this->roles('SOC-SA'));
 
         // Les noms de l'étude restent : la régénération d'un acte retrouve son modèle par le nom.
-        $this->assertModele(1, 'STATUT SARLU', 'modeles/societe/statuts-sarlu.docx', '2.1');
-        $this->assertModele(88, 'STATUT SAS', 'modeles/societe/statuts-sas.docx', '2.2');
+        $this->assertModele(1, 'STATUT SARLU', 'modeles/societe/statuts-sarlu.docx', '2.2');
+        $this->assertModele(88, 'STATUT SAS', 'modeles/societe/statuts-sas.docx', '2.3');
         $this->assertModele(80, 'Attestation de dépôt de capital SAS', 'modeles/societe/attestation-capital-sas.docx', '2.1');
-        $this->assertModele(85, 'STATUT SASU', 'modeles/societe/statuts-sasu.docx', '2.1');
-        $this->assertModele(93, 'Statuts SA', 'modeles/societe/statuts-sa.docx', '2.0');
+        $this->assertModele(85, 'STATUT SASU', 'modeles/societe/statuts-sasu.docx', '2.2');
+        $this->assertModele(93, 'Statuts SA', 'modeles/societe/statuts-sa.docx', '2.1');
         $this->assertModele(97, 'RCCM BIS SA', 'modeles/societe/rccm-bis-sa.docx', '2.0');
         $this->assertModele(98, 'Liste des souscripteurs SA', 'modeles/societe/liste-souscripteurs-sa.docx', '2.0');
         $this->assertSame('liste_souscripteurs', ModeleActe::find(98)->type_document);

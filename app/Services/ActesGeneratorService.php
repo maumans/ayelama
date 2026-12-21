@@ -1006,15 +1006,50 @@ class ActesGeneratorService
         $this->effacerMacrosResiduelles($tp);
 
         $tp->saveAs($outputAbsPath);
+        $this->avecNombreDePages($dossier, $templateAbsPath, $referenceActe, $outputAbsPath);
 
         return $nbBalises;
+    }
+
+    /**
+     * « DONT ACTE EN MINUTE SUR TRENTE-DEUX (32) PAGES » : le nombre de pages de l'acte, écrit dans
+     * l'acte (retour de l'étude du 2026-12-21, décision #190).
+     *
+     * Il ne se connaît qu'une fois l'acte produit : on le compte sur ce premier jet — qui porte des
+     * pointillés à sa place — puis on remplit le gabarit une seconde fois, à l'identique, avec le
+     * nombre. Le nombre en lettres remplace des pointillés de longueur voisine, sur une ligne courte :
+     * il ne change pas la pagination, et il n'est pas recompté. Le compte est retenu
+     * (`CompteurPagesActes::memoriser()`) : la note de frais, qui compte les mêmes actes à l'entrée
+     * en Édition, ne refait pas la conversion.
+     *
+     * Seuls les gabarits qui portent `${acte.nb_pages}` sont concernés (statuts et DNSV des cinq
+     * formes). Sans convertisseur, ou s'il échoue, les pointillés restent : l'étude écrit le nombre
+     * à la main, comme avant.
+     */
+    private function avecNombreDePages(Dossier $dossier, string $templateAbsPath, ?string $referenceActe, string $outputAbsPath): void
+    {
+        if (! config('actes.conversion_pdf.pages_a_la_generation')
+            || ! in_array('acte.nb_pages', (new \App\Support\GabaritWord($templateAbsPath))->getVariables(), true)) {
+            return;
+        }
+
+        $compteur = app(CompteurPagesActes::class);
+        $pages = $compteur->pagesDuFichier($outputAbsPath);
+        if ($pages === null) {
+            return;
+        }
+
+        $tp = $this->remplirGabarit($dossier, $templateAbsPath, $referenceActe, null, $pages);
+        $this->effacerMacrosResiduelles($tp);
+        $tp->saveAs($outputAbsPath);
+        $compteur->memoriser($outputAbsPath, $pages);
     }
 
     /**
      * Le remplissage d'un modèle, sans écriture ni journal — partagé par la génération et par
      * `reproduireActe()`, pour qu'un acte reproduit le soit exactement comme un acte produit.
      */
-    private function remplirGabarit(Dossier $dossier, string $templateAbsPath, ?string $referenceActe, ?\Illuminate\Support\Carbon $dateActe = null): \App\Support\GabaritWord
+    private function remplirGabarit(Dossier $dossier, string $templateAbsPath, ?string $referenceActe, ?\Illuminate\Support\Carbon $dateActe = null, ?int $pages = null): \App\Support\GabaritWord
     {
         $tp = new \App\Support\GabaritWord($templateAbsPath);
 
@@ -1026,7 +1061,7 @@ class ActesGeneratorService
         }
 
         $this->remplirConstantesOffice($tp);
-        $this->remplirInfosDossier($tp, $dossier, $referenceActe, $dateActe);
+        $this->remplirInfosDossier($tp, $dossier, $referenceActe, $dateActe, $pages);
         $this->remplirQuestionnaire($tp, $dossier);
         $tp->oterSautDePageInitial();
 
@@ -1140,7 +1175,7 @@ class ActesGeneratorService
         $tp->setValue('office.email',      'ayelama.bah@notaire-guinee.com');
     }
 
-    private function remplirInfosDossier(TemplateProcessor $tp, Dossier $dossier, ?string $referenceActe = null, ?\Illuminate\Support\Carbon $dateActe = null): void
+    private function remplirInfosDossier(TemplateProcessor $tp, Dossier $dossier, ?string $referenceActe = null, ?\Illuminate\Support\Carbon $dateActe = null, ?int $pages = null): void
     {
         $now = $dateActe ?? now();
 
@@ -1154,9 +1189,11 @@ class ActesGeneratorService
         $tp->setValue('date_acte_lettres_complete',  $this->dateJourMoisEnLettres($now) . ' ' . NombreEnLettres::millesime($now->year));
         // « Conakry, le 19 Novembre 2026 » — attestation de dépôt, déclaration sur l'honneur.
         $tp->setValue('date_acte_court',             \App\Support\VariantesRedaction::dateCourte($now));
-        // Le nombre de pages ne peut être déterminé qu'après génération : laisser vide
-        $tp->setValue('acte.nb_pages',         '');
-        $tp->setValue('acte.nb_pages_lettres', '');
+        // « SUR TRENTE-DEUX (32) PAGES » : connu seulement après un premier jet (`avecNombreDePages()`).
+        // Inconnu, des pointillés à remplir à la main — les dix gabarits de statuts et de DNSV les
+        // portaient en dur jusqu'au 2026-12-21 (décision #190), et un blanc se voyait mal.
+        $tp->setValue('acte.nb_pages',         $pages !== null ? sprintf('%02d', $pages) : '……');
+        $tp->setValue('acte.nb_pages_lettres', $pages !== null ? mb_strtoupper(NombreEnLettres::convertir((float) $pages, ''), 'UTF-8') : '…………');
     }
 
     // Jour + mois en lettres, sans l'année — utilisé dans les templates qui affichent
@@ -1460,6 +1497,19 @@ class ActesGeneratorService
             $donnees += \App\Support\VariantesRedaction::dirigeantsParFonction(
                 array_values(array_filter(is_array($donnees['dirigeants'] ?? null) ? $donnees['dirigeants'] : [], 'is_array')),
             );
+
+            // Requérant non désigné : le Directeur Général (décision #190, tranché par l'étude le
+            // 2026-12-21 — question 6 du plan 10). C'était lui chez PETROSIM ; la DNSV et le PV
+            // d'AG sortaient sans nom (« A LA REQUÊTE DE : , demeurant à … »). Champ par champ : une
+            // saisie partielle du requérant n'est pas écrasée, seulement complétée.
+            if (blank($donnees['requerant.prenom_nom'] ?? null)) {
+                foreach ($donnees as $cle => $valeur) {
+                    if (str_starts_with($cle, 'dg.') && is_scalar($valeur)
+                        && blank($donnees['requerant.' . substr($cle, 3)] ?? null)) {
+                        $donnees['requerant.' . substr($cle, 3)] = $valeur;
+                    }
+                }
+            }
         }
 
         // « SAMEN WERK – Société par Actions Simplifiée Unipersonnelle » : la forme en toutes

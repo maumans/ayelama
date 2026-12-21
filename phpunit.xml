@@ -32,5 +32,6 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="LIBREOFFICE_PAGES_A_LA_GENERATION" value="false"/>
     </php>
 </phpunit>

@@ -610,9 +610,9 @@ const ACTIONNAIRE_SCHEMA = ASSOCIE_SCHEMA.flatMap((f) => {
  * `GER_FIELDS`, comme `gerant_entrant.*` et `liquidateur.*`, et se déclare donc dans
  * `TRIPLETS_GEO` et `PAIRES_DATES` comme eux.
  *
- * ⚠️ **a_verifier** — qui est le requérant (question 6 du plan 10) : chez PETROSIM, le Directeur
- * Général ; mais est-ce toujours lui, ou la personne que l'AG désigne pour les formalités ? Saisi
- * plutôt que dérivé du DG : dériver serait trancher. Si c'est le DG, sa fiche se désigne ici.
+ * Tranché par l'étude le 2026-12-21 (question 6 du plan 10, décision #190) : laissé vide, le
+ * requérant est le **Directeur Général** — le moteur reprend ses champs un à un
+ * (`ActesGeneratorService::deriverPersonnesParDefaut()`). Une autre personne se saisit ici.
  */
 const REQUERANT_SA_FIELDS = [
     ...GER_FIELDS.map((f, i) => ({
@@ -622,7 +622,7 @@ const REQUERANT_SA_FIELDS = [
         ...(i === 0 ? { label: 'Civilité du requérant', clientRole: 'requerant' } : {}),
     })),
     { id: 'requerant.qualite', label: 'Qualité à l’acte', type: 'text', placeholder: 'Directeur Général', required: false,
-      note: "À confirmer par l'étude : le requérant est-il toujours le Directeur Général, ou la personne que l'Assemblée Générale constitutive désigne ?" },
+      note: "Laissez la carte vide si le requérant est le Directeur Général : les actes reprennent son identité." },
 ];
 
 // Formes juridiques — miroir de App\Enums\FormeSociete (9 cas depuis le CR de juillet

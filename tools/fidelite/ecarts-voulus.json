@@ -65,24 +65,6 @@
  {
   "fichier": "statuts-sarlu",
   "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "8a0644115cc7",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "statuts-sarlu",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "1ea51bf32497",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "statuts-sarlu",
-  "type": "texte",
   "cat": "balise ajoutée",
   "gabarit": "${pp.accord}",
   "reference_sha1": "da39a3ee5e6b",
@@ -187,24 +169,6 @@
   "reference_sha1": "da39a3ee5e6b",
   "contexte": "CES FAITS EXPOSES : Le requérant${pp.accord}, a, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) parts sociales de ${soc.v",
   "motif": "accord dérivé de la civilité (M2, décision #125)"
- },
- {
-  "fichier": "dnsv-sarlu",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "403e52d3c3de",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "dnsv-sarlu",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "3ea6c91e241f",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
  },
  {
   "fichier": "dnsv-sarlu",
@@ -333,24 +297,6 @@
   "motif": "accord dérivé de la civilité (M2, décision #125)"
  },
  {
-  "fichier": "statuts-sarl",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "9ee92da47dd7",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES.",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "statuts-sarl",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "4b581cdce628",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES.",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
   "fichier": "declaration-honneur-sarl",
   "type": "texte",
   "cat": "balise ajoutée",
@@ -403,24 +349,6 @@
   "reference_sha1": "f4d77d5de845",
   "contexte": "CES FAITS EXPOSES : Les Requérants, ès-noms, ont, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) parts sociales de ${soc.",
   "motif": "« d’Un Million » → « de ${soc.valeur_nominale_lettres} » : l'élision suivait la valeur ; la balise sert toute valeur nominale"
- },
- {
-  "fichier": "dnsv-sarl",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "403e52d3c3de",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "dnsv-sarl",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "3ea6c91e241f",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
  },
  {
   "fichier": "insertion-sarl",
@@ -520,24 +448,6 @@
   "reference_sha1": "da39a3ee5e6b",
   "contexte": "Dès à présent, est nommé${directeurs_generaux.accord} Directeur Général de la société ${directeurs_generaux.mandat_texte}⍽: ${directeurs_generaux.civilite_longu",
   "motif": "accord dérivé de la civilité (M2, décision #125)"
- },
- {
-  "fichier": "statuts-sas",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "0e66f798a55f",
-  "contexte": "DONT ACTE EN MINUTES SUR ………… (……) PAGES.",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "statuts-sas",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "0716d9708d32",
-  "contexte": "DONT ACTE EN MINUTES SUR ………… (……) PAGES.",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
  },
  {
   "fichier": "statuts-sas",
@@ -680,24 +590,6 @@
   "reference_sha1": "f39967d99ec8",
   "contexte": "CES FAITS EXPOSES⍽: Les Requérants, ès-noms, ont, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_",
   "motif": "« de » retiré devant FRANCS GUINEENS (« … (50.000.000) de FRANCS » → « … (${soc.capital_chiffres}) FRANCS ») — rédaction alignée sur l'attestation SARL au balisage du 2026-11-20 / session 4, à confirmer par l'étude"
- },
- {
-  "fichier": "dnsv-sas",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "403e52d3c3de",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "dnsv-sas",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "3ea6c91e241f",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
  },
  {
   "fichier": "dnsv-sas",
@@ -1129,24 +1021,6 @@
  {
   "fichier": "statuts-sasu",
   "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "d9a6a3dc4e3e",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : nombre de pages inconnu à l'Édition (06 §5)"
- },
- {
-  "fichier": "statuts-sasu",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "7b52009b64fd",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "statuts-sasu",
-  "type": "texte",
   "cat": "balise ajoutée",
   "gabarit": "${pp.accord}",
   "reference_sha1": "da39a3ee5e6b",
@@ -1294,24 +1168,6 @@
   "reference_sha1": "da39a3ee5e6b",
   "contexte": "CES FAITS EXPOSES⍽: Le requérant${pp.accord}, a, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_n",
   "motif": "accord dérivé de la civilité (M2, décision #125)"
- },
- {
-  "fichier": "dnsv-sasu",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "403e52d3c3de",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
- },
- {
-  "fichier": "dnsv-sasu",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "3ea6c91e241f",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM — 06 §5)"
  },
  {
   "fichier": "dnsv-sasu",
@@ -1865,24 +1721,6 @@
   "gabarit": "………………………",
   "reference_sha1": "f8e1d7c442ce",
   "contexte": "Il est fait apport à la société la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) DE FRANCS GUINEENS correspondant à ${soc.nombre_actions_lettres} ($",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "bfb76a3e34e7",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "632667547e7c",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
   "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
  },
  {
@@ -2516,24 +2354,6 @@
   "reference_sha1": "1144bb04f1ef",
   "contexte": "${soc.activites.libelle} ;",
   "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
- },
- {
-  "fichier": "dnsv-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "403e52d3c3de",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
- },
- {
-  "fichier": "dnsv-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "3ea6c91e241f",
-  "contexte": "DONT ACTE EN MINUTE SUR ………… (……) PAGES",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
  },
  {
   "fichier": "dnsv-sa",
@@ -4055,5 +3875,23 @@
    "valeur à forme mixte : vertAlign": null
   },
   "motif": "siège ramené à la rédaction de la DNS SA (${soc.siege_en_tete}) au lieu de celle des PV de l'étude : une balise pour une valeur de forme mêlée — le moteur pose lui-même l'exposant de « 3ème » (siegeVariantes)"
+ },
+ {
+  "fichier": "rccm-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "☒",
+  "reference_sha1": "85598e3380a5",
+  "contexte": "DECLARATION ☒DE CONSTITUTION DE PERSONNE MORALE",
+  "motif": "case cochée d'office (constitution, #190) : le RCCM SARLU a perdu ses cases Word dans une conversion ancienne — « ☒ » remplace leurs espaces demi-cadratin"
+ },
+ {
+  "fichier": "rccm-sarlu",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "☒",
+  "reference_sha1": "4614b1bb6aa8",
+  "contexte": "demande à ce que la présente constitue ☒DEMANDE D’IMMATRICULATION AU R.C.C.M.",
+  "motif": "case cochée d'office (constitution, #190) : le RCCM SARLU a perdu ses cases Word dans une conversion ancienne — « ☒ » remplace leurs espaces demi-cadratin"
  }
 ]

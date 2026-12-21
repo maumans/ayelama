@@ -255,12 +255,15 @@ class FideliteGabaritsSocieteTest extends TestCase
                 $this->assertNotNull($modele, "{$fichier} : aucun modèle.");
                 // 2.2 : statuts SAS, durée du mandat en gras (#176) ; 2.0 : les douze SA, première
                 // version installée (#179, #186) ; 2.1 : les autres (#174).
+                // Statuts, DNSV et RCCM : nombre de pages et cases d'une constitution (#190), une
+                // version de plus que leurs voisins.
+                $retouche = in_array($acte, ['statuts', 'dnsv', 'rccm'], true);
                 $attendue = match (true) {
-                    $fichier === 'statuts-sas.docx' => '2.2',
+                    $fichier === 'statuts-sas.docx' => '2.3',
                     // le bulletin d'une personne physique ajouté (#189)
                     $fichier === 'bulletin-sa.docx' => '2.1',
-                    $forme === 'SA'                 => '2.0',
-                    default                         => '2.1',
+                    $forme === 'SA'                 => $retouche ? '2.1' : '2.0',
+                    default                         => $retouche ? '2.2' : '2.1',
                 };
                 $this->assertSame($attendue, $modele->version, "{$fichier} : version.");
                 $this->assertSame(

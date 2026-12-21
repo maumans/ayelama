@@ -80,7 +80,7 @@ class ModeleActeSeeder extends Seeder
             // `FideliteGabaritsSocieteTest`, migration `2026_12_10_150000_…`.
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'statuts', 'version' => '2.1',
+                'code' => 'SOC-SARLU', 'type_document' => 'statuts', 'version' => '2.2',
                 'nom'  => 'Statuts SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/statuts-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/statuts-sarlu.docx',
@@ -98,7 +98,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/declaration-honneur-sarlu.docx',
             ],
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'dnsv', 'version' => '2.1',
+                'code' => 'SOC-SARLU', 'type_document' => 'dnsv', 'version' => '2.2',
                 'nom'  => 'DNSV SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/dnsv-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/dnsv-sarlu.docx',
@@ -110,7 +110,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/insertion-sarlu.docx',
             ],
             [
-                'code' => 'SOC-SARLU', 'type_document' => 'rccm', 'version' => '2.1',
+                'code' => 'SOC-SARLU', 'type_document' => 'rccm', 'version' => '2.2',
                 'nom'  => 'RCCM SARLU',
                 'src'  => 'Modèles finaux 2026-11/SARLU/rccm-sarlu.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/rccm-sarlu.docx',
@@ -120,7 +120,7 @@ class ModeleActeSeeder extends Seeder
             // SARL
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SARL', 'type_document' => 'statuts', 'version' => '2.1',
+                'code' => 'SOC-SARL', 'type_document' => 'statuts', 'version' => '2.2',
                 'nom'  => 'Statuts de SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/statuts-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/statuts-sarl.docx',
@@ -138,7 +138,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/declaration-honneur-sarl.docx',
             ],
             [
-                'code' => 'SOC-SARL', 'type_document' => 'dnsv', 'version' => '2.1',
+                'code' => 'SOC-SARL', 'type_document' => 'dnsv', 'version' => '2.2',
                 'nom'  => 'DNSV SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/dnsv-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/dnsv-sarl.docx',
@@ -150,7 +150,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/insertion-sarl.docx',
             ],
             [
-                'code' => 'SOC-SARL', 'type_document' => 'rccm', 'version' => '2.1',
+                'code' => 'SOC-SARL', 'type_document' => 'rccm', 'version' => '2.2',
                 'nom'  => 'RCCM SARL',
                 'src'  => 'Modèles finaux 2026-11/SARL/rccm-sarl.docx', // modèles finaux de l'étude, 2026-11-20
                 'dest' => 'modeles/societe/rccm-sarl.docx',
@@ -160,7 +160,7 @@ class ModeleActeSeeder extends Seeder
             // SAS
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SAS', 'type_document' => 'statuts', 'version' => '2.2', // durée du mandat en gras, #176
+                'code' => 'SOC-SAS', 'type_document' => 'statuts', 'version' => '2.3', // durée du mandat en gras, #176
                 'nom'  => 'Statuts SAS',
                 'src'  => 'Modèles finaux 2026-12/SAS/statuts-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/statuts-sas.docx',
@@ -178,7 +178,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/declaration-honneur-sas.docx',
             ],
             [
-                'code' => 'SOC-SAS', 'type_document' => 'dnsv', 'version' => '2.1',
+                'code' => 'SOC-SAS', 'type_document' => 'dnsv', 'version' => '2.2',
                 'nom'  => 'DNSV SAS',
                 'src'  => 'Modèles finaux 2026-12/SAS/dnsv-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/dnsv-sas.docx',
@@ -190,7 +190,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/insertion-sas.docx',
             ],
             [
-                'code' => 'SOC-SAS', 'type_document' => 'rccm', 'version' => '2.1',
+                'code' => 'SOC-SAS', 'type_document' => 'rccm', 'version' => '2.2',
                 'nom'  => 'RCCM SAS',
                 'src'  => 'Modèles finaux 2026-12/SAS/rccm-sas.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/rccm-sas.docx',
@@ -200,7 +200,7 @@ class ModeleActeSeeder extends Seeder
             // SASU
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SASU', 'type_document' => 'statuts', 'version' => '2.1',
+                'code' => 'SOC-SASU', 'type_document' => 'statuts', 'version' => '2.2',
                 'nom'  => 'Statuts SASU',
                 'src'  => 'Modèles finaux 2026-12/SASU/statuts-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/statuts-sasu.docx',
@@ -218,7 +218,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/declaration-honneur-sasu.docx',
             ],
             [
-                'code' => 'SOC-SASU', 'type_document' => 'dnsv', 'version' => '2.1',
+                'code' => 'SOC-SASU', 'type_document' => 'dnsv', 'version' => '2.2',
                 'nom'  => 'DNSV SASU',
                 'src'  => 'Modèles finaux 2026-12/SASU/dnsv-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/dnsv-sasu.docx',
@@ -230,7 +230,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/insertion-sasu.docx',
             ],
             [
-                'code' => 'SOC-SASU', 'type_document' => 'rccm', 'version' => '2.1',
+                'code' => 'SOC-SASU', 'type_document' => 'rccm', 'version' => '2.2',
                 'nom'  => 'RCCM SASU',
                 'src'  => 'Modèles finaux 2026-12/SASU/rccm-sasu.docx', // dossier final de l'étude, balisé le 2026-12-10
                 'dest' => 'modeles/societe/rccm-sasu.docx',
@@ -247,7 +247,7 @@ class ModeleActeSeeder extends Seeder
             // désormais celle de la SAS adaptée — voir plus bas.
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SA', 'type_document' => 'statuts', 'version' => '2.0',
+                'code' => 'SOC-SA', 'type_document' => 'statuts', 'version' => '2.1',
                 'nom'  => 'Statuts de SA',
                 'src'  => 'Modèles finaux 2026-12/SA/statuts-sa.docx',
                 'dest' => 'modeles/societe/statuts-sa.docx',
@@ -267,7 +267,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/declaration-honneur-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'dnsv', 'version' => '2.0',
+                'code' => 'SOC-SA', 'type_document' => 'dnsv', 'version' => '2.1',
                 'nom'  => 'DNSV SA',
                 'src'  => 'Modèles finaux 2026-12/SA/dnsv-sa.docx',
                 'dest' => 'modeles/societe/dnsv-sa.docx',
@@ -285,7 +285,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/insertion-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.0',
+                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.1',
                 'nom'  => 'RCCM SA',
                 'src'  => 'Modèles finaux 2026-12/SA/rccm-sa.docx',
                 'dest' => 'modeles/societe/rccm-sa.docx',

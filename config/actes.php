@@ -35,6 +35,9 @@ return [
         // 169 caractères (mesuré le 2026-12-17). Au-delà de 260 au total, l'Explorateur et
         // PowerShell ne savent plus les effacer — PHP le peut, la réparation du profil tient.
         'profil'   => env('LIBREOFFICE_PROFIL', storage_path('app/libreoffice/profil')),
+        // Écrire « SUR … PAGES » dans les statuts et la DNSV à leur génération (décision #190).
+        // Coupé dans la suite de tests (phpunit.xml) : une conversion y coûterait 20 à 48 s par acte.
+        'pages_a_la_generation' => (bool) env('LIBREOFFICE_PAGES_A_LA_GENERATION', true),
     ],
 
 ];
