@@ -98,6 +98,35 @@ class GabaritWord extends TemplateProcessor
         return $debut === false ? null : $fin - $debut;
     }
 
+    /**
+     * Ôte le « saut de page avant » du **premier** paragraphe du document, après le remplissage.
+     *
+     * Pourquoi (2026-12-21, signalé par l'étude sur le bulletin de souscription SA) : un gabarit qui
+     * répète tout le document dans un bloc — un bulletin par souscripteur — fait commencer chaque
+     * copie sur sa page par ce saut, posé sur le premier paragraphe du bloc. La première copie le
+     * porte donc aussi. Word l'ignore en tête de document ; l'aperçu de l'application
+     * (`docx-preview`) le prend à la lettre et affiche une **page blanche** avant le premier
+     * bulletin. En tête de document, ce saut ne sépare rien : l'ôter ne change pas l'acte imprimé.
+     */
+    public function oterSautDePageInitial(): void
+    {
+        $xml = $this->tempDocumentMainPart;
+        $corps = strpos($xml, '<w:body>');
+        if ($corps === false || ! preg_match('/<w:p[ >]/', $xml, $m, PREG_OFFSET_CAPTURE, $corps)) {
+            return;
+        }
+        $debut = $m[0][1];
+        $fin = strpos($xml, '</w:p>', $debut);
+        if ($fin === false) {
+            return;
+        }
+        $paragraphe = substr($xml, $debut, $fin - $debut);
+        $sans = preg_replace('#<w:pageBreakBefore(?:\s+w:val="(?:1|true|on)")?\s*/>#', '', $paragraphe, 1);
+        if ($sans !== null && $sans !== $paragraphe) {
+            $this->tempDocumentMainPart = substr($xml, 0, $debut) . $sans . substr($xml, $fin);
+        }
+    }
+
     public function estDansUneLigneDeTableau(string $variable): bool
     {
         $position = strpos($this->tempDocumentMainPart, '${' . $variable . '}');

@@ -1028,6 +1028,7 @@ class ActesGeneratorService
         $this->remplirConstantesOffice($tp);
         $this->remplirInfosDossier($tp, $dossier, $referenceActe, $dateActe);
         $this->remplirQuestionnaire($tp, $dossier);
+        $tp->oterSautDePageInitial();
 
         return $tp;
     }

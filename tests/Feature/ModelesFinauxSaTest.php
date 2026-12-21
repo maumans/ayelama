@@ -35,6 +35,9 @@ class ModelesFinauxSaTest extends TestCase
         // Actes secondaires, balisés le 2026-12-18 (décision #186).
         'bulletin', 'attestation-capital', 'feuille-presence-ag', 'feuille-presence-ca', 'pv-ag', 'pv-ca'];
 
+    /** @var array<string, string> document → XML produit (`word/document.xml`) */
+    private array $xml = [];
+
     /** Copie de `docs/ACTES/SA_BALISES/` quand son nom ne se déduit pas du gabarit. */
     private const COPIES = ['attestation-capital' => 'ATTESTATION'];
 
@@ -142,6 +145,11 @@ class ModelesFinauxSaTest extends TestCase
         $this->assertStringContainsString('la somme de VINGT-CINQ MILLIONS (25.000.000) Francs Guinéens, représentant vingt-cinq pourcent (25,00%)', $bulletin);
         $this->assertStringContainsString('bon pour souscription de 6.000 actions', $bulletin);
         $this->assertStringNotContainsString('SOW', $bulletin);
+        // Chaque bulletin commence sur sa page, sauf le premier : en tête de document, l'aperçu
+        // (`docx-preview`) dessinait une page blanche (signalé le 2026-12-21).
+        $this->assertSame(1, substr_count($this->xml['bulletin'], '<w:pageBreakBefore'), 'Un saut de page : avant le second bulletin seulement.');
+        preg_match('/<w:body>.*?<\/w:p>/s', $this->xml['bulletin'], $premier);
+        $this->assertStringNotContainsString('pageBreakBefore', $premier[0]);
 
         $this->assertStringContainsString('du Capital Social de la Société KANKAN MINES - SA, en formation.', $textes['attestation-capital']);
 
@@ -273,6 +281,7 @@ class ModelesFinauxSaTest extends TestCase
                 $zip = new ZipArchive();
                 $this->assertTrue($zip->open(storage_path('app/public/' . $chemin)) === true);
                 $xml = $zip->getFromName('word/document.xml');
+                $this->xml[$doc] = $xml;
                 $zip->close();
 
                 $texte = str_replace("\u{00A0}", ' ', html_entity_decode(preg_replace('/<[^>]+>/', '', $xml), ENT_QUOTES | ENT_XML1, 'UTF-8'));
