@@ -625,6 +625,33 @@ const REQUERANT_SA_FIELDS = [
       note: "Laissez la carte vide si le requérant est le Directeur Général : les actes reprennent son identité." },
 ];
 
+/**
+ * L'Assemblée Générale constitutive et la première réunion du Conseil d'Administration d'une SA :
+ * ce que leurs PV écrivent et que rien ne dérive (décision #191, relevé du 2026-12-21). Le
+ * questionnaire SA de l'étude n'en demande rien — ses PV PETROSIM étaient complétés à la main.
+ *
+ * Tout est **facultatif** : une valeur absente laisse dans l'acte les pointillés d'avant. Le
+ * président de séance et l'auteur de la convocation de l'AG ne se saisissent pas : le PV pose la
+ * règle (« le représentant légal de l'actionnaire ayant le plus grand nombre de souscriptions »),
+ * `VariantesRedaction::seancesSa()` l'applique. La date de l'AG est plus haut (`soc.date_ag_constitutive`).
+ * Les personnes s'écrivent comme dans l'acte, civilité comprise (« Madame Saran SANGARE »).
+ */
+const SEANCES_SA_FIELDS = [
+    { id: 'soc.ag_ouverture_heure', label: "AG constitutive — heure d'ouverture", type: 'time', required: false, section: 'Assemblée constitutive et premier Conseil' },
+    { id: 'soc.ag_cloture_heure', label: 'AG constitutive — heure de clôture', type: 'time', required: false },
+    { id: 'soc.ag_scrutateur_1', label: 'AG — premier scrutateur', type: 'text', placeholder: 'Madame Saran SANGARE', required: false },
+    { id: 'soc.ag_scrutateur_2', label: 'AG — second scrutateur', type: 'text', placeholder: 'Monsieur Boubacar HANN', required: false },
+    { id: 'soc.ag_secretaire', label: 'AG — secrétaire de séance', type: 'text', placeholder: 'Monsieur Aliou DOUKOURE', required: false },
+    { id: 'soc.mandat_administrateurs_annees', label: 'Durée du mandat des premiers administrateurs (années)', type: 'number', placeholder: '2', required: false, mono: true },
+    { id: 'soc.date_attestation_versement', label: "Date de l'attestation de versement du capital (banque)", type: 'date', placeholder: '10/03/2026', required: false,
+      note: 'Citée par les statuts (article 7).' },
+    { id: 'soc.ca_date', label: 'Premier Conseil — date', type: 'date', placeholder: '02/03/2026', required: false },
+    { id: 'soc.ca_heure', label: 'Premier Conseil — heure', type: 'time', required: false },
+    { id: 'soc.ca_convocateur', label: 'Premier Conseil — convoqué par', type: 'text', placeholder: 'Monsieur Mamadou TRAORE', required: false },
+    { id: 'soc.ca_president', label: 'Premier Conseil — président de séance', type: 'text', placeholder: 'Madame Saran SANGARE', required: false },
+    { id: 'soc.ca_secretaire', label: 'Premier Conseil — secrétaire de séance', type: 'text', placeholder: 'Monsieur Mamadou TRAORE', required: false },
+];
+
 // Formes juridiques — miroir de App\Enums\FormeSociete (9 cas depuis le CR de juillet
 // 2026, qui a ajouté SCS et SAU). Une seule liste : les questionnaires en portaient
 // chacun leur copie de sept valeurs, et les deux formes ajoutées n'y sont jamais entrées.
@@ -1127,6 +1154,7 @@ export const QUESTIONNAIRES = {
         },
         ...REQUERANT_SA_FIELDS,
         ...SOC_COMMISSAIRES_REQUIS,
+        ...SEANCES_SA_FIELDS,
     ],
 
     // ── SAS — Multi-associés ────────────────────────────────────────────────

@@ -291,7 +291,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/rccm-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.0',
+                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.1',
                 'nom'  => 'RCCM Mo Bis SA',
                 'src'  => 'Modèles finaux 2026-12/SA/rccm-bis-sa.docx',
                 'dest' => 'modeles/societe/rccm-bis-sa.docx',
@@ -312,19 +312,19 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/feuille-presence-ag-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'feuille_presence', 'version' => '2.0',
+                'code' => 'SOC-SA', 'type_document' => 'feuille_presence', 'version' => '2.1',
                 'nom'  => 'Feuille de présence du CA SA',
                 'src'  => 'Modèles finaux 2026-12/SA/feuille-presence-ca-sa.docx',
                 'dest' => 'modeles/societe/feuille-presence-ca-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'pv_constitutif', 'version' => '2.0',
+                'code' => 'SOC-SA', 'type_document' => 'pv_constitutif', 'version' => '2.1',
                 'nom'  => "PV de l'AG constitutive SA",
                 'src'  => 'Modèles finaux 2026-12/SA/pv-ag-sa.docx',
                 'dest' => 'modeles/societe/pv-ag-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'pv_ca', 'version' => '2.0',
+                'code' => 'SOC-SA', 'type_document' => 'pv_ca', 'version' => '2.1',
                 'nom'  => "PV du conseil d'administration SA",
                 'src'  => 'Modèles finaux 2026-12/SA/pv-ca-sa.docx',
                 'dest' => 'modeles/societe/pv-ca-sa.docx',

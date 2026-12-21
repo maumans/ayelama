@@ -114,7 +114,7 @@ class ReconciliationModelesProductionTest extends TestCase
         $this->assertModele(80, 'Attestation de dépôt de capital SAS', 'modeles/societe/attestation-capital-sas.docx', '2.1');
         $this->assertModele(85, 'STATUT SASU', 'modeles/societe/statuts-sasu.docx', '2.2');
         $this->assertModele(93, 'Statuts SA', 'modeles/societe/statuts-sa.docx', '2.1');
-        $this->assertModele(97, 'RCCM BIS SA', 'modeles/societe/rccm-bis-sa.docx', '2.0');
+        $this->assertModele(97, 'RCCM BIS SA', 'modeles/societe/rccm-bis-sa.docx', '2.1');
         $this->assertModele(98, 'Liste des souscripteurs SA', 'modeles/societe/liste-souscripteurs-sa.docx', '2.0');
         $this->assertSame('liste_souscripteurs', ModeleActe::find(98)->type_document);
         $this->assertSame('2.1', ModeleActe::where('chemin_fichier', 'modeles/societe/bulletin-sa.docx')->value('version'), 'Le bulletin des personnes physiques est installé.');

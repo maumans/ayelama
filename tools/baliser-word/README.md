@@ -89,3 +89,10 @@ Il ramène le marqueur `${actionnaires_morales}` en tête, pose le saut de page 
 ajoute le bulletin d'une personne physique (`${actionnaires_physiques}`), copie du bulletin société
 dont seules changent la comparution et « au nom et pour le compte de la société ».
 
+## ⚠️ Une cible dont le chemin porte des accents
+
+Word refuse d'ouvrir une cible sous « Documents reçus/Modèles finaux … » quand le chemin lui arrive
+de `baliser.sh` (« Échec d'ouverture ») — **après** que `baliser.ps1` y a recopié la source : la
+cible contient alors l'acte brut de l'étude. Baliser dans un dossier sans accent, puis recopier
+(constaté le 2026-12-21).
+

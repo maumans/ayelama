@@ -7,6 +7,6 @@
  {"supprimerLigne": "Monsieur Boubacar HANN, demeurant"},
  {"supprimerLigne": "Monsieur Badara Aliou DOUKOURE"},
  {"supprimerLigne": "Madame Corine Floreale Assiba PEDRO"},
- {"r": "arrêtée à cinq (05) administrateurs", "p": "arrêtée à ………… (……) administrateurs", "n": 1, "motif": "nombre d'administrateurs en lettres : aucune balise ne le dérive"},
- {"r": "Conakry, le 10 Mars 2026", "p": "${office.ville}, le ……………………", "n": 1, "motif": "date du CA : aucun champ"}
+ {"r": "arrêtée à cinq (05) administrateurs", "p": "arrêtée à ${seance.administrateurs_lettres} (${seance.administrateurs}) administrateurs", "n": 1, "motif": "le nombre de lignes du conseil (#191)"},
+ {"r": "Conakry, le 10 Mars 2026", "p": "${office.ville}, le ${seance.ca_date_court}", "n": 1, "motif": "décision #191 : dérivé ou saisi (carte « Assemblée constitutive et premier Conseil »), pointillés à défaut"}
 ]

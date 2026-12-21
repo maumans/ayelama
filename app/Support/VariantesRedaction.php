@@ -114,7 +114,144 @@ final class VariantesRedaction
             $ajouts[$cle] = implode('', array_column($morceaux, 0));
         }
 
+        if (self::estUneSa($donnees)) {
+            $ajouts += self::seancesSa($donnees);
+        }
+
         return array_diff_key($ajouts, array_filter($donnees, fn ($v) => $v !== null && $v !== ''));
+    }
+
+    /**
+     * Ce que les PV de l'AG constitutive et du premier CA d'une SA écrivent, et que l'étude tapait
+     * à la main (décision #191, relevé du 2026-12-21) — préfixe `seance.`.
+     *
+     * Dérivé de ce qui est déjà saisi :
+     * - la date de l'AG (`soc.date_ag_constitutive`) : « L'an deux mille vingt-six, Le 20 Février » ;
+     * - le **président de séance** de l'AG, par la règle que le PV écrit lui-même (art. 407 de
+     *   l'AUSCGIE) : « représentant légal de l'actionnaire ayant le plus grand nombre de
+     *   souscriptions » — chez PETROSIM, M. TRAORE pour LBS (71 %) ; il est aussi l'**auteur de la
+     *   convocation** (« …, Administrateur Général Adjoint de la société … en abrégé « LBS »,
+     *   Actionnaire majoritaire » ; la dernière mention au-delà de la moitié du capital seulement) ;
+     * - le second exercice des commissaires (le premier + 1), le nombre d'administrateurs.
+     *
+     * Saisi dans la carte « Assemblée constitutive et premier Conseil » (facultative) : heures,
+     * scrutateurs, secrétaires, durée du mandat des administrateurs, date et bureau du CA.
+     *
+     * Toute valeur inconnue rend les **pointillés** que portaient les gabarits, de même longueur :
+     * l'acte reste à compléter à la main, comme avant, au lieu d'un blanc qui ne se voit pas.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, string>
+     */
+    private static function seancesSa(array $donnees): array
+    {
+        $texte = fn ($v) => is_scalar($v) && trim((string) $v) !== '' ? trim((string) $v) : null;
+        $date = function ($v) {
+            if (! is_string($v) || ! preg_match('#^\d{2}/\d{2}/\d{4}$#', $v)) {
+                return null;
+            }
+            try {
+                return Carbon::createFromFormat('d/m/Y', $v);
+            } catch (\Exception) {
+                return null;
+            }
+        };
+        $an = fn (?Carbon $d) => $d ? mb_strtolower(NombreEnLettres::millesime($d->year), 'UTF-8') : '……………………………';
+        $le = fn (?Carbon $d) => $d ? sprintf('%02d %s', $d->day, self::MOIS[$d->month]) : '……………………';
+        $personne = '……………………………………';
+
+        $ag = $date($donnees['soc.date_ag_constitutive'] ?? null);
+        $ca = $date($donnees['soc.ca_date'] ?? null);
+        [$president, $convocateur] = self::presidentDeLAg($donnees);
+
+        $premier = self::nombre($donnees['soc.premier_exercice_annee'] ?? null);
+        $mandat = self::nombre($donnees['soc.mandat_administrateurs_annees'] ?? null);
+        $administrateurs = count(array_filter(is_array($donnees['administrateurs'] ?? null) ? $donnees['administrateurs'] : [], 'is_array'));
+
+        return [
+            'seance.ag_an'                  => $an($ag),
+            'seance.ag_le'                  => $le($ag),
+            'seance.ag_ouverture'           => self::heureRedigee($donnees['soc.ag_ouverture_heure'] ?? null) ?? '………… heures',
+            'seance.ag_cloture'             => self::heureRedigee($donnees['soc.ag_cloture_heure'] ?? null) ?? '………… heures et ………… minutes',
+            'seance.ag_president'           => $president ?? $personne,
+            'seance.ag_convocateur'         => $convocateur ?? '……………………………………………………',
+            'seance.ag_scrutateur_1'        => $texte($donnees['soc.ag_scrutateur_1'] ?? null) ?? $personne,
+            'seance.ag_scrutateur_2'        => $texte($donnees['soc.ag_scrutateur_2'] ?? null) ?? $personne,
+            'seance.ag_secretaire'          => $texte($donnees['soc.ag_secretaire'] ?? null) ?? $personne,
+            'seance.mandat_lettres'         => $mandat ? mb_strtolower(NombreEnLettres::convertir($mandat, ''), 'UTF-8') : '…………',
+            'seance.mandat'                 => $mandat ? sprintf('%02d', $mandat) : '……',
+            // « … clos le 31 Décembre 2027 » : le dernier exercice du mandat, le premier compris.
+            'seance.mandat_fin'             => $mandat && $premier ? (string) (int) ($premier + $mandat - 1) : '…………',
+            'seance.second_exercice'        => $premier ? (string) (int) ($premier + 1) : '…………',
+            'seance.administrateurs'        => $administrateurs ? sprintf('%02d', $administrateurs) : '……',
+            'seance.administrateurs_lettres' => $administrateurs ? mb_strtolower(NombreEnLettres::convertir($administrateurs, ''), 'UTF-8') : '…………',
+            'seance.ca_an'                  => $an($ca),
+            'seance.ca_le'                  => $le($ca),
+            'seance.ca_date_court'          => $ca ? self::dateCourte($ca) : '……………………',
+            'seance.ca_ouverture'           => self::heureRedigee($donnees['soc.ca_heure'] ?? null) ?? '………… heures',
+            'seance.ca_convocateur'         => $texte($donnees['soc.ca_convocateur'] ?? null) ?? '……………………………………………………',
+            'seance.ca_president'           => $texte($donnees['soc.ca_president'] ?? null) ?? $personne,
+            'seance.ca_secretaire'          => $texte($donnees['soc.ca_secretaire'] ?? null) ?? $personne,
+            // Statuts, art. 7 : « … Attestation de versement de capital établie le 10 Mars 2026 par … ».
+            'seance.attestation_versement_le' => ($d = $date($donnees['soc.date_attestation_versement'] ?? null)) ? self::dateCourte($d) : '………………………',
+        ];
+    }
+
+    /**
+     * Le président de séance de l'AG constitutive et l'auteur de la convocation : le représentant
+     * de l'actionnaire qui a souscrit le plus d'actions (le premier saisi en cas d'égalité).
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array{0: ?string, 1: ?string}
+     */
+    private static function presidentDeLAg(array $donnees): array
+    {
+        $lignes = array_values(array_filter(is_array($donnees['actionnaires'] ?? null) ? $donnees['actionnaires'] : [], 'is_array'));
+        $total = array_sum(array_map(fn ($l) => self::nombre($l['actions_chiffres'] ?? null) ?? 0, $lignes));
+        $premier = null;
+        foreach ($lignes as $l) {
+            if ($premier === null || (self::nombre($l['actions_chiffres'] ?? null) ?? 0) > (self::nombre($premier['actions_chiffres'] ?? null) ?? 0)) {
+                $premier = $l;
+            }
+        }
+        if ($premier === null) {
+            return [null, null];
+        }
+
+        $majoritaire = $total > 0 && (self::nombre($premier['actions_chiffres'] ?? null) ?? 0) / $total > 0.5 ? ', Actionnaire majoritaire' : '';
+        $trim = fn ($v) => is_string($v) ? trim($v) : '';
+
+        if (self::nature($premier) === 'morale') {
+            $representant = $trim($premier['representant_legal'] ?? null);
+            if ($representant === '') {
+                return [null, null];
+            }
+            $qualite = $trim($premier['representant_qualite'] ?? null);
+            $sigle = $trim($premier['sigle'] ?? null);
+            $convocateur = $representant
+                . ($qualite !== '' ? ", {$qualite} de la société " : ', représentant de la société ')
+                . $trim($premier['nom'] ?? null)
+                . ($sigle !== '' ? " en abrégé «\u{00A0}{$sigle}\u{00A0}»" : '')
+                . $majoritaire;
+
+            return [$representant, $convocateur];
+        }
+
+        $nom = trim((self::CIVILITE_LONGUE[$trim($premier['civilite'] ?? null)] ?? '') . ' ' . $trim($premier['nom'] ?? null));
+
+        return $nom === '' ? [null, null] : [$nom, $nom . $majoritaire];
+    }
+
+    /** « 10 heures », « 12 heures et 15 minutes », « 1 heure » — la forme des PV de l'étude. */
+    private static function heureRedigee(mixed $valeur): ?string
+    {
+        $h = Heure::normaliser($valeur);
+        if ($h === null) {
+            return null;
+        }
+        [$heures, $minutes] = array_map('intval', explode(':', $h));
+
+        return $heures . ($heures <= 1 ? ' heure' : ' heures') . ($minutes > 0 ? " et {$minutes} minutes" : '');
     }
 
     /**
@@ -177,6 +314,13 @@ final class VariantesRedaction
                 // un administrateur — vide et non absent, sinon le journal le dirait manquant.
                 $ajouts['fonction_capitales'] = mb_strtoupper(str_replace("'", '’', $accordee ?? $fonction), 'UTF-8');
                 $ajouts['fonction_sigle_parentheses'] = isset(self::SIGLES_FONCTION[$fonction]) ? '(' . self::SIGLES_FONCTION[$fonction] . ')' : '';
+                // « ADMINISTRATEUR – DIRECTEUR GÉNÉRAL » : un administrateur qui dirige aussi la
+                // société (demandé par l'étude le 2026-12-21, décision #191). Le Mo Bis de PETROSIM
+                // le portait « ADMINISTRATEUR » seul ; le DG peut ne pas siéger au conseil (art. 20),
+                // d'où deux blocs, et la même personne dans les deux.
+                if ($fonction === 'Administrateur' && self::estAussiDirecteurGeneral($item, $donnees)) {
+                    $ajouts['fonction_capitales'] = 'ADMINISTRATEUR – DIRECTEUR GÉNÉRAL';
+                }
                 // La durée du mandat rédigée est celle des statuts **SAS** (« jusqu’à décision
                 // contraire des associés ») : une SA — un bloc `actionnaires` — n'a pas de
                 // rédaction connue, on n'en écrit pas.
@@ -327,6 +471,35 @@ final class VariantesRedaction
      * saisie. Et une civilité inconnue ne donne **aucun** accord (règle du 2026-11-20) : `null`
      * pour un Président dont on ne sait pas s'il faut écrire « Président » ou « Présidente ».
      */
+    /**
+     * Cette ligne d'administrateur est-elle aussi le Directeur Général du bloc `dirigeants` ? Par la
+     * fiche rattachée d'abord (`client_id`), par le nom sinon — casse et espaces ignorés.
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<string, mixed>  $donnees
+     */
+    private static function estAussiDirecteurGeneral(array $item, array $donnees): bool
+    {
+        $nom = fn ($v) => is_string($v) ? mb_strtolower(preg_replace('/\s+/u', ' ', trim($v)), 'UTF-8') : '';
+
+        foreach (is_array($donnees['dirigeants'] ?? null) ? $donnees['dirigeants'] : [] as $dg) {
+            if (! is_array($dg) || ($dg['fonction'] ?? null) !== 'Directeur Général') {
+                continue;
+            }
+            if (filled($item['client_id'] ?? null) && filled($dg['client_id'] ?? null)) {
+                if ((string) $item['client_id'] === (string) $dg['client_id']) {
+                    return true;
+                }
+                continue;
+            }
+            if ($nom($item['prenom_nom'] ?? null) !== '' && $nom($item['prenom_nom'] ?? null) === $nom($dg['prenom_nom'] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static function fonctionAccordee(string $fonction, mixed $civilite): ?string
     {
         if (! in_array($fonction, \App\Models\Partie::FONCTIONS_REPRESENTANT_LEGAL, true)) {

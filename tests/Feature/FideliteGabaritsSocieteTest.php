@@ -257,7 +257,7 @@ class FideliteGabaritsSocieteTest extends TestCase
                 // version installée (#179, #186) ; 2.1 : les autres (#174).
                 // Statuts, DNSV et RCCM : nombre de pages et cases d'une constitution (#190), une
                 // version de plus que leurs voisins.
-                $retouche = in_array($acte, ['statuts', 'dnsv', 'rccm'], true);
+                $retouche = in_array($acte, ['statuts', 'dnsv', 'rccm', 'rccm-bis', 'pv-ag', 'pv-ca', 'feuille-presence-ca'], true);
                 $attendue = match (true) {
                     $fichier === 'statuts-sas.docx' => '2.3',
                     // le bulletin d'une personne physique ajouté (#189)

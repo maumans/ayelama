@@ -1537,15 +1537,6 @@
  {
   "fichier": "statuts-sa",
   "type": "texte",
-  "cat": "suppression",
-  "gabarit": "",
-  "reference_sha1": "bf15be717ac1",
-  "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
-  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
   "cat": "texte",
   "gabarit": "q",
   "reference_sha1": "86f7e437faa5",
@@ -1568,15 +1559,6 @@
   "gabarit": ";",
   "reference_sha1": "46c22e6b1e3c",
   "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
-  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
-  "cat": "suppression",
-  "gabarit": "",
-  "reference_sha1": "fcc49417fe7e",
-  "contexte": "${actionnaires_physiques.ne} à ${actionnaires_physiques.ne_a}, le ${actionnaires_physiques.date_naissance_texte}",
   "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
  },
  {
@@ -1654,27 +1636,9 @@
  {
   "fichier": "statuts-sa",
   "type": "texte",
-  "cat": "suppression",
-  "gabarit": "",
-  "reference_sha1": "3c363836cf4e",
-  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
-  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
   "cat": "texte",
   "gabarit": "t",
   "reference_sha1": "a0f1490a20d0",
-  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
-  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
-  "cat": "suppression",
-  "gabarit": "",
-  "reference_sha1": "dc6ec265fbff",
   "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
   "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
  },
@@ -1704,24 +1668,6 @@
   "reference_sha1": "a0f1490a20d0",
   "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
   "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
-  "cat": "suppression",
-  "gabarit": "",
-  "reference_sha1": "1144bb04f1ef",
-  "contexte": "${soc.activites.libelle} ;",
-  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
- },
- {
-  "fichier": "statuts-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "………………………",
-  "reference_sha1": "f8e1d7c442ce",
-  "contexte": "Il est fait apport à la société la somme de ${soc.capital_lettres} (${soc.capital_chiffres}) DE FRANCS GUINEENS correspondant à ${soc.nombre_actions_lettres} ($",
-  "motif": "laissé en pointillés : inconnu à l'Édition (nombre de pages, n° et date RCCM, date de l'attestation bancaire — 06 §5)"
  },
  {
   "fichier": "statuts-sa",
@@ -2815,7 +2761,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 2707,
+  "position": 2716,
   "proprietes": [
    "cellule"
   ],
@@ -2831,7 +2777,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 2709,
+  "position": 2718,
   "proprietes": [
    "cellule"
   ],
@@ -2847,7 +2793,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 2711,
+  "position": 2720,
   "proprietes": [
    "cellule"
   ],
@@ -2863,7 +2809,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "La  conformité  de  la  déclaration  avec  les  pièces  justificatives  produites en application de l’Acte Uniforme sur le Droit  commercial  général  a  été  vérifiée  par  le  Greffier  en  Chef  soussigné  qui  a  procédé  à  l’inscription le …………………………………………...…….………sous le NUMERO⍽: …………………………….…………………..",
-  "position": 3024,
+  "position": 3033,
   "proprietes": [
    "cellule"
   ],
@@ -2879,7 +2825,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "LE CHEF DU GREFFE DU TCC ",
-  "position": 3050,
+  "position": 3059,
   "proprietes": [
    "cellule"
   ],
@@ -2895,7 +2841,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 3052,
+  "position": 3061,
   "proprietes": [
    "cellule"
   ],
@@ -2911,7 +2857,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 3054,
+  "position": 3063,
   "proprietes": [
    "cellule"
   ],
@@ -2927,7 +2873,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 3056,
+  "position": 3065,
   "proprietes": [
    "cellule"
   ],
@@ -2943,7 +2889,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 3058,
+  "position": 3067,
   "proprietes": [
    "cellule"
   ],
@@ -2959,7 +2905,7 @@
   "fichier": "rccm-sa",
   "type": "paragraphe",
   "paragraphe": "",
-  "position": 3060,
+  "position": 3069,
   "proprietes": [
    "cellule"
   ],
@@ -3338,33 +3284,6 @@
  },
  {
   "fichier": "feuille-presence-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "64a7f9da472c",
-  "contexte": "La feuille de présence arrêtée à ………… (……) administrateurs est certifiée conforme et véritable par le président.",
-  "motif": "nombre d'administrateurs en lettres : aucune balise ne le dérive — donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "feuille-presence-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "28a5c2818590",
-  "contexte": "La feuille de présence arrêtée à ………… (……) administrateurs est certifiée conforme et véritable par le président.",
-  "motif": "nombre d'administrateurs en lettres : aucune balise ne le dérive — donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "feuille-presence-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………",
-  "reference_sha1": "f8e1d7c442ce",
-  "contexte": "${office.ville}, le ……………………",
-  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "feuille-presence-ca-sa",
   "type": "forme",
   "forme": "SIÈGE SOCIAL : ⟦$⟧{soc.siege_en_tete}.",
   "longueur": 1,
@@ -3378,276 +3297,6 @@
    "valeur à forme mixte : vertAlign": null
   },
   "motif": "siège ramené à la rédaction de la DNS SA (${soc.siege_en_tete}) au lieu de celle des PV de l'étude : une balise pour une valeur de forme mêlée — le moteur pose lui-même l'exposant de « 3ème » (siegeVariantes)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………",
-  "reference_sha1": "a74a39170d1d",
-  "contexte": "L'an ……………………………,",
-  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………",
-  "reference_sha1": "c597e3de2f18",
-  "contexte": "Le ……………………, ",
-  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "b1d5781111d8",
-  "contexte": "A Conakry, à ………… heures",
-  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………………………",
-  "reference_sha1": "7dafbf9b779a",
-  "contexte": "Les actionnaires de la société ${soc.denomination} SA se sont réunis en Assemblée Générale constitutive à Conakry, sur convocation faite par …………………………………………………",
-  "motif": "auteur de la convocation : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "Conformément aux dispositions de l'article 407 de l'Acte Uniforme de l'OHADA relatif au droit des sociétés commerciales et du GIE, l'Assemblée est présidée par ",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "43624a6b61b2",
-  "contexte": "→…………………………………… et ……………………………………, sont désignés comme scrutateurs. ",
-  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "680e2e4fc168",
-  "contexte": "→…………………………………… et ……………………………………, sont désignés comme scrutateurs. ",
-  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "15f3de714de7",
-  "contexte": "……………………………………, est désigné secrétaire de séance",
-  "motif": "secrétaire de séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, dépose sur le bureau, et met à la disposition des membres de l'Assemblée :",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "Déclaration de conformité de ……………………………………, sur la création de la société ${soc.denomination} SA ; ",
-  "motif": "auteur de la déclaration de conformité : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, porte à la connaissance des souscripteurs qu'il a établi un projet de déclaration notariée de souscription et de versement pour un capital socia",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "A la suite de cette déclaration ……………………………………, donne lecture des dispositions des articles 404 et 405 de l'acte uniforme de l'OHADA relatif au droit des sociét",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, constate alors que les souscripteurs présents possèdent 100% des actions ayant droit de vote.",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, déclare que le projet de déclaration notariée de souscription et de versement partielle, du capital a été établi par le Notaire. Le montant du c",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, donne lecture des dispositions du projet de statuts et les commente.  ",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, porte à la connaissance des actionnaires les dispositions pertinentes des statuts.",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "503c02f0c435",
-  "contexte": "L'Assemblée Générale constitutive nomme comme premiers Administrateurs de la société ${soc.denomination} SA, pour une durée de ………… (……) ans qui prendra fin à l",
-  "motif": "durée du mandat des administrateurs et exercice de fin : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……",
-  "reference_sha1": "bcac9d1d8eab",
-  "contexte": "L'Assemblée Générale constitutive nomme comme premiers Administrateurs de la société ${soc.denomination} SA, pour une durée de ………… (……) ans qui prendra fin à l",
-  "motif": "durée du mandat des administrateurs et exercice de fin : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "64e0cfdcb9cb",
-  "contexte": "L'Assemblée Générale constitutive nomme comme premiers Administrateurs de la société ${soc.denomination} SA, pour une durée de ………… (……) ans qui prendra fin à l",
-  "motif": "durée du mandat des administrateurs et exercice de fin : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "suppression",
-  "gabarit": "",
-  "reference_sha1": "0ed18ab521ec",
-  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
-  "motif": "un administrateur par ligne dans ${administrateurs} : la première ligne suffit, le moteur la clone ; elle garde « ; » au lieu du « . » final"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, propose comme premiers commissaires aux comptes de la société pour les deux (02) premiers exercices sociaux (${soc.premier_exercice_annee} et ……",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "64e0cfdcb9cb",
-  "contexte": "……………………………………, propose comme premiers commissaires aux comptes de la société pour les deux (02) premiers exercices sociaux (${soc.premier_exercice_annee} et ……",
-  "motif": "second exercice des commissaires aux comptes : aucune balise ne le dérive — donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "8.  Déclaration de conformité de …………………………………… sur la création de la société ${soc.denomination} SA.",
-  "motif": "auteur de la déclaration de conformité : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "L'Assemblée Générale constitutive prend acte de la déclaration de régularité et de conformité de ……………………………………, relative à la création de la société ${soc.deno",
-  "motif": "auteur de la déclaration de conformité : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "7b52009b64fd",
-  "contexte": "Toutes les questions inscrites à l'ordre du jour ayant été examinées et plus personne ne demandant la parole, le Président déclare la séance levée à ………… heures",
-  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "f1abd670358e",
-  "contexte": "Toutes les questions inscrites à l'ordre du jour ayant été examinées et plus personne ne demandant la parole, le Président déclare la séance levée à ………… heures",
-  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………                                                  ……………………………………",
-  "motif": "président de séance de l'AG constitutive : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "15f3de714de7",
-  "contexte": "……………………………………                                                  ……………………………………",
-  "motif": "secrétaire de séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "43624a6b61b2",
-  "contexte": "……………………………………",
-  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ag-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "680e2e4fc168",
-  "contexte": "……………………………………",
-  "motif": "scrutateurs : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
  },
  {
   "fichier": "pv-ag-sa",
@@ -3763,105 +3412,6 @@
  },
  {
   "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………",
-  "reference_sha1": "a74a39170d1d",
-  "contexte": "L'an ……………………………,",
-  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………",
-  "reference_sha1": "edd9406c0c0e",
-  "contexte": "Le ……………………⍽;",
-  "motif": "date de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "b1d5781111d8",
-  "contexte": "A Conakry, à ………… heures",
-  "motif": "heure de la séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………………………",
-  "reference_sha1": "7dafbf9b779a",
-  "contexte": "Les administrateurs de la société ${soc.denomination} SA, se sont réunis en Conseil d’Administration, au siège de la société, sur convocation faite par ……………………",
-  "motif": "auteur de la convocation : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "suppression",
-  "gabarit": "",
-  "reference_sha1": "0ed18ab521ec",
-  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
-  "motif": "un administrateur par ligne dans ${administrateurs} : la première ligne suffit, le moteur la clone ; elle garde « ; » au lieu du « . » final"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "43624a6b61b2",
-  "contexte": "La réunion est présidée par ……………………………………⍽;",
-  "motif": "président de séance du CA (pas nécessairement le PCA, que la séance nomme) : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "……………………………………, est désigné secrétaire de séance. ",
-  "motif": "secrétaire de séance : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "64e0cfdcb9cb",
-  "contexte": "Le conseil d’Administration, après en avoir délibéré, nomme ${pca.civilite_longue} ${pca.prenom_nom}⍽en qualité du Président du Conseil d’Administration pour to",
-  "motif": "fin du mandat d'administrateur : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "…………",
-  "reference_sha1": "64e0cfdcb9cb",
-  "contexte": "Le conseil d’Administration, après en avoir délibéré, nomme ${dg.civilite_longue} ${dg.prenom_nom} en qualité de Directeur Général de la société ${soc.denominat",
-  "motif": "fin du mandat d'administrateur : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "Le Conseil d’Administration, sur le fondement de l’article 437 de l’Acte Uniforme relatif au droit des sociétés commerciales et du groupement d’Intérêt Economiq",
-  "motif": "mandataire du CA pour les formalités (le requérant tient ses pouvoirs de l'AG, pas du CA) : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
-  "type": "texte",
-  "cat": "texte",
-  "gabarit": "……………………………………",
-  "reference_sha1": "18381e7bd205",
-  "contexte": "Le mandat spécial ainsi donné à ……………………………………, emporte parfait pouvoir de signature au nom et pour le compte de la société, par délégation de pouvoir de Consei",
-  "motif": "mandataire du CA pour les formalités (le requérant tient ses pouvoirs de l'AG, pas du CA) : donnée que le questionnaire SA ne saisit pas : blanc « …… » à remplir à la main, plutôt qu'une valeur devinée (#186)"
- },
- {
-  "fichier": "pv-ca-sa",
   "type": "forme",
   "forme": "SIÈGE SOCIAL : ⟦$⟧{soc.siege_en_tete}.",
   "longueur": 1,
@@ -3893,5 +3443,484 @@
   "reference_sha1": "4614b1bb6aa8",
   "contexte": "demande à ce que la présente constitue ☒DEMANDE D’IMMATRICULATION AU R.C.C.M.",
   "motif": "case cochée d'office (constitution, #190) : le RCCM SARLU a perdu ses cases Word dans une conversion ancienne — « ☒ » remplace leurs espaces demi-cadratin"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "constitutive à Conakry, sur convocation faite par ⟦$⟧{seance.ag_convocateur}, après l'établissement de",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "constitutive à Conakry, sur convocation faite par ⟦$⟧{seance.ag_convocateur}, après l'établissement de",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "merciales et du GIE, l'Assemblée est présidée par ⟦$⟧{seance.ag_president}, représentant légal de l’ac",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "merciales et du GIE, l'Assemblée est présidée par ⟦$⟧{seance.ag_president}, représentant légal de l’ac",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, dépose sur le bureau, et m",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, dépose sur le bureau, et m",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "Déclaration de conformité de ⟦$⟧{seance.ag_president}, sur la création de la soci",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "Déclaration de conformité de ⟦$⟧{seance.ag_president}, sur la création de la soci",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, porte à la connaissance de",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, porte à la connaissance de",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "A la suite de cette déclaration ⟦$⟧{seance.ag_president}, donne lecture des disposit",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "A la suite de cette déclaration ⟦$⟧{seance.ag_president}, donne lecture des disposit",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, constate alors que les sou",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, constate alors que les sou",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, déclare que le projet de d",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, déclare que le projet de d",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, donne lecture des disposit",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, donne lecture des disposit",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, porte à la connaissance de",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, porte à la connaissance de",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, propose comme premiers com",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "forme",
+  "forme": "⟦$⟧{seance.ag_president}, propose comme premiers com",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "forme",
+  "forme": "au siège de la société, sur convocation faite par ⟦$⟧{seance.ca_convocateur}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "forme",
+  "forme": "au siège de la société, sur convocation faite par ⟦$⟧{seance.ca_convocateur}.",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "forme",
+  "forme": "La réunion est présidée par ⟦$⟧{seance.ca_president}⍽;",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "forme",
+  "forme": "La réunion est présidée par ⟦$⟧{seance.ca_president}⍽;",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": null
+  },
+  "reference_vaut": {
+   "b": true
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … »), dérivée ou saisie (#191) : l'étude met le nom seul en gras — une balise, une forme"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "bf15be717ac1",
+  "contexte": "${actionnaires_physiques.numero}°) ${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "fcc49417fe7e",
+  "contexte": "${actionnaires_physiques.ne} à ${actionnaires_physiques.ne_a}, le ${actionnaires_physiques.date_naissance_texte}",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "3c363836cf4e",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "dc6ec265fbff",
+  "contexte": "De nationalité ${actionnaires_physiques.nationalite}, titulaire du ${actionnaires_physiques.piece_type} numéro ${actionnaires_physiques.cni}, délivré le ${actio",
+  "motif": "comparution d'un actionnaire personne physique : aucun acte SA ne la montre ; rédaction des statuts SAS (SAPHIR 360) posée sur les paragraphes des sociétés 2°) et 3°), nom en gras (plan 10, session 3) — contrôlé au rendu"
+ },
+ {
+  "fichier": "statuts-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "1144bb04f1ef",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "pv-ag-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "0ed18ab521ec",
+  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
+  "motif": "un administrateur par ligne dans ${administrateurs} : la première ligne suffit, le moteur la clone ; elle garde « ; » au lieu du « . » final"
+ },
+ {
+  "fichier": "pv-ca-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "0ed18ab521ec",
+  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
+  "motif": "un administrateur par ligne dans ${administrateurs} : la première ligne suffit, le moteur la clone ; elle garde « ; » au lieu du « . » final"
  }
 ]

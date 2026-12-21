@@ -13,6 +13,11 @@ Retours de l'étude du 2026-12-21 sur les actes SA, appliqués aux cinq formes (
    ☐ DEMANDE D'IMMATRICULATION AU R.C.C.M. ». L'étude les laissait décochées dans ses propres actes,
    et les cochait à la main.
 
+3. **RCCM et Mo Bis** — « Le ……………… 2026 » : l'année, écrite en dur, devient `${acte.annee}`
+   (décision #191) ; elle aurait été fausse dès 2027. Le jour reste en blanc : c'est celui du dépôt.
+4. **Statuts SA, article 7** — « Attestation de versement de capital établie le ……… » : la date,
+   présente dans les statuts PETROSIM et perdue au balisage, devient `${seance.attestation_versement_le}`.
+
 Agit sur `Documents reçus/Modèles finaux 2026-1x/<FORME>/` et recopie dans `docs/ACTES/<FORME>_BALISES/`.
 Idempotent.
 """
@@ -34,7 +39,7 @@ FORMES = {
     'sasu': ('Documents reçus/Modèles finaux 2026-12/SASU', 'docs/ACTES/SASU_BALISES', 'SASU'),
     'sa': ('Documents reçus/Modèles finaux 2026-12/SA', 'docs/ACTES/SA_BALISES', 'SA'),
 }
-COPIE = {'statuts': 'STATUTS', 'dnsv': 'DNSV', 'rccm': 'RCCM'}
+COPIE = {'statuts': 'STATUTS', 'dnsv': 'DNSV', 'rccm': 'RCCM', 'rccm-bis': 'RCCM_BIS'}
 
 CASES = ['DE CONSTITUTION DE PERSONNE MORALE', 'Création', "DEMANDE D’IMMATRICULATION"]
 
@@ -93,6 +98,36 @@ def cases(corps):
     return change
 
 
+def annee(corps):
+    """« Le ……………… 2026 » → « Le ……………… ${acte.annee} » : le run qui porte l'année."""
+    paragraphes = [p for p in corps.iter(w('p')) if texte(p).strip().startswith('Le ') and texte(p).rstrip().endswith(('2026', '${acte.annee}'))]
+    assert len(paragraphes) == 1, 'date du RCCM : %d paragraphe(s)' % len(paragraphes)
+    if texte(paragraphes[0]).rstrip().endswith('${acte.annee}'):
+        return False
+    runs = [t for t in paragraphes[0].iter(w('t')) if t.text and t.text.rstrip().endswith('2026')]
+    assert len(runs) == 1, 'année du RCCM : %d run(s)' % len(runs)
+    t = runs[0]
+    t.text = t.text.rstrip()[:-4] + '${acte.annee}' + t.text[len(t.text.rstrip()):]
+    t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
+    return True
+
+
+def attestation(corps):
+    """Statuts SA : la date de l'attestation de versement du capital."""
+    paragraphes = [p for p in corps.iter(w('p')) if 'versement de capital établie le' in texte(p)]
+    assert len(paragraphes) == 1, 'attestation : %d paragraphe(s)' % len(paragraphes)
+    if '${seance.attestation_versement_le}' in texte(paragraphes[0]):
+        return False
+    runs = [t for t in paragraphes[0].iter(w('t')) if t.text == '………………………']
+    assert len(runs) == 1, 'date de l’attestation : %d run(s)' % len(runs)
+    runs[0].text = '${seance.attestation_versement_le}'
+    return True
+
+
+def plusieurs(*operations):
+    return lambda corps: any([op(corps) for op in operations])
+
+
 def traiter(chemin, operation):
     with zipfile.ZipFile(chemin) as z:
         racine = etree.fromstring(z.read('word/document.xml'))
@@ -111,7 +146,10 @@ def traiter(chemin, operation):
 
 def main():
     for forme, (dossier, balises, nom) in FORMES.items():
-        for acte, operation in (('statuts', pages), ('dnsv', pages), ('rccm', cases)):
+        actes = [('statuts', plusieurs(pages, attestation) if forme == 'sa' else pages), ('dnsv', pages), ('rccm', plusieurs(cases, annee))]
+        if forme == 'sa':
+            actes.append(('rccm-bis', annee))
+        for acte, operation in actes:
             gabarit = os.path.join(RACINE, dossier, '%s-%s.docx' % (acte, forme))
             change = traiter(gabarit, operation)
             shutil.copyfile(gabarit, os.path.join(RACINE, balises, '%s_%s_balises.docx' % (COPIE[acte], nom)))

@@ -6,13 +6,17 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Installe les quinze gabarits de constitution retouchés le 2026-12-21 (décision #190), sur les
+ * Installe les dix-neuf gabarits de constitution retouchés le 2026-12-21 (décision #190), sur les
  * retours de l'étude après ses premiers actes SA en production, appliqués aux cinq formes :
  *
  * - statuts et DNSV : « DONT ACTE EN MINUTE SUR ${acte.nb_pages_lettres} (${acte.nb_pages}) PAGES »,
  *   que le moteur remplit du nombre de pages compté (pointillés jusque-là, en dur) ;
  * - RCCM (formulaire Mo) : les cases « Déclaration de constitution de personne morale »,
- *   « Origine : Création » et « Demande d'immatriculation au R.C.C.M. » cochées d'office.
+ *   « Origine : Création » et « Demande d'immatriculation au R.C.C.M. » cochées d'office ;
+ *   et, avec le Mo Bis SA, l'année du jour (`${acte.annee}`) au lieu de « 2026 » en dur (#191) ;
+ * - SA (#191) : les PV de l'AG constitutive et du premier CA, la feuille de présence du CA et
+ *   l'article 7 des statuts écrivent ce qui se dérive ou se saisit dans la carte « Assemblée
+ *   constitutive et premier Conseil » (dates, heures, bureau, mandats), pointillés à défaut.
  *
  * Gabarits retouchés par `tools/baliser-word/mentions-constitution.py`. Remplace le fichier de tout
  * modèle qui sert `modeles/societe/<fichier>` (l'ancien archivé dans
@@ -40,6 +44,10 @@ return new class extends Migration
         'statuts-sa.docx'    => ['Modèles finaux 2026-12/SA', '2.1'],
         'dnsv-sa.docx'       => ['Modèles finaux 2026-12/SA', '2.1'],
         'rccm-sa.docx'       => ['Modèles finaux 2026-12/SA', '2.1'],
+        'rccm-bis-sa.docx'   => ['Modèles finaux 2026-12/SA', '2.1'],
+        'pv-ag-sa.docx'      => ['Modèles finaux 2026-12/SA', '2.1'],
+        'pv-ca-sa.docx'      => ['Modèles finaux 2026-12/SA', '2.1'],
+        'feuille-presence-ca-sa.docx' => ['Modèles finaux 2026-12/SA', '2.1'],
     ];
 
     public function up(): void

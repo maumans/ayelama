@@ -57,7 +57,7 @@ for (const b of [
     'office.notaire', 'office.titre', 'office.charge', 'office.residence', 'office.adresse',
     'office.bp', 'office.commune', 'office.ville', 'office.telephones', 'office.email',
     'dossier.reference', 'dossier.objet', 'acte.numero', 'acte.reference',
-    'acte.nb_pages', 'acte.nb_pages_lettres',
+    'acte.nb_pages', 'acte.nb_pages_lettres', 'acte.annee',
     'date_acte_jma', 'annee_lettres', 'date_acte_lettres', 'date_acte_lettres_complete', 'date_acte_court',
     // Dérivées par remplirQuestionnaire() hors du parcours des champs.
     'bail.date_fin',
@@ -222,6 +222,11 @@ for (const b of ['actionnaires.libere_pourcentage', 'actionnaires.libere_pourcen
                  'actionnaires.sigle_mention', 'actionnaires.designation_capitales',
                  // Le paragraphe du surplus, bloc d'une ligne ou vide.
                  'liberation_surplus', 'liberation_surplus.numero']) balises.add(b);
+// Séances d'une SA (décision #191) — VariantesRedaction::seancesSa(), pointillés à défaut.
+for (const b of ['ag_an', 'ag_le', 'ag_ouverture', 'ag_cloture', 'ag_president', 'ag_convocateur',
+                 'ag_scrutateur_1', 'ag_scrutateur_2', 'ag_secretaire', 'mandat_lettres', 'mandat', 'mandat_fin',
+                 'second_exercice', 'administrateurs', 'administrateurs_lettres', 'ca_an', 'ca_le', 'ca_date_court',
+                 'ca_ouverture', 'ca_convocateur', 'ca_president', 'ca_secretaire', 'attestation_versement_le']) balises.add(`seance.${b}`);
 ajouter('soc.capital_a_liberer_chiffres', 'number');
 ajouter('actionnaires.souscrit_chiffres', 'number');
 ajouter('liberation_surplus.montant_chiffres', 'number');

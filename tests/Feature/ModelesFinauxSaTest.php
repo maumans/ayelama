@@ -129,6 +129,8 @@ class ModelesFinauxSaTest extends TestCase
         $this->assertStringContainsString('Madame Aïssatou BARRY, demeurant à Conakry (Guinée), quartier Kipé, Commune de Ratoma, née à Labé (Guinée), le 15 Février 1980, de nationalité Guinéenne.', $bis);
         $this->assertStringContainsString('PRÉSIDENTE DU CONSEIL D’ADMINISTRATION(PCA)', $bis);
         $this->assertSame(2, substr_count($bis, 'ADMINISTRATEUR'), 'Deux administrateurs simples, plus la PCA.');
+        // Ibrahima CONDÉ siège au conseil et dirige la société (#191).
+        $this->assertSame(1, substr_count($bis, 'ADMINISTRATEUR – DIRECTEUR GÉNÉRAL'), 'Le DG administrateur, et lui seul.');
         $this->assertStringContainsString('Monsieur Mamadou DIALLO, demeurant à Conakry (Guinée), quartier Dixinn, Commune de Ratoma, né à Labé (Guinée)', $bis);
 
         // Un bulletin par société souscriptrice, puis un par personne physique (#189).
@@ -221,6 +223,59 @@ class ModelesFinauxSaTest extends TestCase
         $this->assertStringContainsString('Je soussignée Aïcha DIALLO, demeurant à Conakry, quartier Dixinn', $bulletin);
         $this->assertStringNotContainsString('pour le compte de', $bulletin);
         $this->assertSame(1, substr_count($this->xml['bulletin'], '<w:pageBreakBefore'), 'Pas de page blanche en tête, un saut avant le second bulletin.');
+    }
+
+    public function test_les_pv_ecrivent_ce_qui_se_derive_et_gardent_des_pointilles_pour_le_reste(): void
+    {
+        // Relevé du 2026-12-21 (#191) : sans la carte « Assemblée constitutive et premier Conseil ».
+        $t = $this->generer($this->donnees());
+
+        $pvAg = $t['pv-ag'];
+        $this->assertStringContainsString("L'an deux mille vingt-sept,Le 02 Mars,", $pvAg);
+        // Le président de séance, par la règle que le PV écrit : SOCIETE ALPHA, 10.000 actions sur 20.000.
+        $this->assertStringContainsString("l'Assemblée est présidée par Monsieur Représentant ALPHA, représentant légal", $pvAg);
+        $this->assertStringContainsString('Monsieur Représentant ALPHA, dépose sur le bureau', $pvAg);
+        // La moitié du capital n'est pas la majorité.
+        $this->assertStringContainsString('sur convocation faite par Monsieur Représentant ALPHA, Gérant de la société SOCIETE ALPHA en abrégé « SA1 », après', $pvAg);
+        $this->assertStringContainsString('exercices sociaux (2027 et 2028)', $pvAg);
+        $this->assertStringContainsString('à ………… heures', $pvAg);
+        $this->assertStringContainsString('pour une durée de ………… (……) ans', $pvAg);
+        $this->assertStringContainsString('levée à ………… heures et ………… minutes', $pvAg);
+
+        $this->assertStringContainsString('arrêtée à trois (03) administrateurs', $t['feuille-presence-ca']);
+        $this->assertStringContainsString('confère spécialement tous pouvoirs à Monsieur Ibrahima CONDÉ, à l’effet', $t['pv-ca']);
+        $this->assertStringContainsString('La réunion est présidée par …………………………………… ;', $t['pv-ca']);
+        $this->assertStringContainsString('versement de capital établie le ……………………… par Ecobank', $t['statuts']);
+        // L'année du jour, et non celle des actes de l'étude.
+        $this->assertStringContainsString('Le ……………………' . now()->year, $t['rccm']);
+    }
+
+    public function test_la_carte_des_seances_remplit_les_pv(): void
+    {
+        $t = $this->generer($this->donnees() + [
+            'soc.ag_ouverture_heure' => '10:00', 'soc.ag_cloture_heure' => '12:15',
+            'soc.ag_scrutateur_1' => 'Madame Awa CAMARA', 'soc.ag_scrutateur_2' => 'Monsieur Sékou KEITA', 'soc.ag_secretaire' => 'Monsieur Alpha BAH',
+            'soc.mandat_administrateurs_annees' => '2', 'soc.date_attestation_versement' => '10/03/2027',
+            'soc.ca_date' => '02/03/2027', 'soc.ca_heure' => '15:30', 'soc.ca_convocateur' => 'Monsieur Représentant ALPHA',
+            'soc.ca_president' => 'Madame Aïssatou BARRY', 'soc.ca_secretaire' => 'Monsieur Mamadou DIALLO',
+        ]);
+
+        $pvAg = $t['pv-ag'];
+        $this->assertStringContainsString('à 10 heures', $pvAg);
+        $this->assertStringContainsString('Madame Awa CAMARA et Monsieur Sékou KEITA, sont désignés comme scrutateurs', $pvAg);
+        $this->assertStringContainsString('Monsieur Alpha BAH, est désigné secrétaire de séance', $pvAg);
+        // Deux ans à partir de 2027 : le mandat prend fin avec l'exercice 2028.
+        $this->assertStringContainsString('pour une durée de deux (02) ans', $pvAg);
+        $this->assertStringContainsString('clos le 31 Décembre 2028.', $pvAg);
+        $this->assertStringContainsString('levée à 12 heures et 15 minutes', $pvAg);
+
+        $pvCa = $t['pv-ca'];
+        $this->assertStringContainsString("L'an deux mille vingt-sept,Le 02 Mars ;A Conakry, à 15 heures et 30 minutes", $pvCa);
+        $this->assertStringContainsString('sur convocation faite par Monsieur Représentant ALPHA.', $pvCa);
+        $this->assertStringContainsString('La réunion est présidée par Madame Aïssatou BARRY ;Monsieur Mamadou DIALLO, est désigné secrétaire de séance', $pvCa);
+        $this->assertStringContainsString('exercice clos le 31 décembre 2028', $pvCa);
+        $this->assertStringContainsString('Conakry, le 02 Mars 2027', $t['feuille-presence-ca']);
+        $this->assertStringContainsString('versement de capital établie le 10 Mars 2027 par Ecobank', $t['statuts']);
     }
 
     // ── Outils ─────────────────────────────────────────────────────────────

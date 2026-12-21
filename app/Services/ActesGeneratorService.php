@@ -1192,6 +1192,8 @@ class ActesGeneratorService
         // « SUR TRENTE-DEUX (32) PAGES » : connu seulement après un premier jet (`avecNombreDePages()`).
         // Inconnu, des pointillés à remplir à la main — les dix gabarits de statuts et de DNSV les
         // portaient en dur jusqu'au 2026-12-21 (décision #190), et un blanc se voyait mal.
+        // « Le ……………… 2026 » (RCCM, Mo Bis) : l'année du jour, et non celle des actes de l'étude.
+        $tp->setValue('acte.annee',            (string) $now->year);
         $tp->setValue('acte.nb_pages',         $pages !== null ? sprintf('%02d', $pages) : '……');
         $tp->setValue('acte.nb_pages_lettres', $pages !== null ? mb_strtoupper(NombreEnLettres::convertir((float) $pages, ''), 'UTF-8') : '…………');
     }
