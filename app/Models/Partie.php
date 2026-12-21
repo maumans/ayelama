@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 
 class Partie extends Model
 {
+    // Ne reprend pas les documents d'un prédécesseur au même numéro (décision #188).
+    use \App\Concerns\NHeritePasDeDocuments;
     protected $fillable = [
         'dossier_id', 'client_id', 'nom', 'role', 'type_personne', 'cni',
         'telephone', 'adresse', 'email',

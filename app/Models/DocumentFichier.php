@@ -44,6 +44,8 @@ class DocumentFichier extends Model
             'edite_at'          => 'datetime',
             'est_signe_cachete' => 'boolean',
             'signe_cachete_at'  => 'datetime',
+            // Détaché d'un propriétaire disparu (décision #188, App\Support\DocumentsOrphelins).
+            'detache_le'        => 'datetime',
         ];
     }
 

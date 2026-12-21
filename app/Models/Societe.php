@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class Societe extends Model
 {
+    // Ne reprend pas les documents d'un prédécesseur au même numéro (décision #188).
+    use \App\Concerns\NHeritePasDeDocuments;
     protected $fillable = [
         'dossier_id',
         'denomination', 'forme', 'sigle',

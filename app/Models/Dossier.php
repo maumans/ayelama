@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Dossier extends Model
 {
+    // Ne reprend pas les documents d'un prédécesseur au même numéro (décision #188).
+    use \App\Concerns\NHeritePasDeDocuments;
     use SoftDeletes;
 
     protected $fillable = [

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Formalite extends Model
 {
+    // Ne reprend pas les documents d'un prédécesseur au même numéro (décision #188).
+    use \App\Concerns\NHeritePasDeDocuments;
     protected $fillable = [
         'dossier_id', 'bareme_id', 'depend_de_formalite_id', 'ordre',
         'organisme', 'libelle', 'statut',
