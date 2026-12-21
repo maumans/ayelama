@@ -52,7 +52,11 @@ return new class extends Migration
             $this->archiverSiDifferent($destination, $source);
             Storage::disk('local')->put($destination, file_get_contents($source));
 
-            $modele = ModeleActe::firstOrNew(['nom' => $nom]);
+            // Le modèle qui sert déjà ce fichier d'abord (réconcilié avec ceux de l'étude par
+            // `2026_12_10_140000_reconcilier_les_modeles_de_constitution`, décision #187) : son nom
+            // reste celui de l'étude. Sinon par nom, sinon créé.
+            $modele = ModeleActe::where('chemin_fichier', $destination)->orderBy('id')->first()
+                ?? ModeleActe::firstOrNew(['nom' => $nom]);
             $modele->fill([
                 'type_document'   => $role,
                 'chemin_fichier'  => $destination,
