@@ -257,6 +257,8 @@ class FideliteGabaritsSocieteTest extends TestCase
                 // version installée (#179, #186) ; 2.1 : les autres (#174).
                 $attendue = match (true) {
                     $fichier === 'statuts-sas.docx' => '2.2',
+                    // le bulletin d'une personne physique ajouté (#189)
+                    $fichier === 'bulletin-sa.docx' => '2.1',
                     $forme === 'SA'                 => '2.0',
                     default                         => '2.1',
                 };

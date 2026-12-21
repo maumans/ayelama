@@ -131,23 +131,28 @@ class ModelesFinauxSaTest extends TestCase
         $this->assertSame(2, substr_count($bis, 'ADMINISTRATEUR'), 'Deux administrateurs simples, plus la PCA.');
         $this->assertStringContainsString('Monsieur Mamadou DIALLO, demeurant à Conakry (Guinée), quartier Dixinn, Commune de Ratoma, né à Labé (Guinée)', $bis);
 
-        // Un bulletin par société souscriptrice ; la personne physique n'en a pas (aucun modèle).
+        // Un bulletin par société souscriptrice, puis un par personne physique (#189).
         // Les balises racine y sont remplies **avant** le clonage du document : elles sortaient
         // vides (« divisé en  (20.000) actions », objet « - ; ») jusqu'au 2026-12-18.
         $bulletin = $textes['bulletin'];
-        $this->assertSame(2, substr_count($bulletin, 'BULLETIN DE SOUSCRIPTION'));
-        $this->assertSame(2, substr_count($bulletin, 'divisé en VINGT MILLE (20.000) actions de valeur nominale égale à DIX MILLE (10.000)'));
-        $this->assertSame(2, substr_count($bulletin, 'au prix de souscription de DIX MILLE (10.000) Francs'));
-        $this->assertSame(2, substr_count($bulletin, 'exploitation minière ;'));
+        $this->assertSame(3, substr_count($bulletin, 'BULLETIN DE SOUSCRIPTION'));
+        $this->assertSame(3, substr_count($bulletin, 'divisé en VINGT MILLE (20.000) actions de valeur nominale égale à DIX MILLE (10.000)'));
+        $this->assertSame(3, substr_count($bulletin, 'au prix de souscription de DIX MILLE (10.000) Francs'));
+        $this->assertSame(3, substr_count($bulletin, 'exploitation minière ;'));
         $this->assertStringNotContainsString('- ;', $bulletin);
         $this->assertStringContainsString('Je soussigné Monsieur Représentant ALPHA, Gérant de la société SOCIETE ALPHA, en abrégé « SA1 », société à Responsabilité Limitée', $bulletin);
         $this->assertStringContainsString('pour le compte de la société SOCIETE BETA à SIX MILLE (6.000) actions', $bulletin);
         $this->assertStringContainsString('la somme de VINGT-CINQ MILLIONS (25.000.000) Francs Guinéens, représentant vingt-cinq pourcent (25,00%)', $bulletin);
         $this->assertStringContainsString('bon pour souscription de 6.000 actions', $bulletin);
-        $this->assertStringNotContainsString('SOW', $bulletin);
+        // La personne physique : comparution de l'étude pour une personne, accordée, et sa
+        // souscription sans « au nom et pour le compte de ».
+        $this->assertStringContainsString('Je soussignée Kadiatou SOW, demeurant à Conakry, quartier Kipé, commune de Ratoma, Guinée, née à Labé (Guinée), le quinze Février mille neuf cent quatre-vingt, de nationalité Guinéenne, titulaire du passeport numéro PX-SOW', $bulletin);
+        $this->assertStringContainsString('je déclare souscrire à QUATRE MILLE (4.000) actions de ladite société', $bulletin);
+        $this->assertStringContainsString('bon pour souscription de 4.000 actions', $bulletin);
+        $this->assertSame(2, substr_count($bulletin, 'au nom et pour le compte de'), 'Les deux sociétés seulement.');
         // Chaque bulletin commence sur sa page, sauf le premier : en tête de document, l'aperçu
         // (`docx-preview`) dessinait une page blanche (signalé le 2026-12-21).
-        $this->assertSame(1, substr_count($this->xml['bulletin'], '<w:pageBreakBefore'), 'Un saut de page : avant le second bulletin seulement.');
+        $this->assertSame(2, substr_count($this->xml['bulletin'], '<w:pageBreakBefore'), 'Un saut de page avant chaque bulletin, le premier excepté.');
         preg_match('/<w:body>.*?<\/w:p>/s', $this->xml['bulletin'], $premier);
         $this->assertStringNotContainsString('pageBreakBefore', $premier[0]);
 
@@ -198,6 +203,24 @@ class ModelesFinauxSaTest extends TestCase
         $this->assertStringContainsString('Le siège social est fixé à KIPÉ, COMMUNE DE RATOMA, CONAKRY, REPUBLIQUE DE GUINEE.', $textes['statuts']);
         $this->assertStringContainsString('ADRESSE DU SIEGE : KIPÉ, COMMUNE DE RATOMA, CONAKRY, REPUBLIQUE DE GUINEE.', $textes['rccm']);
         $this->assertStringNotContainsString('PROVISOIREMENT', $textes['statuts']);
+    }
+
+    public function test_des_actionnaires_tous_personnes_physiques_ont_chacun_leur_bulletin(): void
+    {
+        // SOC-2026-0012 en production (2026-12-21) : deux personnes physiques, bulletin vide.
+        $donnees = $this->donnees();
+        $donnees['actionnaires'] = [
+            ['nom' => 'Ismael DIAKITE', 'type_personne' => 'Personne physique', 'actions_chiffres' => '10000', 'libere_chiffres' => '25000000', 'cni' => 'PX-1'] + $this->personne('M.', 'Kipé'),
+            ['nom' => 'Aïcha DIALLO', 'type_personne' => 'Personne physique', 'actions_chiffres' => '10000', 'libere_chiffres' => '25000000', 'cni' => 'PX-2'] + $this->personne('Mme', 'Dixinn'),
+        ];
+
+        $bulletin = $this->generer($donnees)['bulletin'];
+
+        $this->assertSame(2, substr_count($bulletin, 'BULLETIN DE SOUSCRIPTION'));
+        $this->assertStringContainsString('Je soussigné Ismael DIAKITE, demeurant à Conakry, quartier Kipé', $bulletin);
+        $this->assertStringContainsString('Je soussignée Aïcha DIALLO, demeurant à Conakry, quartier Dixinn', $bulletin);
+        $this->assertStringNotContainsString('pour le compte de', $bulletin);
+        $this->assertSame(1, substr_count($this->xml['bulletin'], '<w:pageBreakBefore'), 'Pas de page blanche en tête, un saut avant le second bulletin.');
     }
 
     // ── Outils ─────────────────────────────────────────────────────────────

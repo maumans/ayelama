@@ -299,7 +299,8 @@ class ModeleActeSeeder extends Seeder
             // Actes secondaires SA (2026-12-18, décision #186) — non timbrés. Le bulletin met le
             // document entier dans `${actionnaires_morales}` : un bulletin par société souscriptrice.
             [
-                'code' => 'SOC-SA', 'type_document' => 'bulletin', 'version' => '2.0',
+                // 2.1 : un bulletin par personne physique aussi (2026-12-21, décision #189).
+                'code' => 'SOC-SA', 'type_document' => 'bulletin', 'version' => '2.1',
                 'nom'  => 'Bulletin de souscription SA',
                 'src'  => 'Modèles finaux 2026-12/SA/bulletin-sa.docx',
                 'dest' => 'modeles/societe/bulletin-sa.docx',

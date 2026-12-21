@@ -74,3 +74,18 @@ reproduit le gabarit au caractère près — relire la spécification avant de l
 `python -I -X utf8 tools/fidelite/verifier-fidelite.py` confronte les 24 gabarits de constitution à
 leurs références, caractère par caractère ; `--empreintes` enregistre ceux qu'il accepte, que
 `FideliteGabaritsSocieteTest` tient ensuite (décision #174).
+
+## Le bulletin de souscription SA
+
+Les opérations Word ne savent pas dupliquer un bloc : le bulletin se finit par un script, après le
+balisage (décision #189).
+
+```bash
+tools/baliser-word/baliser.sh "docs/ACTES/SA/BULLETIN DE La société LOURA BUNKER SERVICES.docx" bulletin-sa.docx tools/baliser-word/specs/sa/bulletin.json
+python -I -X utf8 tools/baliser-word/bulletin-sa.py bulletin-sa.docx
+```
+
+Il ramène le marqueur `${actionnaires_morales}` en tête, pose le saut de page de chaque bulletin, et
+ajoute le bulletin d'une personne physique (`${actionnaires_physiques}`), copie du bulletin société
+dont seules changent la comparution et « au nom et pour le compte de la société ».
+

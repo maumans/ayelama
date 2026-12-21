@@ -1,6 +1,6 @@
 {
  "_lisez-moi": "Empreintes des 24 gabarits de constitution jugés fidèles aux actes de l'étude par tools/fidelite/verifier-fidelite.py. Ne pas modifier à la main : relancer « python -I -X utf8 tools/fidelite/verifier-fidelite.py --empreintes ».",
- "_verifie_le": "2026-12-18",
+ "_verifie_le": "2026-12-21",
  "gabarits": {
   "attestation-capital-sa": {
    "fichier": "Documents reçus/Modèles finaux 2026-12/SA/attestation-capital-sa.docx",
@@ -89,13 +89,13 @@
     "[Content_Types].xml": "5e4f540d05ff5e4d012d47bbf5c44be669cbbb9237f9c803e58b66e2c300eb69",
     "_rels/.rels": "514e1846381cb6bcfff105a4b0a17d666cf0ed1f0c120bff73b82226ab7ed977",
     "word/_rels/document.xml.rels": "cce57c0d9804e9ce53032c0cbd892b54d741af3ea0f7f573968838d231952879",
-    "word/document.xml": "9c1f6aeca35ce325d6c93c54f8de384dc652d7f110e03082a1e2fd8224212480",
+    "word/document.xml": "7cac34c821e059b350bf6b3276e5b648ff0465075d0944eb59dc45e38a2609ac",
     "word/endnotes.xml": "0bb3317d3770f08a4713efc1ec7e2cd753cfbe7b8d4e5eebfd957501cd005ec9",
     "word/fontTable.xml": "2bae5bb784eed07fad23287347596ed5c31bd34c4f446ec8b9ca65b204dafc5c",
     "word/footer1.xml": "163a9a8f13e55056a52e9287beb2b06b6a49df6f32fbb330c345606ceba77284",
     "word/footnotes.xml": "5f5cb846155bc3471e7f143486dbb322c2aa2a0de6ac2a77650f2a47b21d9f7b",
-    "word/settings.xml": "95b25c71df9496e3e7936e1344b5c8f44361c38c8c28403a01f13fca268e8416",
-    "word/styles.xml": "651903c00d7c460b2d0f5aa2a0823d8283c9908317b132bfdfdfa96e6d35199e",
+    "word/settings.xml": "6b3ddaad3c416607ccf65fd453ef3478e440d26bb1c522e5373a4d8574a3130a",
+    "word/styles.xml": "6047977a89e5799776923047beada2283f3401d1782ba5d6ef5ff1e0d781edb5",
     "word/theme/theme1.xml": "e02f98382e7c2c9f88d5bdccc91a0e7f6c34288b062defb4d91c60508f831a46"
    }
   },

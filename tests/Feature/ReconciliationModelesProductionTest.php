@@ -29,6 +29,7 @@ class ReconciliationModelesProductionTest extends TestCase
         '2026_12_10_160000_installer_les_statuts_sas_a_duree_en_gras',
         '2026_12_11_100000_installer_les_actes_principaux_sa',
         '2026_12_18_100000_installer_les_actes_secondaires_sa',
+        '2026_12_21_110000_installer_le_bulletin_des_personnes_physiques',
     ];
 
     /** Les modèles de constitution de la production : [nom, rôle, fichier, type d'acte, actif]. */
@@ -115,6 +116,7 @@ class ReconciliationModelesProductionTest extends TestCase
         $this->assertModele(97, 'RCCM BIS SA', 'modeles/societe/rccm-bis-sa.docx', '2.0');
         $this->assertModele(98, 'Liste des souscripteurs SA', 'modeles/societe/liste-souscripteurs-sa.docx', '2.0');
         $this->assertSame('liste_souscripteurs', ModeleActe::find(98)->type_document);
+        $this->assertSame('2.1', ModeleActe::where('chemin_fichier', 'modeles/societe/bulletin-sa.docx')->value('version'), 'Le bulletin des personnes physiques est installé.');
 
         // Les doublons sont désactivés, jamais supprimés.
         foreach ([92, 99, 100, 101, 102] as $id) {

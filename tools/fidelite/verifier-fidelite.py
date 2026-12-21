@@ -135,6 +135,30 @@ try {
     return cible
 
 
+# Blocs **dérivés** d'un autre bloc du même gabarit, sans homologue chez l'étude : retirés avant
+# l'alignement. Le bulletin SA répète le bulletin d'une société pour une personne physique (#189) ;
+# chez l'étude, seuls des bulletins de sociétés. Comparé, ce bloc s'apparie au hasard avec
+# l'original (139 faux écarts de forme). Sa fidélité tient à sa construction :
+# `tools/baliser-word/bulletin-sa.py` le copie du bloc société et vérifie chaque changement.
+BLOCS_DERIVES = {'bulletin-sa': ['actionnaires_physiques']}
+
+
+def retirer_bloc(flux, nom):
+    """Ôte les paragraphes de `${nom}` à `${/nom}` inclus. Absent : échec, jamais en silence."""
+    paras, para = [], []
+    for c in flux:
+        para.append(c)
+        if c.c == '\n':
+            paras.append(para); para = []
+    if para:
+        paras.append(para)
+    txt = [''.join(x.c for x in p if x.c != '\n') for p in paras]
+    if txt.count('${%s}' % nom) != 1 or txt.count('${/%s}' % nom) != 1:
+        raise SystemExit('Bloc dérivé ${%s} introuvable ou répété : BLOCS_DERIVES est à revoir.' % nom)
+    i, j = txt.index('${%s}' % nom), txt.index('${/%s}' % nom)
+    return [c for p in paras[:i] + paras[j + 1:] for c in p]
+
+
 def retirer_marqueurs(flux):
     """Ôte les paragraphes qui ne portent qu'un marqueur de bloc `${x}` … `${/x}` (cloneBlock les
     supprime à la génération : leur mise en forme ne sort jamais)."""
@@ -243,6 +267,9 @@ def glisser(ops, a, b, tpl, ref):
 
 
 def comparer_partie(rap, partie, tpl, ref):
+    if partie == 'corps':
+        for nom in BLOCS_DERIVES.get(rap.cle, []):
+            tpl = retirer_bloc(tpl, nom)
     tpl, nm = retirer_marqueurs(tpl)
     rap.marqueurs += nm
     ttpl, tref = texte(tpl), texte(ref)
