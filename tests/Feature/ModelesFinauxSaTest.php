@@ -123,7 +123,9 @@ class ModelesFinauxSaTest extends TestCase
         $this->assertStringContainsString('BARRYAïssatouNée le 15 Février 1980, à Labé (Guinée)', $rccm);
         $this->assertStringContainsString(' PCA', $rccm);
         $this->assertStringContainsString('CONDÉIbrahimaNé le 15 Février 1980, à Labé (Guinée)', $rccm);
-        $this->assertStringContainsString('Le 01 Avril 2027.', $rccm);
+        $this->assertStringContainsString('Date de début : Le 01 Avril 2027.', $rccm);
+        // Modèle de l'étude du 2026-12-22 (#192) : « Commune de », « République de ».
+        $this->assertStringContainsString('Kipé, Commune de Ratoma, Conakry (République de Guinée).', $rccm);
 
         $bis = $textes['rccm-bis'];
         $this->assertStringContainsString('Madame Aïssatou BARRY, demeurant à Conakry (Guinée), quartier Kipé, Commune de Ratoma, née à Labé (Guinée), le 15 Février 1980, de nationalité Guinéenne.', $bis);
@@ -227,8 +229,11 @@ class ModelesFinauxSaTest extends TestCase
 
     public function test_les_pv_ecrivent_ce_qui_se_derive_et_gardent_des_pointilles_pour_le_reste(): void
     {
-        // Relevé du 2026-12-21 (#191) : sans la carte « Assemblée constitutive et premier Conseil ».
-        $t = $this->generer($this->donnees());
+        // Relevé du 2026-12-21 (#191) : sans la carte « Assemblée constitutive et premier Conseil »,
+        // ni date de début d'activité.
+        $donnees = $this->donnees();
+        unset($donnees['soc.date_debut_activite']);
+        $t = $this->generer($donnees);
 
         $pvAg = $t['pv-ag'];
         $this->assertStringContainsString("L'an deux mille vingt-sept,Le 02 Mars,", $pvAg);
@@ -248,6 +253,8 @@ class ModelesFinauxSaTest extends TestCase
         $this->assertStringContainsString('versement de capital établie le ……………………… par Ecobank', $t['statuts']);
         // L'année du jour, et non celle des actes de l'étude.
         $this->assertStringContainsString('Le ……………………' . now()->year, $t['rccm']);
+        // Modèle RCCM de l'étude du 2026-12-22 (#192) : le jour du début d'activité en blanc.
+        $this->assertStringContainsString('Date de début : Le ………… ' . now()->year . '.', $t['rccm']);
     }
 
     public function test_la_carte_des_seances_remplit_les_pv(): void

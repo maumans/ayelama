@@ -2881,6 +2881,7 @@ soc.date_debut_activite
 soc.date_debut_activite_court
 soc.date_debut_activite_jma
 soc.date_debut_activite_lettres
+soc.date_debut_activite_rccm
 soc.date_debut_activite_texte
 soc.de_valeur_nominale_lettres
 soc.denomination

@@ -152,7 +152,11 @@ def main():
         for acte, operation in actes:
             gabarit = os.path.join(RACINE, dossier, '%s-%s.docx' % (acte, forme))
             change = traiter(gabarit, operation)
-            shutil.copyfile(gabarit, os.path.join(RACINE, balises, '%s_%s_balises.docx' % (COPIE[acte], nom)))
+            # Ne recopier que ce qui diffère : une copie inchangée peut être ouverte dans Word chez
+            # l'étude (verrou), et la réécrire pour rien échouerait (2026-12-22).
+            copie = os.path.join(RACINE, balises, '%s_%s_balises.docx' % (COPIE[acte], nom))
+            if not os.path.exists(copie) or open(copie, 'rb').read() != open(gabarit, 'rb').read():
+                shutil.copyfile(gabarit, copie)
             print('%-22s %s' % (os.path.basename(gabarit), 'modifié' if change else 'déjà à jour'))
 
 

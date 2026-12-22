@@ -31,6 +31,7 @@ class ReconciliationModelesProductionTest extends TestCase
         '2026_12_18_100000_installer_les_actes_secondaires_sa',
         '2026_12_21_110000_installer_le_bulletin_des_personnes_physiques',
         '2026_12_21_120000_installer_les_pages_et_les_cases_des_constitutions',
+        '2026_12_22_100000_installer_le_nouveau_rccm_sa_de_l_etude',
     ];
 
     /** Les modèles de constitution de la production : [nom, rôle, fichier, type d'acte, actif]. */

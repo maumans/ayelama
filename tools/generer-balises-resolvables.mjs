@@ -227,6 +227,8 @@ for (const b of ['ag_an', 'ag_le', 'ag_ouverture', 'ag_cloture', 'ag_president',
                  'ag_scrutateur_1', 'ag_scrutateur_2', 'ag_secretaire', 'mandat_lettres', 'mandat', 'mandat_fin',
                  'second_exercice', 'administrateurs', 'administrateurs_lettres', 'ca_an', 'ca_le', 'ca_date_court',
                  'ca_ouverture', 'ca_convocateur', 'ca_president', 'ca_secretaire', 'attestation_versement_le']) balises.add(`seance.${b}`);
+// RCCM Mo SA : la date de début d'activité, ou « ………… 2026 » (décision #192).
+balises.add('soc.date_debut_activite_rccm');
 ajouter('soc.capital_a_liberer_chiffres', 'number');
 ajouter('actionnaires.souscrit_chiffres', 'number');
 ajouter('liberation_surplus.montant_chiffres', 'number');

@@ -285,7 +285,7 @@ class ModeleActeSeeder extends Seeder
                 'dest' => 'modeles/societe/insertion-sa.docx',
             ],
             [
-                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.1',
+                'code' => 'SOC-SA', 'type_document' => 'rccm', 'version' => '2.2',
                 'nom'  => 'RCCM SA',
                 'src'  => 'Modèles finaux 2026-12/SA/rccm-sa.docx',
                 'dest' => 'modeles/societe/rccm-sa.docx',

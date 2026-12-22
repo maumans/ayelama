@@ -2542,15 +2542,6 @@
  },
  {
   "fichier": "rccm-sa",
-  "type": "texte",
-  "cat": "balise et texte",
-  "gabarit": " ${organes.fonction_sigle}",
-  "reference_sha1": "a4784e0e02f2",
-  "contexte": " ${organes.fonction_sigle}",
-  "motif": "une ligne par organe (cloneRow) : la ligne du DG est retirée, l'alignement apparie « PCA » à « DG » — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
   "type": "forme",
   "forme": "⟦$⟧{cac_titulaire.adresse}",
   "longueur": 1,
@@ -2580,342 +2571,6 @@
    "valeur à forme mixte : color, u": null
   },
   "motif": "adresse du commissaire aux comptes saisie d'un tenant : l'étude y soulignait l'adresse électronique — une balise, une forme"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 50,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2340')] vMerge=[('val', 'continue')]"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2340')] vMerge=[]"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 904,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '10877')] gridSpan=[('val', '7')] vMerge=[('val', 'continue')] tcBorders=t><w:bottom w:val=\"nil\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '10877')] gridSpan=[('val', '7')] vMerge=[] tcBorders=t><w:bottom w:val=\"nil\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "NOM",
-  "position": 1644,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "ADRESSE",
-  "position": 1685,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '4397')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '4397')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 1688,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=ficeDocument/2013/wpsCustomData\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=e/word/2010/wordprocessingShape\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 1689,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2880')] tcBorders=ficeDocument/2013/wpsCustomData\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2880')] tcBorders=e/word/2010/wordprocessingShape\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "NOM",
-  "position": 1973,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "FONCTION (***)",
-  "position": 2029,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "${organes.nom_famille}",
-  "position": 2053,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "${organes.quartier}, C/${organes.commune}, ${organes.demeurant_ville} (Rép. ${organes.pays}).",
-  "position": 2234,
-  "proprietes": [
-   "marque"
-  ],
-  "gabarit_vaut": {
-   "marque": "(('b', True), ('font', 'Arial'), ('sz', '16'))"
-  },
-  "reference_vaut": {
-   "marque": "(('b', True), ('font', 'Arial'), ('sz', '18'))"
-  },
-  "motif": "une ligne par organe : la ligne gardée (PCA) est appariée à celle du DG retirée, dont la marque de paragraphe est en 9 pt — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": " ${organes.fonction_sigle}",
-  "position": 2261,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 2716,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 2718,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 2720,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "La  conformité  de  la  déclaration  avec  les  pièces  justificatives  produites en application de l’Acte Uniforme sur le Droit  commercial  général  a  été  vérifiée  par  le  Greffier  en  Chef  soussigné  qui  a  procédé  à  l’inscription le …………………………………………...…….………sous le NUMERO⍽: …………………………….…………………..",
-  "position": 3033,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "LE CHEF DU GREFFE DU TCC ",
-  "position": 3059,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 3061,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 3063,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'continue')] tcBorders=www.wps.cn/officeDocument/2013/wpsCustomData\"><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[] tcBorders=oft.com/office/word/2010/wordprocessingShape\"><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 3065,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 3067,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'continue')] tcBorders=sCustomData\"><w:left w:val=\"nil\"></w:left><w:bottom w:val=\"nil\"></w:bottom><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[] tcBorders=essingShape\"><w:left w:val=\"nil\"></w:left><w:bottom w:val=\"nil\"></w:bottom><w:right w:val=\"nil\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
- },
- {
-  "fichier": "rccm-sa",
-  "type": "paragraphe",
-  "paragraphe": "",
-  "position": 3069,
-  "proprietes": [
-   "cellule"
-  ],
-  "gabarit_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "reference_vaut": {
-   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
-  },
-  "motif": "RCCM Mo : fichier WPS de l'étude réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
  },
  {
   "fichier": "attestation-capital-sa",
@@ -3922,5 +3577,325 @@
   "reference_sha1": "0ed18ab521ec",
   "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom} ;",
   "motif": "un administrateur par ligne dans ${administrateurs} : la première ligne suffit, le moteur la clone ; elle garde « ; » au lieu du « . » final"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 905,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '10877')] gridSpan=[('val', '7')] vMerge=[('val', 'continue')] tcBorders=t><w:bottom w:val=\"nil\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '10877')] gridSpan=[('val', '7')] vMerge=[] tcBorders=t><w:bottom w:val=\"nil\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "NOM",
+  "position": 1642,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "ADRESSE",
+  "position": 1683,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '4397')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '4397')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1686,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=ficeDocument/2013/wpsCustomData\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1800')] tcBorders=e/word/2010/wordprocessingShape\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 1687,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2880')] tcBorders=ficeDocument/2013/wpsCustomData\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2880')] tcBorders=e/word/2010/wordprocessingShape\"><w:bottom w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:bottom></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "NOM",
+  "position": 1971,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "FONCTION (***)",
+  "position": 2027,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "${organes.nom_famille}",
+  "position": 2051,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=n/officeDocument/2013/wpsCustomData\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1691')] tcBorders=ffice/word/2010/wordprocessingShape\"><w:left w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:left></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": " ${organes.fonction_sigle}",
+  "position": 2277,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=officeDocument/2013/wpsCustomData\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '1985')] tcBorders=ice/word/2010/wordprocessingShape\"><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders> vAlign=[('val', 'center')]"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 2732,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 2734,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 2736,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "LE CHEF DU GREFFE DU TCC ",
+  "position": 3075,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3077,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3079,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'continue')] tcBorders=www.wps.cn/officeDocument/2013/wpsCustomData\"><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[] tcBorders=oft.com/office/word/2010/wordprocessingShape\"><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3081,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3083,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'continue')] tcBorders=sCustomData\"><w:left w:val=\"nil\"></w:left><w:bottom w:val=\"nil\"></w:bottom><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[] tcBorders=essingShape\"><w:left w:val=\"nil\"></w:left><w:bottom w:val=\"nil\"></w:bottom><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3085,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[('val', 'continue')] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2417')] vMerge=[] tcBorders=:sz=\"12\" w:val=\"single\"></w:bottom><w:right w:color=\"auto\" w:space=\"0\" w:sz=\"12\" w:val=\"single\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 50,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2340')] vMerge=[('val', 'continue')]"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '2340')] vMerge=[]"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "rccm-sa",
+  "type": "paragraphe",
+  "paragraphe": "La  conformité  de  la  déclaration  avec  les  pièces  justificatives  produites en application de l’Acte Uniforme sur le Droit  commercial  général  a  été  vérifiée  par  le  Greffier  en  Chef  soussigné  qui  a  procédé  à  l’inscription le …………………………………………...…….………sous le NUMERO⍽: …………………………….…………………..",
+  "position": 3049,
+  "proprietes": [
+   "cellule"
+  ],
+  "gabarit_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=013/wpsCustomData\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "reference_vaut": {
+   "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
+  },
+  "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
  }
 ]

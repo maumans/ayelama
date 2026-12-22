@@ -118,6 +118,14 @@ final class VariantesRedaction
             $ajouts += self::seancesSa($donnees);
         }
 
+        // RCCM Mo de la SA, « Date de début : Le ………… 2026. » : l'étude laisse le jour en blanc
+        // depuis son modèle du 2026-12-22 (décision #192). Saisie, la date s'écrit ; sinon la forme
+        // de l'étude, avec l'année du jour plutôt que « 2026 » en dur.
+        $debut = $donnees['soc.date_debut_activite'] ?? null;
+        $ajouts['soc.date_debut_activite_rccm'] = (is_string($debut) && ($court = self::dateCourte($debut)) !== null)
+            ? $court
+            : '………… ' . now()->year;
+
         return array_diff_key($ajouts, array_filter($donnees, fn ($v) => $v !== null && $v !== ''));
     }
 

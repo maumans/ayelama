@@ -533,7 +533,9 @@ def main():
                                 'proprietes': e['proprietes'], 'gabarit_vaut': e['gabarit_vaut'],
                                 'reference_vaut': e['reference_vaut'], 'motif': ''})
         for e in nj_p:
-            a_justifier.append({'fichier': g['cle'], 'type': 'paragraphe', 'paragraphe': e['paragraphe'][:160] if e['paragraphe'] else '',
+            # Le texte **entier** : la justification se compare au paragraphe entier — tronqué à 160
+            # caractères, un long paragraphe ne se justifiait jamais (RCCM SA, 2026-12-22).
+            a_justifier.append({'fichier': g['cle'], 'type': 'paragraphe', 'paragraphe': e['paragraphe'] or '',
                                 'position': e['position'], 'proprietes': e['proprietes'], 'gabarit_vaut': e['gabarit_vaut'],
                                 'reference_vaut': e['reference_vaut'], 'motif': ''})
         lignes.append('%-26s forme %3d (%d voulus) | paragraphes %2d (%d voulus) | texte %3d (%d voulus) | sections %d | balises %3d' % (

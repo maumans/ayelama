@@ -260,6 +260,8 @@ class FideliteGabaritsSocieteTest extends TestCase
                 $retouche = in_array($acte, ['statuts', 'dnsv', 'rccm', 'rccm-bis', 'pv-ag', 'pv-ca', 'feuille-presence-ca'], true);
                 $attendue = match (true) {
                     $fichier === 'statuts-sas.docx' => '2.3',
+                    // le nouveau modèle RCCM de l'étude (#192)
+                    $fichier === 'rccm-sa.docx'     => '2.2',
                     // le bulletin d'une personne physique ajouté (#189)
                     $fichier === 'bulletin-sa.docx' => '2.1',
                     $forme === 'SA'                 => $retouche ? '2.1' : '2.0',
