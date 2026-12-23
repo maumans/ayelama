@@ -147,6 +147,30 @@ class ModelesFinauxSauTest extends TestCase
         $this->assertStringContainsString('correspondant à vingt-cinq pourcent (25,00%) de la valeur nominale', $t['dnsv']);
     }
 
+    /**
+     * Le pays tel que l'application l'enregistre : « République de Guinée » depuis une fiche, rien
+     * en saisie libre. Les autres tests donnent « Guinée », qu'aucun des deux chemins ne produit —
+     * d'où deux défauts vus seulement en créant un dossier à l'écran (2026-12-23).
+     */
+    public function test_le_pays_d_une_fiche_ou_son_absence_ecrivent_la_meme_adresse(): void
+    {
+        foreach (['République de Guinée', null] as $pays) {
+            $donnees = ['requerant.pays' => $pays] + $this->conseil();
+            foreach (['administrateurs', 'dirigeants', 'actionnaires'] as $bloc) {
+                $donnees[$bloc] = array_map(fn (array $l) => ['pays' => $pays] + $l, $donnees[$bloc]);
+            }
+
+            $textes = $this->generer($donnees, ['dnsv', 'depot-actes', 'rccm', 'rccm-bis', 'bulletin']);
+
+            foreach ($textes as $doc => $texte) {
+                $this->assertStringNotContainsString('République de République', $texte, $doc);
+            }
+            $this->assertStringContainsString('demeurant à Conakry (Guinée) quartier Kipé', $textes['dnsv']);
+            $this->assertStringContainsString('demeurant à Conakry (Guinée) quartier Kipé', $textes['depot-actes']);
+            $this->assertStringContainsString('Conakry, (République de Guinée)', $textes['rccm']);
+        }
+    }
+
     public function test_statuts_avec_administrateur_general_et_une_societe_etrangere(): void
     {
         $donnees = $this->administrateurGeneral();

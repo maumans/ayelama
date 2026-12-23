@@ -77,6 +77,12 @@ final class RedactionSau
         // La ligne « EN ABREGE « TEMSG » » des en-têtes : un bloc d'une ligne, ou vide.
         $ajouts['sigle_ligne'] = $sigle === null ? [] : [['sigle' => $sigle]];
 
+        // Le requérant est à plat, et ses gabarits écrivent « demeurant à Conakry (${requerant.pays}) »
+        // sans passer par `personne()` : même pays, sinon des pointillés dès qu'aucune fiche n'est liée.
+        if (self::texte($donnees['requerant.demeurant_ville'] ?? null) !== null) {
+            $ajouts['requerant.pays'] = self::pays($donnees['requerant.pays'] ?? null);
+        }
+
         $ajouts += self::siege($donnees);
         $ajouts += self::liberation($donnees);
         $ajouts += self::depot($donnees, $lignes('dirigeants'));
@@ -94,6 +100,22 @@ final class RedactionSau
         }
 
         return $ajouts;
+    }
+
+    /**
+     * Le pays tel que ces actes l'écrivent entre parenthèses : « Guinée ».
+     *
+     * Deux formes arrivent, constatées sur le premier dossier créé à l'écran (2026-12-23). La
+     * **fiche client** donne « République de Guinée », qui composait « République de République de
+     * Guinée » ; la **saisie sans fiche** ne donne rien, car le champ « Pays de résidence » est en
+     * lecture seule et seule une fiche le remplit. La Guinée est alors le repli : une résidence à
+     * l'étranger se saisit dans `adresse_etrangere`, et l'emporte.
+     */
+    private static function pays(mixed $pays): string
+    {
+        $pays = self::texte($pays) ?? 'Guinée';
+
+        return $pays === 'République de Guinée' ? 'Guinée' : $pays;
     }
 
     /**
@@ -115,7 +137,7 @@ final class RedactionSau
         $p = fn (string $cle) => $t($cle) ?? self::POINTILLES;
 
         $etranger = $t('adresse_etrangere');
-        $pays = $t('pays') ?? 'Guinée';
+        $pays = self::pays($l['pays'] ?? null);
         if ($etranger === null && $pays !== 'Guinée' && $t('quartier') === null && $t('commune') === null) {
             // Ni quartier ni commune hors de Guinée : la ville et le pays, sans rien d'inventé.
             $etranger = 'à ' . $p('demeurant_ville') . " ({$pays})";
