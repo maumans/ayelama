@@ -251,6 +251,28 @@ for (const prefixe of ['pca', 'dg']) {
 decliner('administrateurs', 'organes');
 decliner('dirigeants', 'organes');
 
+// SAU (décision #195) — miroir de App\Support\RedactionSau::ajouts().
+for (const b of ['soc.sigle_mention', 'soc.sigle_rccm', 'sigle_ligne', 'sigle_ligne.sigle',
+                 'soc.siege_redige', 'soc.siege_quartier_redige', 'soc.liberation_part', 'soc.liberation_qualificatif',
+                 'depot.decisions_le', 'depot.statuts_le', 'depot.conseil_le',
+                 'depot.pages_decisions', 'depot.pages_statuts', 'depot.pages_conseil',
+                 'ordre_du_jour_dga', 'ordre_du_jour_dga.libelle', 'pca.fonction_accordee']) balises.add(b);
+// Domicile, profession et registre rédigés, sur chaque ligne de personne.
+const PERSONNE_SAU = ['domicile', 'domicile_comparution', 'domicile_rccm', 'siege_redige',
+                      'profession_mention', 'piece_lieu_mention', 'registre_texte'];
+for (const bloc of ['administrateurs', 'dirigeants', 'organes', 'administrateurs_generaux',
+                    'actionnaires', 'actionnaires_morales', 'actionnaires_physiques']) {
+    for (const s of PERSONNE_SAU) balises.add(`${bloc}.${s}`);
+}
+balises.add('administrateurs.fonction_cumulee');
+// L'Administrateur Général à plat, et la personne qui comparaît pour l'actionnaire unique.
+for (const b of [...balises]) {
+    if (b.startsWith('administrateurs_generaux.')) balises.add('administrateur_general' + b.slice('administrateurs_generaux'.length));
+    if (b.startsWith('requerant.')) balises.add('comparant' + b.slice('requerant'.length));
+}
+balises.add('administrateur_general.mandat_texte');
+for (const s of [...PERSONNE_SAU, 'designation', 'qualite', 'actionnaire_accord']) balises.add(`comparant.${s}`);
+
 // La forme en toutes lettres — FormeSociete::libelleLong(), posée par
 // ActesGeneratorService::deriverPersonnesParDefaut() d'après le type d'acte ou `soc.forme`.
 balises.add('soc.forme_libelle');

@@ -5,7 +5,7 @@ SARL sortait entièrement en gras, alors que seul « 1°) Monsieur … DIALLO, �
 l'étude. 816 écarts mesurés sur les 24 gabarits ; aucun outil ne les voyait.
 
 ```bash
-python -I -X utf8 tools/fidelite/verifier-fidelite.py                        # rapport, 36 gabarits (12 SA : 6 le 2026-12-11, 6 le 2026-12-18)
+python -I -X utf8 tools/fidelite/verifier-fidelite.py                        # rapport, 43 gabarits (12 SA, 7 SAU le 2026-12-22)
 python -I -X utf8 tools/fidelite/verifier-fidelite.py --seul dnsv-sas --detail dnsv-sas
 python -I -X utf8 tools/fidelite/verifier-fidelite.py --seul statuts-sas --gabarit essai.docx   # un essai hors de sa place
 python -I -X utf8 tools/fidelite/verifier-fidelite.py --brouillon ecarts.json  # écarts à justifier, au format de ecarts-voulus.json

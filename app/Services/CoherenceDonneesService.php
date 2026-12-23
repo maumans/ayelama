@@ -226,6 +226,13 @@ class CoherenceDonneesService
             'max'     => 1,
             'message' => "Le conseil n'a qu'un Président.",
         ],
+        [
+            'bloc'    => 'administrateurs_generaux',
+            'champ'   => 'fonction',
+            'valeur'  => \App\Models\Partie::FONCTION_ADMINISTRATEUR_GENERAL,
+            'max'     => 1,
+            'message' => "Une société n'a qu'un Administrateur Général.",
+        ],
     ];
 
     /**

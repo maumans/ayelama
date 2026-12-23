@@ -713,7 +713,7 @@ class Societe extends Model
         $gerants  = $this->gerantsEnFonction()->with('client')->get();
 
         if ($associes->isNotEmpty() || $gerants->isNotEmpty()) {
-            $isAssocieUnique = in_array($this->forme, ['SARLU', 'SASU'], true) && $associes->count() === 1;
+            $isAssocieUnique = \App\Enums\FormeSociete::tryFrom((string) $this->forme)?->exigeAssocieUnique() && $associes->count() === 1;
 
             $listeAssocies = $associes->map(fn (SocieteAssocie $a) => (object) [
                 'id'        => $a->id,
@@ -740,7 +740,7 @@ class Societe extends Model
 
         return Partie::query()
             ->where('dossier_id', $this->dossier_id)
-            ->whereIn('role', ['associe', 'associe_unique', 'gerant'])
+            ->whereIn('role', ['associe', 'associe_unique', 'actionnaire', 'gerant'])
             ->with('client')
             ->get();
     }
@@ -768,9 +768,12 @@ class Societe extends Model
      * la société. La direction générale, rôle `directeur_general`, ne vient qu'après : le DG n'est
      * pas le représentant légal d'une SA à conseil. `pca` et `dg` restent pour mémoire : aucune
      * partie ne les a jamais portés (mesuré le 2026-12-11).
+     *
+     * SAU (2026-12-22) : `administrateur_general`, le représentant légal d'une SAU sans conseil. Son
+     * adjoint tient le même rôle : c'est la **fonction** qui les départage, comme pour `dirigeant`.
      */
     private const ROLES_DIRECTION = [
-        'gerant', 'president', 'dirigeant', 'pca', 'dg', 'directeur_general', 'administrateur', 'associe_unique',
+        'gerant', 'president', 'administrateur_general', 'dirigeant', 'pca', 'dg', 'directeur_general', 'administrateur', 'associe_unique',
     ];
 
     /**
@@ -810,9 +813,11 @@ class Societe extends Model
 
         $parNom = $parties->keyBy('role');
 
-        $dirigeants = $parties->where('role', 'dirigeant');
-        if ($dirigeants->isNotEmpty()) {
-            $parNom->put('dirigeant', $this->presidentParmi($dirigeants));
+        foreach (['dirigeant', 'administrateur_general'] as $role) {
+            $dirigeants = $parties->where('role', $role);
+            if ($dirigeants->isNotEmpty()) {
+                $parNom->put($role, $this->presidentParmi($dirigeants));
+            }
         }
 
         foreach (self::ROLES_DIRECTION as $role) {
@@ -827,7 +832,7 @@ class Societe extends Model
     }
 
     /**
-     * La ligne « Président » — ou « Président du Conseil d'Administration » — parmi les dirigeants
+     * La ligne « Président », « Président du Conseil d'Administration » ou « Administrateur Général » parmi les dirigeants
      * du dossier de constitution.
      *
      * Une partie ne porte pas sa fonction : elle vit dans la ligne du questionnaire que la partie

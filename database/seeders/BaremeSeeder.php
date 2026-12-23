@@ -133,7 +133,7 @@ class BaremeSeeder extends Seeder
         }
 
         // ═════════════════════════════════════════════════════════════════
-        // CONSTITUTION DE SOCIÉTÉ (SA, SARL, SARLU, SAS, SASU, SNC, GIE)
+        // CONSTITUTION DE SOCIÉTÉ (SA, SAU, SARL, SARLU, SAS, SASU, SNC, GIE)
         // ═════════════════════════════════════════════════════════════════
         //
         // ⚠️ Filtré sur les **constitutions** depuis le 2026-09-28. `categorie = societe`
@@ -145,7 +145,7 @@ class BaremeSeeder extends Seeder
         // SOC-DIS, tous hérités de la constitution).
         //
         // Le prédicat n'est pas inventé pour l'occasion : `depuisCodeTypeActe()` rend une forme
-        // pour les sept constitutions et `null` pour SOC-MOD comme pour SOC-DIS — c'est
+        // pour les huit constitutions et `null` pour SOC-MOD comme pour SOC-DIS — c'est
         // exactement la distinction voulue, et elle est déjà la référence ailleurs.
         //
         // **Aucun barème de dissolution n'est créé en remplacement.** Le compte rendu de

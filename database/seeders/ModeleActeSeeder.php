@@ -331,6 +331,99 @@ class ModeleActeSeeder extends Seeder
             ],
 
             // ════════════════════════════════════════════════════════════════
+            // SAU (SOC-SAU) — 2026-12-22, décisions #193 et #196, plan `docs/kit-modeles/11`
+            //
+            // Deux circuits, donc deux variantes (`VarianteSau`). Les documents remis ne couvrent
+            // ni l'un ni l'autre en entier : ce qui manque est un marque-place **inactif** (`src`
+            // null), que le récapitulatif annonce « sans modèle » — l'étude n'a pas fourni la
+            // rédaction, elle ne s'invente pas. Fournie, elle se pose sur le même nom.
+            // ════════════════════════════════════════════════════════════════
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'statuts', 'version' => '1.0', 'variante' => 'administrateur_general',
+                'nom'  => 'Statuts SAU avec Administrateur Général',
+                'src'  => 'Modèles finaux 2026-12/SAU/statuts-sau.docx',
+                'dest' => 'modeles/societe/statuts-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'attestation', 'version' => '1.0',
+                'nom'  => 'Attestation de dépôt du capital SAU',
+                'src'  => 'Modèles finaux 2026-12/SAU/attestation-capital-sau.docx',
+                'dest' => 'modeles/societe/attestation-capital-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'dnsv', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => "DNSV SAU avec Conseil d'Administration",
+                'src'  => 'Modèles finaux 2026-12/SAU/dnsv-sau.docx',
+                'dest' => 'modeles/societe/dnsv-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'depot_actes', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => "Acte de dépôt SAU avec Conseil d'Administration",
+                'src'  => 'Modèles finaux 2026-12/SAU/depot-actes-sau.docx',
+                'dest' => 'modeles/societe/depot-actes-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'bulletin', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => "Bulletin de souscription SAU avec Conseil d'Administration",
+                'src'  => 'Modèles finaux 2026-12/SAU/bulletin-sau.docx',
+                'dest' => 'modeles/societe/bulletin-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'rccm', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => "RCCM SAU avec Conseil d'Administration",
+                'src'  => 'Modèles finaux 2026-12/SAU/rccm-sau.docx',
+                'dest' => 'modeles/societe/rccm-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'rccm', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => "RCCM Mo Bis SAU avec Conseil d'Administration",
+                'src'  => 'Modèles finaux 2026-12/SAU/rccm-bis-sau.docx',
+                'dest' => 'modeles/societe/rccm-bis-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'statuts', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => "Statuts SAU avec Conseil d'Administration",
+                'src'  => null,
+                'dest' => 'modeles/societe/statuts-sau-conseil.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'pv_constitutif', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => 'PV des décisions constitutives SAU',
+                'src'  => null,
+                'dest' => 'modeles/societe/pv-decisions-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'pv_ca', 'version' => '1.0', 'variante' => 'conseil_administration',
+                'nom'  => "PV du premier Conseil d'Administration SAU",
+                'src'  => null,
+                'dest' => 'modeles/societe/pv-ca-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'insertion', 'version' => '1.0',
+                'nom'  => 'Insertion au JORG SAU',
+                'src'  => null,
+                'dest' => 'modeles/societe/insertion-sau.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'dnsv', 'version' => '1.0', 'variante' => 'administrateur_general',
+                'nom'  => 'DNSV SAU avec Administrateur Général',
+                'src'  => null,
+                'dest' => 'modeles/societe/dnsv-sau-ag.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'bulletin', 'version' => '1.0', 'variante' => 'administrateur_general',
+                'nom'  => 'Bulletin de souscription SAU avec Administrateur Général',
+                'src'  => null,
+                'dest' => 'modeles/societe/bulletin-sau-ag.docx',
+            ],
+            [
+                'code' => 'SOC-SAU', 'type_document' => 'rccm', 'version' => '1.0', 'variante' => 'administrateur_general',
+                'nom'  => 'RCCM SAU avec Administrateur Général',
+                'src'  => null,
+                'dest' => 'modeles/societe/rccm-sau-ag.docx',
+            ],
+
+            // ════════════════════════════════════════════════════════════════
             // SNC, GIE, DIS  — pas de fichiers sources, placeholder actif
             // ════════════════════════════════════════════════════════════════
             [

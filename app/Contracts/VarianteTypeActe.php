@@ -20,7 +20,7 @@ namespace App\Contracts;
  * tenir dans un seul dossier.
  *
  * Implémenté par des enums : {@see \App\Enums\TypeModificationStatutaire},
- * {@see \App\Enums\VarianteDissolution}. Le lien code de type d'acte → enum vit dans
+ * {@see \App\Enums\VarianteDissolution}, {@see \App\Enums\VarianteSau}. Le lien code de type d'acte → enum vit dans
  * {@see \App\Support\VariantesTypeActe}, seul endroit à modifier pour déclarer une nouvelle
  * catégorie déclinée.
  *

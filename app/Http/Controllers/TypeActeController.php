@@ -8,6 +8,7 @@ use App\Models\TypeActe;
 use App\Services\ActesGeneratorService;
 use App\Support\VariantesTypeActe;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TypeActeController extends Controller
 {
@@ -29,14 +30,20 @@ class TypeActeController extends Controller
         // l'assistant montrera à la ligne suivante.
         $this->authorize('create', Dossier::class);
 
-        $connues = array_column(VariantesTypeActe::options($typeActe->code), 'valeur');
+        // Le questionnaire stocke les **libellés** (« Conseil d'Administration »), comme tout `select`
+        // du projet : les deux écritures sont acceptées, puis ramenées à la valeur technique.
+        $parLibelle = array_column(VariantesTypeActe::options($typeActe->code), 'valeur', 'label');
+        $connues = [...array_values($parLibelle), ...array_keys($parLibelle)];
 
         $data = $request->validate([
             'variantes'   => ['sometimes', 'array'],
-            'variantes.*' => ['string', 'in:' . implode(',', $connues ?: ['-'])],
+            'variantes.*' => ['string', Rule::in($connues)],
         ]);
 
-        $actes = $generateur->actesPrevus($typeActe, $data['variantes'] ?? []);
+        $actes = $generateur->actesPrevus($typeActe, array_values(array_unique(array_map(
+            fn (string $v) => $parLibelle[$v] ?? $v,
+            $data['variantes'] ?? [],
+        ))));
 
         return response()->json([
             'actes' => array_map(fn (array $a) => [

@@ -37,6 +37,7 @@ class FideliteGabaritsSocieteTest extends TestCase
         'SAS'   => 'Documents reçus/Modèles finaux 2026-12/SAS',
         'SASU'  => 'Documents reçus/Modèles finaux 2026-12/SASU',
         'SA'    => 'Documents reçus/Modèles finaux 2026-12/SA',
+        'SAU'   => 'Documents reçus/Modèles finaux 2026-12/SAU',
     ];
 
     private const ACTES = [
@@ -44,7 +45,7 @@ class FideliteGabaritsSocieteTest extends TestCase
         'dnsv' => 'DNSV', 'insertion' => 'INSERTION', 'rccm' => 'RCCM',
         'liste-souscripteurs' => 'LISTE_SOUSCRIPTEURS', 'rccm-bis' => 'RCCM_BIS',
         'bulletin' => 'BULLETIN', 'feuille-presence-ag' => 'FEUILLE_PRESENCE_AG', 'feuille-presence-ca' => 'FEUILLE_PRESENCE_CA',
-        'pv-ag' => 'PV_AG', 'pv-ca' => 'PV_CA',
+        'pv-ag' => 'PV_AG', 'pv-ca' => 'PV_CA', 'depot-actes' => 'DEPOT_ACTES',
     ];
 
     /**
@@ -57,10 +58,13 @@ class FideliteGabaritsSocieteTest extends TestCase
      */
     private function actesDe(string $forme): array
     {
-        return $forme === 'SA'
-            ? ['statuts', 'attestation-capital', 'dnsv', 'liste-souscripteurs', 'insertion', 'rccm', 'rccm-bis',
-                'bulletin', 'feuille-presence-ag', 'feuille-presence-ca', 'pv-ag', 'pv-ca']
-            : ['statuts', 'attestation-capital', 'declaration-honneur', 'dnsv', 'insertion', 'rccm'];
+        return match ($forme) {
+            'SA' => ['statuts', 'attestation-capital', 'dnsv', 'liste-souscripteurs', 'insertion', 'rccm', 'rccm-bis',
+                'bulletin', 'feuille-presence-ag', 'feuille-presence-ca', 'pv-ag', 'pv-ca'],
+            // Les sept actes que l'étude a remis (2026-12-22, #196) ; ni insertion ni PV.
+            'SAU' => ['statuts', 'attestation-capital', 'dnsv', 'depot-actes', 'bulletin', 'rccm', 'rccm-bis'],
+            default => ['statuts', 'attestation-capital', 'declaration-honneur', 'dnsv', 'insertion', 'rccm'],
+        };
     }
 
     /** @return array<string, array{fichier: string, parties: array<string, string>}> */
@@ -90,7 +94,7 @@ class FideliteGabaritsSocieteTest extends TestCase
         return $out;
     }
 
-    public function test_les_36_gabarits_sont_ceux_juges_fideles(): void
+    public function test_les_43_gabarits_sont_ceux_juges_fideles(): void
     {
         $empreintes = $this->empreintes();
         $attendus = [];
@@ -102,7 +106,7 @@ class FideliteGabaritsSocieteTest extends TestCase
         sort($attendus);
         $connus = array_keys($empreintes);
         sort($connus);
-        $this->assertSame($attendus, $connus, 'empreintes.json doit couvrir les 36 gabarits, et eux seuls.');
+        $this->assertSame($attendus, $connus, 'empreintes.json doit couvrir les 43 gabarits, et eux seuls.');
 
         $derives = [];
         foreach ($empreintes as $cle => $e) {
@@ -264,6 +268,8 @@ class FideliteGabaritsSocieteTest extends TestCase
                     $fichier === 'rccm-sa.docx'     => '2.2',
                     // le bulletin d'une personne physique ajouté (#189)
                     $fichier === 'bulletin-sa.docx' => '2.1',
+                    // première version installée (#196)
+                    $forme === 'SAU'                => '1.0',
                     $forme === 'SA'                 => $retouche ? '2.1' : '2.0',
                     default                         => $retouche ? '2.2' : '2.1',
                 };

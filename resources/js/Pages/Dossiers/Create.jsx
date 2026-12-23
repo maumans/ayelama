@@ -44,6 +44,10 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
+// Champs de questionnaire qui portent la **variante** du type d'acte — miroir des
+// `clesQuestionnaire()` des enums inscrits à `VariantesTypeActe`, verrouillé par `QuestionnaireSauTest`.
+const CHAMPS_VARIANTE = ['modif.types', 'dissolution.phase', 'soc.mode_administration'];
+
 const SOCIETE_GROUPES = [
     {
         id: 'creation',
@@ -52,7 +56,7 @@ const SOCIETE_GROUPES = [
         color: 'border-blue-200 hover:border-blue-400 hover:bg-blue-50/40',
         iconBg: 'bg-blue-50',
         iconColor: 'text-blue-600',
-        desc: "Constitution d'une nouvelle société (SARLU, SARL, SA, SAS, SASU, SNC, GIE)",
+        desc: "Constitution d'une nouvelle société (SARLU, SARL, SA, SAU, SAS, SASU, SNC, GIE)",
     },
     {
         id: 'modification',
@@ -772,11 +776,13 @@ export default function DossierCreate() {
      *
      * La condition se lit dans le **questionnaire du type choisi** plutôt que sur son code : c'est
      * lui qui déclare le champ, et un second type à variantes n'aurait rien à réapprendre ici.
+     *
+     * Trois champs portent une variante : les résolutions d'une modification (liste), la phase
+     * d'une dissolution et le mode d'administration d'une SAU (choix unique). Les deux derniers
+     * étaient ignorés : le récapitulatif n'annonçait que les actes communs (2026-12-22).
      */
-    const typeDeclareDesVariantes = questionnaire.some(f => f.id === 'modif.types');
-    const variantesChoisies = typeDeclareDesVariantes && Array.isArray(formValues['modif.types'])
-        ? formValues['modif.types']
-        : [];
+    const champVariante = questionnaire.find(f => CHAMPS_VARIANTE.includes(f.id))?.id;
+    const variantesChoisies = [formValues[champVariante] ?? []].flat().filter(Boolean);
 
     useEffect(() => {
         const typeId = typeSelected?.id;

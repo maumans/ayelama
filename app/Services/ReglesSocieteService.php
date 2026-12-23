@@ -965,12 +965,16 @@ class ReglesSocieteService
         return $valeur ? FormeSociete::tryFrom(trim((string) $valeur)) : null;
     }
 
-    /** Associés du dossier, quel que soit leur rôle exact (associé ou associé unique). */
+    /**
+     * Associés du dossier, quel que soit leur rôle exact : associé, associé unique, ou actionnaire
+     * d'une SA ou d'une SAU. Ce dernier manquait jusqu'au 2026-12-22 : ni le nombre d'associés ni la
+     * capacité juridique (mineurs) n'étaient contrôlés pour une société anonyme.
+     */
     private function associes(Dossier $dossier)
     {
         $dossier->loadMissing('parties.client');
 
-        return $dossier->parties->whereIn('role', ['associe', 'associe_unique'])->values();
+        return $dossier->parties->whereIn('role', ['associe', 'associe_unique', 'actionnaire'])->values();
     }
 
     private function donnee(Dossier $dossier, string $cle): mixed

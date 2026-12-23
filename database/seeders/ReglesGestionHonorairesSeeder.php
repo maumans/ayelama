@@ -56,9 +56,9 @@ class ReglesGestionHonorairesSeeder extends Seeder
     private const ROLE_PAR_PAGE   = 5_000;
 
     /**
-     * Les sept constitutions de société — celles dont les notes de frais portent le débours.
+     * Les huit constitutions de société — celles dont les notes de frais portent le débours.
      */
-    public const TYPES_CONSTITUTION = ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'];
+    public const TYPES_CONSTITUTION = ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'];
 
     /**
      * Le **débours** d'une constitution : une valeur par défaut, modifiable dans Paramètres →
@@ -106,6 +106,16 @@ class ReglesGestionHonorairesSeeder extends Seeder
         'SOC-SASU' => [
             ['cle' => 'Honoraires Forfaitaires',  'montant_fixe' => 8_500_000],
             ['cle' => 'Frais APIP et RCCM',       'montant_fixe' => 490_000],
+            ['cle' => "Insertion dans un Journal d'Annonces Légales", 'montant_fixe' => 250_000],
+            ['cle' => "Droits d'enregistrement des Statuts et de la DNSV", 'montant_fixe' => 0],
+        ],
+        // SAU (2026-12-22) : note n° 288/24 remise avec ses actes. Une SAU avec Conseil dépose en
+        // plus ses PV et ses statuts sous seing privé — la ligne propre à ce mode est posée par
+        // `poserDroitsDepotSau()`. À confirmer par l'étude (question 8 du plan 11) : cette note de
+        // 2024 précède la règle du débours, que la SAU reçoit comme les autres constitutions.
+        'SOC-SAU' => [
+            ['cle' => 'Honoraires Forfaitaires',  'montant_fixe' => 7_500_000],
+            ['cle' => 'Frais APIP et RCCM',       'montant_fixe' => 550_000],
             ['cle' => "Insertion dans un Journal d'Annonces Légales", 'montant_fixe' => 250_000],
             ['cle' => "Droits d'enregistrement des Statuts et de la DNSV", 'montant_fixe' => 0],
         ],
@@ -161,7 +171,7 @@ class ReglesGestionHonorairesSeeder extends Seeder
                 . 'boucle sur la catégorie « vente », qui ne distinguait pas les deux cas.',
         ],
         [
-            'types'   => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
+            'types'   => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
             'libelle' => 'Timbres & rôles',
             'motif'   => "Désactivé le 2026-10-30 : les notes de l'étude facturent les timbres et "
                 . 'les rôles séparément et **à la page** (2 000 et 5 000 GNF, relevés sur une note '
@@ -178,14 +188,14 @@ class ReglesGestionHonorairesSeeder extends Seeder
         // 2026-11-20, retrait confirmé par l'étude le même jour. Ils étaient `a_confirmer` et
         // ajoutaient 250 000 GNF qu'aucune note ne porte.
         [
-            'types'   => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
+            'types'   => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
             'libelle' => 'Enregistrement fiscal acte',
             'motif'   => "Désactivé le 2026-11-20 à la demande de l'étude : absent de ses notes de "
                 . 'constitution (KOUMI 325, NEXIUM 324). Sa formalité doublait celle des « Droits '
                 . "d'enregistrement des Statuts et de la DNSV » (mêmes pièces, même impôt).",
         ],
         [
-            'types'   => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
+            'types'   => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
             'libelle' => 'Enregistrement au Tribunal de Commerce (RCCM)',
             'motif'   => "Désactivé le 2026-11-20 à la demande de l'étude : absent de ses notes de "
                 . 'constitution (KOUMI 325, NEXIUM 324), qui ne facturent que « Frais APIP et RCCM ».',
@@ -233,7 +243,7 @@ class ReglesGestionHonorairesSeeder extends Seeder
 
     /** Types d'acte dont la note de frais porte des timbres et des rôles. */
     private const TYPES_AVEC_PAGES = [
-        'SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE',
+        'SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE',
         'VTE-IMM', 'VTE-SAN', 'BAI-HAB', 'BAI-CON',
     ];
 
@@ -296,6 +306,11 @@ class ReglesGestionHonorairesSeeder extends Seeder
             }
         }
 
+        // 4 bis. La SAU avec Conseil d'Administration dépose ses PV et ses statuts.
+        if (isset($types['SOC-SAU'])) {
+            self::poserDroitsDepotSau($types['SOC-SAU']);
+        }
+
         // 5. Tout tarif actif que ce seeder n'a pas sourcé reste facturable, mais le dit.
         $this->marquerLeReste();
     }
@@ -323,6 +338,43 @@ class ReglesGestionHonorairesSeeder extends Seeder
                 'a_confirmer'      => false,
                 'actif'            => true,
                 'ordre'            => 22,
+            ],
+        );
+    }
+
+    /**
+     * Les montants relevés sur la note de frais d'un type — lus par la migration qui ouvre la SAU
+     * sur une base existante, pour ne pas les écrire deux fois.
+     *
+     * @return array<string, int> libellé => montant fixe
+     */
+    public static function montantsReleves(string $code): array
+    {
+        return array_column(self::GRILLE[$code] ?? [], 'montant_fixe', 'cle');
+    }
+
+    /**
+     * « Droits d'enregistrement de l'acte de dépôt et des PV : 3 × 100 000 » (note n° 288/24) :
+     * seulement pour une SAU avec Conseil d'Administration. Avec un Administrateur Général, les
+     * statuts sont notariés et rien n'est déposé au rang des minutes.
+     */
+    public static function poserDroitsDepotSau(int $typeActeId): Bareme
+    {
+        return Bareme::updateOrCreate(
+            ['type_acte_id' => $typeActeId, 'libelle' => "Droits d'enregistrement de l'acte de dépôt et des PV"],
+            [
+                'organisme'              => 'Impots',
+                'base_calcul'            => 'montant_fixe',
+                'montant_fixe'           => 100_000,
+                'quantite_defaut'        => 3,
+                'condition_modification' => \App\Enums\VarianteSau::ConseilAdministration->value,
+                'remise_autorisee'       => false,
+                'genere_formalite'       => false,
+                'description'            => "Acte de dépôt et procès-verbaux d'une SAU avec Conseil d'Administration.",
+                'source'                 => self::SOURCE . ' — SOC-SAU, note n° 288/24',
+                'a_confirmer'            => false,
+                'actif'                  => true,
+                'ordre'                  => 3,
             ],
         );
     }

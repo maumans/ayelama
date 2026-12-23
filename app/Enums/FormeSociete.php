@@ -112,6 +112,16 @@ enum FormeSociete: string
         return $this->admetAssocieUnique();
     }
 
+    /**
+     * Une **société anonyme**, à plusieurs actionnaires ou à un seul : mêmes organes (conseil,
+     * direction générale), même libération du capital, mêmes blocs de questionnaire. La règle que
+     * le générateur d'actes teste, plutôt qu'une liste de codes (décision #195).
+     */
+    public function estSocieteAnonyme(): bool
+    {
+        return in_array($this, [self::SA, self::SAU], true);
+    }
+
     /** Règle 5 — commissaire aux comptes obligatoire à la création. */
     public function exigeCommissaireAuxComptes(): bool
     {
@@ -188,6 +198,7 @@ enum FormeSociete: string
     {
         return match ($code) {
             'SOC-SA'    => self::SA,
+            'SOC-SAU'   => self::SAU,
             'SOC-SARL'  => self::SARL,
             'SOC-SARLU' => self::SARLU,
             'SOC-SAS'   => self::SAS,

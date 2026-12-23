@@ -1003,7 +1003,7 @@ class ActesGeneratorService
     {
         $tp = $this->remplirGabarit($dossier, $templateAbsPath, $referenceActe);
         $nbBalises = $this->consignerChampsManquants($tp, $dossier, $outputName);
-        $this->effacerMacrosResiduelles($tp);
+        $this->effacerMacrosResiduelles($tp, $dossier);
 
         $tp->saveAs($outputAbsPath);
         $this->avecNombreDePages($dossier, $templateAbsPath, $referenceActe, $outputAbsPath);
@@ -1040,7 +1040,7 @@ class ActesGeneratorService
         }
 
         $tp = $this->remplirGabarit($dossier, $templateAbsPath, $referenceActe, null, $pages);
-        $this->effacerMacrosResiduelles($tp);
+        $this->effacerMacrosResiduelles($tp, $dossier);
         $tp->saveAs($outputAbsPath);
         $compteur->memoriser($outputAbsPath, $pages);
     }
@@ -1109,7 +1109,7 @@ class ActesGeneratorService
 
         try {
             $tp = $this->remplirGabarit($dossier, $source, $acte->reference_acte, $acte->versionActuelle?->created_at);
-            $this->effacerMacrosResiduelles($tp);
+            $this->effacerMacrosResiduelles($tp, $dossier);
             $tp->saveAs($sortie);
         } catch (\Throwable) {
             @unlink($sortie);
@@ -1494,7 +1494,16 @@ class ActesGeneratorService
         // organes de direction que le RCCM Mo tabule. La direction générale se range comme celle
         // d'une SAS — même bloc `dirigeants`, mêmes sous-blocs. Aucun repli de lecture : 0 dossier
         // SOC-SA en base au moment de la refonte du questionnaire.
-        if ($typeActeCode === 'SOC-SA') {
+        //
+        // La SAU (2026-12-22, décision #195) a les mêmes blocs : la règle porte sur la **société
+        // anonyme**, pas sur un code. Elle ajoute les siens par-dessus (`RedactionSau`).
+        $formeConstituee = \App\Enums\FormeSociete::depuisCodeTypeActe($typeActeCode);
+        if ($formeConstituee === \App\Enums\FormeSociete::SAU) {
+            $donnees = \App\Support\RedactionSau::sansVides($donnees);
+            $donnees = array_merge($donnees, \App\Support\RedactionSau::ajouts($donnees));
+        }
+
+        if ($formeConstituee?->estSocieteAnonyme()) {
             $donnees += \App\Support\VariantesRedaction::organesSa($donnees);
             $donnees += \App\Support\VariantesRedaction::dirigeantsParFonction(
                 array_values(array_filter(is_array($donnees['dirigeants'] ?? null) ? $donnees['dirigeants'] : [], 'is_array')),
@@ -1504,7 +1513,10 @@ class ActesGeneratorService
             // 2026-12-21 — question 6 du plan 10). C'était lui chez PETROSIM ; la DNSV et le PV
             // d'AG sortaient sans nom (« A LA REQUÊTE DE : , demeurant à … »). Champ par champ : une
             // saisie partielle du requérant n'est pas écrasée, seulement complétée.
-            if (blank($donnees['requerant.prenom_nom'] ?? null)) {
+            //
+            // **La SA seulement** : chez une SAU, l'étude fait comparaître un porteur de pièces, qui
+            // n'est pas le DG (question 3 du plan 11). Le nommer d'office serait faux.
+            if ($formeConstituee === \App\Enums\FormeSociete::SA && blank($donnees['requerant.prenom_nom'] ?? null)) {
                 foreach ($donnees as $cle => $valeur) {
                     if (str_starts_with($cle, 'dg.') && is_scalar($valeur)
                         && blank($donnees['requerant.' . substr($cle, 3)] ?? null)) {
@@ -1775,11 +1787,17 @@ class ActesGeneratorService
     // Remplace toutes les balises ${...} non résolues par une chaîne vide.
     // Appelé en dernier, après tous les setValue, pour ne jamais laisser de
     // marqueur brut dans le document final.
-    private function effacerMacrosResiduelles(TemplateProcessor $tp): void
+    //
+    // SAU (2026-12-22, décision #195) : des **pointillés**, à compléter à la main. Un blanc au milieu
+    // d'un acte ne se voit pas ; l'étude l'a demandé après la SA (#190, #191), où seules les balises
+    // prévues pour cela en portent. Réservé à la SAU : les autres formes gardent la forme validée.
+    private function effacerMacrosResiduelles(TemplateProcessor $tp, Dossier $dossier): void
     {
+        $repli = $dossier->typeActe?->code === 'SOC-SAU' ? \App\Support\RedactionSau::POINTILLES : '';
+
         foreach ($tp->getVariables() as $var) {
             try {
-                $tp->setValue($var, '');
+                $tp->setValue($var, $repli);
             } catch (\Exception) {
                 // Variable dans un bloc répétable déjà cloné — on ignore.
             }

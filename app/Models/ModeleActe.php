@@ -158,7 +158,7 @@ class ModeleActe extends Model
      * Formes de société dont un gabarit de constitution porte le nom. Les plus longues d'abord :
      * l'ordre n'importe pas pour la détection (les bornes l'isolent), il importe pour la lecture.
      */
-    public const FORMES_CONSTITUTION = ['SARLU', 'SARL', 'SASU', 'SAS', 'SA', 'SNC', 'GIE'];
+    public const FORMES_CONSTITUTION = ['SARLU', 'SARL', 'SASU', 'SAS', 'SAU', 'SA', 'SNC', 'GIE'];
 
     /**
      * Formes que ce gabarit désigne, par son **nom** ou son **fichier**.

@@ -46,7 +46,7 @@ class ModeleCourrierSeeder extends Seeder
                 'src'  => 'Courrier de transmission/TRANSMISSION C.AUTH. SOCIETE.docx',
                 'dest' => 'modeles/courrier/transmission-cauth-societe.docx',
                 'applicable_tous' => false,
-                'types_actes' => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
+                'types_actes' => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE'],
             ],
             [
                 'nom'  => 'Transmission modification société',
@@ -70,7 +70,7 @@ class ModeleCourrierSeeder extends Seeder
                 'src'  => 'Courrier de transmission/Accusé reception SOCIETE.docx',
                 'dest' => 'modeles/courrier/accuse-reception-societe.docx',
                 'applicable_tous' => false,
-                'types_actes' => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE', 'SOC-DIS', 'SOC-MOD'],
+                'types_actes' => ['SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE', 'SOC-DIS', 'SOC-MOD'],
             ],
             [
                 'nom'  => 'Transmission vente bien immeuble',

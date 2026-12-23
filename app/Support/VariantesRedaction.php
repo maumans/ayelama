@@ -486,7 +486,7 @@ final class VariantesRedaction
      * @param  array<string, mixed>  $item
      * @param  array<string, mixed>  $donnees
      */
-    private static function estAussiDirecteurGeneral(array $item, array $donnees): bool
+    public static function estAussiDirecteurGeneral(array $item, array $donnees): bool
     {
         $nom = fn ($v) => is_string($v) ? mb_strtolower(preg_replace('/\s+/u', ' ', trim($v)), 'UTF-8') : '';
 
@@ -644,7 +644,7 @@ final class VariantesRedaction
      *
      * @return array<string, string> `$cle` et `{$cle}_lettres`
      */
-    private static function pourcentage(string $cle, float $valeur): array
+    public static function pourcentage(string $cle, float $valeur): array
     {
         $arrondi = round($valeur, 2);
         $entier = (int) floor($arrondi);
@@ -666,7 +666,7 @@ final class VariantesRedaction
     }
 
     /** Un nombre saisi (« 1 000 », « 100 ») ou null — même lecture que CoherenceDonneesService. */
-    private static function nombre(mixed $valeur): ?float
+    public static function nombre(mixed $valeur): ?float
     {
         if ($valeur === null || $valeur === '' || is_array($valeur) || is_bool($valeur)) {
             return null;
@@ -718,6 +718,13 @@ final class VariantesRedaction
         );
         if (in_array('', $morceaux, true)) {
             return [];
+        }
+
+        // SAU (2026-12-22) : « RESIDENCE WASSOU 4 EME ETAGE, CITE MINISTERIELLE DONKA, COMMUNE DE … ».
+        // Le seul questionnaire qui saisisse ce complément ; sans lui, rien ne change.
+        $complement = is_string($donnees['soc.siege_complement'] ?? null) ? trim($donnees['soc.siege_complement']) : '';
+        if ($complement !== '') {
+            $morceaux[0] = mb_strtoupper($complement, 'UTF-8') . ', ' . $morceaux[0];
         }
 
         $adresse = sprintf('%s, COMMUNE DE %s, %s, REPUBLIQUE DE GUINEE', ...$morceaux);
@@ -859,7 +866,7 @@ final class VariantesRedaction
      *
      * @return array<string, string>
      */
-    private static function personne(string $civilite): array
+    public static function personne(string $civilite): array
     {
         $civilite = trim($civilite);
         $feminin = in_array($civilite, self::FEMININ, true);

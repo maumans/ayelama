@@ -148,8 +148,16 @@ class FicheRecueilPdfService
                 $p = $associe['parts_chiffres'] ?? null;
                 $repartitionAssocies[] = $nomAssoc . ($p ? ' : ' . FormatNombre::milliers(round((float) $p)) . ' parts' : '');
             }
+        } elseif (isset($donnees['actionnaires']) && is_array($donnees['actionnaires']) && count($donnees['actionnaires']) > 0) {
+            // SA et SAU : le bloc `actionnaires`, en **actions**. La carte restait vide (2026-12-22).
+            foreach ($donnees['actionnaires'] as $actionnaire) {
+                $nomAct = trim((($actionnaire['civilite'] ?? '') === 'Société' ? '' : ($actionnaire['civilite'] ?? '')) . ' ' . ($actionnaire['nom'] ?? ''));
+                if ($nomAct === '') continue;
+                $a = $actionnaire['actions_chiffres'] ?? null;
+                $repartitionAssocies[] = $nomAct . ($a ? ' : ' . FormatNombre::milliers(round((float) $a)) . ' actions' : '');
+            }
         } else {
-            $partiesAssocies = $dossier->parties->whereIn('role', ['associe', 'associe_unique']);
+            $partiesAssocies = $dossier->parties->whereIn('role', ['associe', 'associe_unique', 'actionnaire']);
             foreach ($partiesAssocies as $p) {
                 $nomAssoc = $p->nom;
                 $parts = $p->parts;

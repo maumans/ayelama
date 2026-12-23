@@ -46,6 +46,10 @@ trait HasTypeDocumentLabel
         'feuille_presence' => 'Feuille de présence',
         'pv_constitutif'   => "PV d'assemblée générale constitutive",
         'pv_ca'            => "PV du conseil d'administration",
+        // Acte de dépôt au rang des minutes des statuts sous seing privé et des PV d'une SAU avec
+        // Conseil d'Administration (2026-12-22, décision #193). Non timbré tant que l'étude n'a pas
+        // dit ce qu'elle compte (question 8 du plan 11).
+        'depot_actes'      => 'Acte de dépôt',
         // Modification statutaire (CR de juillet 2026, règle 9) — voir
         // App\Enums\TypeModificationStatutaire::documentsRequis().
         'acte_cession'     => 'Acte de cession de parts',

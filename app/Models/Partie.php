@@ -137,10 +137,18 @@ class Partie extends Model
     public const FONCTION_PCA = "Président du Conseil d'Administration";
 
     /**
+     * Direction d'une SAU **sans** conseil (statuts AMCO, art. 15 ; décision #194). Miroir de
+     * `FONCTIONS_ADMINISTRATEUR_GENERAL` dans questionnaires.js, verrouillé par `QuestionnaireSauTest`.
+     */
+    public const FONCTIONS_ADMINISTRATEUR_GENERAL = [self::FONCTION_ADMINISTRATEUR_GENERAL, 'Administrateur Général Adjoint'];
+
+    public const FONCTION_ADMINISTRATEUR_GENERAL = 'Administrateur Général';
+
+    /**
      * Fonctions qui font d'une ligne le **représentant légal** de la société : le Président d'une
      * SAS / SASU, le PCA d'une SA (`Societe::gerantActuel()`).
      */
-    public const FONCTIONS_REPRESENTANT_LEGAL = [self::FONCTION_PRESIDENT, self::FONCTION_PCA];
+    public const FONCTIONS_REPRESENTANT_LEGAL = [self::FONCTION_PRESIDENT, self::FONCTION_PCA, self::FONCTION_ADMINISTRATEUR_GENERAL];
 
     /**
      * Pièces requises par rôle (+ type de personne pour un associé) — reflète le
@@ -252,6 +260,9 @@ class Partie extends Model
         // SA de l'étude, même jeu que les administrateurs (rôle `dirigeant`). Un rôle distinct
         // parce qu'un rôle désigne une seule carte du questionnaire (formulaire public, demandes).
         'directeur_general' => 'gerant',
+        // Administrateur Général d'une SAU et son adjoint (2026-12-22) : dirigeants sociaux eux aussi,
+        // même jeu. Rôle propre, un rôle ne désignant qu'une carte du questionnaire.
+        'administrateur_general' => 'gerant',
         // Requérant d'une SA (DNS, dépôt des PV) : il comparaît pour la société en formation, en
         // vertu des pouvoirs de l'AG constitutive — un mandataire. On vérifie qui il est, rien de
         // plus : le jeu du représentant.

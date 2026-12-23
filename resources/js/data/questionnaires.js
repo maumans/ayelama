@@ -652,6 +652,83 @@ const SEANCES_SA_FIELDS = [
     { id: 'soc.ca_secretaire', label: 'Premier Conseil — secrétaire de séance', type: 'text', placeholder: 'Monsieur Mamadou TRAORE', required: false },
 ];
 
+// ─── Société anonyme unipersonnelle (plan `docs/kit-modeles/11`, 2026-12-22) ──
+//
+// Les actes remis par l'étude (`docs/ACTES/SAU/`) décrivent **deux** SAU : avec Conseil
+// d'Administration (TEMSG) et avec Administrateur Général (AMCO). Le questionnaire part de celui de
+// la SA — même bloc `actionnaires`, limité à une ligne — et n'ajoute que ce que ces actes écrivent
+// et que la SA ne savait pas dire.
+
+/**
+ * Modes d'administration d'une SAU — miroir de `App\Enums\VarianteSau`, verrouillé par
+ * `ParitesVariantesSocieteTest`. C'est la **variante** du type d'acte : elle décide des actes.
+ */
+export const MODES_ADMINISTRATION_SAU = ["Conseil d'Administration", 'Administrateur Général'];
+
+const SI_CONSEIL_SAU = { field: 'soc.mode_administration', equals: "Conseil d'Administration" };
+const SI_ADMINISTRATEUR_GENERAL = { field: 'soc.mode_administration', equals: 'Administrateur Général' };
+
+/** Miroir de `Partie::FONCTIONS_ADMINISTRATEUR_GENERAL`, verrouillé par `QuestionnaireSauTest`. */
+export const FONCTIONS_ADMINISTRATEUR_GENERAL = ['Administrateur Général', 'Administrateur Général Adjoint'];
+
+/**
+ * Une adresse hors de Guinée, écrite comme l'acte la donne : « au 2 Cairnhill Circle, Unit 15-04
+ * Singapour 229811 », « en France, 44 Rue Baudelaire… ». Ni quartier ni commune n'y existent, et le
+ * référentiel de lieux est guinéen. Saisie sur la ligne et non sur la fiche, qui n'a pas de colonne
+ * pour elle : ce n'est donc **pas** un suffixe d'identité, un rattachement ne la masque pas.
+ */
+const ADRESSE_ETRANGERE = {
+    id: 'adresse_etrangere', label: "Adresse à l'étranger, telle que l'acte l'écrit", type: 'text',
+    placeholder: 'au 2 Cairnhill Circle, Singapour', required: false,
+    note: 'Avec sa préposition (« au … », « en France, … »). Remplace alors quartier et commune.',
+};
+
+const PROFESSION = { id: 'profession', label: 'Profession', type: 'text', placeholder: 'Ingénieur', required: false };
+
+const avecAdresseEtrangere = (champs, ...suite) => champs.flatMap(
+    f => (f.id === 'pays' ? [f, ADRESSE_ETRANGERE, ...suite] : [f]),
+);
+
+/** L'actionnaire unique : celui de la SA, plus le registre étranger et l'adresse étrangère. */
+const ACTIONNAIRE_SAU_SCHEMA = avecAdresseEtrangere(ACTIONNAIRE_SCHEMA).flatMap(f => (f.id === 'rccm'
+    ? [{ id: 'registre', label: "Registre d'immatriculation", type: 'text', placeholder: 'Registre des Compagnies', required: false, showIf: SI_MORALE,
+         note: 'Vide pour une société guinéenne : « Registre de Commerce et du Crédit Mobilier ».' },
+       { ...f, label: "Numéro d'immatriculation" }]
+    : [f]));
+
+const ADMINISTRATEUR_SAU_SCHEMA = avecAdresseEtrangere(ADMINISTRATEUR_SCHEMA, PROFESSION);
+const DIRIGEANT_SAU_SCHEMA = avecAdresseEtrangere(DIRIGEANT_SA_SCHEMA);
+
+/** « Dès à présent Monsieur …, pour une durée de deux (02) années » (statuts AMCO, article 15). */
+const ADMINISTRATEUR_GENERAL_SCHEMA = [
+    { id: 'fonction', label: 'Fonction', type: 'select', options: FONCTIONS_ADMINISTRATEUR_GENERAL, required: true },
+    ...avecAdresseEtrangere(GERANT_SCHEMA),
+    { id: 'mandat_annees', label: 'Durée du premier mandat (années)', type: 'number', placeholder: '2', required: false, mono: true },
+];
+
+/**
+ * Le requérant de la DNSV et de l'acte de dépôt d'une SAU : un « porteur de pièces », **pas** le
+ * Directeur Général de la règle SA (#190). Il se saisit — question 3 du plan 11.
+ */
+const REQUERANT_SAU_FIELDS = GER_FIELDS.map((f, i) => ({
+    ...f,
+    id: f.id.replace(/^ger\./, 'requerant.'),
+    section: i === 0 ? 'Requérant (DNSV, acte de dépôt)' : undefined,
+    showIf: SI_CONSEIL_SAU,
+    ...(i === 0 ? { label: 'Civilité du requérant', clientRole: 'requerant', note: 'Le porteur de pièces qui comparaît devant le notaire.' } : {}),
+}));
+
+/** Ce que l'acte de dépôt cite des trois actes sous seing privé — pointillés à défaut. */
+const DEPOT_SAU_FIELDS = [
+    { id: 'soc.date_decisions_constitutives', label: "Décisions constitutives de l'actionnaire unique — date", type: 'date', placeholder: '04/11/2026', section: 'Actes sous seing privé déposés' },
+    { id: 'soc.depot_pages_decisions', label: 'Décisions constitutives — nombre de pages', type: 'number', placeholder: '3', mono: true },
+    { id: 'soc.date_statuts_ssp', label: 'Statuts sous seing privé — date', type: 'date', placeholder: '04/11/2026' },
+    { id: 'soc.depot_pages_statuts', label: 'Statuts — nombre de pages', type: 'number', placeholder: '16', mono: true },
+    { id: 'soc.ca_date', label: 'Premier Conseil — date', type: 'date', placeholder: '04/11/2026' },
+    { id: 'soc.depot_pages_conseil', label: 'PV du premier Conseil — nombre de pages', type: 'number', placeholder: '3', mono: true },
+    { id: 'soc.mandat_administrateurs_annees', label: 'Premier mandat des administrateurs et des commissaires (exercices)', type: 'number', placeholder: '2', mono: true },
+].map(f => ({ ...f, required: false, showIf: SI_CONSEIL_SAU }));
+
 // Formes juridiques — miroir de App\Enums\FormeSociete (9 cas depuis le CR de juillet
 // 2026, qui a ajouté SCS et SAU). Une seule liste : les questionnaires en portaient
 // chacun leur copie de sept valeurs, et les deux formes ajoutées n'y sont jamais entrées.
@@ -1155,6 +1232,63 @@ export const QUESTIONNAIRES = {
         ...REQUERANT_SA_FIELDS,
         ...SOC_COMMISSAIRES_REQUIS,
         ...SEANCES_SA_FIELDS,
+    ],
+
+    // ── SAU — actionnaire unique, avec Conseil ou Administrateur Général ────
+    creation_sau: [
+        { id: 'soc.denomination', label: 'Dénomination sociale', type: 'text', placeholder: 'Ex : Faya Holdings', required: true, section: 'Société', publicIntake: true,
+          note: 'Sans la forme : les actes ajoutent « SAU ».' },
+        { id: 'soc.sigle', label: 'Sigle (facultatif)', type: 'text', placeholder: 'Ex : FH', required: false, publicIntake: true },
+        // Jamais `publicIntake` : ce choix décide des actes produits, c'est à l'étude de le poser.
+        { id: 'soc.mode_administration', label: "Mode d'administration", type: 'select', options: MODES_ADMINISTRATION_SAU, required: true,
+          note: 'Décide des dirigeants à saisir et des actes produits.' },
+        { id: 'soc.capital_chiffres', label: 'Capital social (GNF — min. 140 000 000)', type: 'number', placeholder: '140000000', required: true, mono: true, publicIntake: true },
+        { id: 'soc.capital_libere_chiffres', label: 'Capital libéré à la constitution (au moins le quart)', type: 'number', placeholder: '140000000', required: true, mono: true, publicIntake: true },
+        { id: 'soc.nombre_actions', label: "Nombre d'actions", type: 'number', placeholder: '1400', required: true, mono: true, publicIntake: true },
+        { id: 'soc.valeur_nominale_chiffres', label: "Valeur nominale d'une action (GNF)", type: 'number', placeholder: '100000', required: true, mono: true, readonly: true, publicIntake: true },
+        { id: 'soc.siege_ville', label: 'Ville du siège social', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
+        { id: 'soc.siege_commune', label: 'Commune du siège social', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
+        { id: 'soc.siege_quartier', label: 'Quartier du siège social', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },
+        { id: 'soc.siege_complement', label: "Complément d'adresse du siège", type: 'text', placeholder: 'Résidence Wassou, 4ème étage', required: false, publicIntake: true },
+        { id: 'soc.siege_chez_office', label: "Siège fixé provisoirement à l'office notarial", type: 'checkbox', required: false, publicIntake: true,
+          note: "Renseignez alors l'adresse de l'office : Nongo, Ratoma, Conakry." },
+        champObjetSocial(),
+        { id: 'soc.duree', label: 'Durée (années)', type: 'number', placeholder: '99', required: false, publicIntake: true },
+        { id: 'soc.premier_exercice_annee', label: '1er exercice — année', type: 'year', placeholder: String(anneePremierExercice()), required: false, publicIntake: true },
+        { id: 'soc.date_debut_activite', label: "Date de début d'activité", type: 'date', placeholder: '01/01/2027', required: false, publicIntake: true },
+        { id: 'soc.email_societe', label: 'Email de la société', type: 'text', placeholder: 'contact@societe.com', required: false, publicIntake: true },
+        { id: 'soc.telephone_societe', label: 'Téléphone de la société', type: 'tel', placeholder: '622 XX XX XX', required: false, publicIntake: true },
+        { id: 'soc.banque_depot', label: 'Banque dépositaire des fonds', type: 'text', placeholder: 'Ecobank Guinée SA', required: false, datalist: BANQUES,
+          note: 'Vide si le capital est déposé à la comptabilité du notaire.' },
+        { id: 'soc.compte_depot', label: 'Numéro du compte de dépôt', type: 'text', placeholder: '4002132047 GNF', required: false, mono: true },
+        {
+            id: 'actionnaires', type: 'repeatable', label: 'Actionnaire unique', section: 'Actionnaire unique', clientRole: 'actionnaire',
+            min: 1, max: 1,
+            fields: ACTIONNAIRE_SAU_SCHEMA,
+        },
+        {
+            id: 'administrateurs', type: 'repeatable', label: "Membres du Conseil d'Administration", section: "Conseil d'Administration", clientRole: 'dirigeant',
+            min: 3, max: 12, showIf: SI_CONSEIL_SAU,
+            fields: ADMINISTRATEUR_SAU_SCHEMA,
+            exige: [{ champ: 'fonction', valeur: "Président du Conseil d'Administration", message: "Désignez le Président du Conseil d'Administration parmi les administrateurs." }],
+        },
+        {
+            id: 'dirigeants', type: 'repeatable', label: 'Direction générale', section: 'Direction générale', clientRole: 'directeur_general',
+            min: 1, max: 6, showIf: SI_CONSEIL_SAU,
+            fields: DIRIGEANT_SAU_SCHEMA,
+            exige: [{ champ: 'fonction', valeur: 'Directeur Général', message: 'Désignez le Directeur Général.' }],
+        },
+        {
+            // Rôle propre : une carte par rôle (contrôle P), et le bloc `dirigeants` est déjà
+            // celui de la direction générale d'une SA.
+            id: 'administrateurs_generaux', type: 'repeatable', label: 'Administrateur Général', section: 'Administrateur Général', clientRole: 'administrateur_general',
+            min: 1, max: 3, showIf: SI_ADMINISTRATEUR_GENERAL,
+            fields: ADMINISTRATEUR_GENERAL_SCHEMA,
+            exige: [{ champ: 'fonction', valeur: 'Administrateur Général', message: "Désignez l'Administrateur Général." }],
+        },
+        ...REQUERANT_SAU_FIELDS,
+        ...SOC_COMMISSAIRES_REQUIS,
+        ...DEPOT_SAU_FIELDS,
     ],
 
     // ── SAS — Multi-associés ────────────────────────────────────────────────
@@ -2013,6 +2147,7 @@ export const TYPE_ACTE_CODE_MAP = {
     'SOC-SARLU': 'creation_sarlu',
     'SOC-SARL': 'creation_sarl',
     'SOC-SA': 'creation_sa',
+    'SOC-SAU': 'creation_sau',
     'SOC-SAS': 'creation_sas',
     'SOC-SASU': 'creation_sasu',
     'SOC-SNC': 'creation_snc',
@@ -2304,6 +2439,13 @@ export const EFFECTIFS = [
         valeur: "Président du Conseil d'Administration",
         max: 1,
         message: "Le conseil n'a qu'un Président.",
+    },
+    {
+        bloc: 'administrateurs_generaux',
+        champ: 'fonction',
+        valeur: 'Administrateur Général',
+        max: 1,
+        message: "Une société n'a qu'un Administrateur Général.",
     },
 ];
 

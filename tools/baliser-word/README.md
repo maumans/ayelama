@@ -71,7 +71,7 @@ reproduit le gabarit au caractère près — relire la spécification avant de l
 
 ## Prouver la fidélité
 
-`python -I -X utf8 tools/fidelite/verifier-fidelite.py` confronte les 24 gabarits de constitution à
+`python -I -X utf8 tools/fidelite/verifier-fidelite.py` confronte les 43 gabarits de constitution à
 leurs références, caractère par caractère ; `--empreintes` enregistre ceux qu'il accepte, que
 `FideliteGabaritsSocieteTest` tient ensuite (décision #174).
 
@@ -88,6 +88,16 @@ python -I -X utf8 tools/baliser-word/bulletin-sa.py bulletin-sa.docx
 Il ramène le marqueur `${actionnaires_morales}` en tête, pose le saut de page de chaque bulletin, et
 ajoute le bulletin d'une personne physique (`${actionnaires_physiques}`), copie du bulletin société
 dont seules changent la comparution et « au nom et pour le compte de la société ».
+
+## Les statuts et le bulletin SAU
+
+Même raison, pour la comparution d'un actionnaire unique personne physique (décision #196) :
+
+```bash
+python -I -X utf8 tools/baliser-word/finir-sau.py statuts statuts-sau.docx
+python -I -X utf8 tools/baliser-word/finir-sau.py bulletin bulletin-sau.docx
+python -I -X utf8 tools/baliser-word/finir-sau.py depot-actes depot-actes-sau.docx
+```
 
 ## ⚠️ Une cible dont le chemin porte des accents
 

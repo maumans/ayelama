@@ -3897,5 +3897,1288 @@
    "cellule": "tcW=[('type', 'dxa'), ('w', '8280')] vMerge=[('val', 'restart')] tcBorders=rdprocessingShape\"><w:top w:val=\"nil\"></w:top><w:left w:val=\"nil\"></w:left><w:right w:val=\"nil\"></w:right></w:tcBorders>"
   },
   "motif": "RCCM Mo (modèle de l'étude du 2026-12-22, fichier WPS) réenregistré par Word au balisage — bordures de cellules réécrites (mêmes traits), et la ligne du DG retirée (cloneRow) décale l'appariement — contrôlé au rendu"
+ },
+ {
+  "fichier": "dnsv-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "c3bad6fc75ae",
+  "contexte": "SIEGE SOCIAL : ${soc.siege_texte} ",
+  "motif": "siège écrit sur trois paragraphes chez l'étude, tenu ici par une seule balise : sa longueur dépend du dossier"
+ },
+ {
+  "fichier": "dnsv-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${requerant.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "A ce, présent${requerant.accord}⍽;",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${requerant.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Ci-après dénommé${requerant.accord} \" Le Requérant Es-qualités\" dans tout l’acte qui va suivre.",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "dnsv-sau",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’UN MILLION (1.000.000) » : le « d’ » est en maigre chez l'étude et le montant en gras — une balise porte les deux, une forme : celle du montant"
+ },
+ {
+  "fichier": "dnsv-sau",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’UN MILLION (1.000.000) » : le « d’ » est en maigre chez l'étude et le montant en gras — une balise porte les deux, une forme : celle du montant"
+ },
+ {
+  "fichier": "rccm-sau",
+  "type": "forme",
+  "forme": "⟦$⟧{cac_suppleant.adresse}",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "seul le début de l'adresse du suppléant est en gras dans le dossier réel ; la balise est en maigre, comme l'adresse du titulaire"
+ },
+ {
+  "fichier": "rccm-sau",
+  "type": "forme",
+  "forme": "⟦$⟧{cac_suppleant.adresse}",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": false
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "seul le début de l'adresse du suppléant est en gras dans le dossier réel ; la balise est en maigre, comme l'adresse du titulaire"
+ },
+ {
+  "fichier": "rccm-sau",
+  "type": "paragraphe",
+  "paragraphe": "${cac_suppleant.adresse}",
+  "position": 2500,
+  "proprietes": [
+   "marque"
+  ],
+  "gabarit_vaut": {
+   "marque": "(('b', False), ('font', 'Arial'), ('sz', '18'))"
+  },
+  "reference_vaut": {
+   "marque": "(('font', 'Arial'), ('sz', '18'))"
+  },
+  "motif": "« maigre » dit sur la marque de paragraphe : sans effet visible"
+ },
+ {
+  "fichier": "rccm-bis-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${administrateurs.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom}${administrateurs.profession_mention}, ${administrateurs.domicile}, né${administrateurs.accord} ",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "c3bad6fc75ae",
+  "contexte": "SIEGE SOCIAL : ${soc.siege_texte} ",
+  "motif": "siège écrit sur trois paragraphes chez l'étude, tenu ici par une seule balise : sa longueur dépend du dossier"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${requerant.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Ci-après dénommé${requerant.accord} «⍽LE REQUÉRANT».",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${administrateurs.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom}${administrateurs.profession_mention}, ${administrateurs.domicile}, né${administrateurs.accord} ",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${soc.sigle_mention}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "DÉNOMINATION : \" ${soc.denomination} \"${soc.sigle_mention}⍽;",
+  "motif": "« en abrégé « … » » porté par la balise, qui disparaît quand la société n'a pas de sigle (#195)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "d52a2a598bb5",
+  "contexte": "DÉNOMINATION : \" ${soc.denomination} \"${soc.sigle_mention}⍽;",
+  "motif": "« en abrégé « … » » porté par la balise, qui disparaît quand la société n'a pas de sigle (#195)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’UN MILLION (1.000.000) » : le « d’ » est en maigre chez l'étude et le montant en gras — une balise porte les deux, une forme : celle du montant"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "paragraphe",
+  "paragraphe": "",
+  "position": 3127,
+  "proprietes": [
+   "ind.left",
+   "keepLines"
+  ],
+  "gabarit_vaut": {
+   "ind.left": "720",
+   "keepLines": "False"
+  },
+  "reference_vaut": {
+   "ind.left": "708",
+   "keepLines": "True"
+  },
+  "motif": "dernière ligne vide d'une répétition : l'étude ne la met pas en forme comme celle qui sépare deux administrateurs, et le bloc ne répète que la seconde"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "c3bad6fc75ae",
+  "contexte": "SIEGE SOCIAL : ${soc.siege_texte} ",
+  "motif": "siège écrit sur trois paragraphes chez l'étude, tenu ici par une seule balise : sa longueur dépend du dossier"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "41893c0f3cff",
+  "contexte": "${soc.activites.libelle}⍽;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${comparant.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Je soussigné${comparant.accord} ${comparant.designation}, agissant au nom et pour le compte de la société dénommée Société ${actionnaires_morales.nom}, ${action",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "texte",
+  "cat": "balise et texte",
+  "gabarit": " ${soc.compte_depot}",
+  "reference_sha1": "87f9f4b8d482",
+  "contexte": "A l'appui de ma souscription, je verse la somme de ${soc.capital_libere_lettres} (${soc.capital_libere_chiffres}) Francs Guinéens pour la libération de ${soc.li",
+  "motif": "numéro de compte laissé en pointillés chez l'étude : rempli s'il est saisi, en pointillés sinon (#195)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "texte",
+  "cat": "texte",
+  "gabarit": "…………………",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Le …………………….",
+  "motif": "bulletin daté à la main par le souscripteur, comme celui de la SA (#189)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "bf3a423d9568",
+  "contexte": "Le …………………….",
+  "motif": "bulletin daté à la main par le souscripteur, comme celui de la SA (#189)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": "DÉNOMINATION : \" ${soc.denomination} \"⟦$⟧{soc.sigle_mention}⍽;",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« en abrégé » en maigre, le sigle en gras : une balise, une forme — celle du nom qu'elle suit"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": "DÉNOMINATION : \" ${soc.denomination} \"⟦$⟧{soc.sigle_mention}⍽;",
+  "longueur": 1,
+  "proprietes": [
+   "b"
+  ],
+  "gabarit_vaut": {
+   "b": true
+  },
+  "reference_vaut": {
+   "b": null
+  },
+  "motif": "« en abrégé » en maigre, le sigle en gras : une balise, une forme — celle du nom qu'elle suit"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": "Je soussigné${comparant.accord} ⟦$⟧{comparant.designation}, agissant au nom et pour ",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … ») : l'étude met le nom seul en gras — une balise, une forme (comme #191)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": "actions_lettres} (${soc.nombre_actions})  actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’UN MILLION (1.000.000) » : le « d’ » est en maigre chez l'étude et le montant en gras — une balise porte les deux, une forme : celle du montant"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "f9d68f4733bd",
+  "contexte": "La Société ${actionnaires_morales.nom} , ${actionnaires_morales.forme}, ayant son siège social ${actionnaires_morales.siege_redige}, immatriculée au ${actionnai",
+  "motif": "nom de l'actionnaire du dossier réel, tenu par ${actionnaires_morales.nom} — alignement du nom en trois mots"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${comparant.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "A ce, présent${comparant.accord}⍽;",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "5d253466c318",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "b858cb282617",
+  "contexte": "${soc.activites.libelle} ;",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "texte",
+  "cat": "balise ajoutée",
+  "gabarit": "${administrateur_general.accord}",
+  "reference_sha1": "da39a3ee5e6b",
+  "contexte": "Dès à présent ${administrateur_general.civilite_longue} ${administrateur_general.prenom_nom}, ${administrateur_general.domicile_comparution}; né${administrateur",
+  "motif": "accord dérivé de la civilité (M2, décision #125)"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "SIÈGE SOCIAL: ⟦$⟧{soc.siege_texte}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : vertAlign": null
+  },
+  "motif": "« 4 EME » en exposant dans l'adresse du dossier réel : hasard de cette adresse, le siège est saisi"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "Représentée par ⟦$⟧{comparant.designation}, ${comparant.qualite}, ay",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "personne écrite d'un tenant (« Monsieur … ») : l'étude met le nom seul en gras — une balise, une forme (comme #191)"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "Le siège social est fixé ⟦$⟧{soc.siege_fixe}.",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b, vertAlign"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b, vertAlign": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b, vertAlign": null
+  },
+  "motif": "« 4 EME » en exposant dans l'adresse du dossier réel : hasard de cette adresse, le siège est saisi"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "_actions_lettres} (${soc.nombre_actions}) actions ⟦$⟧{soc.de_valeur_nominale_lettres} (${soc.valeur_no",
+  "longueur": 1,
+  "proprietes": [
+   "valeur à forme mixte : b"
+  ],
+  "gabarit_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "reference_vaut": {
+   "valeur à forme mixte : b": null
+  },
+  "motif": "« d’UN MILLION (1.000.000) » : le « d’ » est en maigre chez l'étude et le montant en gras — une balise porte les deux, une forme : celle du montant"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "⟦D⟧ans ses rapports avec les tiers, la société est e",
+  "longueur": 90,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "été est engagée par les actes de l'administrateur ⟦q⟧ui ne relèvent pas de l'objet social, à moins qu'",
+  "longueur": 105,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "e prouve que le tiers savait que l'acte dépassait ⟦c⟧et objet ou qu'il ne pouvait l'ignorer compte ten",
+  "longueur": 88,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": " compte tenu des circonstances, sans que la seule ⟦p⟧ublication des statuts suffise à constituer cette",
+  "longueur": 58,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "⟦L⟧es clauses des statuts ou les résolutions de l'as",
+  "longueur": 96,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "'assemblée générale des actionnaires limitant les ⟦p⟧ouvoirs de l’administrateur général ne sont pas o",
+  "longueur": 83,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "⟦L⟧es modalités et le montant de la rémunération de ",
+  "longueur": 89,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "ration de l'administrateur général sont fixés par ⟦l⟧'assemblée générale ordinaire ainsi que, le cas é",
+  "longueur": 103,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "⟦E⟧n cas d'empêchement temporaire de l'administrateu",
+  "longueur": 94,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "rateur général, ses fonctions sont provisoirement ⟦e⟧xercées par l'administrateur général adjoint lors",
+  "longueur": 98,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "squ'il en a été nommé un. A défaut, les fonctions ⟦d⟧'administrateur général sont provisoirement exerc",
+  "longueur": 88,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "ement exercées par toute personne que l'assemblée ⟦g⟧énérale ordinaire des actionnaires juge bon de dé",
+  "longueur": 57,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "⟦E⟧n cas de décès ou de démission de l'administrateu",
+  "longueur": 92,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "strateur général, ses fonctions sont exercées par ⟦l⟧'administrateur général adjoint jusqu'à la nomina",
+  "longueur": 96,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "ination, par la plus prochaine assemblée générale ⟦o⟧rdinaire d’un nouvel administrateur général.",
+  "longueur": 45,
+  "proprietes": [
+   "b",
+   "i"
+  ],
+  "gabarit_vaut": {
+   "b": null,
+   "i": null
+  },
+  "reference_vaut": {
+   "b": false,
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "⟦L⟧es modalités et le montant de la rémunération de ",
+  "longueur": 97,
+  "proprietes": [
+   "i"
+  ],
+  "gabarit_vaut": {
+   "i": null
+  },
+  "reference_vaut": {
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "e l'administrateur général adjoint sont fixés par ⟦l⟧'assemblée générale ordinaire ainsi que le cas éc",
+  "longueur": 93,
+  "proprietes": [
+   "i"
+  ],
+  "gabarit_vaut": {
+   "i": null
+  },
+  "reference_vaut": {
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "forme",
+  "forme": "cas échéant, les avantages en nature qui lui sont ⟦a⟧ccordés.",
+  "longueur": 9,
+  "proprietes": [
+   "i"
+  ],
+  "gabarit_vaut": {
+   "i": null
+  },
+  "reference_vaut": {
+   "i": false
+  },
+  "motif": "réenregistrement au balisage : « non gras, non italique » dit par le style chez l'étude, sous-entendu ici — rien ne change à l'œil"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "paragraphe",
+  "paragraphe": "Par l’expiration du temps pour lequel elle a été constituée⍽;",
+  "position": 39855,
+  "proprietes": [
+   "tabs"
+  ],
+  "gabarit_vaut": {
+   "tabs": "left:851: clear:360:"
+  },
+  "reference_vaut": {
+   "tabs": "clear:360: left:851:"
+  },
+  "motif": "réenregistrement au balisage : mêmes tabulations, dans un autre ordre"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "paragraphe",
+  "paragraphe": "Par la réalisation ou l’extinction de son objet⍽;",
+  "position": 39905,
+  "proprietes": [
+   "tabs"
+  ],
+  "gabarit_vaut": {
+   "tabs": "left:851: clear:360:"
+  },
+  "reference_vaut": {
+   "tabs": "clear:360: left:851:"
+  },
+  "motif": "réenregistrement au balisage : mêmes tabulations, dans un autre ordre"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "paragraphe",
+  "paragraphe": "Par l’annulation du contrat de société⍽;",
+  "position": 39946,
+  "proprietes": [
+   "tabs"
+  ],
+  "gabarit_vaut": {
+   "tabs": "left:851: clear:360:"
+  },
+  "reference_vaut": {
+   "tabs": "clear:360: left:851:"
+  },
+  "motif": "réenregistrement au balisage : mêmes tabulations, dans un autre ordre"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "paragraphe",
+  "paragraphe": "Par décision des associés aux conditions prévues pour modifier les statuts⍽;",
+  "position": 40023,
+  "proprietes": [
+   "tabs"
+  ],
+  "gabarit_vaut": {
+   "tabs": "left:851: clear:360:"
+  },
+  "reference_vaut": {
+   "tabs": "clear:360: left:851:"
+  },
+  "motif": "réenregistrement au balisage : mêmes tabulations, dans un autre ordre"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "paragraphe",
+  "paragraphe": "Par dissolution anticipée prononcée par la juridiction compétente, à la demande d’un associé pour justes motifs, notamment en cas d’inexécution de ses obligations par un associé ou de mésentente entre associés empêchant le fonctionnement normal de la société⍽;",
+  "position": 40284,
+  "proprietes": [
+   "tabs"
+  ],
+  "gabarit_vaut": {
+   "tabs": "left:851: clear:360:"
+  },
+  "reference_vaut": {
+   "tabs": "clear:360: left:851:"
+  },
+  "motif": "réenregistrement au balisage : mêmes tabulations, dans un autre ordre"
+ },
+ {
+  "fichier": "statuts-sau",
+  "type": "paragraphe",
+  "paragraphe": "par l’effet d’un jugement ordonnant la liquidation des biens de la société.",
+  "position": 40360,
+  "proprietes": [
+   "tabs"
+  ],
+  "gabarit_vaut": {
+   "tabs": "left:851: clear:360:"
+  },
+  "reference_vaut": {
+   "tabs": "clear:360: left:851:"
+  },
+  "motif": "réenregistrement au balisage : mêmes tabulations, dans un autre ordre"
+ },
+ {
+  "fichier": "dnsv-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "fec3f608b8fd",
+  "contexte": "CES FAITS EXPOSES⍽: Le requérant${pp.accord}, a, par ces présentes, déclaré, que les ${soc.nombre_parts_lettres} (${soc.nombre_parts}) actions de ${soc.valeur_n",
+  "motif": "« chacune, chacune » : redite de l'étude réduite à un seul mot"
+ },
+ {
+  "fichier": "insertion-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "983c57863f07",
+  "contexte": "REGISTRE DU COMMERCE ET DU CREDIT MOBILIER: La société a été immatriculée au Régistre du Commerce et du Crédit Mobilier sous le numéro RCCM/GN.TCC.…………………… du …",
+  "motif": "« numéro N° » : redite de l'étude réduite"
+ },
+ {
+  "fichier": "feuille-presence-ca-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "d8bfc2c3649d",
+  "contexte": "",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "liste-souscripteurs-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "e16b4ad2d690",
+  "contexte": "",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "rccm-sasu",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "eed382bc7c1f",
+  "contexte": "",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "statuts-sas",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "dcfc77c0133f",
+  "contexte": "Total égal au nombre d’actions composant le capital social : ${soc.nombre_parts_lettres} (${soc.nombre_parts}).",
+  "motif": "répétition ramenée à une ligne de bloc (personnes, activités, dirigeants)"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "texte",
+  "cat": "suppression",
+  "gabarit": "",
+  "reference_sha1": "e97e1aaeaf06",
+  "contexte": "${actionnaires_physiques.civilite_longue} ${actionnaires_physiques.nom}, demeurant à ${actionnaires_physiques.demeurant_ville} (${actionnaires_physiques.pays}),",
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "feuille-presence-ag-sa",
+  "type": "forme",
+  "forme": "iques.accord} à ${actionnaires_physiques.ne_a}, le⟦ ⟧${actionnaires_physiques.date_naissance_court}, d",
+  "longueur": 1,
+  "proprietes": [
+   "sz"
+  ],
+  "gabarit_vaut": {
+   "sz": "22"
+  },
+  "reference_vaut": {
+   "sz": "16"
+  },
+  "motif": "ligne de l'actionnaire personne physique : aucune feuille SA ne la montre ; rédaction de la feuille de présence du CA de l'étude posée sur la ligne de la deuxième société, nom en gras (#186) — contrôlé au rendu"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": " de ma mandate, laquelle somme a été déposée dans ⟦u⟧n compte ouvert dans les livres de ${soc.banque_d",
+  "longueur": 37,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": "mpte ouvert dans les livres de ${soc.banque_depot}⟦ ⟧sous le numéro ${soc.compte_depot}, dont ${office",
+  "longueur": 17,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": "c.banque_depot} sous le numéro ${soc.compte_depot}⟦,⟧ dont ${office.notaire} sera chargée de dresser l",
+  "longueur": 8,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "bulletin-sau",
+  "type": "forme",
+  "forme": "numéro ${soc.compte_depot}, dont ${office.notaire}⟦ ⟧sera chargée de dresser la Déclaration de Souscri",
+  "longueur": 72,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "⟦$⟧{requerant.civilite_longue} ${requerant.prenom_no",
+  "longueur": 1,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "${requerant.civilite_longue}⟦ ⟧${requerant.prenom_nom}, demeurant à ${requerant.",
+  "longueur": 2,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "requerant.civilite_longue} ${requerant.prenom_nom}⟦,⟧ demeurant à ${requerant.demeurant_ville} (${requ",
+  "longueur": 15,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "nom_nom}, demeurant à ${requerant.demeurant_ville}⟦ ⟧(${requerant.pays}) quartier ${requerant.quartier",
+  "longueur": 3,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": " à ${requerant.demeurant_ville} (${requerant.pays}⟦)⟧ quartier ${requerant.quartier}, Commune de ${req",
+  "longueur": 12,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "(${requerant.pays}) quartier ${requerant.quartier}⟦,⟧ Commune de ${requerant.commune} ;",
+  "longueur": 14,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "querant.quartier}, Commune de ${requerant.commune}⟦ ⟧;",
+  "longueur": 2,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "⟦$⟧{requerant.ne} à ${requerant.ne_a}, le ${requeran",
+  "longueur": 1,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "${requerant.ne}⟦ ⟧à ${requerant.ne_a}, le ${requerant.date_naissanc",
+  "longueur": 4,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "${requerant.ne} à ${requerant.ne_a}⟦,⟧ le ${requerant.date_naissance_texte} ;",
+  "longueur": 6,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "uerant.ne_a}, le ${requerant.date_naissance_texte}⟦ ⟧;",
+  "longueur": 2,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "⟦D⟧e nationalité ${requerant.nationalite}, titulaire",
+  "longueur": 16,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "De nationalité ${requerant.nationalite}⟦,⟧ titulaire du ${requerant.piece_type} numéro ${re",
+  "longueur": 16,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "nationalite}, titulaire du ${requerant.piece_type}⟦ ⟧numéro ${requerant.piece_numero}, délivré le ${re",
+  "longueur": 9,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "erant.piece_type} numéro ${requerant.piece_numero}⟦,⟧ délivré le ${requerant.piece_delivree_le_texte} ",
+  "longueur": 14,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "}, délivré le ${requerant.piece_delivree_le_texte}⟦ ⟧à ${requerant.piece_delivree_a}⍽et expirant le ${",
+  "longueur": 4,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "delivree_le_texte} à ${requerant.piece_delivree_a}⟦⍽⟧et expirant le ${requerant.piece_expire_le_texte}",
+  "longueur": 17,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
+ },
+ {
+  "fichier": "depot-actes-sau",
+  "type": "forme",
+  "forme": "⍽et expirant le ${requerant.piece_expire_le_texte}⟦ ⟧;",
+  "longueur": 2,
+  "proprietes": [
+   "highlight"
+  ],
+  "gabarit_vaut": {
+   "highlight": null
+  },
+  "reference_vaut": {
+   "highlight": "yellow"
+  },
+  "motif": "surlignage jaune d'un passage que l'étude avait à revoir : marque de travail, ôtée de l'acte (#196)"
  }
 ]

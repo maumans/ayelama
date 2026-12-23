@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Contracts\VarianteTypeActe;
 use App\Enums\TypeModificationStatutaire;
 use App\Enums\VarianteDissolution;
+use App\Enums\VarianteSau;
 use App\Models\Dossier;
 
 /**
@@ -14,8 +15,8 @@ use App\Models\Dossier;
  * type d'acte à l'enum de ses variantes, et l'écran de configuration, le rattachement des gabarits
  * et la génération suivent sans code supplémentaire.
  *
- * Un type absent de cette table n'a pas de variantes — c'est le cas de toutes les créations, ventes,
- * baux et hypothèques, dont le comportement reste inchangé.
+ * Un type absent de cette table n'a pas de variantes — c'est le cas des ventes, des baux, des
+ * hypothèques et des créations, sauf la SAU (2026-12-22, son mode d'administration).
  */
 final class VariantesTypeActe
 {
@@ -23,6 +24,7 @@ final class VariantesTypeActe
     private const REGISTRE = [
         'SOC-MOD' => TypeModificationStatutaire::class,
         'SOC-DIS' => VarianteDissolution::class,
+        'SOC-SAU' => VarianteSau::class,
     ];
 
     /** Ce type d'acte se décline-t-il ? */

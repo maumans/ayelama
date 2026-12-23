@@ -162,7 +162,7 @@ class Dossier extends Model
     private const ROLES_CLIENT_PRIORITAIRES = [
         // `actionnaire` avant `dirigeant` (2026-12-11) : les administrateurs d'une SA tiennent
         // désormais le rôle `dirigeant`, et un dossier SA se nommait par son actionnaire.
-        'associe_unique', 'associe', 'actionnaire', 'gerant', 'dirigeant', 'directeur_general',
+        'associe_unique', 'associe', 'actionnaire', 'gerant', 'dirigeant', 'directeur_general', 'administrateur_general',
         'acheteur', 'debiteur', 'bailleur', 'liquidateur',
         // Modification statutaire : celui qui acquiert ou entre en fonction avant celui qui
         // sort, par cohérence avec `acheteur` avant `vendeur` ci-dessus. Sans ces rôles, un

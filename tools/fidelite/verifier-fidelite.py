@@ -44,6 +44,8 @@ FORMES = {
     'SAS': ('Documents reçus/Modèles finaux 2026-12/SAS', 'docs/ACTES/SAS', 'docs/ACTES/SAS_BALISES'),
     'SASU': ('Documents reçus/Modèles finaux 2026-12/SASU', 'docs/ACTES/SASU', 'docs/ACTES/SASU_BALISES'),
     'SA': ('Documents reçus/Modèles finaux 2026-12/SA', 'docs/ACTES/SA', 'docs/ACTES/SA_BALISES'),
+    # Statuts : une autre société que les autres actes, et l'autre mode d'administration (plan 11).
+    'SAU': ('Documents reçus/Modèles finaux 2026-12/SAU', 'docs/ACTES/SAU', 'docs/ACTES/SAU_BALISES'),
 }
 # acte → référence par forme. Une forme n'a que les actes qu'elle nomme : la SA (2026-12-11) n'a pas
 # de déclaration (question 7 du plan 10), mais une liste des souscripteurs, un Mo Bis et, depuis le
@@ -51,21 +53,22 @@ FORMES = {
 # SAS balisée, forme seule changée — sa référence est donc ce gabarit-là.
 REFERENCES = {
     'statuts': {'SARLU': 'STATUTS.doc', 'SARL': 'STATUTS .doc', 'SAS': 'STATUTS (1).doc', 'SASU': 'STATUTS SASU.doc',
-                'SA': 'STATUTS (1).doc'},
+                'SA': 'STATUTS (1).doc', 'SAU': 'STATUTS .docx'},
     'attestation-capital': {'SARLU': 'ATTESTATION DE DEPÔT DU CAPITAL.docx', 'SARL': 'ATTESTATION DE DEPÔT DU CAPITAL.docx',
                             'SAS': 'ATTESTATION DE DEPOT.docx', 'SASU': 'ATTESTATION DE DEPOT.docx',
-                            'SA': '../SAS_BALISES/ATTESTATION_SAS_balises.docx'},
+                            'SA': '../SAS_BALISES/ATTESTATION_SAS_balises.docx', 'SAU': 'ATTESTATION DE DEPOT.docx'},
     'declaration-honneur': {'SARLU': "DECLARATION SUR L'HONNEUR.doc", 'SARL': "DECLARATION SUR L'HONNEUR.doc",
                             'SAS': "DECLARATION SUR L'HONNEUR -.doc", 'SASU': "DECLARATION SUR L'HONNEUR.doc"},
-    'dnsv': {'SARLU': 'DNSV.docx', 'SARL': 'DNSV.docx', 'SAS': 'DNSV (1).docx', 'SASU': 'DNSV.docx', 'SA': 'DNS.doc'},
+    'dnsv': {'SARLU': 'DNSV.docx', 'SARL': 'DNSV.docx', 'SAS': 'DNSV (1).docx', 'SASU': 'DNSV.docx', 'SA': 'DNS.doc', 'SAU': 'DNSV.docx'},
     'liste-souscripteurs': {'SA': 'LISTE DES SOUSCRIPTEURS -NOTARIEE.doc'},
     'insertion': {'SARLU': 'INSERTIONGLOBAL KOUMI INVESTMENTS LTD.doc', 'SARL': 'INSERTION.doc',
                   'SAS': 'INSERTION.doc', 'SASU': 'INSERTION SAMEN WERK SASU.doc', 'SA': 'INSERTION PETROSIM.doc'},
-    'rccm': {'SARLU': 'RCCM.doc', 'SARL': 'RCCM.doc', 'SAS': 'RCCM.doc', 'SASU': 'RCCM.doc', 'SA': 'RCCM MO.docx'},
-    'rccm-bis': {'SA': 'RCCM MO BIS.doc'},
+    'rccm': {'SARLU': 'RCCM.doc', 'SARL': 'RCCM.doc', 'SAS': 'RCCM.doc', 'SASU': 'RCCM.doc', 'SA': 'RCCM MO.docx', 'SAU': 'RCCM.doc'},
+    'rccm-bis': {'SA': 'RCCM MO BIS.doc', 'SAU': 'RCCM MO BIS.doc'},
+    'depot-actes': {'SAU': 'DEPOT PV & STATUTS.docx'},
     # Actes secondaires SA (2026-12-18, #186). Trois bulletins à l'étude, même texte : celui de LBS,
     # le seul dont la souscriptrice a un sigle.
-    'bulletin': {'SA': 'BULLETIN DE La société LOURA BUNKER SERVICES.docx'},
+    'bulletin': {'SA': 'BULLETIN DE La société LOURA BUNKER SERVICES.docx', 'SAU': 'BULLETIN DE SOUSCRIPTION PERSONNE MORALE.docx'},
     'feuille-presence-ag': {'SA': 'FEUILLE DE PRESENCE AG CONSTITUTIVE.docx'},
     'feuille-presence-ca': {'SA': 'FEUILLE DE PRESENCE CA.docx'},
     'pv-ag': {'SA': 'PV AG Constitutive.docx'},
@@ -75,7 +78,7 @@ COPIE = {'statuts': 'STATUTS', 'attestation-capital': 'ATTESTATION', 'declaratio
          'dnsv': 'DNSV', 'insertion': 'INSERTION', 'rccm': 'RCCM',
          'liste-souscripteurs': 'LISTE_SOUSCRIPTEURS', 'rccm-bis': 'RCCM_BIS',
          'bulletin': 'BULLETIN', 'feuille-presence-ag': 'FEUILLE_PRESENCE_AG', 'feuille-presence-ca': 'FEUILLE_PRESENCE_CA',
-         'pv-ag': 'PV_AG', 'pv-ca': 'PV_CA'}
+         'pv-ag': 'PV_AG', 'pv-ca': 'PV_CA', 'depot-actes': 'DEPOT_ACTES'}
 
 BALISE = re.compile(r'\$\{[^}]*\}')
 JETON = re.compile(r'\$\{[^}]*\}|\w+|\s|.', re.S)
@@ -140,7 +143,9 @@ try {
 # chez l'étude, seuls des bulletins de sociétés. Comparé, ce bloc s'apparie au hasard avec
 # l'original (139 faux écarts de forme). Sa fidélité tient à sa construction :
 # `tools/baliser-word/bulletin-sa.py` le copie du bloc société et vérifie chaque changement.
-BLOCS_DERIVES = {'bulletin-sa': ['actionnaires_physiques']}
+# SAU (#196) : le même bloc, posé par `finir-sau.py`.
+BLOCS_DERIVES = {'bulletin-sa': ['actionnaires_physiques'], 'bulletin-sau': ['actionnaires_physiques'],
+                 'statuts-sau': ['actionnaires_physiques']}
 
 
 def retirer_bloc(flux, nom):
@@ -228,7 +233,11 @@ def glisser(ops, a, b, tpl, ref):
     """Un passage retiré (ou ajouté) qui se répète peut être placé à plusieurs endroits sans
     changer le texte : « chacune, chacune, » réduit à « chacune, » retire-t-il le premier ou le
     second ? L'alignement choisit au hasard ; on retient la position qui contredit le moins la mise
-    en forme — sinon le « chacune » gras gardé est comparé au « chacune » maigre retiré."""
+    en forme — sinon le « chacune » gras gardé est comparé au « chacune » maigre retiré.
+
+    ⚠️ Au sens de `difflib` : « delete » = en trop dans le gabarit, « insert » = manquant au gabarit.
+    Les deux étaient inversés jusqu'au 2026-12-23 : le glissement ne vérifiait plus rien, et un
+    passage manquant pouvait disparaître du rapport."""
     ops = [list(o) for o in ops]
 
     def cout(i1, i2, j1, j2):
@@ -243,7 +252,7 @@ def glisser(ops, a, b, tpl, ref):
         av, ap = ops[k - 1], ops[k + 1]
         if av[0] != 'equal' or ap[0] != 'equal' or tag not in ('delete', 'insert'):
             continue
-        t, d, f = (b, j1, j2) if tag == 'delete' else (a, i1, i2)
+        t, d, f = (a, i1, i2) if tag == 'delete' else (b, j1, j2)
         possibles = [0]
         s = 0  # vers la droite : le jeton qui sort à gauche doit égaler celui qui entre à droite
         while s < ap[2] - ap[1] and f + s < len(t) and t[d + s][0] == t[f + s][0]:
@@ -262,7 +271,7 @@ def glisser(ops, a, b, tpl, ref):
         if s:
             ops[k - 1] = ['equal', *ea]
             ops[k + 1] = ['equal', *eb]
-            ops[k] = ['delete', ea[1], ea[1], j1 + s, j2 + s] if tag == 'delete' else ['insert', i1 + s, i2 + s, ea[3], ea[3]]
+            ops[k] = ['delete', i1 + s, i2 + s, ea[3], ea[3]] if tag == 'delete' else ['insert', ea[1], ea[1], j1 + s, j2 + s]
     return [tuple(o) for o in ops]
 
 
