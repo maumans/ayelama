@@ -951,6 +951,7 @@ class Societe extends Model
         }
 
         $valeur = $this->dossiers()
+            ->aboutissables() // une dissolution non aboutie n'a rien décidé
             ->whereHas('typeActe', fn ($q) => $q->where('code', 'SOC-DIS'))
             ->with('questionnaire')
             ->latest('id')

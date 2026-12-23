@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\EtapeDossier;
 use App\Models\Client;
 use App\Models\Dossier;
 use App\Models\JournalActivite;
@@ -117,7 +116,8 @@ class ClientProjectionService
     {
         // Un dossier clôturé est un dossier scellé : sa vérité est celle du jour de
         // la clôture, une correction de fiche client ne doit plus le réécrire.
-        if ($dossier->etape === EtapeDossier::Cloture) {
+        // Un dossier non abouti est arrêté : même parti (décision #199).
+        if ($dossier->estFige()) {
             return false;
         }
 
@@ -194,7 +194,7 @@ class ClientProjectionService
     public function reprojeterDossiersDuClient(Client $client): array
     {
         $dossiers = Dossier::query()
-            ->whereNot('etape', EtapeDossier::Cloture->value)
+            ->enCours()
             ->where(fn ($q) => $q
                 // Partie localisée portant cette fiche : le cas d'origine.
                 ->whereHas('parties', fn ($p) => $p->projetables()->where('client_id', $client->id))

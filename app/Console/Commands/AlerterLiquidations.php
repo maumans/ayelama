@@ -89,6 +89,7 @@ class AlerterLiquidations extends Command
     private function destinataires(Societe $societe, NotificationService $notifications)
     {
         $dernier = $societe->dossiers()
+            ->aboutissables()
             ->whereHas('typeActe', fn ($q) => $q->where('code', 'SOC-DIS'))
             ->latest('id')
             ->first();

@@ -92,7 +92,7 @@ class ComptabiliteController extends Controller
                 'reference' => $d->reference,
                 'objet'     => $d->objet,
                 'typeActe'  => $d->typeActe?->code,
-                'etape'     => $d->etape?->label(),
+                'etape'     => $d->estNonAbouti() ? 'Non abouti' : $d->etape?->label(),
                 'creeLe'    => $d->created_at?->format('d/m/Y'),
                 ...SituationFinanciere::pour($d),
             ])

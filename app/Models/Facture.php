@@ -93,6 +93,17 @@ class Facture extends Model
      *
      * `nature` nulle comprise : défaut de colonne, mais la prudence ne coûte rien ici.
      */
+    /**
+     * Écarte les proformas des dossiers non aboutis (décision #199) : jamais émises, elles ne sont
+     * dues par personne et resteraient « impayées » à vie. Une facture **émise** y reste due.
+     */
+    public function scopeAEncaisserOuEncaissees($query)
+    {
+        return $query->whereNot(fn ($q) => $q
+            ->where('statut', StatutFacture::Proforma)
+            ->whereHas('dossier', fn ($d) => $d->nonAboutis()));
+    }
+
     public function scopePrincipales($query)
     {
         return $query->where(fn ($q) => $q->where('nature', NatureFacture::Principale)->orWhereNull('nature'));

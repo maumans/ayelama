@@ -118,6 +118,22 @@ class User extends Authenticatable
         return $this->hasRole(RoleUtilisateur::Administrateur);
     }
 
+    /** Une seule écriture en base : l'unicité se juge sur des capitales, et '' serait une valeur. */
+    public function setInitialesAttribute(?string $value): void
+    {
+        $value = mb_strtoupper(trim((string) $value));
+        $this->attributes['initiales'] = $value === '' ? null : $value;
+    }
+
+    /**
+     * Les initiales **saisies par l'étude**, ou null — jamais la dérivation ci-dessous, qui n'est
+     * qu'un repli d'affichage : « Mariame Sylla » et « Moussa Sow » donnent toutes deux MS.
+     */
+    public function initialesSaisies(): ?string
+    {
+        return $this->attributes['initiales'] ?? null;
+    }
+
     /**
      * Initiales, dérivées du nom quand la colonne est vide.
      *

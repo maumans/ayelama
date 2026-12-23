@@ -25,7 +25,7 @@ class FormaliteController extends Controller
     private function baseQuery(Request $request, $user)
     {
         return Formalite::with(['dossier.typeActe', 'dossier.parties.client', 'pieces.versionActuelle', 'dependDe', 'dependants'])
-            ->whereHas('dossier', fn ($d) => $d->visiblePar($user))
+            ->whereHas('dossier', fn ($d) => $d->visiblePar($user)->aboutissables())
             ->when($request->q, fn ($q, $s) => $q->where(fn ($qq) =>
                 $qq->whereHas('dossier', fn ($d) =>
                     $d->where('reference', 'like', "%{$s}%")
@@ -48,7 +48,7 @@ class FormaliteController extends Controller
 
         $query = $this->baseQuery($request, $user);
 
-        $baseStats = Formalite::whereHas('dossier', fn ($d) => $d->visiblePar($user));
+        $baseStats = Formalite::whereHas('dossier', fn ($d) => $d->visiblePar($user)->aboutissables());
 
         $stats = [
             'total'       => (clone $baseStats)->count(),
@@ -419,7 +419,7 @@ class FormaliteController extends Controller
             ->nonTerminees()
             ->whereNotNull('echeance_at')
             ->where('echeance_at', '<', now())
-            ->whereHas('dossier', fn ($d) => $d->visiblePar($user))
+            ->whereHas('dossier', fn ($d) => $d->visiblePar($user)->aboutissables())
             ->get()
             ->map(fn ($f) => [
                 'id'              => $f->id,

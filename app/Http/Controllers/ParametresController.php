@@ -49,17 +49,7 @@ class ParametresController extends Controller
             ->values();
 
         // Données Utilisateurs
-        $utilisateurs = User::with('roles')->orderBy('name')->get()->map(fn ($u) => [
-            'id'         => $u->id,
-            'name'       => $u->name,
-            'email'      => $u->email,
-            'roles'      => $u->roleValues(),
-            'roleLabels' => $u->roleLabels(),
-            'initiales'  => $u->initiales,
-            'telephone'  => $u->telephone,
-            'actif'      => $u->actif,
-            'created_at' => $u->created_at?->format('d/m/Y'),
-        ]);
+        $utilisateurs = $this->utilisateursPourEcran();
 
         $roles = collect(RoleUtilisateur::cases())->map(fn ($r) => [
             'value' => $r->value,
@@ -111,17 +101,7 @@ class ParametresController extends Controller
     public function utilisateurs()
     {
         return Inertia::render('Parametres/Utilisateurs', [
-            'utilisateurs' => User::with('roles')->orderBy('name')->get()->map(fn ($u) => [
-                'id'         => $u->id,
-                'name'       => $u->name,
-                'email'      => $u->email,
-                'roles'      => $u->roleValues(),
-                'roleLabels' => $u->roleLabels(),
-                'initiales'  => $u->initiales,
-                'telephone'  => $u->telephone,
-                'actif'      => $u->actif,
-                'created_at' => $u->created_at?->format('d/m/Y'),
-            ]),
+            'utilisateurs' => $this->utilisateursPourEcran(),
             'roles' => collect(RoleUtilisateur::cases())->map(fn ($r) => [
                 'value' => $r->value,
                 'label' => $r->label(),
@@ -129,23 +109,87 @@ class ParametresController extends Controller
         ]);
     }
 
+    /** Les deux écrans qui listent les comptes (`Parametres/Index` et `Parametres/Utilisateurs`). */
+    private function utilisateursPourEcran(): \Illuminate\Support\Collection
+    {
+        // « Qui a généré combien d'actes » (décision #198) : on **compte** les actes numérotés, on ne
+        // lit pas le dernier numéro — un acte supprimé laisse un trou dans la suite.
+        $numerotes = \App\Models\DocumentFichier::whereNotNull('numero_etude')
+            ->selectRaw('numero_etude_user_id, numero_etude_annee, count(*) as n')
+            ->groupBy('numero_etude_user_id', 'numero_etude_annee')
+            ->get()
+            ->groupBy('numero_etude_user_id');
+
+        return User::with('roles')->orderBy('name')->get()->map(fn ($u) => [
+            'id'         => $u->id,
+            'name'       => $u->name,
+            'email'      => $u->email,
+            'roles'      => $u->roleValues(),
+            'roleLabels' => $u->roleLabels(),
+            // Les initiales saisies, pas celles déduites du nom : l'écran signale ce qui manque.
+            'initiales'  => $u->initialesSaisies(),
+            'telephone'  => $u->telephone,
+            'actif'      => $u->actif,
+            'created_at' => $u->created_at?->format('d/m/Y'),
+            'actes_annee' => (int) ($numerotes->get($u->id)?->firstWhere('numero_etude_annee', now()->year)?->n ?? 0),
+            'actes_total' => (int) ($numerotes->get($u->id)?->sum('n') ?? 0),
+        ]);
+    }
+
+    /**
+     * Les initiales composent le numéro des actes (`MAB/2026/0001`) : uniques, sans barre oblique ni
+     * accent, et jamais celles d'un numéro déjà attribué à quelqu'un d'autre — deux personnes
+     * produiraient alors le même numéro.
+     */
+    private function reglesInitiales(?User $user = null): array
+    {
+        return [
+            'string', 'max:5', 'regex:/^[A-Z][A-Z0-9]{1,4}$/',
+            Rule::unique('users', 'initiales')->ignore($user?->id),
+            function (string $attribut, mixed $valeur, \Closure $refuser) use ($user) {
+                $pris = \App\Models\DocumentFichier::where('numero_etude', 'like', $valeur . '/%')
+                    ->when($user, fn ($q) => $q->where('numero_etude_user_id', '!=', $user->id))
+                    ->exists();
+                if ($pris) {
+                    $refuser("Des actes d'une autre personne portent déjà les initiales {$valeur}.");
+                }
+            },
+        ];
+    }
+
+    private const MESSAGES_INITIALES = [
+        'initiales.required' => 'Les initiales sont obligatoires : elles composent le numéro des actes.',
+        'initiales.regex'    => 'Les initiales comptent 2 à 5 caractères : des lettres sans accent, puis éventuellement un chiffre.',
+        'initiales.unique'   => 'Ces initiales sont déjà celles d\'un autre utilisateur.',
+    ];
+
+    /** En capitales avant la validation : « mab » et « MAB » sont les mêmes initiales. */
+    private function normaliserInitiales(Request $request): void
+    {
+        if (is_string($request->input('initiales'))) {
+            $request->merge(['initiales' => mb_strtoupper(trim($request->input('initiales')))]);
+        }
+    }
+
     public function storeUtilisateur(Request $request)
     {
+        $this->normaliserInitiales($request);
         $data = $request->validate([
             'name'      => ['required', 'string', 'max:200'],
             'email'     => ['required', 'email', 'unique:users,email'],
             'password'  => ['required', Password::defaults()],
             'roles'     => ['required', 'array', 'min:1'],
             'roles.*'   => ['string', 'in:' . implode(',', array_column(RoleUtilisateur::cases(), 'value'))],
-            'initiales' => ['nullable', 'string', 'max:5'],
+            // Obligatoires : elles étaient déduites des deux premières lettres du nom.
+            'initiales' => ['required', ...$this->reglesInitiales()],
             'telephone' => ['nullable', 'string', 'max:20'],
-        ]);
+        ], self::MESSAGES_INITIALES);
 
         $user = User::create([
             'name'      => $data['name'],
             'email'     => $data['email'],
             'password'  => Hash::make($data['password']),
-            'initiales' => $data['initiales'] ?? strtoupper(substr($data['name'], 0, 2)),
+            'initiales' => $data['initiales'],
             'telephone' => $data['telephone'] ?? null,
             'actif'     => true,
         ]);
@@ -156,16 +200,17 @@ class ParametresController extends Controller
 
     public function updateUtilisateur(Request $request, User $user)
     {
+        $this->normaliserInitiales($request);
         $data = $request->validate([
             'name'      => ['sometimes', 'string', 'max:200'],
             'email'     => ['sometimes', 'email', Rule::unique('users', 'email')->ignore($user->id)],
             'password'  => ['sometimes', 'nullable', Password::defaults()],
             'roles'     => ['sometimes', 'array', 'min:1'],
             'roles.*'   => ['string', 'in:' . implode(',', array_column(RoleUtilisateur::cases(), 'value'))],
-            'initiales' => ['sometimes', 'string', 'max:5'],
+            'initiales' => ['sometimes', 'required', ...$this->reglesInitiales($user)],
             'telephone' => ['sometimes', 'nullable', 'string', 'max:20'],
             'actif'     => ['sometimes', 'boolean'],
-        ]);
+        ], self::MESSAGES_INITIALES);
 
         if (array_key_exists('password', $data)) {
             if ($data['password']) {
@@ -690,7 +735,7 @@ class ParametresController extends Controller
      */
     private function dossiersSansAccord(TypeActe $typeActe): int
     {
-        return \App\Models\Dossier::where('type_acte_id', $typeActe->id)
+        return \App\Models\Dossier::enCours()->where('type_acte_id', $typeActe->id)
             ->whereIn('etape', [
                 \App\Enums\EtapeDossier::Initialisation->value,
                 \App\Enums\EtapeDossier::Edition->value,

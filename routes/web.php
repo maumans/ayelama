@@ -55,6 +55,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Dossiers (CRUD + actions workflow)
     Route::resource('dossiers', DossierController::class)->parameters(['dossiers' => 'dossier:reference']);
     Route::post('/dossiers/{dossier:reference}/avancer', [DossierController::class, 'avancer'])->name('dossiers.avancer');
+    // « Ce dossier n'a pas abouti », et son contraire (décision #199).
+    Route::post('/dossiers/{dossier:reference}/non-abouti', [DossierController::class, 'declarerNonAbouti'])->name('dossiers.non_abouti');
+    Route::delete('/dossiers/{dossier:reference}/non-abouti', [DossierController::class, 'rouvrir'])->name('dossiers.rouvrir');
     Route::post('/dossiers/{dossier:reference}/generer-documents', [DossierController::class, 'genererDocuments'])->name('dossiers.generer_documents');
     Route::patch('/dossiers/{dossier:reference}/questionnaire', [DossierController::class, 'updateQuestionnaire'])->name('dossiers.questionnaire.update');
     Route::get('/dossiers/{dossier:reference}/fiche-recueil', [DossierController::class, 'telechargerFicheRecueil'])->name('dossiers.fiche_recueil');

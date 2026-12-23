@@ -43,6 +43,7 @@ class DocumentFichier extends Model
             'est_fourni'        => 'boolean',
             'edite_at'          => 'datetime',
             'est_signe_cachete' => 'boolean',
+            'numero_etude_appose' => 'boolean',
             'signe_cachete_at'  => 'datetime',
             // Détaché d'un propriétaire disparu (décision #188, App\Support\DocumentsOrphelins).
             'detache_le'        => 'datetime',
@@ -122,6 +123,12 @@ class DocumentFichier extends Model
         return $this->belongsTo(User::class, 'created_by_id');
     }
 
+    /** La personne dont le numéro de l'étude porte les initiales — voir App\Services\NumerotationActes. */
+    public function numeroEtudePar()
+    {
+        return $this->belongsTo(User::class, 'numero_etude_user_id');
+    }
+
     public function signeCachetePar()
     {
         return $this->belongsTo(User::class, 'signe_cachete_par_id');
@@ -162,6 +169,20 @@ class DocumentFichier extends Model
                 'taille_octets'  => $meta['taille_octets'] ?? (Storage::disk('public')->exists($fichier) ? Storage::disk('public')->size($fichier) : null),
                 'source'         => $meta['source'] ?? 'genere',
             ];
+        }
+
+        // Le fichier d'un acte porte le numéro de cet acte, et aucun autre — quelle que soit la porte
+        // d'entrée : régénération, correction redéposée, statuts tirés d'un autre dossier (décision
+        // #198). Avant l'empreinte, qui doit être celle du fichier servi. Un exemplaire signé et
+        // cacheté n'est jamais modifié.
+        if ($this->documentable_type === Dossier::class && $donneesVersion['source'] !== 'signe_cachete'
+            && $this->categorie !== 'accord_client') {
+            $absolu = Storage::disk('public')->path($donneesVersion['chemin_fichier']);
+            $this->numero_etude_appose = \App\Support\NumeroSurActe::accorder($absolu, $this->numero_etude);
+            if (is_file($absolu)) {
+                clearstatcache(true, $absolu);
+                $donneesVersion['taille_octets'] = filesize($absolu);
+            }
         }
 
         $donneesVersion['hash_sha256'] = self::hasherFichier($donneesVersion['chemin_fichier']);

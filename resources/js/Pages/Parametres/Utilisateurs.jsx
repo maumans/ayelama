@@ -123,13 +123,14 @@ export default function ParametresUtilisateurs() {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto shadow-sm">
                     <table className="table-notarial w-full">
                         <thead>
                             <tr>
                                 <th>Utilisateur</th>
                                 <th>Email</th>
                                 <th>Rôle</th>
+                                <th title="Actes numérotés à l'entrée aux Formalités">Actes {new Date().getFullYear()}</th>
                                 <th>Téléphone</th>
                                 <th>Créé le</th>
                                 <th>Statut</th>
@@ -139,7 +140,7 @@ export default function ParametresUtilisateurs() {
                         <tbody>
                             {filtered.length === 0 && (
                                 <tr>
-                                    <td colSpan={7} className="text-center text-slate-400 text-sm py-8 italic">
+                                    <td colSpan={8} className="text-center text-slate-400 text-sm py-8 italic">
                                         Aucun utilisateur trouvé.
                                     </td>
                                 </tr>
@@ -154,13 +155,19 @@ export default function ParametresUtilisateurs() {
                                                         {u.initiales || u.name?.[0]}
                                                     </AvatarFallback>
                                                 </Avatar>
-                                                <span className="font-medium text-sm">{u.name}</span>
+                                                <div>
+                                                    <span className="font-medium text-sm">{u.name}</span>
+                                                    {u.initiales
+                                                        ? <span className="block font-mono text-[11px] text-slate-400">{u.initiales}</span>
+                                                        : <Badge variant="warning" className="whitespace-nowrap">Initiales à renseigner</Badge>}
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="text-slate-500 text-sm">{u.email}</td>
                                         <td>
                                             <RoleBadgeList roles={u.roles} />
                                         </td>
+                                        <td className="font-mono text-xs" title={`${u.actes_total} au total`}>{u.actes_annee}</td>
                                         <td className="text-slate-500 font-mono text-xs">{u.telephone || '—'}</td>
                                         <td className="text-slate-400 text-xs">{u.created_at || '—'}</td>
                                         <td>

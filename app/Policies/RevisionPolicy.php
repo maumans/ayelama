@@ -25,6 +25,7 @@ class RevisionPolicy
     {
         if (!$user->actif) return false;
         if ($revision->dossier?->etape !== EtapeDossier::Revision) return false;
+        if ($revision->dossier->estFige()) return false;
 
         $dossier = $revision->dossier;
 

@@ -28,7 +28,7 @@ class SearchController extends Controller
                 'id'       => $d->id,
                 'label'    => $d->reference,
                 'sublabel' => $d->objet,
-                'badge'    => $d->typeActe?->label,
+                'badge'    => $d->estNonAbouti() ? 'Non abouti' : $d->typeActe?->label,
                 'href'     => "/dossiers/{$d->reference}",
             ]);
 

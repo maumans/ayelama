@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CategorieActe;
 use App\Enums\EtapeDossier;
+use App\Enums\MotifNonAbouti;
 use App\Enums\FormeSociete;
 use App\Enums\MotifRepresentation;
 use App\Enums\RoleUtilisateur;
@@ -140,7 +141,7 @@ class DossierController extends Controller
         $today = now()->toDateString();
 
         $query = Dossier::visiblePar($user)
-            ->with(['typeActe', 'redacteur', 'notaire', 'revision:id,dossier_id,statut', 'questionnaire'])
+            ->with(['typeActe', 'redacteur', 'notaire', 'nonAboutiPar', 'revision:id,dossier_id,statut', 'questionnaire'])
             ->withCount([
                 'documents',
                 // Passe par le scope plutôt qu'une comparaison en dur : l'état
@@ -151,13 +152,17 @@ class DossierController extends Controller
             ->when($request->q, fn ($q, $s) => $q->where(fn ($qq) =>
                 $qq->where('reference', 'like', "%{$s}%")
                    ->orWhere('objet', 'like', "%{$s}%")))
+            // Les non aboutis ne se mêlent pas au travail en cours, mais une **recherche** ou le lien
+            // d'une société doit les trouver : sinon la référence semblerait avoir disparu.
+            ->when($request->non_aboutis === '1', fn ($q) => $q->nonAboutis())
+            ->when($request->non_aboutis !== '1' && ! $request->q && ! $request->societe, fn ($q) => $q->aboutissables())
             ->when($request->etape,     fn ($q, $e)   => $q->where('etape', $e))
             // Filtre exact par societe : le registre y renvoie depuis sa colonne
             // « Dossiers ». Une recherche textuelle sur la denomination aurait ramene
             // les homonymes et manque ceux dont l'objet ne la cite pas.
             ->when($request->societe,   fn ($q, $id)  => $q->where('societe_id', $id))
             ->when($request->categorie, fn ($q, $cat) => $q->whereHas('typeActe', fn ($qq) => $qq->where('categorie', $cat)))
-            ->when($request->retard === '1', fn ($q)  => $q->where('etape', '!=', 'cloture')->whereNotNull('echeance')->where('echeance', '<', $today))
+            ->when($request->retard === '1', fn ($q)  => $q->enCours()->whereNotNull('echeance')->where('echeance', '<', $today))
             ->when($request->sort === 'echeance',  fn ($q) => $q->orderBy('echeance'))
             ->when($request->sort === 'reference', fn ($q) => $q->orderBy('reference'))
             // Plus de tri « par valeur » : la colonne n'est plus saisie (7 dossiers anciens), et
@@ -165,7 +170,7 @@ class DossierController extends Controller
             ->when(!in_array($request->sort, ['echeance', 'reference']), fn ($q) => $q->orderByDesc('updated_at'));
 
         // Stats globales (indépendantes des filtres courants)
-        $parEtapeRaw = Dossier::selectRaw('etape, count(*) as n')
+        $parEtapeRaw = Dossier::aboutissables()->selectRaw('etape, count(*) as n')
             ->groupBy('etape')
             ->pluck('n', 'etape');
 
@@ -173,8 +178,9 @@ class DossierController extends Controller
 
         $stats = [
             'total'        => Dossier::count(),
-            'enCours'      => Dossier::where('etape', '!=', 'cloture')->count(),
-            'enRetard'     => Dossier::where('etape', '!=', 'cloture')
+            'nonAboutis'   => Dossier::visiblePar($user)->nonAboutis()->count(),
+            'enCours'      => Dossier::enCours()->count(),
+            'enRetard'     => Dossier::enCours()
                                 ->whereNotNull('echeance')
                                 ->where('echeance', '<', $today)
                                 ->count(),
@@ -227,7 +233,8 @@ class DossierController extends Controller
                     // serveur pour les dossiers antérieurs au 2026-08-04.
                     EtapeDossier::Edition    => ($pretsAEditer[$d->id] ?? $this->constitutionComplete($d)) && $d->documents_count > 0,
                     EtapeDossier::Revision   => $d->revisionValidee(),
-                    EtapeDossier::Signature  => (bool) ($d->date_signature_client && $d->date_signature_notaire),
+                    EtapeDossier::Signature  => $d->date_signature_client && $d->date_signature_notaire
+                        && $this->stepService->anomaliesMetier($d) === [],
                     EtapeDossier::Formalites => $d->formalites_non_clos === 0,
                     // Toutes les pièces de l'inventaire doivent avoir été vérifiées
                     // dans l'onglet Archivage — la configuration « documents obligatoires
@@ -244,6 +251,7 @@ class DossierController extends Controller
                 'societe'   => $request->societe    ?? '',
                 'categorie' => $request->categorie  ?? '',
                 'retard'    => $request->retard     ?? '',
+                'non_aboutis' => $request->non_aboutis ?? '',
                 'sort'      => $request->sort       ?? '',
             ],
             'etapes'     => $etapesOrdered->map(fn ($e) => ['value' => $e->value, 'label' => $e->label()]),
@@ -888,6 +896,8 @@ class DossierController extends Controller
                 'update'          => auth()->user()->can('update', $dossier),
                 'modifierObjet'   => auth()->user()->can('modifierObjet', $dossier),
                 'avancer'       => auth()->user()->can('avancer', $dossier),
+                'declarerNonAbouti' => auth()->user()->can('declarerNonAbouti', $dossier),
+                'rouvrir'         => auth()->user()->can('rouvrir', $dossier),
                 'reviser'         => auth()->user()->can('reviser', $dossier),
                 'gererFormalites' => auth()->user()->can('gererFormalites', $dossier),
                 'gererFacturation' => auth()->user()->can('gererFacturation', $dossier),
@@ -906,6 +916,7 @@ class DossierController extends Controller
                 'validerRevision'  => $dossier->revision && auth()->user()->can('valider', $dossier->revision),
                 'renvoyerRevision' => $dossier->revision && auth()->user()->can('renvoyer', $dossier->revision),
             ],
+            'motifsNonAbouti' => MotifNonAbouti::options(),
             // Les banques de l'étude, pour l'en-tête de la facture : le numéro suit la banque choisie.
             'comptesBancaires' => \App\Models\CompteBancaire::actifs()->get()->map->versArray()->values(),
             'reviseurs'   => User::withRole('reviseur')->where('actif', true)->get(['id', 'name']),
@@ -1340,6 +1351,34 @@ class DossierController extends Controller
             ->with('success', "Dossier {$ref} archivé.");
     }
 
+    public function declarerNonAbouti(Request $request, Dossier $dossier)
+    {
+        $this->authorize('declarerNonAbouti', $dossier);
+
+        $donnees = $request->validate([
+            'motif'     => ['required', Rule::enum(MotifNonAbouti::class)],
+            'precision' => ['nullable', 'required_if:motif,' . MotifNonAbouti::Autre->value, 'string', 'max:1000'],
+        ], [
+            'motif.required'        => 'Indiquez pourquoi le dossier n\'a pas abouti.',
+            'precision.required_if' => 'Précisez la raison.',
+        ]);
+
+        $this->stepService->declarerNonAbouti(
+            $dossier, auth()->user(), MotifNonAbouti::from($donnees['motif']), $donnees['precision'] ?? null,
+        );
+
+        return back()->with('success', "Dossier {$dossier->reference} déclaré non abouti.");
+    }
+
+    public function rouvrir(Dossier $dossier)
+    {
+        $this->authorize('rouvrir', $dossier);
+
+        $this->stepService->rouvrir($dossier, auth()->user());
+
+        return back()->with('success', "Dossier rouvert à l'étape : {$dossier->etape->label()}.");
+    }
+
     public function avancer(Dossier $dossier)
     {
         $this->authorize('avancer', $dossier);
@@ -1434,6 +1473,12 @@ class DossierController extends Controller
             'date_signature_notaire' => $d->date_signature_notaire?->toDateString(),
             'bornesDateSignature'    => $d->bornesDateSignature(),
             'estEnRetard' => $d->estEnRetard(),
+            'nonAbouti'   => $d->estNonAbouti() ? [
+                'motif'     => $d->non_abouti_motif?->label(),
+                'precision' => $d->non_abouti_precision,
+                'le'        => $d->non_abouti_at->format('d/m/Y'),
+                'par'       => $d->nonAboutiPar?->name,
+            ] : null,
             'updated_at' => $d->updated_at->diffForHumans(),
         ];
     }
@@ -1458,6 +1503,9 @@ class DossierController extends Controller
             'chemin_fichier' => $doc->versionActuelle?->chemin_fichier,
             'has_file'       => (bool) $doc->versionActuelle,
             'version'        => $doc->versionActuelle?->numero,
+            // Le numéro de l'étude (décision #198), et s'il est imprimé sur le fichier.
+            'numero_etude'        => $doc->numero_etude,
+            'numero_etude_appose' => (bool) $doc->numero_etude_appose,
             'est_signe_cachete' => (bool) $doc->est_signe_cachete,
             'signe_cachete_at'  => $doc->signe_cachete_at?->format('d/m/Y H:i'),
             'signe_cachete_par' => $doc->signeCachetePar?->name,
@@ -1504,8 +1552,8 @@ class DossierController extends Controller
             'accordAttendu' => $d->pieceAccordAttendue(),
             // Anomalies métier calculées par le serveur, pour que le panneau « conditions
             // requises » les affiche **dès l'ouverture** au lieu de les révéler au clic sur
-            // « Avancer ». Voir DossierStepService::anomaliesMetier() — vide hors Initialisation
-            // et Édition.
+            // « Avancer ». Voir DossierStepService::anomaliesMetier() — vide hors Initialisation,
+            // Édition et Signature.
             //
             // ⚠️ Un `router.reload({ only: [...] })` qui oublierait cette clé laisserait le
             // panneau afficher un état périmé.

@@ -3,7 +3,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import {
     Plus, Search, FolderOpen, Clock, AlertTriangle, ChevronRight,
-    ChevronLeft, X, TrendingUp, CheckCircle2, ArrowUpDown, Zap, FileClock, PenLine, Trash2,
+    ChevronLeft, X, TrendingUp, CheckCircle2, ArrowUpDown, Zap, FileClock, PenLine, Trash2, Ban,
 } from 'lucide-react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -44,6 +44,7 @@ export default function DossiersIndex() {
     const [etape, setEtape]         = useState(filters.etape      ?? '');
     const [categorie, setCategorie] = useState(filters.categorie  ?? '');
     const [retard, setRetard]       = useState(filters.retard     === '1');
+    const [nonAboutis, setNonAboutis] = useState(filters.non_aboutis === '1');
     const [sortBy, setSortBy]       = useState(filters.sort       ?? '');
 
     const applyFilters = (overrides = {}) => {
@@ -52,6 +53,7 @@ export default function DossiersIndex() {
             etape:     overrides.etape      !== undefined ? overrides.etape      : etape,
             categorie: overrides.categorie  !== undefined ? overrides.categorie  : categorie,
             retard:    overrides.retard     !== undefined ? (overrides.retard ? '1' : '') : (retard ? '1' : ''),
+            non_aboutis: (overrides.nonAboutis !== undefined ? overrides.nonAboutis : nonAboutis) ? '1' : '',
             sort:      overrides.sort       !== undefined ? overrides.sort       : sortBy,
         };
         const params = Object.fromEntries(Object.entries(vals).filter(([, v]) => v));
@@ -59,11 +61,11 @@ export default function DossiersIndex() {
     };
 
     const resetFiltres = () => {
-        setSearch(''); setEtape(''); setCategorie(''); setRetard(false); setSortBy('');
+        setSearch(''); setEtape(''); setCategorie(''); setRetard(false); setNonAboutis(false); setSortBy('');
         router.get('/dossiers', {}, { preserveState: false, replace: true });
     };
 
-    const hasFiltres = search || etape || categorie || retard || sortBy;
+    const hasFiltres = search || etape || categorie || retard || nonAboutis || sortBy;
 
     const dossiersData = dossiers?.data ?? [];
     const totalPages   = dossiers?.last_page ?? 1;
@@ -208,7 +210,8 @@ export default function DossiersIndex() {
                         onClick={() => {
                             const next = !retard;
                             setRetard(next);
-                            applyFilters({ retard: next });
+                            if (next) setNonAboutis(false);
+                            applyFilters({ retard: next, ...(next && { nonAboutis: false }) });
                         }}
                         className={cn(
                             'flex items-center gap-1.5 h-8 px-3 rounded-md text-sm font-medium border transition-colors',
@@ -220,6 +223,28 @@ export default function DossiersIndex() {
                         <AlertTriangle className="h-3.5 w-3.5" />
                         En retard
                     </button>
+
+                    {/* « En retard » n'a pas de sens sur un dossier arrêté : les deux filtres s'excluent. */}
+                    {((stats?.nonAboutis ?? 0) > 0 || nonAboutis) && (
+                        <button
+                            aria-pressed={nonAboutis}
+                            onClick={() => {
+                                const next = !nonAboutis;
+                                setNonAboutis(next);
+                                if (next) setRetard(false);
+                                applyFilters({ nonAboutis: next, ...(next && { retard: false }) });
+                            }}
+                            className={cn(
+                                'flex items-center gap-1.5 h-8 px-3 rounded-md text-sm font-medium border transition-colors',
+                                nonAboutis
+                                    ? 'bg-slate-700 text-white border-slate-700'
+                                    : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700'
+                            )}
+                        >
+                            <Ban className="h-3.5 w-3.5" />
+                            Non aboutis ({stats?.nonAboutis ?? 0})
+                        </button>
+                    )}
 
                     {hasFiltres && (
                         <Button
@@ -342,6 +367,15 @@ export default function DossiersIndex() {
                                                         )}>
                                                             {d.etape?.label}
                                                         </span>
+                                                        {d.nonAbouti && (
+                                                            <span
+                                                                title={d.nonAbouti.motif}
+                                                                className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-700 text-white"
+                                                            >
+                                                                <Ban className="h-2.5 w-2.5" />
+                                                                Non abouti
+                                                            </span>
+                                                        )}
                                                         {d.estEnRetard && (
                                                             <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-danger-bg text-danger-text border border-red-200">
                                                                 <AlertTriangle className="h-2.5 w-2.5" />

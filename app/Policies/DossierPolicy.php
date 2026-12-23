@@ -21,13 +21,40 @@ class DossierPolicy
      * La consultation (`view`, téléchargements, GED) reste évidemment ouverte : figer
      * n'est pas masquer.
      *
-     * Réouverture : `DossierStepService::reculer()` existe mais n'est atteignable que
+     * Un dossier **non abouti** (décision #199) l'est aussi, pour une raison plus simple : personne
+     * n'y travaille plus. Lui se rouvre, voir `rouvrir()`.
+     *
+     * Réouverture d'une clôture : `DossierStepService::reculer()` existe mais n'est atteignable que
      * depuis le renvoi en correction d'une certification (Révision → Édition). Aucune
      * route ne permet de sortir un dossier d'Archivé — c'est volontaire.
      */
     private function estFige(Dossier $dossier): bool
     {
-        return $dossier->etape === EtapeDossier::Cloture;
+        return $dossier->estFige();
+    }
+
+    /**
+     * Déclarer que le dossier n'a pas abouti — le notaire du dossier ou l'administrateur, comme
+     * `delete` : c'est la même décision, celle d'arrêter, prise quand il ne faut plus effacer.
+     */
+    public function declarerNonAbouti(User $user, Dossier $dossier): bool
+    {
+        return $user->actif
+            && $dossier->peutEtreDeclareNonAbouti()
+            && $this->decideDuSort($user, $dossier);
+    }
+
+    public function rouvrir(User $user, Dossier $dossier): bool
+    {
+        return $user->actif
+            && $dossier->estNonAbouti()
+            && $this->decideDuSort($user, $dossier);
+    }
+
+    private function decideDuSort(User $user, Dossier $dossier): bool
+    {
+        return $user->hasRole(RoleUtilisateur::Administrateur)
+            || $dossier->notaire_id === $user->id;
     }
 
     public function viewAny(User $user): bool
@@ -138,7 +165,8 @@ class DossierPolicy
 
     public function reviser(User $user, Dossier $dossier): bool
     {
-        if (!$user->actif || $dossier->etape !== EtapeDossier::Revision) return false;
+        if (!$user->actif || $this->estFige($dossier)) return false;
+        if ($dossier->etape !== EtapeDossier::Revision) return false;
 
         return $user->hasRole(RoleUtilisateur::Administrateur)
             || $dossier->reviseur_id === $user->id
@@ -210,6 +238,7 @@ class DossierPolicy
     public function modifierQuestionnaire(User $user, Dossier $dossier): bool
     {
         if (!$user->actif) return false;
+        if ($this->estFige($dossier)) return false;
         if (!in_array($dossier->etape, [EtapeDossier::Initialisation, EtapeDossier::Edition])) return false;
         if ($user->hasRole(RoleUtilisateur::Administrateur)) return true;
 
@@ -230,6 +259,7 @@ class DossierPolicy
     public function enregistrerSignatures(User $user, Dossier $dossier): bool
     {
         if (!$user->actif) return false;
+        if ($this->estFige($dossier)) return false;
         if ($dossier->etape !== EtapeDossier::Signature) return false;
         if ($user->hasRole(RoleUtilisateur::Administrateur)) return true;
 
@@ -253,7 +283,10 @@ class DossierPolicy
         if (!$user->actif) return false;
         // Cette ability n'avait aucun contrôle d'étape : un paiement pouvait être
         // enregistré sur un dossier déjà clôturé, ce qui est une anomalie comptable.
-        if ($this->estFige($dossier)) return false;
+        //
+        // La clôture seule, et non `estFige()` : clôturer exige un dossier soldé, alors qu'un
+        // dossier non abouti peut laisser une facture à encaisser ou un versement à reporter.
+        if ($dossier->etape === EtapeDossier::Cloture) return false;
 
         return $user->hasAnyRole(RoleUtilisateur::peuventGererFacturation());
     }

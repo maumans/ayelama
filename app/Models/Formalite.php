@@ -150,6 +150,8 @@ class Formalite extends Model
     {
         return $query->whereNotNull('echeance_at')
             ->where('echeance_at', '<=', now()->addHours(8))
+            // Plus aucune démarche ne presse sur un dossier non abouti (décision #199).
+            ->whereHas('dossier', fn ($d) => $d->aboutissables())
             ->whereNotIn('statut', StatutFormalite::valeursTerminees());
     }
 

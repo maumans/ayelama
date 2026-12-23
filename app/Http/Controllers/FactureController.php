@@ -28,6 +28,7 @@ class FactureController extends Controller
     private function baseQuery(Request $request, $user)
     {
         return Facture::with(['dossier.typeActe', 'paiements'])
+            ->aEncaisserOuEncaissees()
             ->whereHas('dossier', fn ($d) => $d->visiblePar($user))
             ->when($request->q, fn ($q, $s) => $q->where(fn ($qq) =>
                 $qq->whereHas('dossier', fn ($d) =>
@@ -67,7 +68,7 @@ class FactureController extends Controller
                 ->through(fn ($f) => $f->versArray());
         }
 
-        $baseFactures = Facture::whereHas('dossier', fn ($d) => $d->visiblePar($user))->with('paiements')->get();
+        $baseFactures = Facture::aEncaisserOuEncaissees()->whereHas('dossier', fn ($d) => $d->visiblePar($user))->with('paiements')->get();
 
         $totalFacture  = (float) $baseFactures->sum('total_chiffres');
         $totalEncaisse = (float) $baseFactures->sum(fn ($f) => $f->totalPaye());

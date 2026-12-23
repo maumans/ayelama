@@ -523,6 +523,8 @@ class ReglesSocieteService
 
         return Dossier::query()
             ->where('societe_id', $dossier->societe_id)
+            // Un dossier non abouti ne portera jamais la phase attendue (décision #199).
+            ->aboutissables()
             ->whereKeyNot($dossier->getKey())
             ->with(['typeActe', 'questionnaire'])
             ->get()

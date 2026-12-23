@@ -88,7 +88,7 @@ class CourrierController extends Controller
 
         return Inertia::render('Courriers/Index', [
             'courriers' => $courriers,
-            'dossiers'  => Dossier::whereNotIn('etape', ['cloture'])
+            'dossiers'  => Dossier::enCours()
                               ->orderBy('reference')
                               ->get(['id', 'reference', 'objet']),
             'stats'   => $stats,

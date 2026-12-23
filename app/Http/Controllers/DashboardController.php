@@ -78,7 +78,7 @@ class DashboardController extends Controller
                 'total'     => (int) $row->total,
             ]);
 
-        $parEtape = Dossier::selectRaw('etape, count(*) as n')
+        $parEtape = Dossier::aboutissables()->selectRaw('etape, count(*) as n')
             ->whereNotNull('etape')
             ->groupBy('etape')
             ->get()

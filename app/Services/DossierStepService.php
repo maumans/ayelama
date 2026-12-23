@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EtapeDossier;
+use App\Enums\MotifNonAbouti;
 use App\Enums\RoleUtilisateur;
 use App\Enums\RubriqueCloture;
 use App\Models\Client;
@@ -35,10 +36,60 @@ class DossierStepService
         private SocieteMutationService $societeMutation,
         private ReglesRepresentationService $reglesRepresentation,
         private CompteurPagesActes $pagesActes,
+        private NumerotationActes $numerotation,
     ) {}
+
+    /**
+     * Arrêter un dossier qui n'aboutira pas (décision #199). L'étape ne bouge pas : c'est elle qui
+     * dit où il s'est arrêté, et où il reprendrait. Rien n'est supprimé — actes, numéros, factures.
+     */
+    public function declarerNonAbouti(Dossier $dossier, User $user, MotifNonAbouti $motif, ?string $precision = null): Dossier
+    {
+        if (! $dossier->peutEtreDeclareNonAbouti()) {
+            throw ValidationException::withMessages([
+                'etape' => ['Ce dossier ne peut plus être déclaré non abouti : ses formalités sont accomplies, ou il l\'est déjà.'],
+            ]);
+        }
+
+        $dossier->update([
+            'non_abouti_at'        => now(),
+            'non_abouti_motif'     => $motif,
+            'non_abouti_precision' => $precision,
+            'non_abouti_par_id'    => $user->id,
+        ]);
+
+        JournalActivite::enregistrer(
+            $dossier,
+            "Dossier déclaré non abouti à l'étape « {$dossier->etape->label()} » — {$motif->label()}"
+                . (filled($precision) ? " : {$precision}" : ''),
+            'non_abouti',
+            ['motif' => $motif->value, 'etape' => $dossier->etape->value],
+            $user,
+        );
+
+        return $dossier;
+    }
+
+    /** Le client revient : le dossier reprend à l'étape où il s'était arrêté. Le journal garde les deux gestes. */
+    public function rouvrir(Dossier $dossier, User $user): Dossier
+    {
+        if (! $dossier->estNonAbouti()) {
+            throw ValidationException::withMessages(['etape' => ['Ce dossier n\'est pas déclaré non abouti.']]);
+        }
+
+        $dossier->update([
+            'non_abouti_at' => null, 'non_abouti_motif' => null,
+            'non_abouti_precision' => null, 'non_abouti_par_id' => null,
+        ]);
+
+        JournalActivite::enregistrer($dossier, "Dossier rouvert à l'étape « {$dossier->etape->label()} »", 'rouvert', [], $user);
+
+        return $dossier;
+    }
 
     public function avancer(Dossier $dossier, User $user): Dossier
     {
+        $this->refuserSiNonAbouti($dossier);
         $this->verifierPrerequis($dossier);
 
         $etapeSuivante = $dossier->etape->suivante();
@@ -49,9 +100,20 @@ class DossierStepService
             ]);
         }
 
+        // Les numéros sont attribués **avant** le changement d'étape : si l'attribution échoue, le
+        // dossier reste où il est, au lieu d'arriver aux Formalités avec des actes sans numéro.
+        if ($etapeSuivante === EtapeDossier::Formalites) {
+            $this->numerotation->attribuer($dossier, $user);
+        }
+
         $ancienneEtape = $dossier->etape;
         $dossier->etape = $etapeSuivante;
         $dossier->save();
+
+        // Décision #198 : le numéro s'imprime sur l'acte à l'arrivée aux Formalités, pas avant.
+        if ($etapeSuivante === EtapeDossier::Formalites) {
+            $this->numerotation->apposer($dossier, $user);
+        }
 
         // Les actes sont produits en entrant en Édition, et non à la création : ils
         // reflètent ainsi un questionnaire que le client a validé par son accord signé.
@@ -182,8 +244,18 @@ class DossierStepService
         JournalActivite::enregistrer($dossier, 'Lettres de transmission générées automatiquement', 'expedition', [], $user);
     }
 
+    private function refuserSiNonAbouti(Dossier $dossier): void
+    {
+        if ($dossier->estNonAbouti()) {
+            throw ValidationException::withMessages([
+                'etape' => ['Ce dossier est déclaré non abouti : rouvrez-le avant de changer son étape.'],
+            ]);
+        }
+    }
+
     public function reculer(Dossier $dossier, User $user, ?string $motif = null): Dossier
     {
+        $this->refuserSiNonAbouti($dossier);
         $etapePrecedente = $dossier->etape->precedente();
 
         if (!$etapePrecedente) {
@@ -311,7 +383,10 @@ class DossierStepService
      * panneau les calcule déjà, avec leurs ancres et leurs libellés d'action. Les renvoyer ici
      * les afficherait en double.
      *
-     * ⚠️ Borné aux deux étapes qui appliquent ces règles. `ReglesSocieteService::anomalies()`
+     * À la **Signature**, une seule anomalie possible : des initiales manquantes, qui empêchent de
+     * numéroter les actes (décision #198, {@see NumerotationActes::anomalies()}).
+     *
+     * ⚠️ Pour le reste, borné aux deux étapes qui appliquent ces règles. `ReglesSocieteService::anomalies()`
      * charge toute la table des questionnaires pour contrôler l'unicité de dénomination : le
      * payer à l'affichage d'un dossier déjà signé serait gratuit.
      *
@@ -322,6 +397,13 @@ class DossierStepService
      */
     public function anomaliesMetier(Dossier $dossier): array
     {
+        if ($dossier->etape === EtapeDossier::Signature) {
+            return array_map(
+                fn (string $texte) => ['cle' => 'initiales', 'texte' => $texte],
+                $this->numerotation->anomalies($dossier)['initiales'] ?? [],
+            );
+        }
+
         if (! in_array($dossier->etape, [EtapeDossier::Initialisation, EtapeDossier::Edition], true)) {
             return [];
         }
@@ -424,6 +506,9 @@ class DossierStepService
         if (!$dossier->date_signature_notaire) {
             $errors['date_signature_notaire'] = ["La date de signature du notaire doit être renseignée avant de passer aux formalités."];
         }
+
+        // Le numéro des actes porte les initiales de qui les a générés : sans elles, on s'arrête ici.
+        $errors += $this->numerotation->anomalies($dossier);
 
         if (!empty($errors)) {
             throw ValidationException::withMessages($errors);

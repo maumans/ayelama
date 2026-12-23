@@ -74,6 +74,7 @@ class DocumentFichierPolicy
         if ($document->categorie === 'accord_client') return false;
 
         $dossier = $document->documentable;
+        if ($dossier->estFige()) return false;
         if (! in_array($dossier->etape, [EtapeDossier::Edition, EtapeDossier::Revision], true)) {
             return false;
         }

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+    Ban,
     Check,
     Clock,
     AlertTriangle,
@@ -93,6 +94,7 @@ import {
     ANCRE_ACCORD_CLIENT,
 } from "@/Components/Dossiers/AccordClientCard";
 import { ClotureTab } from "@/Components/Dossiers/ClotureTab";
+import { ModalNonAbouti } from "@/Components/Dossiers/ModalNonAbouti";
 
 /** Ancre DOM de la carte « Parties & pièces » (onglet Informations). */
 const ANCRE_PIECES_PARTIES = "pieces-parties";
@@ -3188,6 +3190,26 @@ function DocumentsTab({
                                                                     }
                                                                 </span>
                                                             )}
+                                                            {doc.numero_etude && (
+                                                                <span
+                                                                    className="font-ref text-[10px] text-slate-500"
+                                                                    title="Numéro de l'étude : qui a généré l'acte, l'année, son rang"
+                                                                >
+                                                                    {doc.numero_etude}
+                                                                </span>
+                                                            )}
+                                                            {doc.numero_etude &&
+                                                                !doc.numero_etude_appose &&
+                                                                !doc.est_signe_cachete && (
+                                                                    <Badge
+                                                                        variant="warning"
+                                                                        title="Ce fichier n'est pas un document Word : le numéro n'a pas pu y être imprimé."
+                                                                    >
+                                                                        Numéro à
+                                                                        porter à
+                                                                        la main
+                                                                    </Badge>
+                                                                )}
                                                             {aCorreiger && (
                                                                 <Badge
                                                                     variant="danger"
@@ -4409,6 +4431,10 @@ function getStepBlockers(dossier) {
                     action: "Renseigner",
                 });
             }
+            // Calculé par le serveur : initiales manquantes, donc actes impossibles à numéroter.
+            for (const anomalie of dossier.blocantsMetier ?? []) {
+                b.push({ ...(CIBLES_BLOCANTS[anomalie.cle] ?? {}), ...anomalie });
+            }
             return b;
         }
         case "formalites": {
@@ -5541,7 +5567,10 @@ export default function DossierShow() {
         notaires,
         societe,
         modificationStatutaire,
+        motifsNonAbouti,
     } = usePage().props;
+    const [nonAboutiOpen, setNonAboutiOpen] = useState(false);
+    const [rouvrirOpen, setRouvrirOpen] = useState(false);
     const [activeTab, setActiveTab] = useState(() => {
         const requested = new URLSearchParams(window.location.search).get(
             "tab",
@@ -5937,6 +5966,15 @@ export default function DossierShow() {
                                                     />
                                                     {dossier.etape?.label}
                                                 </span>
+                                                {dossier.nonAbouti && (
+                                                    <Badge
+                                                        variant="danger"
+                                                        className="gap-1"
+                                                    >
+                                                        <Ban className="h-2.5 w-2.5" />
+                                                        Non abouti
+                                                    </Badge>
+                                                )}
                                                 {dossier.typeActe
                                                     ?.categorie && (
                                                     <Badge variant="secondary">
@@ -6033,8 +6071,61 @@ export default function DossierShow() {
                                                         : "Suivi"}
                                                 </Button>
                                             )}
+                                            {can?.declarerNonAbouti && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-8 gap-1.5 text-slate-500 hover:text-danger"
+                                                    onClick={() =>
+                                                        setNonAboutiOpen(true)
+                                                    }
+                                                >
+                                                    <Ban className="h-3.5 w-3.5" />
+                                                    Non abouti
+                                                </Button>
+                                            )}
                                         </div>
                                     </div>
+
+                                    {dossier.nonAbouti && (
+                                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-danger-bg p-3">
+                                            <div className="min-w-0 text-xs text-danger-text">
+                                                <p className="font-semibold">
+                                                    Dossier non abouti —{" "}
+                                                    {dossier.nonAbouti.motif}
+                                                </p>
+                                                {dossier.nonAbouti
+                                                    .precision && (
+                                                    <p className="mt-0.5 whitespace-pre-line break-words">
+                                                        {
+                                                            dossier.nonAbouti
+                                                                .precision
+                                                        }
+                                                    </p>
+                                                )}
+                                                <p className="mt-0.5 opacity-80">
+                                                    Arrêté à l'étape{" "}
+                                                    {dossier.etape?.label} le{" "}
+                                                    {dossier.nonAbouti.le}
+                                                    {dossier.nonAbouti.par &&
+                                                        ` par ${dossier.nonAbouti.par}`}
+                                                    .
+                                                </p>
+                                            </div>
+                                            {can?.rouvrir && (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-8 shrink-0"
+                                                    onClick={() =>
+                                                        setRouvrirOpen(true)
+                                                    }
+                                                >
+                                                    Rouvrir le dossier
+                                                </Button>
+                                            )}
+                                        </div>
+                                    )}
 
                                     {/* Conditions requises avant avancer */}
                                     {can?.avancer &&
@@ -7252,6 +7343,26 @@ export default function DossierShow() {
                     </button>
                 </div>
             </div>
+            <ModalNonAbouti
+                open={nonAboutiOpen}
+                onClose={() => setNonAboutiOpen(false)}
+                dossier={dossier}
+                motifs={motifsNonAbouti}
+            />
+            <ConfirmDialog
+                open={rouvrirOpen}
+                onClose={() => setRouvrirOpen(false)}
+                variant="seal"
+                title="Rouvrir ce dossier ?"
+                description={`Il reprendra à l'étape ${dossier.etape?.label} et reviendra dans les dossiers en cours.`}
+                confirmLabel="Rouvrir"
+                onConfirm={() =>
+                    router.delete(`/dossiers/${reference}/non-abouti`, {
+                        preserveScroll: true,
+                        onError: notifyValidationError,
+                    })
+                }
+            />
             {/* Modals d'édition */}
             {can?.update && (
                 <>

@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\EtapeDossier;
 use App\Models\Dossier;
 use App\Services\ClientProjectionService;
 use Illuminate\Console\Command;
@@ -38,7 +37,7 @@ class SimulerProjection extends Command
     {
         $dossiers = Dossier::with(['questionnaire', 'parties.client'])
             ->when($this->option('dossier'), fn ($q, $ref) => $q->where('reference', $ref))
-            ->when(! $this->option('tout'), fn ($q) => $q->where('etape', '!=', EtapeDossier::Cloture->value))
+            ->when(! $this->option('tout'), fn ($q) => $q->enCours())
             ->orderBy('reference')
             ->get();
 

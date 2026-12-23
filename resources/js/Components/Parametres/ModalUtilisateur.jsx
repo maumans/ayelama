@@ -129,8 +129,9 @@ export default function ModalUtilisateur({ open, onClose, utilisateur, roles }) 
                         <div className="space-y-1">
                             <Label>Initiales</Label>
                             <Input value={form.initiales}
-                                onChange={e => set('initiales', e.target.value.toUpperCase().slice(0, 3))}
-                                maxLength={3} className="font-mono uppercase" placeholder="AB" />
+                                onChange={e => set('initiales', e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                                required minLength={2} maxLength={5} className="font-mono uppercase" placeholder="MAB" />
+                            <p className="text-[11px] text-slate-400">Uniques : elles composent le numéro des actes (MAB/2026/0001).</p>
                             <Erreur champ="initiales" />
                         </div>
                         <div className="col-span-2 space-y-1">

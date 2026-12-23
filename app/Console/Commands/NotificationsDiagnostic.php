@@ -144,7 +144,7 @@ class NotificationsDiagnostic extends Command
         // notification n'est plus envoyée (voir Dossier::ayantsDroit()), donc
         // personne ne traite le dossier — il faut le réassigner.
         $inactifsAssignes = Dossier::query()
-            ->whereNot('etape', 'cloture')
+            ->enCours()
             ->where(fn ($q) => $q
                 ->whereHas('redacteur', fn ($u) => $u->where('actif', false))
                 ->orWhereHas('reviseur', fn ($u) => $u->where('actif', false))
@@ -158,8 +158,8 @@ class NotificationsDiagnostic extends Command
 
         // Un poste vacant n'est plus un trou (repli sur le pool du rôle), mais
         // ça reste un signal : le repli notifie tout le pool, donc plus large.
-        $sansFormaliste = Dossier::whereNot('etape', 'cloture')->whereNull('formaliste_id')->count();
-        $sansReviseur   = Dossier::whereNot('etape', 'cloture')->whereNull('reviseur_id')->count();
+        $sansFormaliste = Dossier::enCours()->whereNull('formaliste_id')->count();
+        $sansReviseur   = Dossier::enCours()->whereNull('reviseur_id')->count();
         $this->components->twoColumnDetail(
             'Dossiers en cours sans formaliste / sans certificateur',
             "{$sansFormaliste} / {$sansReviseur} <fg=gray>(repli sur le pool du rôle)</>"

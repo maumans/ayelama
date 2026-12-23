@@ -20,6 +20,7 @@ class Dossier extends Model
         'objet', 'valeur', 'echeance', 'urgent', 'notes',
         'etape_changed_at',
         'date_signature_client', 'date_signature_notaire',
+        'non_abouti_at', 'non_abouti_motif', 'non_abouti_precision', 'non_abouti_par_id',
     ];
 
     /**
@@ -53,6 +54,8 @@ class Dossier extends Model
             'urgent'           => 'boolean',
             'date_signature_client'  => 'date',
             'date_signature_notaire' => 'date',
+            'non_abouti_at'    => 'datetime',
+            'non_abouti_motif' => \App\Enums\MotifNonAbouti::class,
         ];
     }
 
@@ -322,22 +325,39 @@ class Dossier extends Model
         return $this->hasOne(Banque::class);
     }
 
+    public function nonAboutiPar()
+    {
+        return $this->belongsTo(User::class, 'non_abouti_par_id');
+    }
+
     // Scopes
+    /** Sur quoi l'étude travaille encore : ni clôturé, ni déclaré non abouti (décision #199). */
     public function scopeEnCours($query)
     {
-        return $query->whereNotIn('etape', [EtapeDossier::Cloture->value]);
+        return $query->aboutissables()->whereNotIn('etape', [EtapeDossier::Cloture->value]);
+    }
+
+    public function scopeNonAboutis($query)
+    {
+        return $query->whereNotNull($query->qualifyColumn('non_abouti_at'));
+    }
+
+    /** Tous sauf les non aboutis — clôturés compris. */
+    public function scopeAboutissables($query)
+    {
+        return $query->whereNull($query->qualifyColumn('non_abouti_at'));
     }
 
     public function scopeEnRevision($query)
     {
-        return $query->where('etape', EtapeDossier::Revision->value);
+        return $query->aboutissables()->where('etape', EtapeDossier::Revision->value);
     }
 
     public function scopeEcheanceUrgente($query, int $heures = 72)
     {
         return $query->whereNotNull('echeance')
             ->where('echeance', '<=', now()->addHours($heures))
-            ->whereNotIn('etape', [EtapeDossier::Cloture->value]);
+            ->enCours();
     }
 
     public function scopeVisiblePar($query, User $user)
@@ -365,7 +385,32 @@ class Dossier extends Model
 
     public function peutAvancer(): bool
     {
-        return $this->etape !== EtapeDossier::Cloture;
+        return ! $this->estFige();
+    }
+
+    public function estNonAbouti(): bool
+    {
+        return $this->non_abouti_at !== null;
+    }
+
+    /** Clôturé ou non abouti : plus rien n'y change (la facturation a sa propre règle, voir la policy). */
+    public function estFige(): bool
+    {
+        return $this->etape === EtapeDossier::Cloture || $this->estNonAbouti();
+    }
+
+    /**
+     * Un dossier peut-il encore échouer ?
+     *
+     * Plus à partir de l'Expédition : les formalités sont revenues, l'acte est enregistré et la fiche
+     * société l'a déjà repris ({@see \App\Support\EffetsFicheSociete}). Le dire « non abouti »
+     * laisserait au registre l'effet d'un dossier censé n'avoir rien produit.
+     */
+    public function peutEtreDeclareNonAbouti(): bool
+    {
+        return ! $this->estNonAbouti()
+            && $this->etape !== null
+            && $this->etape->ordre() <= EtapeDossier::Formalites->ordre();
     }
 
     public function revisionValidee(): bool
@@ -402,7 +447,7 @@ class Dossier extends Model
     {
         return $this->echeance
             && $this->echeance->toDateString() < now()->toDateString()
-            && $this->etape !== EtapeDossier::Cloture;
+            && ! $this->estFige();
     }
 
     public function partiePrincipale(): ?Partie
