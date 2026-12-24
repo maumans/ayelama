@@ -1132,9 +1132,9 @@ class ActesGeneratorService
             return 0;
         }
 
-        // La liste complète part dans `meta` (JSON, non contraint) ; le résumé texte doit lui
-        // rester sous la limite de la colonne `action` (varchar 255) — un bloc répétable avec
-        // plusieurs items peut facilement produire des dizaines de champs manquants.
+        // La liste complète part dans `meta` ; le résumé, lui, reste lisible. La limite de la colonne
+        // `action` est tenue par `JournalActivite` : 150 caractères ici n'y suffisaient pas quand le
+        // nom de l'acte est long (« dnsv-sau-avec-administrateur-general », 2026-12-24).
         $resume = implode(', ', $manquants);
         if (mb_strlen($resume) > 150) {
             $resume = mb_substr($resume, 0, 150) . '…';

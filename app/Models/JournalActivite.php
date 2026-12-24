@@ -12,6 +12,28 @@ class JournalActivite extends Model
 
     protected $fillable = ['dossier_id', 'user_id', 'action', 'type', 'meta'];
 
+    /** Largeur de la colonne `action` (varchar). MySQL refuse au-delà ; SQLite, donc les tests, non. */
+    public const LONGUEUR_ACTION = 255;
+
+    /**
+     * Une phrase trop longue est abrégée, son texte entier passant dans `meta.action_complete`.
+     *
+     * L'historique raconte un travail, il ne doit jamais l'interrompre : en production, la DNSV de
+     * SOC-2026-0015 avait 18 champs vides, la phrase dépassait 255 caractères, et toute la
+     * génération tombait en erreur 500 (2026-12-24). Réglé ici et non chez les appelants : ils sont
+     * des dizaines à composer leur phrase avec un nom d'acte, une liste ou un message d'erreur.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $entree) {
+            $action = (string) $entree->action;
+            if (mb_strlen($action) > self::LONGUEUR_ACTION) {
+                $entree->meta = ($entree->meta ?? []) + ['action_complete' => $action];
+                $entree->action = mb_substr($action, 0, self::LONGUEUR_ACTION - 1) . '…';
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
