@@ -273,6 +273,21 @@ for (const b of [...balises]) {
 balises.add('administrateur_general.mandat_texte');
 for (const s of [...PERSONNE_SAU, 'designation', 'qualite', 'actionnaire_accord']) balises.add(`comparant.${s}`);
 
+// Succursale (décision #202) — miroir de App\Support\RedactionSuccursale::ajouts().
+for (const b of ['nom_complet', 'forme_redigee', 'forme_capitales', 'capital_en_tete', 'capital_redige',
+                 'siege_redige', 'rccm_date_mention']) balises.add(`mere.${b}`);
+for (const b of ['auteur', 'auteur_sujet', 'auteur_minuscule', 'de_auteur_capitales', 'decide', 'donne', 'a_pris',
+                 'decision_capitales', 'decisions', 'decisions_capitales', 'signataires', 'annee_capitales',
+                 'jour_capitales', 'date_capitales', 'pages_texte', 'heure_capitales']) balises.add(`pv.${b}`);
+balises.add('soc.siege_succursale');
+balises.add('soc.siege_succursale_rccm');
+for (const s of [...PERSONNE_SAU, 'piece_titre', 'piece_accord']) { balises.add(`ger.${s}`); balises.add(`mere_associes.${s}`); }
+decliner('mere_associes', 'mere_associes_physiques');
+decliner('mere_associes', 'mere_associes_morales');
+balises.add('mere_associes_morales.representant');
+// Une personne physique prend la forme `comparant` : `nom` et `cni` y deviennent ceux d'une identité.
+for (const s of ['prenom_nom', 'piece_numero', 'designation', 'qualite', 'actionnaire_accord']) balises.add(`mere_associes_physiques.${s}`);
+
 // La forme en toutes lettres — FormeSociete::libelleLong(), posée par
 // ActesGeneratorService::deriverPersonnesParDefaut() d'après le type d'acte ou `soc.forme`.
 balises.add('soc.forme_libelle');

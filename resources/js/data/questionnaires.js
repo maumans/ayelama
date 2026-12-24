@@ -1037,7 +1037,8 @@ const LOC_PRENEUR = [
 // ── Succursale d'une société étrangère (SOC-SUC) ────────────────────────
 //
 // Relevé champ par champ sur `docs/ACTES/QUESTIONNAIRE SUCCURSALE Etude MAB.doc` : l'étude y
-// demande exactement six choses (dénomination, adresse du siège, email, objet social « en accord
+// informations complémentaires (régime fiscal de faveur, ouverture de compte). Le reste — forme fermée
+// et capital de la mère, procès-verbal — vient des actes et des notes remis le 2026-12-24 (#202). (dénomination, adresse du siège, email, objet social « en accord
 // avec les activités de la société mère », représentant légal, publication au JAL) et deux
 // informations complémentaires (régime fiscal de faveur, ouverture de compte). Rien d'autre n'est
 // ajouté ici.
@@ -1058,29 +1059,83 @@ const LOC_PRENEUR = [
 const SUCCURSALE_REPRESENTANT = GER_FIELDS.map((f, i) => ({
     ...f,
     ...(i === 0
-        ? { label: 'Civilité du représentant légal', section: 'Représentant légal', clientRole: 'gerant' }
+        ? { label: 'Civilité du représentant légal', section: 'Représentant légal', clientRole: 'gerant',
+            note: 'Il dirige la succursale, et comparaît à l’acte de dépôt comme porteur de pièces.' }
         : {}),
 }));
+
+/** Miroir de `RedactionSuccursale::libellesFormes()`, verrouillé par `SuccursaleTest`. */
+export const FORMES_SOCIETE_MERE = [
+    'Société Anonyme', 'Société Anonyme Unipersonnelle',
+    'Société à Responsabilité Limitée', 'Société à Responsabilité Limitée Unipersonnelle',
+    'Société par Actions Simplifiée', 'Société par Actions Simplifiée Unipersonnelle',
+    'Autre forme',
+];
+export const NOMBRES_ASSOCIES_MERE = ['Un seul', 'Plusieurs'];
+/** La **variante** du type d'acte — miroir de `App\Enums\VarianteSuccursale`, verrouillé par `SuccursaleTest`. */
+export const ORIGINES_PV_SUCCURSALE = ["Établi par l'étude", 'Fourni par le client'];
+
+const SI_AUTRE_FORME_MERE = { field: 'mere.forme_juridique', equals: 'Autre forme' };
+const SI_PV_ETUDE = { field: 'pv.origine', equals: "Établi par l'étude" };
+const DEVISES_CAPITAL = ['Francs CFA', 'Francs Guinéens', 'Dollars US', 'Euros'];
+
+/** Un associé de la société mère : l'identité d'un actionnaire de SAU, sans ses actions. */
+const ASSOCIE_MERE_SCHEMA = ACTIONNAIRE_SAU_SCHEMA
+    .filter(f => !['actions_chiffres', 'libere_chiffres', 'sigle', 'capital_chiffres', 'rccm_date'].includes(f.id))
+    .flatMap(f => (f.id === 'adresse_etrangere' ? [f, PROFESSION] : [f]));
+
+/**
+ * Le procès-verbal qui décide l'ouverture (note de l'étude, 2026-12-24) : le client l'apporte, et
+ * c'est une pièce de la société mère ; ou l'étude le rédige, et il faut alors savoir qui le signe.
+ * Sa date et ses pages sont citées par l'acte de dépôt et l'insertion dans les deux cas.
+ */
+const PV_SUCCURSALE_FIELDS = [
+    // Jamais `publicIntake` : ce choix décide des actes produits, c'est à l'étude de le poser.
+    { id: 'pv.origine', label: 'Procès-verbal de la société mère', type: 'select', options: ORIGINES_PV_SUCCURSALE, required: true, section: 'Procès-verbal de la société mère',
+      note: 'Fourni par le client : à déposer dans les pièces de la société mère. Sinon, l’application le produit.' },
+    { id: 'pv.date', label: 'Date du procès-verbal', type: 'date', placeholder: '12/06/2026', required: false,
+      note: 'Vide : des pointillés à compléter à la main.' },
+    { id: 'pv.heure', label: 'Heure', type: 'time', required: false, showIf: SI_PV_ETUDE },
+    { id: 'pv.pages', label: 'Nombre de pages du procès-verbal', type: 'number', placeholder: '2', required: false, mono: true,
+      note: 'Cité par l’acte de dépôt.' },
+    {
+        id: 'mere_associes', type: 'repeatable', label: 'Associés ou actionnaires de la société mère', section: 'Associés de la société mère', clientRole: 'associe_mere',
+        min: 1, max: 20, showIf: SI_PV_ETUDE,
+        fields: ASSOCIE_MERE_SCHEMA,
+        uneSeuleSi: [
+            { champ: 'mere.forme_juridique', parmi: FORMES_SOCIETE_MERE.filter(f => f.endsWith('Unipersonnelle')) },
+            { champ: 'mere.associes_nombre', parmi: ['Un seul'] },
+        ],
+    },
+];
 
 const SOCIETE_MERE_FIELDS = [
     // `clientRole: 'societe_mere'` → jeu de pièces `associe_morale`, qui est **exactement** la
     // liste de l'étude pour la société mère : Statuts, RCCM, Procès-Verbal, pièce d'identité du
     // représentant légal. Mesuré, pas supposé — les quatre entrées coïncident une à une.
     { id: 'mere.denomination', label: 'Dénomination de la société mère', type: 'text', placeholder: 'Ex : KOUMI INVESTMENTS LTD', required: true, section: 'Société mère', clientRole: 'societe_mere' },
-    { id: 'mere.forme_juridique', label: 'Forme juridique', type: 'text', placeholder: 'Ex : Limited Company', required: true },
+    // Liste fermée depuis le 2026-12-24 : la forme décide des mots du procès-verbal (« l'actionnaire
+    // unique … décision », « les associés … résolution ») — `RedactionSuccursale`. Une forme étrangère
+    // ne dit pas combien d'associés elle a : on le demande.
+    { id: 'mere.forme_juridique', label: 'Forme juridique', type: 'select', options: FORMES_SOCIETE_MERE, required: true,
+      note: 'Décide des termes des actes : actionnaire ou associé, décision ou résolution.' },
+    { id: 'mere.forme_autre', label: 'Forme juridique, en toutes lettres', type: 'text', placeholder: 'Ex : Limited Company', required: true, showIf: SI_AUTRE_FORME_MERE },
+    { id: 'mere.associes_nombre', label: "Nombre d'associés", type: 'select', options: NOMBRES_ASSOCIES_MERE, required: true, showIf: SI_AUTRE_FORME_MERE },
     // « SUCCURSALE D'UNE PERSONNE MORALE **ETRANGERE** » : le pays est ce qui fait la succursale.
     // Texte libre et non une liste : le référentiel de lieux de ce dépôt ne couvre que la Guinée,
     // et inventer une liste de pays serait une contrainte de plus sans source.
-    { id: 'mere.pays', label: 'Pays de la société mère', type: 'text', placeholder: 'Ex : Sierra Leone', required: true },
-    { id: 'mere.siege', label: 'Adresse du siège social (société mère)', type: 'text', placeholder: 'Ville, pays', required: true },
-    // Les trois suivants ne servent qu'au formulaire RCCM, qui les réclame dans sa première
-    // section (« RENSEIGNEMENTS RELATIFS A LA PERSONNE MORALE » = la société mère) :
-    // N° R.C.C.M. DU SIEGE, CAPITAL SOCIAL, DUREE. Facultatifs : ils viennent de documents
-    // étrangers que le client n'a pas toujours sous la main à l'ouverture du dossier, et leur
-    // absence est consignée au journal à la génération plutôt que de bloquer la saisie.
-    { id: 'mere.rccm', label: 'N° RCCM de la société mère', type: 'text', placeholder: 'Registre du siège', required: false, mono: true },
-    { id: 'mere.capital_chiffres', label: 'Capital social de la société mère', type: 'number', placeholder: '100000000', required: false, mono: true },
-    { id: 'mere.duree', label: 'Durée (années)', type: 'number', placeholder: '99', required: false },
+    { id: 'mere.pays', label: 'Pays de la société mère', type: 'text', placeholder: 'Ex : République du Mali', required: true },
+    { id: 'mere.siege', label: 'Adresse du siège social (société mère)', type: 'text', placeholder: 'Bamako, quartier Badalabougou, rue 12', required: true,
+      note: 'Sans le pays : les actes l’ajoutent.' },
+    // Obligatoire depuis le 2026-12-24 (note de l'étude) : « le numéro du RCCM siège doit figurer sur
+    // le RCCM de la succursale ».
+    { id: 'mere.rccm', label: "N° RCCM (ou d'immatriculation) de la société mère", type: 'text', placeholder: 'RCCM/ML-BKO/2020.B.1234', required: true, mono: true },
+    { id: 'mere.rccm_date', label: "Date d'immatriculation", type: 'date', placeholder: '15/03/2020', required: false,
+      note: 'Citée par l’avis de publication.' },
+    // Le capital de la mère figure en tête du PV et de l'acte de dépôt, dans SA devise. La **durée**
+    // a disparu : le RCCM de succursale de l'étude laisse cette case vide.
+    { id: 'mere.capital_chiffres', label: 'Capital social de la société mère', type: 'number', placeholder: '10000000', required: false, mono: true },
+    { id: 'mere.capital_devise', label: 'Devise du capital', type: 'text', placeholder: 'Francs CFA', required: false, datalist: DEVISES_CAPITAL },
     // Demandés par le tableau « PIECES A FOURNIR OBLIGATOIREMENT » du questionnaire de l'étude,
     // colonne « POUR LA SOCIETE MERE » : « N° de tél » et « Email de la société ».
     { id: 'mere.telephone', label: 'Téléphone de la société mère', type: 'tel', placeholder: '+232 XX XX XX XX', required: false },
@@ -1143,6 +1198,9 @@ export const QUESTIONNAIRES = {
         { id: 'soc.siege_ville', label: 'Ville du siège', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
         { id: 'soc.siege_commune', label: 'Commune du siège', type: 'text', placeholder: 'Ratoma', required: true, publicIntake: true },
         { id: 'soc.siege_quartier', label: 'Quartier du siège', type: 'text', placeholder: 'Nongo', required: true, publicIntake: true },
+        { id: 'soc.siege_bp', label: 'Boîte postale', type: 'text', placeholder: '1234', required: false, publicIntake: true },
+        { id: 'soc.siege_chez_office', label: "Siège fixé provisoirement à l'office notarial", type: 'checkbox', required: false, publicIntake: true,
+          note: "Renseignez alors l'adresse de l'office : Nongo, Ratoma, Conakry." },
         { id: 'soc.email_societe', label: 'Email de la succursale', type: 'email', placeholder: 'contact@succursale.com', required: false, publicIntake: true },
         { id: 'soc.telephone_societe', label: 'Téléphone de la succursale', type: 'tel', placeholder: '622 XX XX XX', required: false, publicIntake: true },
         // « en accord avec les activités de la société mère » : la mention est de l'étude, elle
@@ -1160,6 +1218,7 @@ export const QUESTIONNAIRES = {
         { id: 'soc.regime_fiscal_reference', label: "Référence du décret/arrêté d'agrément", type: 'text', placeholder: 'Décret n° … du …', required: false, showIf: { field: 'soc.regime_fiscal_faveur' }, publicIntake: true },
 
         ...SOCIETE_MERE_FIELDS,
+        ...PV_SUCCURSALE_FIELDS,
         ...SUCCURSALE_REPRESENTANT,
     ],
 

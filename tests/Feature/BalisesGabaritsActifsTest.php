@@ -48,6 +48,9 @@ class BalisesGabaritsActifsTest extends TestCase
         // case sur le gabarit.
         'ger.nom'                    => 'RCCM SARLU — la fiche ne sépare pas nom et prénoms',
         'ger.prenom'                 => 'RCCM SARLU — la fiche ne sépare pas nom et prénoms',
+        // L'ancien RCCM de succursale reste sur le disque (la migration du 2026-11-30 l'y dépose), mais
+        // aucun type ne l'emploie plus : le modèle de l'étude laisse la durée vide (2026-12-24, #202).
+        'mere.duree'                 => 'RCCM succursale du 2026-11-30 — remplacé, plus rattaché',
         // `soc.date_debut_activite_jma` a quitté cette liste le 2026-11-16 (retour R17) : le
         // questionnaire de constitution porte désormais `soc.date_debut_activite`.
     ];

@@ -360,6 +360,15 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                 }
 
                 /*
+                 * `uneSeuleSi` : une réponse du questionnaire peut n'admettre qu'une ligne — l'associé
+                 * **unique** d'une société mère (succursale, 2026-12-24). La forme décide des accords du
+                 * PV : deux comparants sous « L'actionnaire unique a pris » serait un acte faux.
+                 */
+                if (nb > 1 && (field.uneSeuleSi ?? []).some(c => c.parmi.includes(formValues[c.champ]))) {
+                    blocants.push({ cle: field.id, section, label: field.label, raison: 'Une seule personne : cette société a un associé unique', ancre: field.id });
+                }
+
+                /*
                  * Les champs obligatoires **à l'intérieur** des lignes.
                  *
                  * Ce contrôle n'existait pas : seul le *nombre* de lignes était vérifié, et les

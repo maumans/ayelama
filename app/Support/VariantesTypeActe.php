@@ -6,6 +6,7 @@ use App\Contracts\VarianteTypeActe;
 use App\Enums\TypeModificationStatutaire;
 use App\Enums\VarianteDissolution;
 use App\Enums\VarianteSau;
+use App\Enums\VarianteSuccursale;
 use App\Models\Dossier;
 
 /**
@@ -16,7 +17,8 @@ use App\Models\Dossier;
  * et la génération suivent sans code supplémentaire.
  *
  * Un type absent de cette table n'a pas de variantes — c'est le cas des ventes, des baux, des
- * hypothèques et des créations, sauf la SAU (2026-12-22, son mode d'administration).
+ * hypothèques et des créations, sauf la SAU (2026-12-22, son mode d'administration)
+ * et la succursale (2026-12-24, l'origine de son procès-verbal).
  */
 final class VariantesTypeActe
 {
@@ -25,6 +27,7 @@ final class VariantesTypeActe
         'SOC-MOD' => TypeModificationStatutaire::class,
         'SOC-DIS' => VarianteDissolution::class,
         'SOC-SAU' => VarianteSau::class,
+        'SOC-SUC' => VarianteSuccursale::class,
     ];
 
     /** Ce type d'acte se décline-t-il ? */

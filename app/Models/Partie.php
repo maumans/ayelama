@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\FormeTitreRepresentation;
 use App\Enums\MotifRepresentation;
+use App\Enums\VarianteSuccursale;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -321,7 +322,29 @@ class Partie extends Model
         // c'est le seul endroit où le corriger le jour où l'étude tranchera.
         'vendeur', 'acheteur', 'bailleur', 'locataire', 'creancier', 'debiteur',
         'membre',
+        // Associés de la société mère d'une succursale (2026-12-24) : ils signent le PV que l'étude
+        // rédige. Le questionnaire de l'étude n'exige de pièces que de la société mère et du
+        // représentant légal.
+        'associe_mere',
     ];
+
+    /**
+     * Pièces qui **ne sont pas** à fournir selon une réponse du questionnaire — rôle ⇒ conditions.
+     *
+     * Succursale : le procès-verbal de la société mère est une pièce quand le client l'apporte, un
+     * acte du dossier quand l'étude le rédige. L'exiger dans le second cas bloquerait la sortie
+     * d'Initialisation pour un document produit à l'étape suivante.
+     *
+     * @return array<string, list<array{champ: string, valeur: string, retire: list<string>}>>
+     */
+    public static function piecesSelonQuestionnaire(): array
+    {
+        return [
+            'societe_mere' => [
+                ['champ' => VarianteSuccursale::CLE, 'valeur' => VarianteSuccursale::PvEtude->label(), 'retire' => ['pv_ag']],
+            ],
+        ];
+    }
 
     public static function categoriesPiecesRequises(): array
     {
@@ -405,6 +428,7 @@ class Partie extends Model
             // Le rôle d'une personne qui en représente une autre. Servi plutôt que nommé en JS :
             // le résolveur ne doit porter aucun nom de rôle (PiecesRequisesParRoleTest).
             'roleRepresentant' => MotifRepresentation::ROLE,
+            'selonQuestionnaire' => self::piecesSelonQuestionnaire(),
         ];
     }
 
@@ -491,6 +515,12 @@ class Partie extends Model
     public function piecesRequisesDefinition(): array
     {
         $requis = self::piecesRequisesPour($this->role ?? '', $this->type_personne ?? 'physique');
+
+        foreach (self::piecesSelonQuestionnaire()[$this->role ?? ''] ?? [] as $regle) {
+            if (($this->dossier?->questionnaire?->donnees[$regle['champ']] ?? null) === $regle['valeur']) {
+                $requis = array_diff_key($requis, array_flip($regle['retire']));
+            }
+        }
 
         $motif = $this->representation_motif;
         if (! $motif instanceof MotifRepresentation) {

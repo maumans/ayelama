@@ -252,37 +252,10 @@ class BaremeSeeder extends Seeder
         // honoraires sont de cinq millions cinq-cents mille (5.500.000) Francs Guinéens + Débours
         // (à déterminer) ».
         //
-        // **Une seule ligne, et c'est délibéré.** Le montant est donné *global* : l'étude ne dit
-        // pas comment il se répartit entre honoraires, frais APIP/RCCM et insertion au JAL.
-        // Reprendre la ventilation des constitutions (4 500 000 / 390 000 / 250 000) donnerait un
-        // total faux de 360 000 GNF ; en inventer une qui tombe juste serait une grille que
-        // l'étude n'a jamais communiquée. Une ligne globale, donc : la valeur par défaut, que
-        // l'étude modifie sur la note (plus de mention « à confirmer » depuis le 2026-12-17).
-        //
-        // ⚠️ Le libellé n'est **pas** « Honoraires Forfaitaires », et ce n'est pas un détail :
-        // ce libellé-là figure dans `GRILLE_CONSTITUTION`, que
-        // `desactiverGrilleConstitutionHorsPerimetre()` éteint justement sur les types de société
-        // qui ne constituent rien — `SOC-SUC` en fait partie. La ligne aurait été créée puis
-        // désactivée dans la même exécution, sans un mot. Le libellé retenu suit d'ailleurs celui
-        // de l'étude (« Les frais et honoraires sont de… »).
-        //
-        // ⚠️ Pas de ligne de **débours** : une succursale n'en a pas de connue. L'étude écrit « à déterminer » — il reste donc à
-        // ajouter à la main sur la note, plutôt que déduit d'une donnée qui n'existe pas.
+        // Le reste vient de la note de frais d'une succursale réelle (`docs/ACTES/SUCCURSALE/`,
+        // décision #202, 2026-12-24) : l'étude a choisi de garder ses 5 500 000 d'honoraires et d'y **ajouter** les frais.
         if ($succursale = TypeActe::where('code', 'SOC-SUC')->first()) {
-            $this->creerBaremes($succursale->id, [
-                [
-                    'organisme'    => 'Notaire',
-                    'libelle'      => "Frais et honoraires d'ouverture de succursale",
-                    'montant_fixe' => 5500000.00,
-                    'base_calcul'  => 'montant_fixe',
-                    'source'       => "Questionnaire succursale de l'étude, 2026-11-30",
-                    'a_confirmer'  => false,
-                    'description'  => 'Montant global annoncé au client (5 500 000 GNF + débours à '
-                        . "déterminer). La répartition entre honoraires, frais APIP/RCCM et insertion "
-                        . "au JAL n'a pas été communiquée : à ventiler quand l'étude l'aura tranchée.",
-                    'ordre'        => 1,
-                ],
-            ]);
+            self::poserGrilleSuccursale($succursale->id);
         }
 
         $this->desactiverLibellesRetires();
@@ -452,5 +425,66 @@ class BaremeSeeder extends Seeder
         }
 
         return $resultat;
+    }
+
+    /**
+     * La grille d'une succursale. Partagée avec la migration qui la pose sur une base existante ;
+     * `firstOrCreate` : un montant déjà corrigé par l'étude n'est jamais repris.
+     *
+     * ⚠️ Les libellés ne sont **pas** ceux de `GRILLE_CONSTITUTION` (« Frais APIP et RCCM »,
+     * « Honoraires Forfaitaires »…) : `desactiverGrilleConstitutionHorsPerimetre()` les éteindrait
+     * dans la même exécution, sans un mot.
+     */
+    public static function poserGrilleSuccursale(int $typeActeId): void
+    {
+        $source = "Note de frais succursale de l'étude (docs/ACTES/SUCCURSALE), 2026-12-24";
+
+        $lignes = [
+            [
+                'organisme'    => 'Notaire',
+                'libelle'      => "Frais et honoraires d'ouverture de succursale",
+                'montant_fixe' => 5500000.00,
+                'source'       => "Questionnaire succursale de l'étude, 2026-11-30",
+                'description'  => 'Honoraires annoncés au client. Les frais détaillés s\'y ajoutent.',
+                'ordre'        => 1,
+            ],
+            [
+                'organisme'         => 'Impots',
+                'libelle'           => "Droits d'enregistrement du PV et de l'acte de dépôt",
+                'montant_fixe'      => 200000.00,
+                'ordre'             => 2,
+                'genere_formalite'  => true,
+                'type_impot'        => 'droits_enregistrement',
+                'donnees_au_retour' => ['quittance_numero', 'montant_droits'],
+                'delai_heures'      => 24,
+                'pieces_requises'   => ['Procès-verbal de la société mère', 'Acte de dépôt signé'],
+            ],
+            [
+                'organisme'         => 'APIP',
+                'libelle'           => "Frais de l'APIP — immatriculation de la succursale",
+                'montant_fixe'      => 350000.00,
+                'ordre'             => 3,
+                'genere_formalite'  => true,
+                'retour_attendu'    => 'Extrait RCCM de la succursale et attestation NIF',
+                'donnees_au_retour' => ['rccm_numero', 'rccm_date', 'nif'],
+                'delai_heures'      => 72,
+                'pieces_requises'   => ['Acte de dépôt', 'Formulaire RCCM', "Pièce d'identité du représentant légal"],
+            ],
+            [
+                'organisme'    => 'Autre',
+                'libelle'      => "Publication de l'avis dans un Journal d'Annonces Légales",
+                'montant_fixe' => 250000.00,
+                'ordre'        => 4,
+            ],
+        ];
+
+        foreach ($lignes as $ligne) {
+            Bareme::firstOrCreate(
+                ['type_acte_id' => $typeActeId, 'libelle' => $ligne['libelle']],
+                $ligne + ['base_calcul' => 'montant_fixe', 'source' => $source, 'a_confirmer' => false, 'actif' => true],
+            );
+        }
+
+        ReglesGestionHonorairesSeeder::poserLignesALaPage($typeActeId);
     }
 }

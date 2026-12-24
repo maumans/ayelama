@@ -176,7 +176,14 @@ class PiecesRequisesParRoleTest extends TestCase
     {
         $regles = Partie::reglesPiecesRequises();
 
-        $this->assertSame(['jeux', 'parRole', 'moraleParRole', 'parMotif', 'roleRepresentant'], array_keys($regles));
+        $this->assertSame(['jeux', 'parRole', 'moraleParRole', 'parMotif', 'roleRepresentant', 'selonQuestionnaire'], array_keys($regles));
+
+        // Une condition qui retire une pièce inconnue du jeu ne retirerait rien, en silence.
+        foreach ($regles['selonQuestionnaire'] as $role => $conditions) {
+            foreach ($conditions as $condition) {
+                $this->assertSame([], array_diff($condition['retire'], array_keys($regles['jeux'][$regles['parRole'][$role]])));
+            }
+        }
 
         $jeuxDesMotifs = array_filter(array_column($regles['parMotif'], 'ajoute'));
 

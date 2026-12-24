@@ -982,8 +982,7 @@ class ActesGeneratorService
      * sur `estConstitution()` aurait produit « Nongo, COMMUNE DE Ratoma » au milieu d'un imprime
      * que l'etude remplit « NONGO CONTEYAH, COMMUNE DE LAMBANYI ».
      *
-     * ⚠️ Lu sur le formulaire des **societes**, l'etude n'ayant fourni aucun RCCM de succursale :
-     * a confirmer avec elle (`docs/kit-modeles/08`).
+     * Confirme le 2026-12-24 par le RCCM de succursale de l'etude (`docs/ACTES/SUCCURSALE/`).
      */
     private function ecritIdentiteEnCapitales(Dossier $dossier): bool
     {
@@ -1224,7 +1223,11 @@ class ActesGeneratorService
         // Le siège chez l'office porte le « 3ème » de l'étude, « ème » en exposant (comme
         // `office.adresse`) : posé avant le parcours, qui n'écrirait que le texte à plat.
         if ($tp instanceof \App\Support\GabaritWord) {
-            foreach (\App\Support\VariantesRedaction::siegeVariantes($donnees) as $cle => $morceaux) {
+            $sieges = \App\Support\VariantesRedaction::siegeVariantes($donnees);
+            if ($dossier->typeActe?->code === \App\Support\RedactionSuccursale::TYPE_ACTE) {
+                $sieges += \App\Support\RedactionSuccursale::siege($donnees);
+            }
+            foreach ($sieges as $cle => $morceaux) {
                 if (count($morceaux) > 1) {
                     $tp->remplacerAvecExposants($cle, $morceaux);
                 }
@@ -1501,6 +1504,12 @@ class ActesGeneratorService
         if ($formeConstituee === \App\Enums\FormeSociete::SAU) {
             $donnees = \App\Support\RedactionSau::sansVides($donnees);
             $donnees = array_merge($donnees, \App\Support\RedactionSau::ajouts($donnees));
+        }
+
+        // Succursale (2026-12-24, décision #202) : la société mère décide, ses actes s'accordent à sa forme.
+        if ($typeActeCode === \App\Support\RedactionSuccursale::TYPE_ACTE) {
+            $donnees = \App\Support\RedactionSau::sansVides($donnees);
+            $donnees = array_merge($donnees, \App\Support\RedactionSuccursale::ajouts($donnees));
         }
 
         if ($formeConstituee?->estSocieteAnonyme()) {
@@ -1790,10 +1799,12 @@ class ActesGeneratorService
     //
     // SAU (2026-12-22, décision #195) : des **pointillés**, à compléter à la main. Un blanc au milieu
     // d'un acte ne se voit pas ; l'étude l'a demandé après la SA (#190, #191), où seules les balises
-    // prévues pour cela en portent. Réservé à la SAU : les autres formes gardent la forme validée.
+    // prévues pour cela en portent. La succursale suit la même règle (#202) ; les autres formes gardent la
+    // forme validée.
     private function effacerMacrosResiduelles(TemplateProcessor $tp, Dossier $dossier): void
     {
-        $repli = $dossier->typeActe?->code === 'SOC-SAU' ? \App\Support\RedactionSau::POINTILLES : '';
+        $repli = in_array($dossier->typeActe?->code, ['SOC-SAU', \App\Support\RedactionSuccursale::TYPE_ACTE], true)
+            ? \App\Support\RedactionSau::POINTILLES : '';
 
         foreach ($tp->getVariables() as $var) {
             try {

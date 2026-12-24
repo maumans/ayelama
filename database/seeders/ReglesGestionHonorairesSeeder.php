@@ -200,6 +200,12 @@ class ReglesGestionHonorairesSeeder extends Seeder
             'motif'   => "Désactivé le 2026-11-20 à la demande de l'étude : absent de ses notes de "
                 . 'constitution (KOUMI 325, NEXIUM 324), qui ne facturent que « Frais APIP et RCCM ».',
         ],
+        [
+            'types'   => ['SOC-SUC'],
+            'libelle' => 'Enregistrement au Tribunal de Commerce (RCCM)',
+            'motif'   => "Absent de la note de frais succursale de l'étude (2026-12-24, décision #202) : "
+                . "l'immatriculation y est comprise dans les frais de l'APIP.",
+        ],
         // ⚠️ En modification, ce tarif **générait la démarche de greffe** (« Extrait RCCM
         // modifié »). L'étude a confirmé le retrait le 2026-11-23 en le sachant : une modification
         // ne porte plus de formalité de greffe générée d'office.
@@ -244,7 +250,7 @@ class ReglesGestionHonorairesSeeder extends Seeder
     /** Types d'acte dont la note de frais porte des timbres et des rôles. */
     private const TYPES_AVEC_PAGES = [
         'SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE',
-        'VTE-IMM', 'VTE-SAN', 'BAI-HAB', 'BAI-CON',
+        'SOC-SUC', 'VTE-IMM', 'VTE-SAN', 'BAI-HAB', 'BAI-CON',
     ];
 
     private const SOURCE = "Note de frais de l'étude (Documents reçus, 2026)";
@@ -277,12 +283,7 @@ class ReglesGestionHonorairesSeeder extends Seeder
                 continue;
             }
 
-            foreach (self::LIGNES_A_LA_PAGE as $ligne) {
-                Bareme::updateOrCreate(
-                    ['type_acte_id' => $types[$code], 'libelle' => $ligne['libelle']],
-                    [...$ligne, 'actif' => true, 'source' => self::SOURCE, 'a_confirmer' => false],
-                );
-            }
+            self::poserLignesALaPage($types[$code]);
         }
 
         // 3. Ce que les notes contredisent.
@@ -313,6 +314,17 @@ class ReglesGestionHonorairesSeeder extends Seeder
 
         // 5. Tout tarif actif que ce seeder n'a pas sourcé reste facturable, mais le dit.
         $this->marquerLeReste();
+    }
+
+    /** Timbres fiscaux et rôles. Partagée avec la grille de succursale (`BaremeSeeder`). */
+    public static function poserLignesALaPage(int $typeActeId): void
+    {
+        foreach (self::LIGNES_A_LA_PAGE as $ligne) {
+            Bareme::updateOrCreate(
+                ['type_acte_id' => $typeActeId, 'libelle' => $ligne['libelle']],
+                [...$ligne, 'actif' => true, 'source' => self::SOURCE, 'a_confirmer' => false],
+            );
+        }
     }
 
     /**

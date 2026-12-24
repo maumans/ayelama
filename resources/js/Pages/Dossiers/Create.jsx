@@ -46,7 +46,7 @@ import { cn } from '@/lib/utils';
 
 // Champs de questionnaire qui portent la **variante** du type d'acte — miroir des
 // `clesQuestionnaire()` des enums inscrits à `VariantesTypeActe`, verrouillé par `QuestionnaireSauTest`.
-const CHAMPS_VARIANTE = ['modif.types', 'dissolution.phase', 'soc.mode_administration'];
+const CHAMPS_VARIANTE = ['modif.types', 'dissolution.phase', 'soc.mode_administration', 'pv.origine'];
 
 const SOCIETE_GROUPES = [
     {
@@ -777,8 +777,8 @@ export default function DossierCreate() {
      * La condition se lit dans le **questionnaire du type choisi** plutôt que sur son code : c'est
      * lui qui déclare le champ, et un second type à variantes n'aurait rien à réapprendre ici.
      *
-     * Trois champs portent une variante : les résolutions d'une modification (liste), la phase
-     * d'une dissolution et le mode d'administration d'une SAU (choix unique). Les deux derniers
+     * Quatre champs portent une variante : l'origine du PV d'une succursale (2026-12-24), les résolutions d'une modification (liste), la phase
+     * d'une dissolution et le mode d'administration d'une SAU (choix unique). Ces deux-là
      * étaient ignorés : le récapitulatif n'annonçait que les actes communs (2026-12-22).
      */
     const champVariante = questionnaire.find(f => CHAMPS_VARIANTE.includes(f.id))?.id;
@@ -1691,6 +1691,7 @@ export default function DossierCreate() {
                                                             const prefixePieces = group.fields[0].id.split('.')[0];
                                                             const piecesRequisesSection = piecesRequisesPour(piecesRequises, {
                                                                 role: group.clientRole,
+                                                                donnees: formValues,
                                                                 typePersonne: formValues[`${prefixePieces}.type_personne`],
                                                                 // Une personne représentée doit aussi le titre de son représentant —
                                                                 // jamais demandé ici avant le 2026-11-16 (retour R06).

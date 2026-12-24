@@ -48,10 +48,13 @@ export function typePersonneCanonique(valeur) {
  * que le motif retire, plus le jeu de son titre — et `PiecesRequisesParRoleTest` la rejoue.
  *
  * @param {{jeux?: object, parRole?: object, moraleParRole?: object, parMotif?: object}} regles  prop `piecesRequises`
- * @param {{role?: string, typePersonne?: string, motif?: string}} personne
+ * `donnees` : les réponses du questionnaire, quand une pièce en dépend (2026-12-24, le PV d'une
+ * société mère que l'étude rédige elle-même) — règle servie, `Partie::piecesSelonQuestionnaire()`.
+ *
+ * @param {{role?: string, typePersonne?: string, motif?: string, donnees?: object}} personne
  * @returns {Record<string, string>} catégorie → libellé
  */
-export function piecesRequisesPour(regles, { role, typePersonne, motif } = {}) {
+export function piecesRequisesPour(regles, { role, typePersonne, motif, donnees } = {}) {
     if (!regles || !role) return {};
 
     const jeu = (typePersonneCanonique(typePersonne) === 'morale'
@@ -59,6 +62,10 @@ export function piecesRequisesPour(regles, { role, typePersonne, motif } = {}) {
         : null) ?? regles.parRole?.[role];
 
     const pieces = { ...(jeu ? (regles.jeux?.[jeu] ?? {}) : {}) };
+
+    for (const { champ, valeur, retire } of regles.selonQuestionnaire?.[role] ?? []) {
+        if (donnees?.[champ] === valeur) for (const categorie of retire) delete pieces[categorie];
+    }
 
     const regleMotif = motif ? regles.parMotif?.[motif] : null;
     if (!regleMotif) return pieces;

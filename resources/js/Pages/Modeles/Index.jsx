@@ -55,6 +55,7 @@ const PRESENTATION_TYPE_DOC = {
     bulletin:         { icon: PenLine,       color: 'bg-orange-50 text-orange-700 border-orange-200' },
     feuille_presence: { icon: LayoutList,    color: 'bg-teal-50 text-teal-700 border-teal-200' },
     pv_constitutif:   { icon: ClipboardList, color: 'bg-teal-50 text-teal-700 border-teal-200' },
+    pv_succursale:    { icon: ClipboardList, color: 'bg-teal-50 text-teal-700 border-teal-200' },
     pv_ca:            { icon: ClipboardList, color: 'bg-teal-50 text-teal-700 border-teal-200' },
     depot_actes:      { icon: FileCheck,     color: 'bg-orange-50 text-orange-700 border-orange-200' },
     acte_cession:     { icon: FileCheck,     color: 'bg-rose-50 text-rose-700 border-rose-200' },

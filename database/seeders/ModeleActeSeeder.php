@@ -34,34 +34,43 @@ class ModeleActeSeeder extends Seeder
         $mappings = [
 
             // ════════════════════════════════════════════════════════════════
-            // SUCCURSALE (SOC-SUC) — 2026-11-30
+            // SUCCURSALE (SOC-SUC) — les cinq actes de l'étude, 2026-12-24 (décision #202)
             //
-            // Deux gabarits seulement, et c'est voulu : ce sont les deux que les documents de
-            // l'étude permettent de produire **sans inventer de texte d'acte**.
-            //
-            //   • la déclaration sur l'honneur est une **copie conforme** de celle de la SARLU —
-            //     son corps ne parle que de la personne (« Je soussigné …, déclare n'être frappé
-            //     d'aucune des interdictions suivantes »), pas de la forme sociale ;
-            //   • le RCCM est le **même formulaire officiel**, qui prévoit lui-même le cas
-            //     (« - OU D'OUVERTURE D'UNE SUCCURSALE D'UNE PERSONNE MORALE ETRANGERE ») : seules
-            //     les cases changent de source — la « personne morale » devient la société mère
-            //     (`mere.*`), l'« établissement créé » la succursale (`soc.*`).
-            //
-            // ⚠️ Manquent l'**acte principal**, la **page de garde** et l'**insertion au JAL** :
-            // l'étude n'a fourni aucun acte de succursale, et leur rédaction relève du droit
-            // guinéen, qu'on ne devine pas. Voir `docs/kit-modeles/08`.
+            // Balisés sur `docs/ACTES/SUCCURSALE/`. Le PV n'est un acte que si l'étude le rédige
+            // (`VarianteSuccursale`). La **déclaration sur l'honneur** a été retirée à la demande de
+            // l'étude : ses dossiers n'en comportent pas. Le RCCM change de fichier : l'ancien
+            // plaçait la société mère sous DENOMINATION, l'étude y met la succursale.
+            // Mêmes lignes dans la migration `2026_12_24_160000_…` — `InstallationSuccursaleTest`.
             // ════════════════════════════════════════════════════════════════
             [
-                'code' => 'SOC-SUC', 'type_document' => 'declaration_honneur', 'version' => '1.0',
-                'nom'  => "Déclaration sur l'honneur Succursale",
-                'src'  => 'Modèles succursale 2026-11-30/declaration-honneur-succursale.docx',
-                'dest' => 'modeles/societe/declaration-honneur-succursale.docx',
+                'code' => 'SOC-SUC', 'type_document' => 'pv_succursale', 'version' => '1.0', 'variante' => 'pv_etude',
+                'nom'  => "PV d'ouverture de succursale",
+                'src'  => 'Modèles succursale 2026-12-24/pv-succursale.docx',
+                'dest' => 'modeles/societe/pv-succursale.docx',
             ],
             [
-                'code' => 'SOC-SUC', 'type_document' => 'rccm', 'version' => '1.0',
+                'code' => 'SOC-SUC', 'type_document' => 'depot_actes', 'version' => '1.0',
+                'nom'  => 'Acte de dépôt Succursale',
+                'src'  => 'Modèles succursale 2026-12-24/depot-actes-succursale.docx',
+                'dest' => 'modeles/societe/depot-actes-succursale.docx',
+            ],
+            [
+                'code' => 'SOC-SUC', 'type_document' => 'page_garde', 'version' => '1.0',
+                'nom'  => 'Page de garde Succursale',
+                'src'  => 'Modèles succursale 2026-12-24/page-garde-succursale.docx',
+                'dest' => 'modeles/societe/page-garde-succursale.docx',
+            ],
+            [
+                'code' => 'SOC-SUC', 'type_document' => 'rccm', 'version' => '2.0',
                 'nom'  => 'RCCM Succursale',
-                'src'  => 'Modèles succursale 2026-11-30/rccm-succursale.docx',
-                'dest' => 'modeles/societe/rccm-succursale.docx',
+                'src'  => 'Modèles succursale 2026-12-24/rccm-succursale.docx',
+                'dest' => 'modeles/societe/rccm-succursale-2026-12.docx',
+            ],
+            [
+                'code' => 'SOC-SUC', 'type_document' => 'insertion', 'version' => '1.0',
+                'nom'  => 'Insertion au JORG Succursale',
+                'src'  => 'Modèles succursale 2026-12-24/insertion-succursale.docx',
+                'dest' => 'modeles/societe/insertion-succursale.docx',
             ],
 
             // ════════════════════════════════════════════════════════════════

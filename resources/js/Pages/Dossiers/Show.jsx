@@ -1307,6 +1307,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                                     piecesRequises,
                                                     {
                                                         role: group.clientRole,
+                                                        donnees: formValues,
                                                         typePersonne:
                                                             formValues[
                                                                 `${group.fields[0].id.split(".")[0]}.type_personne`

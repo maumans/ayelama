@@ -232,12 +232,47 @@ function pourType(cle, champs) {
         poser('dissolution.date_expiration', 'Date d’expiration (calculée)', '15/03/2026', { section: 'Décision de dissolution' });
     }
 
+    if (cle === 'creation_succursale') {
+        const mere = { section: 'Société mère' }, pv = { section: 'Procès-verbal de la société mère' };
+        for (const [b, l, ex] of [['nom_complet', 'Dénomination suivie de la forme', 'EXEMPLE SAU'], ['forme_redigee', 'Forme en toutes lettres', 'Société Anonyme Unipersonnelle'],
+            ['forme_capitales', 'Forme en capitales', 'SOCIÉTÉ ANONYME UNIPERSONNELLE'], ['capital_en_tete', 'Capital avec sa devise, en-tête', '10.000.000 DE FRANCS CFA'],
+            ['capital_redige', 'Capital avec sa devise', '10.000.000 Francs CFA'], ['siege_redige', 'Siège et pays', 'Bamako, rue 12 (République du Mali)'],
+            ['rccm_date_mention', 'Date du RCCM (ou rien)', ' en date du 15 Mars 2020']]) poser(`mere.${b}`, l, ex, mere);
+        for (const [b, l, ex] of [['auteur', 'Qui décide', 'Actionnaire Unique'], ['auteur_sujet', 'Qui décide, début de phrase', 'L’actionnaire unique'],
+            ['auteur_minuscule', 'Qui décide, dans la phrase', 'l’actionnaire unique'], ['de_auteur_capitales', 'De qui, en capitales', 'DE L’ACTIONNAIRE UNIQUE'],
+            ['decide', 'Verbe accordé', 'décide'], ['donne', 'Verbe accordé', 'donne'], ['a_pris', 'Verbe accordé', 'a pris'],
+            ['decision_capitales', 'Décision ou résolution', 'DECISION'], ['decisions', 'Décisions ou résolutions', 'décisions'], ['decisions_capitales', 'Décisions ou résolutions', 'DECISIONS'],
+            ['signataires', 'Signataires', 'de la personne qui y est nommée'], ['annee_capitales', 'Année du PV en lettres', 'DEUX MILLE VINGT-SIX'], ['jour_capitales', 'Jour du PV en lettres', 'DOUZE JUIN'],
+            ['date_capitales', 'Date du PV', '12 JUIN 2026'], ['pages_texte', 'Pages du PV', 'DEUX (02)'], ['heure_capitales', 'Heure du PV', 'DOUZE HEURES']]) poser(`pv.${b}`, l, ex, pv);
+        poser('soc.siege_succursale', 'Siège de la succursale, rédigé (avec « fixé à »)', 'fixé à Almamya, Commune de Kaloum, Conakry (République de Guinée)', soc);
+        poser('soc.siege_succursale_rccm', 'Siège de la succursale pour le RCCM', 'ALMAMYA, COMMUNE DE KALOUM, CONAKRY (REPUBLIQUE DE GUINEE)', soc);
+        const ger = { section: d.get('ger.prenom_nom').section };
+        personneSau('ger', ger); personneSau('mere_associes');
+        for (const [e, o] of [['ger', ger], ['mere_associes', { section: d.get('mere_associes').section, bloc: 'mere_associes' }]]) {
+            poser(`${e}.piece_titre`, "Pièce d'identité avec son article", 'de la Carte d’identité CEDEAO', o); poser(`${e}.piece_accord`, "Accord de « délivré » avec la pièce : « e » ou rien", 'e', o);
+        }
+    }
+
     // Sous-listes : les mêmes lignes, filtrées.
     const decliner = (source, sous, titre) => {
         const o = { section: `Liste : ${titre}`, bloc: sous };
         poser(sous, `DÉBUT de la liste « ${titre} » (fin : \${/${sous}})`, '', { ...o, note: 'Mêmes champs que la liste ' + source + ', filtrés. Disparaît si personne n’est concerné.' });
         for (const x of [...d.values()]) if (x.b.startsWith(source + '.')) poser(sous + x.b.slice(source.length), x.l, x.ex, { ...o, niveau: x.niveau, note: x.note });
     };
+    if (cle === 'creation_succursale') {
+        decliner('mere_associes', 'mere_associes_physiques', 'Associés de la société mère, personnes physiques seulement');
+        decliner('mere_associes', 'mere_associes_morales', 'Associés de la société mère, sociétés seulement');
+        // Seule la fiche projette ces champs-là, jamais une ligne de ce bloc : ils resteraient vides.
+        for (const sous of ['mere_associes_physiques', 'mere_associes_morales']) {
+            for (const s of ['denomination', 'representant_nom', 'ville', 'siege_quartier', 'siege_commune', 'siege_ville', 'siege', 'telephone', 'email', 'adresse']) d.delete(`${sous}.${s}`);
+        }
+        d.delete('mere_associes_morales.prenom_nom'); d.delete('mere_associes_morales.piece_numero');
+        const ph = { section: 'Liste : Associés de la société mère, personnes physiques seulement', bloc: 'mere_associes_physiques' };
+        poser('mere_associes_physiques.designation', 'Civilité et nom', 'Monsieur Ibrahima EXEMPLE', ph);
+        poser('mere_associes_physiques.qualite', 'Qualité (vide pour une personne physique)', '', { ...ph, niveau: 'À éviter' });
+        poser('mere_associes_physiques.actionnaire_accord', "Accord : « e » ou rien", 'e', ph);
+        poser('mere_associes_morales.representant', 'Représentant et sa qualité', 'Madame Aïssatou EXEMPLE, Directrice Générale', { section: 'Liste : Associés de la société mère, sociétés seulement', bloc: 'mere_associes_morales' });
+    }
     const aPlat = (source, p, titre) => { for (const x of [...d.values()]) if (x.b.startsWith(source + '.')) poser(p + x.b.slice(source.length), x.l, x.ex, { section: `${titre} (une seule personne)`, niveau: x.niveau, note: x.note }); };
     const SA = cle === 'creation_sa' || cle === 'creation_sau';
     if (a('dirigeants')) {

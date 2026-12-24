@@ -60,6 +60,16 @@ class GabaritWord extends TemplateProcessor
         $this->tempDocumentSettingsPart = preg_replace('#<w:docVars>.*?</w:docVars>|<w:docVars/>#s', '', $this->tempDocumentSettingsPart)
             ?? $this->tempDocumentSettingsPart;
 
+        // La miniature d'aperçu est une image de l'acte dont le gabarit est tiré : le nom du client
+        // y reste lisible (trouvé le 2026-12-24). La relation part avec elle, sinon Word répare.
+        $relations = $this->zipClass->getFromName('_rels/.rels');
+        if ($relations !== false && preg_match_all('#<Relationship [^>]*Target="/?(docProps/thumbnail[^"]*)"[^>]*/>#', $relations, $miniatures)) {
+            $this->zipClass->addFromString('_rels/.rels', str_replace($miniatures[0], '', $relations));
+            foreach ($miniatures[1] as $miniature) {
+                $this->zipClass->deleteName($miniature);
+            }
+        }
+
         foreach (['docProps/core.xml', 'docProps/app.xml'] as $partie) {
             $xml = $this->zipClass->getFromName($partie);
             if ($xml === false) {

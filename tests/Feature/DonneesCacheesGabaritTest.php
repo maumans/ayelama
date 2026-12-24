@@ -31,6 +31,14 @@ class DonneesCacheesGabaritTest extends TestCase
             '<w:docVars><w:docVar w:name="#NOMNO" w:val="Me Notaire Tiers"/></w:docVars></w:settings>',
             $reglages,
         ));
+        // La miniature d'aperçu : une image de l'acte d'origine (2026-12-24).
+        $zip->addFromString('docProps/thumbnail.wmf', 'Client Tiers');
+        $relations = $zip->getFromName('_rels/.rels');
+        $zip->addFromString('_rels/.rels', str_replace(
+            '</Relationships>',
+            '<Relationship Id="rIdM" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail" Target="docProps/thumbnail.wmf"/></Relationships>',
+            $relations,
+        ));
         $zip->close();
 
         $tp = new GabaritWord($gabarit);
@@ -43,6 +51,8 @@ class DonneesCacheesGabaritTest extends TestCase
             $tout .= $zip->getFromIndex($i);
         }
         $apres = $zip->getFromName('word/settings.xml');
+        $relationsApres = $zip->getFromName('_rels/.rels');
+        $miniature = $zip->locateName('docProps/thumbnail.wmf');
         $zip->close();
         @unlink($gabarit);
         @unlink($acte);
@@ -50,6 +60,8 @@ class DonneesCacheesGabaritTest extends TestCase
         $this->assertStringContainsString('EXEMPLE', $tout);
         $this->assertStringNotContainsString('Tiers', $tout);
         $this->assertSame($reglages, $apres, 'Les autres réglages du document ne doivent pas bouger.');
+        $this->assertFalse($miniature);
+        $this->assertSame($relations, $relationsApres);
     }
 
     public function test_aucun_modele_du_depot_ne_porte_de_variables_cachees(): void
@@ -61,7 +73,8 @@ class DonneesCacheesGabaritTest extends TestCase
             }
             $zip = new ZipArchive();
             if ($zip->open($f->getPathname()) === true) {
-                if (str_contains((string) $zip->getFromName('word/settings.xml'), '<w:docVar ')) {
+                if (str_contains((string) $zip->getFromName('word/settings.xml'), '<w:docVar ')
+                    || str_contains((string) $zip->getFromName('_rels/.rels'), 'thumbnail')) {
                     $fautifs[] = $f->getFilename();
                 }
                 $zip->close();

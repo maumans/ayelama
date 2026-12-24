@@ -50,6 +50,9 @@ trait HasTypeDocumentLabel
         // Conseil d'Administration (2026-12-22, décision #193). Non timbré tant que l'étude n'a pas
         // dit ce qu'elle compte (question 8 du plan 11).
         'depot_actes'      => 'Acte de dépôt',
+        // Le PV par lequel la société mère ouvre une succursale (2026-12-24, décision #202) : ni une
+        // assemblée constitutive, ni une modification statutaire. Non timbré, comme l'acte de dépôt.
+        'pv_succursale'    => "PV d'ouverture de succursale",
         // Modification statutaire (CR de juillet 2026, règle 9) — voir
         // App\Enums\TypeModificationStatutaire::documentsRequis().
         'acte_cession'     => 'Acte de cession de parts',

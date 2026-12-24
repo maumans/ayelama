@@ -23,6 +23,8 @@ use App\Services\NombreEnLettres;
  * ({@see \App\Services\ActesGeneratorService::effacerMacrosResiduelles()}). Encore faut-il qu'une
  * case laissée vide **soit** sans valeur : d'où {@see sansVides()}.
  *
+ * `personne()`, `comparant()` et `estMorale()` servent aussi {@see RedactionSuccursale}.
+ *
  * ⚠️ Miroir assumé dans `tools/generer-balises-resolvables.mjs`.
  */
 final class RedactionSau
@@ -131,7 +133,7 @@ final class RedactionSau
      * @param  array<string, mixed>  $donnees
      * @return array<string, string>
      */
-    private static function personne(array $l, array $donnees): array
+    public static function personne(array $l, array $donnees): array
     {
         $t = fn (string $cle) => self::texte($l[$cle] ?? null);
         $p = fn (string $cle) => $t($cle) ?? self::POINTILLES;
@@ -203,9 +205,9 @@ final class RedactionSau
      * @param  array<string, mixed>  $l
      * @return array<string, mixed>
      */
-    private static function comparant(array $l): array
+    public static function comparant(array $l): array
     {
-        $morale = ($l['type_personne'] ?? null) === 'Personne morale' || ($l['civilite'] ?? null) === 'Société';
+        $morale = self::estMorale($l);
 
         if (! $morale) {
             $personne = $l;
@@ -310,6 +312,12 @@ final class RedactionSau
             // un. L'acte remis l'annonçait sans nommer personne.
             'ordre_du_jour_dga'      => $adjoint === [] ? [] : [['libelle' => 'Directeur Général Adjoint']],
         ];
+    }
+
+    /** @param  array<string, mixed>  $l */
+    public static function estMorale(array $l): bool
+    {
+        return ($l['type_personne'] ?? null) === 'Personne morale' || ($l['civilite'] ?? null) === 'Société';
     }
 
     /** « deux (02) années » — la durée du premier mandat de l'Administrateur Général. */
