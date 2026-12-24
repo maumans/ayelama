@@ -72,7 +72,7 @@ class QuestionnaireSauTest extends TestCase
         };
 
         $this->assertSame(['attestation', 'bulletin', 'depot_actes', 'dnsv', 'rccm', 'rccm'], $produits(['conseil_administration']));
-        $this->assertSame(['attestation', 'statuts'], $produits(['administrateur_general']));
+        $this->assertSame(['attestation', 'bulletin', 'dnsv', 'rccm', 'statuts'], $produits(['administrateur_general']));
 
         // L'écran envoie les libellés, l'API technique les valeurs : même réponse.
         $user = User::factory()->create();

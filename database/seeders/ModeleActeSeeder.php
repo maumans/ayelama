@@ -407,19 +407,19 @@ class ModeleActeSeeder extends Seeder
             [
                 'code' => 'SOC-SAU', 'type_document' => 'dnsv', 'version' => '1.0', 'variante' => 'administrateur_general',
                 'nom'  => 'DNSV SAU avec Administrateur Général',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SAU/dnsv-sau-ag.docx',
                 'dest' => 'modeles/societe/dnsv-sau-ag.docx',
             ],
             [
                 'code' => 'SOC-SAU', 'type_document' => 'bulletin', 'version' => '1.0', 'variante' => 'administrateur_general',
                 'nom'  => 'Bulletin de souscription SAU avec Administrateur Général',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SAU/bulletin-sau-ag.docx',
                 'dest' => 'modeles/societe/bulletin-sau-ag.docx',
             ],
             [
                 'code' => 'SOC-SAU', 'type_document' => 'rccm', 'version' => '1.0', 'variante' => 'administrateur_general',
                 'nom'  => 'RCCM SAU avec Administrateur Général',
-                'src'  => null,
+                'src'  => 'Modèles finaux 2026-12/SAU/rccm-sau-ag.docx',
                 'dest' => 'modeles/societe/rccm-sau-ag.docx',
             ],
 

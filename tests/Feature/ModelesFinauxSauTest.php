@@ -206,6 +206,67 @@ class ModelesFinauxSauTest extends TestCase
         $this->assertStringContainsString('dénomination sociale de : KANKAN MINES.', $statuts);
     }
 
+    public function test_bulletin_dnsv_et_rccm_avec_administrateur_general(): void
+    {
+        $requerant = array_filter($this->conseil(), fn ($k) => str_starts_with($k, 'requerant.'), ARRAY_FILTER_USE_KEY);
+        $textes = $this->generer(['actionnaires' => [$this->actionnairePersonne()]] + $requerant + $this->administrateurGeneral(), ['bulletin', 'dnsv', 'rccm'], '-ag');
+
+        $this->assertStringContainsString('La société est gérée par Madame Aïcha BAH (Administrateur Général).', $textes['bulletin']);
+        $this->assertStringContainsString('Je soussignée Madame Kadiatou SOW', $textes['bulletin']);
+        $this->assertStringContainsString("il a été établi les statuts d'une Société Anonyme Unipersonnelle", $textes['dnsv']);
+        $this->assertStringContainsString('Madame Fatou KEITA, demeurant à Conakry', $textes['dnsv']);
+        $this->assertStringContainsString('Societe Anonyme Unipersonnelle avec Administrateur Général', $textes['rccm']);
+        $this->assertMatchesRegularExpression('/BAH\s*Aïcha\s*Née\s+à\s+Labé \(Guinée\), le 15 Février 1980.*Administrateur Général/u', $textes['rccm']);
+        foreach ($textes as $doc => $texte) {
+            $this->assertDoesNotMatchRegularExpression("/conseil d.administration|\(PCA\)|\(DG\)|avec CA\b/iu", $texte, "{$doc} parle encore du Conseil.");
+        }
+    }
+
+    /**
+     * Ces trois gabarits n'ont pas d'original à l'étude : ils sont ceux du Conseil, jugés fidèles
+     * (`FideliteGabaritsSocieteTest`), aux seules mentions du mode près. Une correction portée à l'un
+     * doit l'être à l'autre.
+     */
+    public function test_les_actes_de_l_administrateur_general_sont_ceux_du_conseil_au_mode_pres(): void
+    {
+        $lire = function (string $chemin): array {
+            $zip = new ZipArchive();
+            $this->assertTrue($zip->open($chemin) === true, $chemin);
+            $parties = [];
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $parties[$zip->getNameIndex($i)] = $zip->getFromIndex($i);
+            }
+            $zip->close();
+
+            return $parties;
+        };
+        $texte = fn (string $xml) => html_entity_decode(preg_replace('/<[^>]+>/', '', $xml), ENT_QUOTES | ENT_XML1, 'UTF-8');
+        $changements = [
+            'bulletin' => [
+                'AVEC CONSEIL D’ADMINISTRATION' => 'AVEC ADMINISTRATEUR GENERAL', 'avec Conseil d’Administration' => 'avec Administrateur Général',
+                '${pca.civilite_longue} ${pca.prenom_nom} (PCA) et ${dg.civilite_longue} ${dg.prenom_nom} (DG).' => '${administrateur_general.civilite_longue} ${administrateur_general.prenom_nom} (Administrateur Général).',
+            ],
+            'dnsv' => ['AVEC CONSEIL D’ADMINISTRATION' => 'AVEC ADMINISTRATEUR GENERAL', "établi le dépôt des statuts d'une" => "établi les statuts d'une"],
+            'rccm' => ['avec CA' => 'avec Administrateur Général', '${organes.fonction_accordee}' => '${organes.fonction}', '${organes.' => '${administrateurs_generaux.'],
+        ];
+
+        foreach ($changements as $doc => $remplacements) {
+            $conseil = $lire(base_path(self::SOURCE . "/{$doc}-sau.docx"));
+            $general = $lire(base_path(self::SOURCE . "/{$doc}-sau-ag.docx"));
+            $attendu = $texte($conseil['word/document.xml']);
+            foreach ($remplacements as $avant => $apres) {
+                $this->assertStringContainsString($avant, $attendu, $doc);
+                $attendu = str_replace($avant, $apres, $attendu);
+            }
+            $this->assertSame($attendu, $texte($general['word/document.xml']), $doc);
+            unset($conseil['word/document.xml'], $general['word/document.xml']);
+            $this->assertSame($conseil, $general, "{$doc} : styles, en-têtes ou réglages différents.");
+
+            $copie = base_path('docs/ACTES/SAU_BALISES/' . strtoupper($doc) . '_SAU_AG_balises.docx');
+            $this->assertFileEquals(base_path(self::SOURCE . "/{$doc}-sau-ag.docx"), $copie);
+        }
+    }
+
     public function test_un_dossier_a_peine_rempli_ecrit_des_pointilles_jamais_un_blanc(): void
     {
         $minimum = [
@@ -311,7 +372,7 @@ class ModelesFinauxSauTest extends TestCase
      * @param  list<string>  $documents
      * @return array<string, string> document → texte produit, espaces insécables ramenées à l'espace
      */
-    private function generer(array $donnees, array $documents): array
+    private function generer(array $donnees, array $documents, string $suffixe = ''): array
     {
         Storage::fake('local');
 
@@ -327,15 +388,15 @@ class ModelesFinauxSauTest extends TestCase
         $textes = [];
         try {
             foreach ($documents as $doc) {
-                Storage::disk('local')->put("modeles/societe/{$doc}-sau.docx", file_get_contents(base_path(self::SOURCE . "/{$doc}-sau.docx")));
-                $chemin = app(ActesGeneratorService::class)->genererDocument($dossier->fresh('questionnaire'), "societe/{$doc}-sau.docx", "{$doc}-sau");
+                Storage::disk('local')->put("modeles/societe/{$doc}-sau{$suffixe}.docx", file_get_contents(base_path(self::SOURCE . "/{$doc}-sau{$suffixe}.docx")));
+                $chemin = app(ActesGeneratorService::class)->genererDocument($dossier->fresh('questionnaire'), "societe/{$doc}-sau{$suffixe}.docx", "{$doc}-sau{$suffixe}");
                 $zip = new ZipArchive();
                 $this->assertTrue($zip->open(storage_path('app/public/' . $chemin)) === true);
                 $this->xml[$doc] = $zip->getFromName('word/document.xml');
                 $zip->close();
 
                 $texte = str_replace("\u{00A0}", ' ', html_entity_decode(preg_replace('/<[^>]+>/', '', $this->xml[$doc]), ENT_QUOTES | ENT_XML1, 'UTF-8'));
-                $this->assertStringNotContainsString('${', $texte, "{$doc}-sau : balise restée dans l'acte");
+                $this->assertStringNotContainsString('${', $texte, "{$doc}-sau{$suffixe} : balise restée dans l'acte");
                 $textes[$doc] = $texte;
             }
         } finally {

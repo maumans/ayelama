@@ -44,6 +44,36 @@ class GabaritWord extends TemplateProcessor
         foreach ($this->tempDocumentFooters as $i => $xml) {
             $this->tempDocumentFooters[$i] = $preserver($xml);
         }
+
+        $this->retirerDonneesCachees();
+    }
+
+    /**
+     * Aucun acte ne doit emporter ce que son gabarit cache. Les modèles de l'étude descendent de
+     * fichiers d'autres études : 31 fichiers du magasin portaient des variables de document
+     * (`w:docVars`) avec noms, téléphones et e-mails de tiers, et tous leur auteur dans `docProps/`.
+     * Rien ne s'en voit à l'écran (trouvé le 2026-12-23). Les fichiers ont été nettoyés
+     * (`tools/nettoyer-donnees-cachees.py`) ; ceci couvre ceux que l'étude déposera ensuite.
+     */
+    private function retirerDonneesCachees(): void
+    {
+        $this->tempDocumentSettingsPart = preg_replace('#<w:docVars>.*?</w:docVars>|<w:docVars/>#s', '', $this->tempDocumentSettingsPart)
+            ?? $this->tempDocumentSettingsPart;
+
+        foreach (['docProps/core.xml', 'docProps/app.xml'] as $partie) {
+            $xml = $this->zipClass->getFromName($partie);
+            if ($xml === false) {
+                continue;
+            }
+            $propre = preg_replace(
+                '#(<(?:dc:(?:creator|title|subject|description)|cp:(?:lastModifiedBy|keywords|category|contentStatus)|Company|Manager|HyperlinkBase|Template)(?: [^>]*)?>)[^<]*(</)#',
+                '$1$2',
+                $xml,
+            );
+            if ($propre !== null && $propre !== $xml) {
+                $this->zipClass->addFromString($partie, $propre);
+            }
+        }
     }
 
     /**

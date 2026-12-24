@@ -1,5 +1,11 @@
 # Kit d'adaptation des modèles d'actes
 
+> **Pour confier le balisage à une personne**, ce n'est pas ce dossier mais [`docs/kit-balisage/`](../kit-balisage/)
+> (2026-12-23) : guide Word, vérificateur hors ligne, dictionnaire Excel par type d'acte, exemples sans données
+> réelles. À régénérer après tout changement de questionnaire :
+> `node tools/generer-balises-resolvables.mjs`, puis `node tools/kit-balisage/dictionnaire.mjs dico.json`, puis
+> `python tools/kit-balisage/assembler.py dico.json`.
+
 Ce dossier contient **tout ce qu'il faut transmettre à Claude (chat)** pour qu'il continue le
 balisage des modèles Word de l'étude, sans inventer de balises.
 

@@ -58,7 +58,7 @@ enum VarianteSau: string implements VarianteTypeActe
 
     /**
      * `null` : aucune règle écrite de l'étude n'énumère les actes d'une SAU. Ceux dont le modèle
-     * manque (statuts avec Conseil, insertion, actes de l'Administrateur Général) sont des
+     * manque (statuts avec Conseil, procès-verbaux, insertion) sont des
      * marque-places inactifs, que `ActesGeneratorService::actesPrevus()` annonce « sans modèle ».
      */
     public function documentsReference(): ?array

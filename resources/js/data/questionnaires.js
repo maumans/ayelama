@@ -709,12 +709,14 @@ const ADMINISTRATEUR_GENERAL_SCHEMA = [
 /**
  * Le requérant de la DNSV et de l'acte de dépôt d'une SAU : un « porteur de pièces », **pas** le
  * Directeur Général de la règle SA (#190). Il se saisit — question 3 du plan 11.
+ *
+ * Dans les **deux** modes depuis le 2026-12-24 (#201) : la DNSV existe aussi avec un Administrateur
+ * Général, et sortirait « A LA REQUÊTE DE : ………………… » si le formulaire ne le demandait qu'au Conseil.
  */
 const REQUERANT_SAU_FIELDS = GER_FIELDS.map((f, i) => ({
     ...f,
     id: f.id.replace(/^ger\./, 'requerant.'),
     section: i === 0 ? 'Requérant (DNSV, acte de dépôt)' : undefined,
-    showIf: SI_CONSEIL_SAU,
     ...(i === 0 ? { label: 'Civilité du requérant', clientRole: 'requerant', note: 'Le porteur de pièces qui comparaît devant le notaire.' } : {}),
 }));
 

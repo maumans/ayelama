@@ -21,7 +21,9 @@ class InstallationModelesSauTest extends TestCase
 
     private const CONSEIL = ['attestation', 'bulletin', 'depot_actes', 'dnsv', 'rccm', 'rccm'];
 
-    private const ADMINISTRATEUR_GENERAL = ['attestation', 'statuts'];
+    private const ADMINISTRATEUR_GENERAL = ['attestation', 'bulletin', 'dnsv', 'rccm', 'statuts'];
+
+    private const ACTES_AG = '2026_12_24_100000_installer_les_actes_sau_avec_administrateur_general';
 
     protected function setUp(): void
     {
@@ -44,6 +46,8 @@ class InstallationModelesSauTest extends TestCase
             ->each(function (ModeleActe $m) { $m->rattachements()->delete(); $m->delete(); });
         $this->migrer();
         $this->migrer(); // idempotente
+        $this->migrer(self::ACTES_AG);
+        $this->migrer(self::ACTES_AG);
 
         $this->assertSame($seme, $etat());
         $this->verifierLesDeuxModes();
@@ -69,7 +73,23 @@ class InstallationModelesSauTest extends TestCase
         $this->assertSame('modeles/societe/dnsv-sau.docx', $dnsv->fresh()->chemin_fichier);
         $this->assertSame('modeles/societe/rccm-bis-sau.docx', $bis->fresh()->chemin_fichier, 'Le Mo Bis se reconnaît à « bis ».');
         $this->assertSame('ancien', Storage::disk('local')->get('modeles/societe/dnsv-etude.docx'), "Le fichier de l'étude n'est pas touché.");
+        $this->migrer(self::ACTES_AG);
         $this->verifierLesDeuxModes();
+    }
+
+    /** Le modèle que l'étude aurait posé elle-même pour ce mode vaut mieux que celui tiré du Conseil. */
+    public function test_un_modele_actif_de_l_etude_n_est_pas_remplace(): void
+    {
+        $this->migrer();
+        $etude = ModeleActe::create(['nom' => 'DNSV AG ETUDE', 'type_document' => 'dnsv', 'chemin_fichier' => 'modeles/societe/dnsv-ag-etude.docx', 'version' => '1.0', 'est_actif' => true]);
+        $etude->definirRoles(['dnsv']);
+        $etude->rattachements()->create(['type_acte_id' => $this->sau()->id, 'variante' => 'administrateur_general']);
+
+        $this->migrer(self::ACTES_AG);
+
+        $this->assertSame('modeles/societe/dnsv-ag-etude.docx', $etude->fresh()->chemin_fichier);
+        $this->assertFalse((bool) ModeleActe::where('nom', 'DNSV SAU avec Administrateur Général')->firstOrFail()->est_actif);
+        $this->assertTrue((bool) ModeleActe::where('nom', 'RCCM SAU avec Administrateur Général')->firstOrFail()->est_actif);
     }
 
     public function test_sans_le_type_ou_sur_une_base_neuve_la_migration_ne_fait_rien(): void
