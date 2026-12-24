@@ -104,6 +104,12 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
         setErrors({});
     }, [open, client?.id]);
 
+    // Tous les textes de la fenêtre suivent la nature **choisie**, et non le rôle d'origine : une
+    // société se crée aussi depuis une carte mixte. Le titre seul avait été accordé (2026-12-24),
+    // et une « Nouvelle société » s'enregistrait par « Créer le client ».
+    const societe = form.type === 'morale';
+    const objet = societe ? 'la société' : 'le client';
+
     const f = (k) => (e) => setForm(p => ({ ...p, [k]: e.target.value }));
     const d = (k) => (val) => setForm(p => ({ ...p, [k]: val }));
     const v = (k) => (val) => setForm(p => ({ ...p, [k]: val }));
@@ -183,8 +189,8 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
                 const isHtml = typeof res.data === 'string' && res.data.trim().startsWith('<');
                 console.error('ModalNouveauClient: réponse client inattendue', { status: res.status, data: res.data });
                 toast.error(isHtml
-                    ? (estEdition ? 'Votre session a expiré. Reconnectez-vous puis réessayez de modifier le client.' : 'Votre session a expiré. Reconnectez-vous puis réessayez de créer le client.')
-                    : (estEdition ? "La fiche client n'a pas pu être modifiée (réponse inattendue du serveur)." : "Le client n'a pas pu être créé (réponse inattendue du serveur)."));
+                    ? `Votre session a expiré. Reconnectez-vous puis réessayez de ${estEdition ? 'modifier' : 'créer'} ${objet}.`
+                    : `La fiche n'a pas pu être ${estEdition ? 'modifiée' : 'créée'} (réponse inattendue du serveur).`);
                 return;
             }
             // Les dossiers réalignés sont annoncés : l'utilisateur corrige une fiche
@@ -202,7 +208,7 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
             if (err.response?.status === 422) {
                 setErrors(err.response.data.errors ?? {});
             } else {
-                toast.error(err.response?.data?.message || (estEdition ? "Impossible de modifier le client — réessayez." : "Impossible de créer le client — réessayez."));
+                toast.error(err.response?.data?.message || `Impossible de ${estEdition ? 'modifier' : 'créer'} ${objet} — réessayez.`);
             }
         } finally {
             setSubmitting(false);
@@ -213,7 +219,9 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
             <DialogContent className="max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{estEdition ? 'Modifier la fiche client' : nature === 'societe' ? 'Nouvelle société' : 'Nouveau client'}</DialogTitle>
+                    <DialogTitle>{estEdition
+                        ? (societe ? 'Modifier la fiche de la société' : 'Modifier la fiche client')
+                        : (societe ? 'Nouvelle société' : 'Nouveau client')}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={submit} className="space-y-4">
                     <div className="max-h-[65vh] overflow-y-auto space-y-4 pr-1">
@@ -506,7 +514,7 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
                         <Button type="submit" disabled={submitting || incoherencesDates().length > 0}>
                             {submitting
                                 ? (estEdition ? 'Modification…' : 'Création…')
-                                : (estEdition ? 'Modifier le client' : 'Créer le client')}
+                                : `${estEdition ? 'Modifier' : 'Créer'} ${objet}`}
                         </Button>
                     </DialogFooter>
                 </form>

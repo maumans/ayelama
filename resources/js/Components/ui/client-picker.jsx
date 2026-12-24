@@ -130,7 +130,7 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
                         type="button"
                         onClick={onUnlink}
                         className="text-slate-400 hover:text-danger transition-colors shrink-0"
-                        title="Retirer le lien client"
+                        title="Détacher cette fiche"
                     >
                         <X className="h-3.5 w-3.5" />
                     </button>

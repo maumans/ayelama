@@ -63,7 +63,7 @@ export function ClientRoleSection({
                             onClick={() => onToggleSaisieLibre?.(false)}
                             className="shrink-0 text-xs font-medium text-seal hover:underline"
                         >
-                            Utiliser une fiche client
+                            {nature === 'societe' ? 'Utiliser la fiche d’une société' : 'Utiliser une fiche client'}
                         </button>
                     )}
                 </div>
@@ -171,7 +171,7 @@ export function ClientRoleSection({
                             onClick={() => onToggleSaisieLibre(true)}
                             className="text-xs text-slate-400 hover:text-slate-600 hover:underline"
                         >
-                            Saisir sans fiche client
+                            {nature === 'societe' ? 'Saisir sans fiche' : 'Saisir sans fiche client'}
                         </button>
                     )}
                     {changement && (
@@ -221,7 +221,7 @@ function FicheLiee({ client, roleLabel, readOnly, champsManquants = [], onEdit, 
                     <div className="flex items-center gap-1.5">
                         <Users className="h-3.5 w-3.5 shrink-0 text-seal-hover" />
                         <span className="truncate text-sm font-semibold text-ink">
-                            {clientDisplayName(client) || 'Client sans nom'}
+                            {clientDisplayName(client) || (estMorale ? 'Société sans nom' : 'Client sans nom')}
                         </span>
                         <span className={cn(
                             'shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium',
@@ -249,7 +249,7 @@ function FicheLiee({ client, roleLabel, readOnly, champsManquants = [], onEdit, 
                         <button
                             type="button"
                             onClick={onEdit}
-                            title="Modifier la fiche client"
+                            title="Modifier la fiche"
                             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-slate-500 transition-colors hover:bg-white hover:text-seal"
                         >
                             <Pencil className="h-3 w-3" /> Modifier la fiche
@@ -266,7 +266,7 @@ function FicheLiee({ client, roleLabel, readOnly, champsManquants = [], onEdit, 
                             <button
                                 type="button"
                                 onClick={onUnlink}
-                                title="Retirer le lien client"
+                                title="Détacher cette fiche"
                                 className="rounded-md p-1 text-slate-400 transition-colors hover:bg-white hover:text-danger"
                             >
                                 <X className="h-3.5 w-3.5" />
@@ -293,7 +293,7 @@ function FicheLiee({ client, roleLabel, readOnly, champsManquants = [], onEdit, 
                 </div>
             ) : roleLabel && (
                 <p className="mt-2 border-t border-seal/20 pt-2 text-[11px] text-slate-500">
-                    Les informations de cette {estMorale ? 'société' : 'personne'} proviennent de sa fiche client et
+                    Les informations de cette {estMorale ? 'société' : 'personne'} proviennent de sa fiche et
                     seront reportées automatiquement dans les actes. Corrigez-les via « Modifier la fiche ».
                 </p>
             )}
