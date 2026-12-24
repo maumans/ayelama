@@ -42,7 +42,32 @@ import { clientDisplayName, clientSubtitle } from '@/lib/clientFields';
  */
 const LONGUEUR_MINIMALE = 2;
 
-export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUnlink, placeholder, personnesDuDossier = [], interdits = [] }) {
+/**
+ * Ce que le sélecteur dit, selon qui la carte attend — voir `natureAttendue()` (partiesPayload.js).
+ * `societe` **filtre** aussi : les raccourcis, la recherche, et le choix lui-même.
+ */
+const TEXTES = {
+    societe: {
+        placeholder: 'Rechercher une société (dénomination, RCCM, téléphone)…',
+        vide: 'Aucune société dans le répertoire.',
+        aucune: 'Aucune société trouvée pour',
+        recentes: 'Sociétés les plus récentes — tapez pour chercher',
+        creer: 'Créer une société',
+    },
+    les_deux: { placeholder: 'Rechercher une personne ou une société (nom, pièce, RCCM)…' },
+    personne: {
+        placeholder: 'Rechercher dans le répertoire (nom, pièce, téléphone)…',
+        vide: 'Le répertoire est vide.',
+        aucune: 'Aucune fiche trouvée pour',
+        recentes: 'Fiches les plus récentes — tapez pour chercher',
+        creer: 'Créer une fiche',
+    },
+};
+
+export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUnlink, placeholder, personnesDuDossier: toutes = [], interdits = [], nature = 'personne' }) {
+    const textes = { ...TEXTES.personne, ...TEXTES[nature] };
+    const societeSeule = nature === 'societe';
+    const personnesDuDossier = societeSeule ? toutes.filter(p => p.client?.type === 'morale') : toutes;
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [results, setResults] = useState([]);
@@ -64,7 +89,7 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
         setLoading(true);
         try {
             const res = await axios.get('/clients/autocomplete', {
-                params: { q },
+                params: societeSeule ? { q, type: 'morale' } : { q },
                 signal: abortRef.current.signal,
             });
             setResults(res.data ?? []);
@@ -73,7 +98,7 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [societeSeule]);
 
     // Une recherche d'un seul caractère ramènerait presque tout le répertoire sans rien
     // affiner : en deçà de deux, on interroge **à vide**, ce que le serveur traite comme
@@ -141,6 +166,7 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
         // Ceinture et bretelles : les deux listes désactivent déjà le bouton. Si un troisième
         // chemin apparaît un jour, il butera ici plutôt que de laisser passer.
         if (raisonInterdite(client)) return;
+        if (societeSeule && client?.type !== 'morale') return;
         onSelect(client);
         setOpen(false);
         setQuery('');
@@ -191,7 +217,7 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
                         value={query}
                         onChange={e => { setQuery(e.target.value); setOpen(true); }}
                         onFocus={() => setOpen(true)}
-                        placeholder={placeholder ?? 'Rechercher dans le répertoire (nom, pièce, téléphone)…'}
+                        placeholder={placeholder ?? textes.placeholder}
                         className="w-full h-8 text-sm rounded-lg border border-slate-200 bg-white pl-8 pr-2 focus:outline-none focus:ring-2 focus:ring-seal"
                     />
                     {loading && <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-slate-300" />}
@@ -207,15 +233,15 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
                                     la fiche cherchée n'est pas dans les vingt premières. */}
                                 {!loading && !assezLong && results.length > 0 && (
                                     <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                                        Fiches les plus récentes — tapez pour chercher
+                                        {textes.recentes}
                                     </p>
                                 )}
                                 {!loading && results.length === 0 && (
                                     <div className="px-3 py-2 text-xs text-slate-400">
                                         {assezLong
-                                            ? `Aucune fiche trouvée pour « ${query.trim()} ».`
-                                            : 'Le répertoire est vide.'}
-                                        {onCreateNew && ' Utilisez « Créer une fiche ».'}
+                                            ? `${textes.aucune} « ${query.trim()} ».`
+                                            : textes.vide}
+                                        {onCreateNew && ` Utilisez « ${textes.creer} ».`}
                                     </div>
                                 )}
                                 {results.map(c => {
@@ -251,7 +277,7 @@ export function ClientPicker({ onSelect, onCreateNew, onEditClient, linked, onUn
                         className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-seal/40 bg-white px-2.5 text-xs font-medium text-seal-hover transition-colors hover:bg-seal-light"
                     >
                         <UserPlus className="h-3.5 w-3.5" />
-                        Créer une fiche
+                        {textes.creer}
                     </button>
                 )}
             </div>

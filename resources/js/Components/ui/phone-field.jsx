@@ -5,8 +5,8 @@ import { countDigits, positionAfterDigits } from '@/lib/maskedInput';
 
 /**
  * Champ téléphone formaté à la volée façon "621 45 67 43" (groupes 3-2-2-2, 9 chiffres).
- * Contrairement à NumberField, la valeur affichée EST la valeur stockée/soumise — le
- * téléphone est un champ texte libre côté backend, sans contrainte de format.
+ * Un numéro international (`+…`, `00…`) est gardé tel que tapé. Contrairement à NumberField,
+ * la valeur affichée EST la valeur stockée/soumise.
  */
 export function PhoneField({ value, onValueChange, className, ...props }) {
     const inputRef = useRef(null);
@@ -29,7 +29,9 @@ export function PhoneField({ value, onValueChange, className, ...props }) {
         const cursor = e.target.selectionStart ?? raw.length;
         const digitsBeforeCursor = countDigits(raw.slice(0, cursor));
         const next = formatPhoneDisplay(raw);
-        pendingCursor.current = positionAfterDigits(next, digitsBeforeCursor);
+        // Rien n'a été reformaté (numéro international) : le curseur reste où il est, sinon il
+        // repasserait devant le « + » ou l'espace qu'on vient de taper.
+        pendingCursor.current = next === raw ? cursor : positionAfterDigits(next, digitsBeforeCursor);
         setDisplay(next);
         onValueChange(next);
     };

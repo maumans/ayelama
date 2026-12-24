@@ -134,7 +134,11 @@ export function buildPartiesPayload(questionnaire, formValues, clientLinks, stag
             // personne, et le questionnaire n'en est qu'une projection (décision #33).
             type_personne: client
                 ? client.type
-                : typePersonneCanonique(formValues[`${prefix}.type_personne`]),
+                : natureAttendue(group.fields) === 'societe'
+                    // Une banque ou une société mère saisie sans fiche n'a pas de champ « Nature » :
+                    // elle partait en « physique ».
+                    ? 'morale'
+                    : typePersonneCanonique(formValues[`${prefix}.type_personne`]),
             // Emplacement de ce rôle dans le questionnaire : c'est ce qui permet au
             // serveur de reprojeter l'identité depuis la fiche client sans connaître
             // le schéma (qui vit uniquement ici, en JS). Voir ClientProjectionService.
@@ -637,6 +641,69 @@ export function optionsDynamiques(contexte) {
         personnesDuDossier: personnesDuDossier(contexte),
         gerantsEnFonction:  gerantsEnFonction(contexte),
     };
+}
+
+/**
+ * Qui cette carte attend-elle : une **société**, une **personne**, ou l'une ou l'autre ?
+ *
+ * Posé le 2026-12-24 : la carte « Société mère » demandait de choisir « une personne », ne montrait
+ * que des personnes et ouvrait « Créer une fiche » sur un état civil. Les cartes « Banque » avaient
+ * le même défaut, et les cartes admettant les deux ne le disaient pas.
+ *
+ * **Déduite du schéma**, jamais déclarée : une carte ajoutée demain est classée sans qu'on y pense.
+ *   - une dénomination et aucun nom de personne : `societe` ;
+ *   - un choix de nature (`type_personne`) ou la civilité « Société »            : `les_deux` ;
+ *   - sinon                                                                      : `personne`.
+ *
+ * ⚠️ `personne` n'**interdit** pas une société : rien ne dit qu'un vendeur ou un commissaire aux
+ * comptes ne peut pas en être une. Seul `societe` ferme le choix. Miroir PHP de ces rôles-là :
+ * `Partie::ROLES_SOCIETE` (contrôle Q de `tools/verifier-sections-questionnaire.mjs`).
+ *
+ * @param {object[]} champs schéma **complet** de la section, ou de la ligne pour un bloc
+ * @returns {'societe'|'les_deux'|'personne'}
+ */
+export function natureAttendue(champs = []) {
+    const parSuffixe = new Map(champs.map(f => [f.id.split('.').pop(), f]));
+    const nommeUnePersonne = ['civilite', 'prenom_nom', 'nom'].some(s => parSuffixe.has(s));
+
+    if (parSuffixe.has('denomination') && !nommeUnePersonne) return 'societe';
+    if (parSuffixe.has('type_personne')) return 'les_deux';
+    if (parSuffixe.get('civilite')?.options?.includes('Société')) return 'les_deux';
+
+    return 'personne';
+}
+
+/** Même question, pour un rôle du questionnaire — sur le schéma complet, pas la version rendue. */
+export function natureDuRole(questionnaire, clientRole) {
+    const premier = groupFieldsBySection(questionnaire).find(g => g.clientRole === clientRole);
+    if (!premier) return 'personne';
+
+    return natureAttendue(premier.fields[0]?.type === 'repeatable' ? premier.fields[0].fields : premier.fields);
+}
+
+/**
+ * De quoi ouvrir « Créer une fiche » du bon côté : société d'office si la carte n'attend que cela,
+ * ou si la nature est déjà cochée sur la section.
+ *
+ * ⚠️ Le **pays** n'est pas présumé quand la section le demande : la fiche vaut par défaut
+ * « République de Guinée », et une société mère est étrangère — la valeur partait dans les actes.
+ *
+ * @param {object[]} champs   schéma complet de la section ou de la ligne
+ * @param {object}   valeurs  `formValues`, ou l'item de la ligne
+ * @param {?string}  prefixe  `'mere'`… pour une section, `null` pour une ligne
+ */
+export function amorceDeFiche(champs = [], valeurs = {}, prefixe = null) {
+    const lire = (suffixe) => valeurs[prefixe ? `${prefixe}.${suffixe}` : suffixe];
+    const nature = natureAttendue(champs);
+    const morale = nature === 'societe'
+        || lire('type_personne') === 'Personne morale'
+        || lire('civilite') === 'Société';
+
+    if (!morale) return undefined;
+
+    const demandePays = nature === 'societe' && champs.some(f => f.id.split('.').pop() === 'pays');
+
+    return { type: 'morale', ...(demandePays ? { pays: lire('pays') || '' } : {}) };
 }
 
 export function champsDuRole(questionnaire, clientRole) {

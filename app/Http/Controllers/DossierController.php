@@ -1503,6 +1503,7 @@ class DossierController extends Controller
             'chemin_fichier' => $doc->versionActuelle?->chemin_fichier,
             'has_file'       => (bool) $doc->versionActuelle,
             'version'        => $doc->versionActuelle?->numero,
+            'champs_vides'   => $doc->est_signe_cachete ? [] : ($doc->versionActuelle?->champs_vides ?? []),
             // Le numéro de l'étude (décision #198), et s'il est imprimé sur le fichier.
             'numero_etude'        => $doc->numero_etude,
             'numero_etude_appose' => (bool) $doc->numero_etude_appose,

@@ -999,6 +999,10 @@ const REQUERANT_DISSOLUTION_FIELDS = [
 const PP_BAILLEUR = [
     { id: 'pp.civilite', label: 'Civilité du bailleur', type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Bailleur', clientRole: 'bailleur' },
     { id: 'pp.prenom_nom', label: 'Nom et prénoms', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
+    // Cités par les baux de l'étude comme `loc.ne_a` ci-dessous, et oubliés ici jusqu'au 2026-12-24 :
+    // « Né(e) à , le ; » pour tout bailleur.
+    { id: 'pp.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
+    { id: 'pp.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '01/01/1980', required: false },
     { id: 'pp.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
     { id: 'pp.adresse', label: 'Adresse du bailleur', type: 'text', placeholder: 'Quartier, Commune, Ville', required: true },
     { id: 'pp.piece_type', label: "Type de pièce d'identité", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },

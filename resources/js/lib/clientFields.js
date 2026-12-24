@@ -379,7 +379,10 @@ export function buildClientDraftFromDonnees(roleValues, roleFields) {
     // la civilité "Société" est le seul indice disponible ; à défaut, on suppose
     // une personne physique (l'admin peut corriger le type dans la modale).
     const civilite = get('civilite');
-    const isMorale = get('type_personne') === 'Personne morale' || civilite === 'Société';
+    // Une section qui ne demande qu'une dénomination (société mère, banque) n'a ni l'un ni l'autre :
+    // la demande d'une société proposait une fiche de personne, sans son nom.
+    const isMorale = get('type_personne') === 'Personne morale' || civilite === 'Société'
+        || (!!get('denomination') && !get('prenom_nom') && !get('nom'));
 
     let quartier = get('quartier');
     let commune = get('commune');
@@ -398,7 +401,7 @@ export function buildClientDraftFromDonnees(roleValues, roleFields) {
         type: isMorale ? 'morale' : 'physique',
         civilite: isMorale ? '' : (civilite || ''),
         prenom_nom: isMorale ? '' : (get('prenom_nom') || get('nom') || ''),
-        denomination: isMorale ? (get('prenom_nom') || get('nom') || '') : '',
+        denomination: isMorale ? (get('denomination') || get('prenom_nom') || get('nom') || '') : '',
         ne_a: get('ne_a') || '',
         date_naissance: get('date_naissance') || '',
         nationalite: get('nationalite') || '',
@@ -413,6 +416,7 @@ export function buildClientDraftFromDonnees(roleValues, roleFields) {
         rccm: isMorale ? (get('rccm') || '') : '',
         representant_legal: isMorale ? (get('representant_legal') || get('representant_nom') || '') : '',
         representant_qualite: isMorale ? (get('representant_qualite') || '') : '',
+        siege: isMorale ? (get('siege') || '') : '',
         quartier: quartier || '',
         commune: commune || '',
         demeurant_ville: demeurantVille || '',

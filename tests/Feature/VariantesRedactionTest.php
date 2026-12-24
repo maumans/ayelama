@@ -288,4 +288,37 @@ class VariantesRedactionTest extends TestCase
 
         return preg_replace('/<[^>]+>/', '', $xml);
     }
+
+    /**
+     * Personne saisie **sans fiche** : le pays n'est pas saisissable et les cases NOM / PRÉNOMS du
+     * RCCM n'ont pas de champ. Relevé sur tous les modèles en service le 2026-12-24.
+     */
+    public function test_une_personne_sans_fiche_a_son_pays_et_son_nom_separes(): void
+    {
+        $racine = VariantesRedaction::racine([
+            'ger.civilite' => 'M.', 'ger.prenom_nom' => 'Ibrahima Sory EXEMPLE', 'ger.quartier' => 'Nongo', 'ger.pays' => '',
+        ]);
+        $this->assertSame('République de Guinée', $racine['ger.pays']);
+        $this->assertSame('Ibrahima Sory', $racine['ger.prenoms']);
+        $this->assertSame('EXEMPLE', $racine['ger.nom_famille']);
+
+        [$ligne] = VariantesRedaction::bloc([['nom' => 'Aïssatou N’DIAYE', 'civilite' => 'Mme', 'commune' => 'Ratoma']], []);
+        $this->assertSame(['République de Guinée', 'Aïssatou', 'N’DIAYE'], [$ligne['pays'], $ligne['prenoms'], $ligne['nom_famille']]);
+    }
+
+    /** Ni nom deviné, ni pays supposé, ni fiche écrasée, ni société traitée comme une personne. */
+    public function test_ce_qui_n_est_pas_certain_reste_vide(): void
+    {
+        $racine = VariantesRedaction::racine(['ger.prenom_nom' => 'Ibrahima Exemple', 'ger.demeurant_ville' => 'Paris']);
+        $this->assertArrayNotHasKey('ger.nom_famille', $racine);
+        $this->assertArrayNotHasKey('ger.pays', $racine);
+
+        $racine = VariantesRedaction::racine(['ger.prenom_nom' => 'Ibrahima EXEMPLE', 'ger.nom_famille' => 'Exemple', 'ger.pays' => 'Mali', 'ger.quartier' => 'X']);
+        $this->assertArrayNotHasKey('ger.nom_famille', $racine);
+        $this->assertArrayNotHasKey('ger.pays', $racine);
+
+        [$ligne] = VariantesRedaction::bloc([['nom' => 'Société EXEMPLE', 'type_personne' => 'Personne morale', 'commune' => 'Ratoma']], []);
+        $this->assertArrayNotHasKey('nom_famille', $ligne);
+        $this->assertArrayNotHasKey('pays', $ligne);
+    }
 }

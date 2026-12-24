@@ -55,6 +55,7 @@ import {
 } from "@/data/formaliteStatuts";
 import { STATUT_META as REVISION_STATUT_META } from "@/data/revisionStatuts";
 import { ETAPE_META, ETAPE_ORDER } from "@/data/etapeMeta";
+import ChampsVides from "@/Components/ChampsVides";
 import { ModalDepotFormalite } from "@/Components/Formalites/ModalDepotFormalite";
 import { ModalRetourFormalite } from "@/Components/Formalites/ModalRetourFormalite";
 import { PieceGedRow } from "@/Components/Formalites/PieceGedRow";
@@ -113,6 +114,8 @@ import {
     candidatsDuRegistre,
     optionsDynamiques,
     personnesDesignees,
+    natureDuRole,
+    amorceDeFiche,
     interditsPourRepresentant,
     valeursDuRegistrePour,
     reappliquerFiche,
@@ -327,7 +330,7 @@ function ModalEditDossier({
                     <div className="space-y-1.5">
                         <Label>Client du dossier</Label>
                         <ClientPicker
-                            placeholder="Rechercher dans le répertoire (nom, pièce, téléphone)…"
+                            nature="les_deux"
                             linked={clientPrincipal}
                             onSelect={setClientPrincipal}
                             onUnlink={() => setClientPrincipal(null)}
@@ -870,6 +873,18 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
             });
     };
 
+    /** Nature et valeurs de départ du modal de fiche — miroir de Create.jsx. */
+    const cadreDeFiche = (group) => {
+        if (!group?.clientRole || group.cible === "representant") return {};
+        const complet = groupFieldsBySection(allFields).find((g) => g.clientRole === group.clientRole);
+        if (!complet) return {};
+
+        return {
+            nature: natureDuRole(allFields, group.clientRole),
+            initialValues: amorceDeFiche(complet.fields, formValues, complet.fields[0].id.split(".")[0]),
+        };
+    };
+
     /** Fiche créée ou corrigée : la reprojeter partout où ce formulaire la cite — voir reappliquerFiche(). */
     const ficheCorrigee = (client) => {
         setClientLinks((prev) => remplacerFicheDansLiens(prev, client));
@@ -993,6 +1008,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                             pour que création et édition ne divergent pas. */}
                                                 <ClientRoleSection
                                                     roleLabel={group.name}
+                                                    nature={natureDuRole(allFields, group.clientRole)}
                                                     linked={
                                                         clientLinks[
                                                             group.clientRole
@@ -1440,6 +1456,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                 </DialogContent>
             </Dialog>
             <ModalNouveauClient
+                {...cadreDeFiche(creatingClientForGroup)}
                 open={creatingClientForGroup !== null}
                 onClose={() => setCreatingClientForGroup(null)}
                 champsAttendus={attendusPour(creatingClientForGroup)}
@@ -3211,6 +3228,11 @@ function DocumentsTab({
                                                                         la main
                                                                     </Badge>
                                                                 )}
+                                                            <ChampsVides
+                                                                champs={doc.champs_vides}
+                                                                typeActeCode={dossier.typeActe?.code}
+                                                                onCompleter={can?.modifierQuestionnaire ? onEditQuest : null}
+                                                            />
                                                             {aCorreiger && (
                                                                 <Badge
                                                                     variant="danger"

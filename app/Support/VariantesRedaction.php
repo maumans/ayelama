@@ -68,6 +68,15 @@ final class VariantesRedaction
             }
         }
 
+        foreach ($donnees as $cle => $valeur) {
+            if (preg_match('/^([a-z_]+)\.prenom_nom$/', $cle, $m)) {
+                $lire = fn (string $suffixe) => $donnees["{$m[1]}.{$suffixe}"] ?? null;
+                foreach (self::completerIdentite($lire) as $suffixe => $v) {
+                    $ajouts["{$m[1]}.{$suffixe}"] = $v;
+                }
+            }
+        }
+
         foreach (['nombre_parts', 'nombre_actions', 'premier_exercice_annee'] as $champ) {
             $valeur = $donnees["soc.{$champ}"] ?? null;
             if (is_numeric($valeur) && (float) $valeur > 0) {
@@ -287,6 +296,8 @@ final class VariantesRedaction
             if (! is_array($item)) {
                 continue;
             }
+
+            $item = array_merge($item, self::completerIdentite(fn (string $suffixe) => $item[$suffixe] ?? null));
 
             $ajouts = is_string($item['civilite'] ?? null) ? self::personne($item['civilite']) : [];
 
@@ -805,6 +816,43 @@ final class VariantesRedaction
         }
 
         return $prenoms . ' ' . mb_strtoupper($nom, 'UTF-8');
+    }
+
+    /**
+     * Ce qu'une **saisie sans fiche client** laisse vide et que le formulaire ne permet pas de taper
+     * (relevé du 2026-12-24 sur tous les modèles en service).
+     *
+     * - **Pays** : le champ est en lecture seule, seule une fiche le remplit ; l'acte sortait
+     *   « demeurant à Conakry () ». Avec un quartier ou une commune, la résidence est en Guinée —
+     *   même repli que {@see RedactionSau::pays()}, dans l'orthographe des fiches.
+     * - **NOM et PRÉNOMS** du formulaire RCCM : cases vides. Le nom n'est reconnu que si la saisie le
+     *   distingue elle-même, en capitales et à la fin (« Mamadou Alpha BARRY »). « Mamadou Barry »
+     *   reste vide : l'ordre des noms varie, on ne devine pas ({@see nomNotarial()}).
+     *
+     * @param  callable(string): mixed  $lire  valeur d'un suffixe d'identité
+     * @return array<string, string>  les seuls suffixes à compléter
+     */
+    private static function completerIdentite(callable $lire): array
+    {
+        $texte = fn (string $suffixe) => is_scalar($v = $lire($suffixe)) ? trim((string) $v) : '';
+
+        if ($texte('civilite') === 'Société' || in_array($texte('type_personne'), ['Personne morale', 'morale'], true)) {
+            return [];
+        }
+
+        $ajouts = [];
+
+        if ($texte('pays') === '' && ($texte('quartier') !== '' || $texte('commune') !== '')) {
+            $ajouts['pays'] = 'République de Guinée';
+        }
+
+        $complet = $texte('prenom_nom') !== '' ? $texte('prenom_nom') : $texte('nom');
+        if ($texte('nom_famille') === '' && $texte('prenoms') === ''
+            && preg_match("/^(.*\p{Ll}\S*)\s+(\p{Lu}[\p{Lu}'’-]+(?:\s+\p{Lu}[\p{Lu}'’-]+)*)$/u", $complet, $m)) {
+            $ajouts += ['prenoms' => $m[1], 'nom_famille' => $m[2]];
+        }
+
+        return $ajouts;
     }
 
     /**

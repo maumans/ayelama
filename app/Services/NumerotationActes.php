@@ -190,6 +190,7 @@ class NumerotationActes
             'nom_original' => $actuelle->nom_original,
             'mime_type'    => $actuelle->mime_type,
             'cree_par_id'  => $user?->id,
+            'champs_vides' => $actuelle->champs_vides,
         ]);
 
         return true;

@@ -51,16 +51,22 @@ class ClientController extends Controller
 
         $q = trim((string) $request->get('q', ''));
 
+        // Une carte « Société mère » ou « Banque » n'attend que des sociétés (`natureAttendue()`,
+        // partiesPayload.js). Filtré ici et non à l'écran : les vingt fiches les plus récentes
+        // étant presque toutes des personnes, un filtre d'écran aurait rendu une liste vide.
+        $type = in_array($request->get('type'), ['physique', 'morale'], true) ? $request->get('type') : null;
+        $repertoire = fn () => Client::query()->when($type, fn ($r) => $r->where('type', $type));
+
         if (mb_strlen($q) < 2) {
             // Aucune recherche saisie : proposer les clients les plus récents
             // plutôt que de renvoyer une liste vide, pour permettre de parcourir
             // le répertoire sans avoir à connaître déjà le nom recherché.
-            $clients = Client::orderByDesc('created_at')->limit(20)->get();
+            $clients = $repertoire()->orderByDesc('created_at')->limit(20)->get();
 
             return response()->json($clients);
         }
 
-        $clients = Client::query()
+        $clients = $repertoire()
             ->where(function ($query) use ($q) {
                 // nom_famille ET prenoms : `prenom_nom` est un accessor depuis la
                 // séparation des deux champs, il n'est plus interrogeable en SQL.
@@ -154,7 +160,7 @@ class ClientController extends Controller
             'regime_matrimonial.required_if'    => "Le régime matrimonial est nécessaire pour une personne mariée : l'acte le nomme.",
             'regime_matrimonial.in'             => 'Choisissez un régime dans la liste — cette valeur serait reprise telle quelle dans les actes.',
             'situation_matrimoniale.in'         => 'Choisissez une situation dans la liste.',
-            'telephone.regex'                  => 'Numéro guinéen attendu — par exemple 622 78 37 32.',
+            'telephone.regex'                  => 'Numéro guinéen attendu — par exemple 622 78 37 32 — ou numéro étranger avec son indicatif, par exemple +223 20 22 33 44.',
             'representant_legal.required_if'   => "Une personne morale doit avoir un représentant légal : c'est lui qui signe.",
         ];
     }
@@ -228,7 +234,9 @@ class ClientController extends Controller
             'pays'                    => ['nullable', 'string', 'max:100'],
             // Mobile guinéen : 6XX XX XX XX, indicatif +224 ou 00224 facultatif, espaces et
             // séparateurs tolérés à la saisie (normalisés à l'enregistrement).
-            'telephone'               => ['nullable', 'string', 'max:25', 'regex:/^(?:\+?224|00224)?[\s.-]*6\d{2}(?:[\s.-]*\d{2}){3}$/'],
+            // Ou un numéro **étranger**, reconnu à son indicatif explicite : refusé jusqu'au
+            // 2026-12-24, ce qui interdisait la fiche d'une société mère de succursale.
+            'telephone'               => ['nullable', 'string', 'max:25', 'regex:/^(?:(?:\+?224|00224)?[\s.-]*6\d{2}(?:[\s.-]*\d{2}){3}|(?:\+|00)(?!224)[1-9](?:[\s.-]*\d){6,14})$/'],
             'email'                   => ['nullable', 'email', 'max:150'],
             'siege'                   => ['nullable', 'string', 'max:200'],
         ];

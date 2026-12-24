@@ -84,9 +84,16 @@ function champsFiche(client) {
  * encore et que la fiche ne renseigne pas (voir `manquantsPourFiche()`). **Signalé, jamais
  * bloquant** — décision de l'étude du 2026-11-26 : une fiche se crée sans rôle, et se complète au
  * fil de ses usages. Le modal ne demande donc aucun rôle ; il dit seulement ce qui manquera.
+ *
+ * `nature` (optionnel, voir `natureAttendue()`) : `'societe'` quand la carte d'origine n'attend
+ * qu'une société — le choix « Personne physique » disparaît alors. Le type de départ vient, lui,
+ * de `initialValues` (`amorceDeFiche()`).
  */
-export function ModalNouveauClient({ open, onClose, onCreated, initialValues, client = null, champsAttendus = null, contexte = null }) {
+export function ModalNouveauClient({ open, onClose, onCreated, initialValues, client = null, champsAttendus = null, contexte = null, nature = null }) {
     const estEdition = !!client?.id;
+    // La carte demande un pays et n'en présume pas (société mère, `amorceDeFiche`) : le champ
+    // verrouillé afficherait « République de Guinée » en indication, comme une valeur acquise.
+    const paysAPreciser = !estEdition && nature === 'societe' && initialValues?.pays !== undefined;
     const [form, setForm] = useState({ ...EMPTY_CLIENT, ...datesEnISO(initialValues) });
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
@@ -206,11 +213,13 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
         <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
             <DialogContent className="max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>{estEdition ? 'Modifier la fiche client' : 'Nouveau client'}</DialogTitle>
+                    <DialogTitle>{estEdition ? 'Modifier la fiche client' : nature === 'societe' ? 'Nouvelle société' : 'Nouveau client'}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={submit} className="space-y-4">
                     <div className="max-h-[65vh] overflow-y-auto space-y-4 pr-1">
-                        <div className="flex gap-2">
+                        {/* Masqué seulement si la fiche est bien une société : une personne
+                            désignée par erreur doit pouvoir être reconnue et corrigée. */}
+                        {!(nature === 'societe' && form.type === 'morale') && <div className="flex gap-2">
                             {['physique', 'morale'].map(t => (
                                 <button
                                     key={t}
@@ -224,7 +233,7 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
                                     {t === 'physique' ? 'Personne physique' : 'Personne morale'}
                                 </button>
                             ))}
-                        </div>
+                        </div>}
 
                         {form.type === 'physique' ? (
                             <>
@@ -367,8 +376,9 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-1.5">
-                                        <Label>Représentant légal</Label>
+                                        <Label>Représentant légal <span className="text-danger">*</span></Label>
                                         <Input value={form.representant_legal} onChange={f('representant_legal')} placeholder="Ibrahima DIALLO" />
+                                        {erreur('representant_legal')}
                                     </div>
                                     <div className="space-y-1.5">
                                         {/* Attendu par les modèles Word via ${bq.representant_qualite} */}
@@ -430,18 +440,23 @@ export function ModalNouveauClient({ open, onClose, onCreated, initialValues, cl
                                 {/* Constante de fait sur toutes les fiches : verrouillé pour ne pas
                                     être modifié par inadvertance, mais déverrouillable — un client
                                     peut résider à l'étranger. */}
-                                <ChampVerrouille
-                                    id="client-pays"
-                                    value={form.pays}
-                                    onChange={v('pays')}
-                                    placeholder="République de Guinée"
-                                />
+                                {paysAPreciser ? (
+                                    <Input id="client-pays" value={form.pays} onChange={f('pays')} placeholder="Ex : République du Mali" />
+                                ) : (
+                                    <ChampVerrouille
+                                        id="client-pays"
+                                        value={form.pays}
+                                        onChange={v('pays')}
+                                        placeholder="République de Guinée"
+                                    />
+                                )}
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label>Téléphone</Label>
-                                <PhoneField value={form.telephone} onValueChange={val => setForm(p => ({ ...p, telephone: val }))} placeholder="622 XX XX XX" />
+                                <PhoneField value={form.telephone} onValueChange={val => setForm(p => ({ ...p, telephone: val }))} placeholder="622 XX XX XX ou +223…" />
+                                {erreur('telephone')}
                             </div>
                             <div className="space-y-1.5">
                                 <Label>Email</Label>

@@ -21,6 +21,9 @@ use PhpOffice\PhpWord\IOFactory;
 
 class ActesGeneratorService
 {
+    /** @var array<int, string> Champs vides du dernier acte produit, à retenir avec sa version. */
+    private array $champsVides = [];
+
     /**
      * Régénère un document déjà généré depuis son modèle actif, avec les données
      * (questionnaire) à jour. Retourne false sans effet si aucun modèle actif ne
@@ -69,7 +72,7 @@ class ActesGeneratorService
 
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($document->nom), $referenceActe);
 
-        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere']);
+        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere', 'champs_vides' => $this->champsVides]);
         $document->update(['statut' => 'a_editer']);
 
         return true;
@@ -133,7 +136,7 @@ class ActesGeneratorService
                 'numero_acte' => $numeroActe,
                 'reference_acte' => $referenceActe,
             ]);
-            $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere']);
+            $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere', 'champs_vides' => $this->champsVides]);
             $crees++;
         }
 
@@ -842,6 +845,8 @@ class ActesGeneratorService
      */
     private function genererDepuisGabarit(Dossier $dossier, array $gabarit, string $outputName, ?string $referenceActe = null): string
     {
+        $this->champsVides = [];
+
         // Convention unifiée avec les documents téléversés manuellement (voir DocumentFichier /
         // plan GED) — auparavant ce service écrivait dans 'dossiers/{id}/', un dossier distinct
         // jamais nettoyé et jamais relié aux enregistrements en base (fichiers orphelins).
@@ -1002,10 +1007,13 @@ class ActesGeneratorService
     {
         $tp = $this->remplirGabarit($dossier, $templateAbsPath, $referenceActe);
         $nbBalises = $this->consignerChampsManquants($tp, $dossier, $outputName);
+        $residuelles = [...$tp->getVariables(), ...$tp->balisesPointillees()];
+        $blanches = $tp->balisesBlanches();
         $this->effacerMacrosResiduelles($tp, $dossier);
 
         $tp->saveAs($outputAbsPath);
         $this->avecNombreDePages($dossier, $templateAbsPath, $referenceActe, $outputAbsPath);
+        $this->champsVides = \App\Support\ChampsVides::retenir($residuelles, $blanches, $dossier->questionnaire?->donnees ?? []);
 
         return $nbBalises;
     }

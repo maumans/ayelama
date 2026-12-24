@@ -10,7 +10,7 @@ import { PhoneField } from '@/Components/ui/phone-field';
 import { ClientRoleSection } from '@/Components/ui/client-role-section';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
 import { mapClientToRepeatableItem, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
-import { manquantsPourFiche, interditsPourRepresentant } from '@/lib/partiesPayload';
+import { manquantsPourFiche, interditsPourRepresentant, natureAttendue, amorceDeFiche } from '@/lib/partiesPayload';
 import { getVisibleFields, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
 import { PieceGedRow } from '@/Components/Formalites/PieceGedRow';
 import { PieceStagedRow } from '@/Components/ui/PieceStagedRow';
@@ -543,6 +543,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                         return (
                             <ClientRoleSection
                                 roleLabel={`${label} ${idx + 1}`}
+                                nature={natureAttendue(fields)}
                                 linked={item.client ?? null}
                                 onSelect={(client) => applyClient(idx, client)}
                                 onUnlink={() => unlinkClient(idx)}
@@ -718,6 +719,11 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                 <>
                     <ModalNouveauClient
                         open={creatingForIndex !== null}
+                        // Le représentant est une personne : ni nature, ni amorce de société.
+                        nature={cibleCreation(creatingForIndex).cible === 'representant' ? null : natureAttendue(fields)}
+                        initialValues={creatingForIndex !== null && cibleCreation(creatingForIndex).cible !== 'representant'
+                            ? amorceDeFiche(fields, value[cibleCreation(creatingForIndex).idx] ?? {})
+                            : undefined}
                         onClose={() => setCreatingForIndex(null)}
                         champsAttendus={attendusPour(creatingForIndex)}
                         contexte={creatingForIndex !== null ? `${label} ${cibleCreation(creatingForIndex).idx + 1}` : null}

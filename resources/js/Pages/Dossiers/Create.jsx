@@ -10,7 +10,7 @@ import { PiecesConstitutivesCard } from '@/Components/Societes/PiecesConstitutiv
 import { ChoixSociete } from '@/Components/Societes/ChoixSociete';
 import { mapClientToPrefixedFields, clientDisplayName, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
 import { mapSocieteToQuestionnaire, estChampSociete, ficheRenseigneChamp, societeDisplayName } from '@/lib/societeFields';
-import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, interditsPourRepresentant, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques, valeursDuRegistrePour } from '@/lib/partiesPayload';
+import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, roleRepresentant, champsDuRole, natureDuRole, amorceDeFiche, personnesDesignees, reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche, interditsPourRepresentant, rolesARattacherDoffice, candidatsDuRegistre, lignesDeRepartitionDepuisRegistre, repartitionEstVierge, optionsDynamiques, valeursDuRegistrePour } from '@/lib/partiesPayload';
 import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
 import { apresRetraitLigne, sansLigne, sansGroupe, transformerGroupes, groupeRepresentant } from '@/lib/piecesStagees';
 import { useReprenables } from '@/lib/useReprenables';
@@ -1127,6 +1127,18 @@ export default function DossierCreate() {
         });
     };
 
+    /** Nature et valeurs de départ du modal de fiche, pour la section d'où on l'ouvre. */
+    const cadreDeFiche = (group, cible = 'partie') => {
+        if (!group?.clientRole || cible === 'representant') return {};
+        const complet = groupFieldsBySection(questionnaire).find(g => g.clientRole === group.clientRole);
+        if (!complet) return {};
+
+        return {
+            nature: natureDuRole(questionnaire, group.clientRole),
+            initialValues: amorceDeFiche(complet.fields, formValues, complet.fields[0].id.split('.')[0]),
+        };
+    };
+
     // ── Brouillon : enregistrer, reprendre, abandonner ───────────────────────
 
     const enregistrerBrouillon = async () => {
@@ -1583,6 +1595,7 @@ export default function DossierCreate() {
                                                             )}
                                                             <ClientRoleSection
                                                                 roleLabel={group.name}
+                                                                nature={natureDuRole(questionnaire, group.clientRole)}
                                                                 linked={clientLinks[group.clientRole] ?? null}
                                                                 onSelect={(client) => applyClientToSection(group, client)}
                                                                 onUnlink={() => unlinkClientFromSection(group.clientRole)}
@@ -2088,7 +2101,7 @@ export default function DossierCreate() {
                                                         première partie à l'acte.
                                                     </p>
                                                     <ClientPicker
-                                                        placeholder="Rechercher dans le répertoire (nom, pièce, téléphone)…"
+                                                        nature="les_deux"
                                                         linked={clientPrincipal}
                                                         onSelect={setClientPrincipal}
                                                         onUnlink={() => setClientPrincipal(null)}
@@ -2540,6 +2553,7 @@ export default function DossierCreate() {
             </div>
 
             <ModalNouveauClient
+                {...cadreDeFiche(creatingClientForGroup, creatingClientForGroup?.cible)}
                 open={creatingClientForGroup !== null}
                 onClose={() => setCreatingClientForGroup(null)}
                 champsAttendus={attendusPour(creatingClientForGroup, creatingClientForGroup?.cible)}
@@ -2586,6 +2600,7 @@ export default function DossierCreate() {
             {/* Correction en place d'une fiche déjà rattachée à un rôle — « si on veut
                 le modifier, on le modifie de suite », sans quitter l'assistant. */}
             <ModalNouveauClient
+                nature={cadreDeFiche(editingClient?.group, editingClient?.cible).nature}
                 open={editingClient !== null}
                 client={editingClient?.client ?? null}
                 onClose={() => setEditingClient(null)}

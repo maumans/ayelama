@@ -23,6 +23,15 @@ use PhpOffice\PhpWord\TemplateProcessor;
  */
 class GabaritWord extends TemplateProcessor
 {
+    /** @var array<string, int> Balises du gabarit d'origine, avant remplissage. */
+    private array $balises = [];
+
+    /** @var array<string, true> */
+    private array $blanches = [];
+
+    /** @var array<string, true> */
+    private array $pointillees = [];
+
     private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
     /**
@@ -46,6 +55,36 @@ class GabaritWord extends TemplateProcessor
         }
 
         $this->retirerDonneesCachees();
+        $this->balises = array_flip($this->getVariables());
+    }
+
+    /**
+     * Retient les balises du gabarit remplies d'un **blanc** ou de pointillés composés
+     * ({@see RedactionSau::personne()}) : pour le moteur elles sont remplies, pour l'étude non.
+     */
+    public function setValue($search, $replace, $limit = self::MAXIMUM_REPLACEMENTS_DEFAULT): void
+    {
+        if (is_string($search) && is_scalar($replace) && isset($this->balises[preg_replace('/#\d+$/', '', $search)])) {
+            if (str_contains((string) $replace, RedactionSau::POINTILLES)) {
+                $this->pointillees[$search] = true;
+            } elseif (trim((string) $replace) === '') {
+                $this->blanches[$search] = true;
+            }
+        }
+
+        parent::setValue($search, $replace, $limit);
+    }
+
+    /** @return array<int, string> */
+    public function balisesBlanches(): array
+    {
+        return array_keys($this->blanches);
+    }
+
+    /** @return array<int, string> */
+    public function balisesPointillees(): array
+    {
+        return array_keys($this->pointillees);
     }
 
     /**

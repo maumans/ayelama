@@ -1,0 +1,113 @@
+// Dire en clair ce qu'un acte laisse vide. Le serveur retient des **balises**
+// (`requerant.date_naissance_texte`, `associes.ne_a#2`) ; l'étude lit « Requérant : Né(e) à ».
+//
+// Les libellés viennent du questionnaire lui-même, jamais d'une seconde liste : un champ renommé
+// l'est aussi ici.
+
+import { QUESTIONNAIRES, TYPE_ACTE_CODE_MAP } from '@/data/questionnaires';
+
+/** Ce que le moteur dérive d'un champ, ramené au champ qui se saisit. */
+const CHAMP_SAISI = {
+    civilite_longue: 'civilite', ne: 'civilite', accord: 'civilite', lequel: 'civilite', il: 'civilite', le: 'civilite',
+    actionnaire_accord: 'civilite', nom_famille: 'prenom_nom', prenoms: 'prenom_nom', designation: 'prenom_nom',
+};
+
+const LIBELLES = {
+    // La case NOM du RCCM : le nom est peut-être saisi, mais sans fiche rien n'en sépare les prénoms.
+    prenom_nom: 'Nom et prénoms (nom de famille en capitales, ou fiche client)',
+    domicile: 'Adresse de résidence', domicile_comparution: 'Adresse de résidence', domicile_rccm: 'Adresse de résidence',
+    adresse: 'Adresse', siege_redige: 'Adresse du siège', souscripteurs: 'Souscripteurs', civilite: 'Civilité',
+    pays: 'Pays de résidence (rempli par la fiche client)',
+    activites: 'Objet social', libelle: 'Objet social', numero: null,
+    // Mentions rédigées par le moteur : on nomme ce qu'il faut saisir pour qu'elles s'écrivent.
+    ca_an: 'Premier Conseil — date', ca_le: 'Premier Conseil — date',
+    ag_an: 'AG constitutive — date', ag_le: 'AG constitutive — date',
+    ag_president: 'AG constitutive — président (représentant du principal actionnaire)',
+    ag_convocateur: 'AG constitutive — auteur de la convocation',
+    attestation_versement_le: "Date de l'attestation de versement",
+    decisions_le: 'Décisions constitutives — date', statuts_le: 'Statuts sous seing privé — date', conseil_le: 'Premier Conseil — date',
+    capital_en_tete: 'Capital de la société mère', capital_redige: 'Capital de la société mère',
+    date_capitales: 'Date du procès-verbal', annee_capitales: 'Date du procès-verbal', jour_capitales: 'Date du procès-verbal', heure_capitales: 'Heure du procès-verbal',
+    duree_reduite: "Durée réduite (date d'immatriculation à saisir)", date_expiration: "Date d'expiration (date d'immatriculation à saisir)",
+    representant: 'Représentant légal',
+};
+
+/** Blocs que le moteur compose à partir de ceux du questionnaire. */
+const BLOCS_DERIVES = {
+    actionnaires_morales: 'actionnaires', actionnaires_physiques: 'actionnaires', comparant: 'actionnaires',
+    mere_associes_morales: 'mere_associes', mere_associes_physiques: 'mere_associes',
+    administrateur_general: 'administrateurs_generaux',
+};
+
+const GROUPES = {
+    organes: 'Dirigeants', president: 'Président', directeurs_generaux: 'Directeurs généraux', dg: 'Directeur général',
+    pp: 'Comparant', ger: 'Gérant / dirigeant', soc: 'Société', depot: 'Actes déposés', seance: 'Séances', mere: 'Société mère', pv: 'Procès-verbal', dissolution: 'Dissolution', 'soc.activites': 'Société', associes: 'Associés',
+    comparant: "Personne qui comparaît pour l'actionnaire",
+};
+
+const SUFFIXES = /_(texte|lettres|court|jma|formate)$/;
+const phrase = (mot) => (mot.charAt(0).toUpperCase() + mot.slice(1)).replace(/_/g, ' ');
+const dernier = (id) => id.slice(id.lastIndexOf('.') + 1);
+
+function indexer(champs) {
+    const parId = new Map();
+    const parSuffixe = new Map();
+    let section = null;
+    for (const f of champs) {
+        if (f.section) section = f.section;
+        parId.set(f.id, { libelle: f.label, section, champs: f.fields });
+        for (const g of f.fields ?? [f]) {
+            if (!parSuffixe.has(dernier(g.id))) parSuffixe.set(dernier(g.id), g.label);
+        }
+    }
+    return { parId, parSuffixe };
+}
+
+/** Du nom dérivé au nom saisi : `date_naissance_texte` → `date_naissance`, `soc.duree_lettres` → `soc.duree`. */
+function variantes(champ) {
+    const nu = champ.replace(SUFFIXES, '');
+    return [champ, nu, `${nu}_chiffres`, CHAMP_SAISI[champ]].filter(Boolean);
+}
+
+/**
+ * @param {string[]} balises
+ * @param {string} typeActeCode
+ * @returns {{groupe: string, champs: string[]}[]} sans doublon, dans l'ordre de l'acte
+ */
+export function decrireChampsVides(balises, typeActeCode) {
+    const { parId, parSuffixe } = indexer(QUESTIONNAIRES[TYPE_ACTE_CODE_MAP[typeActeCode]] ?? []);
+    const groupes = new Map();
+    const ajouter = (groupe, libelle) => {
+        if (libelle === null) return;
+        if (!groupes.has(groupe)) groupes.set(groupe, new Set());
+        groupes.get(groupe).add(libelle);
+    };
+
+    for (const balise of balises ?? []) {
+        const [nom, rang] = balise.split('#');
+        const point = nom.lastIndexOf('.');
+        const prefixe = point < 0 ? nom : nom.slice(0, point);
+        const champ = point < 0 ? '' : nom.slice(point + 1);
+
+        // Un bloc entier, faute de la moindre ligne.
+        if (champ === '') {
+            ajouter(GROUPES[nom] ?? parId.get(nom)?.libelle ?? phrase(nom), 'Aucune personne saisie');
+            continue;
+        }
+
+        const racine = variantes(champ).map(v => parId.get(`${prefixe}.${v}`)).find(Boolean);
+        const bloc = parId.get(prefixe) ?? parId.get(BLOCS_DERIVES[prefixe]);
+        const duBloc = variantes(champ).map(v => bloc?.champs?.find(f => f.id === v)?.label).find(Boolean);
+
+        const connu = variantes(champ).find(v => v in LIBELLES);
+        const libelle = connu ? LIBELLES[connu] : racine?.libelle ?? duBloc
+            ?? variantes(champ).map(v => parSuffixe.get(v)).find(Boolean)
+            ?? phrase(champ.replace(SUFFIXES, ''));
+
+        // Le rang n'est sûr que pour un bloc du questionnaire : les blocs composés sont renumérotés.
+        const groupe = racine?.section ?? GROUPES[prefixe] ?? bloc?.libelle ?? phrase(prefixe);
+        ajouter(parId.has(prefixe) && rang ? `${parId.get(prefixe).libelle} — n° ${rang}` : groupe, libelle);
+    }
+
+    return [...groupes].map(([groupe, champs]) => ({ groupe, champs: [...champs] }));
+}

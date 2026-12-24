@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ClientPicker } from '@/Components/ui/client-picker';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
 import { QUESTIONNAIRES, TYPE_ACTE_CODE_MAP } from '@/data/questionnaires';
-import { getPublicIntakeFields } from '@/lib/partiesPayload';
+import { getPublicIntakeFields, natureDuRole } from '@/lib/partiesPayload';
 import { buildClientDraftFromDonnees, buildPartieFields } from '@/lib/clientFields';
 import { notifyValidationError, toast } from '@/lib/toast';
 import { Copy, ArrowRight, ImageIcon, Check, ChevronLeft } from 'lucide-react';
@@ -52,6 +52,7 @@ export default function DemandeShow() {
         () => getPublicIntakeFields(questionnaire, demande.clientRole),
         [key, demande.clientRole]
     );
+    const nature = natureDuRole(questionnaire, demande.clientRole);
     const roleValues = repeatableFieldId
         ? (demande.donnees?.[repeatableFieldId]?.[0] ?? {})
         : (demande.donnees ?? {});
@@ -173,12 +174,12 @@ export default function DemandeShow() {
                         <CardHeader className="pb-3"><CardTitle className="text-sm">Client identifié</CardTitle></CardHeader>
                         <CardContent className="pt-0 space-y-2">
                             <p className="text-xs text-slate-400">
-                                Optionnel — rattachez cette personne à une fiche client existante ou créez-en
+                                Optionnel — rattachez cette {nature === 'societe' ? 'société' : 'personne'} à une fiche client existante ou créez-en
                                 une (pré-remplie avec les informations soumises), pour la retrouver facilement
                                 par la suite.
                             </p>
                             <ClientPicker
-                                placeholder="Rechercher un client existant…"
+                                nature={nature}
                                 linked={clientLie}
                                 onSelect={setClientLie}
                                 onUnlink={() => setClientLie(null)}
@@ -193,7 +194,8 @@ export default function DemandeShow() {
                     open={creatingClient}
                     onClose={() => setCreatingClient(false)}
                     onCreated={(client) => { setClientLie(client); setCreatingClient(false); }}
-                    initialValues={clientDraft}
+                    nature={nature}
+                    initialValues={nature === 'societe' ? { ...clientDraft, type: 'morale' } : clientDraft}
                 />
 
                 <ModalNouveauClient

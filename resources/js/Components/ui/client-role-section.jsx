@@ -40,6 +40,8 @@ export function ClientRoleSection({
     depuisRegistre = false,
     suggestionsRegistre = [],
     onSelectRegistre,
+    // Qui la carte attend : 'societe', 'les_deux' ou 'personne' — voir natureAttendue().
+    nature = 'personne',
     children,
 }) {
     const [changement, setChangement] = useState(false);
@@ -52,7 +54,7 @@ export function ClientRoleSection({
                 <div className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
                     <p className="text-xs text-slate-500">
                         <PenLine className="mr-1 inline h-3 w-3 align-[-2px]" />
-                        Saisie libre — cette personne ne sera pas versée au répertoire et ses
+                        Saisie libre — cette {nature === 'societe' ? 'société' : 'personne'} ne sera pas versée au répertoire et ses
                         informations ne seront pas réutilisables sur un autre dossier.
                     </p>
                     {!readOnly && (
@@ -104,9 +106,15 @@ export function ClientRoleSection({
         <div className="space-y-3">
             <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/50 p-3">
                 <p className="mb-2 text-xs text-slate-500">
-                    {roleLabel
-                        ? <>Qui est <span className="font-medium text-slate-700">{roleLabel.toLowerCase()}</span>&nbsp;? Reprenez une personne déjà dans ce dossier, cherchez sa fiche dans le répertoire, ou créez-la — son identité sera reprise partout où vous la désignez.</>
-                        : 'Reprenez une personne déjà dans ce dossier, cherchez sa fiche dans le répertoire, ou créez-la.'}
+                    {nature === 'societe' ? (
+                        <>Quelle est cette société&nbsp;? Cherchez-la dans le répertoire, ou créez sa fiche — ses informations seront reprises partout où vous la désignez.</>
+                    ) : (
+                        <>
+                            {roleLabel && <>Qui est <span className="font-medium text-slate-700">{roleLabel.toLowerCase()}</span>&nbsp;? </>}
+                            Reprenez une personne {nature === 'les_deux' && 'ou une société '}déjà dans ce dossier, cherchez sa fiche dans le répertoire, ou créez-la
+                            {roleLabel && ' — son identité sera reprise partout où vous la désignez'}.
+                        </>
+                    )}
                 </p>
 
                 {/* ── Ce que le registre sait déjà, proposé **ici** ────────────────────
@@ -148,7 +156,7 @@ export function ClientRoleSection({
                 )}
 
                 <ClientPicker
-                    placeholder="Rechercher dans le répertoire (nom, pièce, téléphone)…"
+                    nature={nature}
                     linked={null}
                     onSelect={(client) => { onSelect?.(client); setChangement(false); }}
                     onUnlink={onUnlink}
@@ -249,7 +257,7 @@ function FicheLiee({ client, roleLabel, readOnly, champsManquants = [], onEdit, 
                         <button
                             type="button"
                             onClick={onChanger}
-                            title="Désigner une autre personne pour ce rôle"
+                            title="Désigner une autre fiche pour ce rôle"
                             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-slate-500 transition-colors hover:bg-white hover:text-seal"
                         >
                             <RefreshCw className="h-3 w-3" /> Changer
@@ -285,7 +293,7 @@ function FicheLiee({ client, roleLabel, readOnly, champsManquants = [], onEdit, 
                 </div>
             ) : roleLabel && (
                 <p className="mt-2 border-t border-seal/20 pt-2 text-[11px] text-slate-500">
-                    Les informations d'identité de cette personne proviennent de sa fiche client et
+                    Les informations de cette {estMorale ? 'société' : 'personne'} proviennent de sa fiche client et
                     seront reportées automatiquement dans les actes. Corrigez-les via « Modifier la fiche ».
                 </p>
             )}

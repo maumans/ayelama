@@ -299,6 +299,16 @@ class Partie extends Model
     ];
 
     /**
+     * Rôles tenus **par une société, jamais par une personne** (2026-12-24).
+     *
+     * Le sélecteur ne propose plus que des sociétés pour eux ; ceci est la dernière ligne, pour un
+     * brouillon ancien ou un envoi forgé (`StoreDossierRequest::partiesRules()`). Miroir de ce que
+     * `natureAttendue()` (partiesPayload.js) déduit du schéma — contrôle Q de
+     * `tools/verifier-sections-questionnaire.mjs`.
+     */
+    public const ROLES_SOCIETE = ['societe_mere', 'creancier'];
+
+    /**
      * Rôles d'un questionnaire qui n'appellent **aucune** pièce, et pourquoi.
      *
      * Contrepartie de JEU_PAR_ROLE : tout `clientRole` déclaré dans `questionnaires.js`

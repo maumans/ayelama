@@ -9,13 +9,15 @@ class DocumentVersion extends Model
     protected $fillable = [
         'document_fichier_id', 'numero', 'chemin_fichier',
         'nom_original', 'mime_type', 'taille_octets', 'hash_sha256',
-        'source', 'cree_par_id',
+        'source', 'cree_par_id', 'champs_vides',
     ];
 
     protected function casts(): array
     {
         return [
             'taille_octets' => 'integer',
+            // Balises que l'acte produit a laissées vides — voir App\Support\ChampsVides.
+            'champs_vides'  => 'array',
         ];
     }
 

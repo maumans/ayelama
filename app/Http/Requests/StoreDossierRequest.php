@@ -107,7 +107,7 @@ class StoreDossierRequest extends FormRequest
             'parties.*.role'       => ['required_with:parties', 'string', Rule::in(\App\Models\Partie::rolesConnus())],
             'parties.*.partie_id'  => ['nullable', 'integer'],
             'parties.*.type_personne' => ['nullable', 'in:physique,morale'],
-            'parties.*.client_id'  => ['nullable', 'integer', 'exists:clients,id'],
+            'parties.*.client_id'  => ['nullable', 'integer', 'exists:clients,id', self::societeAttendue()],
             // Emplacement de la partie dans le questionnaire. Émis par le frontend depuis
             // l'origine (partiesPayload.js) et `$fillable` sur le modèle — mais **absent de
             // ces règles**, donc écarté par `validated()` sur lequel travaillent store() et
@@ -156,6 +156,19 @@ class StoreDossierRequest extends FormRequest
             'parties.*.representation_titre_autorite' => ['nullable', 'string', 'max:200'],
             'parties.*.representation_titre_reference' => ['nullable', 'string', 'max:100'],
         ];
+    }
+
+    /** Une société mère ou une banque ne se désigne pas par la fiche d'une personne. */
+    private static function societeAttendue(): \Closure
+    {
+        return function (string $attribut, mixed $valeur, \Closure $refuser): void {
+            $role = request()->input(preg_replace('/client_id$/', 'role', $attribut));
+
+            if (in_array($role, \App\Models\Partie::ROLES_SOCIETE, true)
+                && \App\Models\Client::whereKey($valeur)->where('type', 'physique')->exists()) {
+                $refuser('Ce rôle est tenu par une société : désignez la fiche d’une société, pas celle d’une personne.');
+            }
+        };
     }
 
     /**

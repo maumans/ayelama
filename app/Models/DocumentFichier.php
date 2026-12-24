@@ -187,7 +187,9 @@ class DocumentFichier extends Model
 
         $donneesVersion['hash_sha256'] = self::hasherFichier($donneesVersion['chemin_fichier']);
 
-        $version = $this->versions()->create([...$donneesVersion, 'numero' => $numero, 'cree_par_id' => $userId]);
+        $version = $this->versions()->create([
+            ...$donneesVersion, 'numero' => $numero, 'cree_par_id' => $userId, 'champs_vides' => ($meta['champs_vides'] ?? null) ?: null,
+        ]);
 
         $this->update([
             'version_actuelle_id' => $version->id,

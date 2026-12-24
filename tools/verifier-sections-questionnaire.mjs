@@ -82,7 +82,7 @@ const { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, role
         lignesDeRepartitionDepuisRegistre, repartitionEstVierge,
         optionsDynamiques, SOURCES_OPTIONS_DYNAMIQUES,
         reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche,
-        roleRepresentant, personnesDesignees } = await import(urlParties);
+        roleRepresentant, personnesDesignees, natureDuRole, natureAttendue, amorceDeFiche } = await import(urlParties);
 const { suffixesIdentite, mapClientToPrefixedFields, mapClientToRepeatableItem } = await import(urlChampsClient);
 const { blocantsEtape } = await import(urlBlocants);
 
@@ -1106,4 +1106,75 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
     }
 
     console.log(`P. ${roles} carte(s) de rôle — aucun rôle n'en désigne deux.`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Q. Une carte qui attend une société ne propose pas une personne
+//
+// La carte « Société mère » (2026-12-24) demandait de choisir « une personne », ne listait que des
+// personnes et ouvrait « Créer une fiche » sur un état civil ; les deux cartes « Banque » aussi.
+// `natureAttendue()` déduit désormais la réponse du schéma. Trois choses à tenir :
+//   1. la liste PHP des rôles de société (`Partie::ROLES_SOCIETE`) dit la même chose ;
+//   2. ces rôles partent au serveur en « morale », et leur fiche s'ouvre en société ;
+//   3. chaque sélecteur de l'application **transmet** la nature — sauf celui d'un représentant.
+// ─────────────────────────────────────────────────────────────────────────────
+{
+    const defauts = [];
+    const compte = { societe: 0, les_deux: 0, personne: 0 };
+    const rolesSociete = new Set();
+
+    for (const [nom, champs] of Object.entries(QUESTIONNAIRES)) {
+        for (const groupe of groupFieldsBySection(champs)) {
+            if (!groupe.clientRole) continue;
+            const nature = natureDuRole(champs, groupe.clientRole);
+            compte[nature]++;
+            if (nature !== 'societe') continue;
+
+            rolesSociete.add(groupe.clientRole);
+            const prefixe = groupe.fields[0].id.split('.')[0];
+            const parties = buildPartiesPayload(champs, { [`${prefixe}.denomination`]: 'X' }, {});
+            if (parties.find((p) => p.role === groupe.clientRole)?.type_personne !== 'morale') {
+                defauts.push(`  ${nom} → « ${groupe.name} » : saisie sans fiche, elle ne part pas en « morale »`);
+            }
+            if (amorceDeFiche(groupe.fields, {}, prefixe)?.type !== 'morale') {
+                defauts.push(`  ${nom} → « ${groupe.name} » : « Créer une société » s'ouvre sur une personne`);
+            }
+        }
+    }
+
+    // Témoin : si la déduction cessait de reconnaître une société, tout le reste passerait à vide.
+    if (natureAttendue([{ id: 'x.denomination' }]) !== 'societe') defauts.push('  natureAttendue() ne reconnaît plus une société');
+
+    const php = fs.readFileSync(path.join(RACINE, 'app/Models/Partie.php'), 'utf8')
+        .match(/const ROLES_SOCIETE = \[([^\]]*)\]/)?.[1] ?? '';
+    const rolesPhp = [...php.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort();
+    if (rolesPhp.join() !== [...rolesSociete].sort().join()) {
+        defauts.push(`  Partie::ROLES_SOCIETE [${rolesPhp}] ≠ questionnaires [${[...rolesSociete].sort()}]`);
+    }
+
+    let selecteurs = 0;
+    const parcourir = (dossier) => fs.readdirSync(dossier, { withFileTypes: true }).forEach((e) => {
+        const chemin = path.join(dossier, e.name);
+        if (e.isDirectory()) return parcourir(chemin);
+        if (!e.name.endsWith('.jsx')) return;
+        const source = fs.readFileSync(chemin, 'utf8');
+        for (const m of source.matchAll(/^\s*<(ClientPicker|ClientRoleSection)\s*\n([\s\S]*?)onSelect=/gm)) {
+            selecteurs++;
+            if (!/\bnature=/.test(m[2]) && !m[2].includes('libelleRepresentant(')) {
+                const ligne = source.slice(0, m.index).split('\n').length + 1;
+                defauts.push(`  ${path.relative(RACINE, chemin)}:${ligne} : <${m[1]}> sans \`nature\` (à placer avant onSelect)`);
+            }
+        }
+    });
+    parcourir(path.join(RACINE, 'resources/js'));
+
+    if (defauts.length > 0) {
+        console.error(`\n${defauts.length} carte(s) où l'on désignerait la mauvaise sorte de fiche :\n\n${defauts.join('\n')}`);
+        process.exit(1);
+    }
+
+    console.log(
+        `Q. ${compte.societe} carte(s) de société, ${compte.les_deux} admettant les deux, ${compte.personne} de personne — ` +
+        `${selecteurs} sélecteur(s) les distinguent.`,
+    );
 }
