@@ -13,12 +13,17 @@ const formaterGNF = (n) => new Intl.NumberFormat('fr-FR', { maximumFractionDigit
 /** Arrondi à deux décimales, sans traîne flottante — 4500000 × 10 / 100 doit donner 450000. */
 const arrondi2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
-export function ModalLigneFacture({ open, onClose, factureId, ligne = null }) {
+/** `assiette` : prix de vente. Fourni pour une vente seulement, où une ligne peut se calculer au taux. */
+export function ModalLigneFacture({ open, onClose, factureId, ligne = null, assiette = null }) {
     const estModification = !!ligne;
 
     const [designation, setDesignation] = useState('');
     const [quantite, setQuantite] = useState('1');
     const [montant, setMontant] = useState('');
+    // Les trois calculs d'une vente : taux sur le prix, quantité × prix unitaire, montant fixe.
+    const [mode, setMode] = useState('quantite');
+    const [taux, setTaux] = useState('');
+    const auTaux = assiette !== null && mode === 'taux';
     // Honoraire ou débours (2026-11-23) — obligatoire pour une ligne ajoutée à la main : sans
     // barème, rien d'autre ne le dit, et la comptabilité du dossier en dépend.
     const [nature, setNature] = useState('');
@@ -41,6 +46,8 @@ export function ModalLigneFacture({ open, onClose, factureId, ligne = null }) {
         setQuantite(ligne ? String(ligne.quantite) : '1');
         setMontant(ligne ? String(ligne.montant) : '');
         setNature(ligne?.nature ?? '');
+        setMode(ligne?.taux != null ? 'taux' : ligne && Number(ligne.quantite) === 1 ? 'fixe' : 'quantite');
+        setTaux(ligne?.taux != null ? String(ligne.taux) : '');
 
         // On repart de ce qui a été saisi, et on affiche l'autre forme telle que le serveur
         // l'a calculée — les deux vues d'une même remise.
@@ -49,7 +56,9 @@ export function ModalLigneFacture({ open, onClose, factureId, ligne = null }) {
         setRemisePourcent(ligne?.remiseMontant ? String(ligne.remisePourcentage) : '');
     }, [open, ligne]);
 
-    const brut = arrondi2((parseInt(quantite, 10) || 0) * (parseFloat(montant) || 0));
+    const brut = auTaux
+        ? arrondi2(assiette * (parseFloat(taux) || 0) / 100)
+        : arrondi2((assiette !== null && mode === 'fixe' ? 1 : parseInt(quantite, 10) || 0) * (parseFloat(montant) || 0));
 
     // Saisir l'un met l'autre à jour. La valeur envoyée reste celle que l'utilisateur a tapée :
     // recalculer l'une depuis l'autre à l'aller **et** au retour ferait dériver les arrondis.
@@ -85,8 +94,9 @@ export function ModalLigneFacture({ open, onClose, factureId, ligne = null }) {
 
         const payload = {
             designation,
-            quantite: parseInt(quantite, 10) || 1,
-            montant,
+            quantite: assiette !== null && mode !== 'quantite' ? 1 : parseInt(quantite, 10) || 1,
+            montant: auTaux ? brut : montant,
+            ...(assiette !== null ? { taux: auTaux ? taux : null } : {}),
             // La nature se choisit à la création ; elle ne change plus ensuite (elle décide de la remise).
             ...(estModification ? {} : { nature }),
             // Envoyé seulement en modification : une ligne nouvelle se crée d'abord, sa remise
@@ -142,16 +152,40 @@ export function ModalLigneFacture({ open, onClose, factureId, ligne = null }) {
                         </div>
                     )}
 
+                    {assiette !== null && (
+                        <div className="space-y-1.5">
+                            <Label htmlFor="ligne-mode">Calcul</Label>
+                            <select id="ligne-mode" value={mode} onChange={e => setMode(e.target.value)}
+                                className="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-seal">
+                                <option value="taux">Un taux sur le prix de vente</option>
+                                <option value="quantite">Une quantité × un prix unitaire</option>
+                                <option value="fixe">Un montant fixe</option>
+                            </select>
+                        </div>
+                    )}
+
+                    {auTaux ? (
+                        <div className="space-y-1.5">
+                            <Label>Taux (%) <span className="text-danger">*</span></Label>
+                            <NumberField decimals={4} value={taux} onValueChange={setTaux} placeholder="5" required />
+                            <p className="text-xs text-slate-500">
+                                {formaterGNF(brut)} GNF, sur un prix de {formaterGNF(assiette)} GNF.
+                            </p>
+                        </div>
+                    ) : (
                     <div className="grid grid-cols-2 gap-3">
+                        {!(assiette !== null && mode === 'fixe') && (
                         <div className="space-y-1.5">
                             <Label>Quantité <span className="text-danger">*</span></Label>
                             <NumberField value={quantite} onValueChange={setQuantite} placeholder="1" required />
                         </div>
+                        )}
                         <div className="space-y-1.5">
-                            <Label>Montant unitaire (GNF) <span className="text-danger">*</span></Label>
+                            <Label>{assiette !== null && mode === 'fixe' ? 'Montant' : 'Montant unitaire'} (GNF) <span className="text-danger">*</span></Label>
                             <NumberField value={montant} onValueChange={setMontant} placeholder="0" required />
                         </div>
                     </div>
+                    )}
 
                     {/* ── Remise ────────────────────────────────────────────────────────
                         Deux champs, une seule remise. Saisir l'un remplit l'autre ; celui

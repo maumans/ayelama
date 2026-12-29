@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils';
 const EMPTY_BAREME_FORM = {
     applicable_tous: false, type_acte_ids: [], organisme: 'Impots', libelle: '',
     taux: '', montant_fixe: '', quantite_defaut: '1', par_page: false, base_calcul: 'valeur_acte', description: '',
-    remise_autorisee: false,
+    remise_autorisee: false, taux_reduit: '', facultatif: false,
     nature: '',
     genere_formalite: false, depend_de_bareme_id: '',
     type_impot: '', retour_attendu: '', delai_heures: '', pieces_requises: [],
@@ -77,6 +77,8 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                 quantite_defaut:  String(bareme.quantite_defaut ?? 1),
                 par_page:         !!bareme.par_page,
                 remise_autorisee: !!bareme.remise_autorisee,
+                taux_reduit:      bareme.taux_reduit ?? '',
+                facultatif:       !!bareme.facultatif,
                 nature:           bareme.nature ?? '',
                 base_calcul:      bareme.base_calcul ?? 'valeur_acte',
                 description:      bareme.description ?? '',
@@ -134,6 +136,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
             montant_fixe: form.montant_fixe !== '' ? parseFloat(form.montant_fixe) : null,
             quantite_defaut: parseInt(form.quantite_defaut, 10) || 1,
             par_page: !!form.par_page,
+            taux_reduit: form.taux_reduit !== '' ? parseFloat(form.taux_reduit) : null,
             delai_heures: form.delai_heures !== '' ? parseInt(form.delai_heures, 10) : null,
             depend_de_bareme_id: form.depend_de_bareme_id !== '' ? parseInt(form.depend_de_bareme_id, 10) : null,
             ...(isEdit ? {} : { applicable_tous, type_acte_ids }),
@@ -257,6 +260,35 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                             </div>
                             {errors.montant_fixe && <p className="text-xs text-danger-text">{errors.montant_fixe}</p>}
                         </div>
+                    )}
+
+                    {/* Ventes seulement (module Vente, lot 6) : le serveur ignore ces réglages ailleurs. */}
+                    {bareme?.vente && form.base_calcul === 'valeur_acte' && (
+                        <div className="space-y-1.5">
+                            <Label>Taux réduit (%)</Label>
+                            <NumberField
+                                decimals={4}
+                                placeholder="Aucun"
+                                value={form.taux_reduit}
+                                onValueChange={val => setForm(f => ({ ...f, taux_reduit: val }))}
+                            />
+                            <p className="text-xs text-slate-400">
+                                Appliqué quand « Fiscalité » indique un cas de faveur de l'article 534. Vide : un seul taux.
+                            </p>
+                            {errors.taux_reduit && <p className="text-xs text-danger-text">{errors.taux_reduit}</p>}
+                        </div>
+                    )}
+                    {bareme?.vente && (
+                        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 p-3 text-sm">
+                            <Checkbox checked={form.facultatif}
+                                onCheckedChange={(checked) => setForm(f => ({ ...f, facultatif: checked === true }))} />
+                            <span>
+                                <span className="font-medium text-slate-700">Ligne facultative</span>
+                                <span className="block text-xs text-slate-500">
+                                    Proposée dans la facture du dossier, mais comptée seulement si on l'ajoute.
+                                </span>
+                            </span>
+                        </label>
                     )}
 
                     <div className="space-y-1.5">
@@ -603,6 +635,9 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
                                                     <ClipboardCheck className="h-2.5 w-2.5" /> Formalité
                                                 </span>
                                             )}
+                                            {b.facultatif && (
+                                                <span className="ml-1.5 text-[9px] px-1.5 rounded-full bg-slate-100 text-slate-500 font-medium align-middle">Facultative</span>
+                                            )}
                                             {b.depend_de_bareme_id && (
                                                 <div className="text-[10px] font-normal text-slate-400 mt-0.5">
                                                     Dépend de : {typeActe.baremes?.find(x => String(x.id) === String(b.depend_de_bareme_id))?.libelle ?? '—'}
@@ -626,7 +661,7 @@ function TypeActeRow({ typeActe, baremesVisibles, filtreActif = false, onEdit, o
                                         </td>
                                         <td className="font-ref text-seal font-semibold text-sm">
                                             {b.base_calcul === 'valeur_acte'
-                                                ? `${parseFloat(b.taux ?? 0).toFixed(4).replace(/\.?0+$/, '')} %`
+                                                ? `${parseFloat(b.taux ?? 0).toFixed(4).replace(/\.?0+$/, '')} %${b.taux_reduit !== null ? ` (réduit : ${parseFloat(b.taux_reduit)} %)` : ''}`
                                                 : `${Number(b.montant_fixe ?? 0).toLocaleString('fr-GN')} GNF`
                                             }
                                         </td>

@@ -84,6 +84,7 @@ import {
 } from "@/lib/blocantsEtape";
 import { BlocantsPanel } from "@/Components/Dossiers/BlocantsPanel";
 import { AlertesVente, DepotFoncierCard, PrixVenteTab } from "@/Components/Dossiers/SuiviVente";
+import { LignesFacultatives, PlusValueIndicative } from "@/Components/Facturation/FactureVente";
 import { RepeatableGroup } from "@/Components/ui/RepeatableGroup";
 import { DateField } from "@/components/ui/date-field";
 import { ModalEnvoiCourrier } from "@/Components/Courriers/ModalEnvoiCourrier";
@@ -4464,7 +4465,7 @@ const fmtGNF = (n) => Number(n || 0).toLocaleString("fr-FR");
  * nulle part. L'expéditeur est un texte libre, prérempli avec l'utilisateur connecté quand la
  * facture n'en porte pas encore.
  */
-function ModalEnteteFacture({ open, onClose, facture }) {
+function ModalEnteteFacture({ open, onClose, facture, vente = null }) {
     const { props } = usePage();
     const connecte = props.auth?.user?.name ?? "";
     // Banques de l'étude (2026-11-20) : on choisit la banque, le numéro de compte suit. Le compte
@@ -4582,9 +4583,9 @@ function ModalEnteteFacture({ open, onClose, facture }) {
                                 placeholder="ex. 11"
                             />
                             <p className="text-xs text-slate-500">
-                                Pour une constitution : pages des statuts et de la DNSV,{" "}
+                                {vente ? "Pour une vente : pages du contrat," : "Pour une constitution : pages des statuts et de la DNSV,"}{" "}
                                 <strong>sans les pages de garde</strong>. Elles donnent la quantité des
-                                timbres fiscaux (× 2 000 GNF) et des rôles (× 5 000 GNF).
+                                timbres fiscaux et des rôles.
                             </p>
                         </div>
                     )}
@@ -4641,11 +4642,14 @@ function FacturationTab({ dossier, can }) {
             ) : ordonnees.map((facture) => (
                 <CarteFacture key={facture.id} dossier={dossier} can={can} facture={facture} />
             ))}
+            <PlusValueIndicative donnees={dossier.factureVente?.plusValue} />
         </div>
     );
 }
 
 function CarteFacture({ dossier, can, facture }) {
+    // Une vente s'imprime depuis le fichier Excel de l'étude (module Vente, lot 6).
+    const vente = dossier.factureVente;
     // Aperçu du reçu déplié sous la ligne de paiement concernée.
     const apercu = useApercuEnLigne();
 
@@ -4696,6 +4700,7 @@ function CarteFacture({ dossier, can, facture }) {
                 }}
                 factureId={facture.id}
                 ligne={ligneEnEdition}
+                assiette={vente ? facture.assiette_chiffres : null}
             />
             <ConfirmDialog
                 open={!!ligneASupprimer}
@@ -4816,6 +4821,7 @@ function CarteFacture({ dossier, can, facture }) {
             <ModalEnteteFacture
                 open={enteteOpen}
                 onClose={() => setEnteteOpen(false)}
+                vente={vente}
                 facture={facture}
             />
 
@@ -4966,11 +4972,31 @@ Les remises, l'en-tête et les lignes ajoutées à la main sont conservés.`,
                                 )
                             }
                         >
-                            <Download className="h-3.5 w-3.5" /> Télécharger
+                            <Download className="h-3.5 w-3.5" /> {vente ? "PDF" : "Télécharger"}
                         </Button>
+                        {vente && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 gap-1"
+                                onClick={() => telechargerFichier(`/factures/${facture.id}/excel`)}
+                            >
+                                <Download className="h-3.5 w-3.5" /> Excel
+                            </Button>
+                        )}
                     </div>
                 </CardHeader>
                 <CardContent className="pt-5 space-y-6">
+                    {vente?.pdfEnEchec && (
+                        <p className="flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                            Le dernier PDF a gardé l'ancienne présentation : LibreOffice n'a pas répondu sur le serveur.
+                            Le fichier Excel, lui, suit le modèle de l'étude.
+                        </p>
+                    )}
+                    {vente && lignesModifiables && !facture.estComplementaire && (
+                        <LignesFacultatives factureId={facture.id} lignes={vente.facultatives} />
+                    )}
                     {/* En-tête facture */}
                     <div className="flex justify-between items-start">
                         <div>
@@ -5074,7 +5100,7 @@ Les remises, l'en-tête et les lignes ajoutées à la main sont conservés.`,
                                         className="hover:bg-slate-50 transition-colors"
                                     >
                                         <td className="px-4 py-3 text-slate-700">
-                                            {ligne.designation}
+                                            {ligne.designationImprimee ?? ligne.designation}
                                             {/* La remise se lit sous ses deux formes, comme elle se saisit. */}
                                             {ligne.remiseMontant > 0 && (
                                                 <span className="ml-2 inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700">
