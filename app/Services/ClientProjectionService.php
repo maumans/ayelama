@@ -96,6 +96,7 @@ class ClientProjectionService
         'siege_quartier' => 'quartier',
         'siege_commune'  => 'commune',
         'siege_ville'    => 'demeurant_ville',
+        'siege_pays'     => 'pays',
         'pays'           => 'pays',
         'telephone'      => 'telephone',
         'email'          => 'email',

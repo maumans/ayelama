@@ -61,18 +61,11 @@ class BalisesGabaritsActifsTest extends TestCase
      * balise devenue résolvable doit quitter la liste.
      */
     private const VENTE_A_VENIR = [
-        'acq.capital_chiffres', 'acq.capital_lettres', 'acq.circonscription', 'acq.denomination', 'acq.denomme',
-        'acq.domicilie', 'acq.fils', 'acq.mere_nom', 'acq.origine_fonds', 'acq.pere_nom',
-        'acq.piece_delivre', 'acq.piece_type_du', 'acq.rccm_date_court', 'acq.regime_phrase', 'acq.repr_civilite_longue',
-        'acq.repr_date_naissance_texte', 'acq.repr_domicilie', 'acq.repr_ne', 'acq.repr_piece_delivre', 'acq.repr_piece_delivree_le_texte',
-        'acq.repr_piece_expire_le_texte', 'acq.repr_piece_type_du', 'acq.siege_adresse', 'acq.siege_commune', 'acq.siege_pays',
-        'acq.siege_quartier', 'acq.siege_ville', 'bien.ancien_proprietaire_civilite', 'bien.ancien_proprietaire_nom', 'bien.articles_phrase',
-        'bien.autorisation_date_texte', 'bien.plan_auteur', 'bien.plan_date_texte', 'bien.prefecture', 'bien.prix_elision',
-        'bien.usage_de', 'bien.ville', 'pp.capital_chiffres', 'pp.capital_lettres', 'pp.circonscription',
-        'pp.denomination', 'pp.denomme', 'pp.domicilie', 'pp.fils', 'pp.mere_nom',
-        'pp.pere_nom', 'pp.piece_delivre', 'pp.piece_type_du', 'pp.rccm_date_court', 'pp.regime_phrase',
+        'acq.denomme', 'acq.domicilie', 'acq.fils', 'acq.piece_delivre', 'acq.piece_type_du',
+        'acq.regime_phrase', 'acq.repr_civilite_longue', 'acq.repr_domicilie', 'acq.repr_ne', 'acq.repr_piece_delivre',
+        'acq.repr_piece_type_du', 'bien.articles_phrase', 'bien.prix_elision', 'bien.usage_de', 'pp.denomme',
+        'pp.domicilie', 'pp.fils', 'pp.piece_delivre', 'pp.piece_type_du', 'pp.regime_phrase',
         'pp.repr_civilite_longue', 'pp.repr_domicilie', 'pp.repr_ne', 'pp.repr_piece_delivre', 'pp.repr_piece_type_du',
-        'pp.siege_adresse', 'pp.siege_commune', 'pp.siege_pays', 'pp.siege_quartier', 'pp.siege_ville',
     ];
 
     /** Les blocs répétables : `${associes.nom}` est résolu par le bloc, pas par la liste. */

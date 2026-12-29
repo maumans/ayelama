@@ -95,6 +95,12 @@ class CoherenceDonneesService
             'apres'   => 'soc.date_constitution',
             'message' => "L'assemblée ne peut pas précéder la constitution de la société.",
         ],
+        [
+            'champ'   => 'bien.preavis_fin',
+            'genre'   => 'ordre',
+            'apres'   => 'bien.preavis_debut',
+            'message' => 'La fin du préavis ne peut pas précéder son début.',
+        ],
     ];
 
     /**
@@ -198,6 +204,13 @@ class CoherenceDonneesService
             'champ'   => 'parts_acquises',
             'total'   => ['bloc' => 'modif.cedants', 'champ' => 'parts_cedees'],
             'message' => 'Les parts acquises par les cessionnaires doivent égaler les parts cédées.',
+        ],
+        [
+            // Échéancier d'une vente (module Vente, lot 3).
+            'bloc'    => 'echeancier',
+            'champ'   => 'montant_chiffres',
+            'total'   => 'bien.prix_vente_chiffres',
+            'message' => 'La somme des versements doit être égale au prix de vente.',
         ],
     ];
 

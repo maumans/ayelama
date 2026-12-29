@@ -30,7 +30,7 @@ const SUFFIXES_IDENTITE = new Set([
     'piece_type', 'piece_numero', 'cni', 'piece_delivree_le', 'piece_delivree_a', 'piece_expire_le',
     'denomination', 'forme', 'rccm', 'representant_legal', 'representant_nom', 'representant_qualite',
     'quartier', 'commune', 'demeurant_ville', 'ville',
-    'siege_quartier', 'siege_commune', 'siege_ville', 'siege',
+    'siege_quartier', 'siege_commune', 'siege_ville', 'siege_pays', 'siege',
     'pays', 'telephone', 'email', 'adresse', 'domicile', 'type_personne',
 ]);
 
@@ -269,6 +269,7 @@ export function mapClientToPrefixedFields(client, prefix, fieldIds, sousPrefixe 
     set('siege_quartier', client.quartier);
     set('siege_commune', client.commune);
     set('siege_ville', client.demeurant_ville);
+    set('siege_pays', client.pays);
     set('pays', client.pays);
     set('telephone', client.telephone);
     set('email', client.email);
@@ -306,6 +307,8 @@ export function mapClientToRepeatableItem(client, fieldIds, sousPrefixe = '', { 
 
     set('nom', nom);
     set('prenom_nom', nom);
+    // Seulement pour une société : une ligne de vente porte les deux noms, sous condition.
+    set('denomination', client.type === 'physique' ? '' : client.denomination);
     set('civilite', client.type === 'physique' ? (client.civilite || '') : 'Société');
     set('type_personne', client.type === 'physique' ? 'Personne physique' : 'Personne morale');
     set('nationalite', client.type === 'physique' ? client.nationalite : client.pays);
@@ -323,6 +326,10 @@ export function mapClientToRepeatableItem(client, fieldIds, sousPrefixe = '', { 
     set('quartier', client.quartier);
     set('commune', client.commune);
     set('demeurant_ville', client.demeurant_ville);
+    set('siege_quartier', client.quartier);
+    set('siege_commune', client.commune);
+    set('siege_ville', client.demeurant_ville);
+    set('siege_pays', client.pays);
     set('pays', client.pays);
     set('telephone', client.telephone);
     set('email', client.email);
@@ -384,9 +391,9 @@ export function buildClientDraftFromDonnees(roleValues, roleFields) {
     const isMorale = get('type_personne') === 'Personne morale' || civilite === 'Société'
         || (!!get('denomination') && !get('prenom_nom') && !get('nom'));
 
-    let quartier = get('quartier');
-    let commune = get('commune');
-    let demeurantVille = get('demeurant_ville');
+    let quartier = get('quartier') || get('siege_quartier');
+    let commune = get('commune') || get('siege_commune');
+    let demeurantVille = get('demeurant_ville') || get('siege_ville');
     if (!quartier && !commune && !demeurantVille) {
         // Schéma pas encore éclaté (adresse en texte libre) — tentative de découpage
         // sur la convention "Quartier, Commune, Ville" utilisée dans tous les placeholders.
@@ -420,7 +427,7 @@ export function buildClientDraftFromDonnees(roleValues, roleFields) {
         quartier: quartier || '',
         commune: commune || '',
         demeurant_ville: demeurantVille || '',
-        pays: get('pays') || '',
+        pays: get('pays') || get('siege_pays') || '',
         telephone: get('telephone') || '',
         email: get('email') || '',
     };
@@ -446,7 +453,8 @@ export function buildPartieFields(client, fallbackValues, prefix) {
         nom: v('prenom_nom') || v('denomination') || v('nom') || '',
         cni: v('piece_numero') || v('rccm') || null,
         telephone: v('telephone') || null,
-        adresse: v('adresse') || [v('quartier'), v('commune'), v('demeurant_ville')].filter(Boolean).join(', ') || null,
+        adresse: v('adresse') || [v('quartier'), v('commune'), v('demeurant_ville')].filter(Boolean).join(', ')
+            || [v('siege_quartier'), v('siege_commune'), v('siege_ville')].filter(Boolean).join(', ') || null,
         email: v('email') || null,
     };
 }

@@ -166,7 +166,7 @@ const MOTIF_EST = (prefixe, libelle) => ({
  * morale. Réemployer le nom ferait porter deux sens à la même clé, dans un fichier qui alimente
  * des actes authentiques.
  */
-export function blocRepresentation(prefixe = null, { section = null, showIfSection = null } = {}) {
+export function blocRepresentation(prefixe = null, { section = null, showIfSection = null, vente = false } = {}) {
     const cle = (id) => (prefixe ? `${prefixe}.${id}` : id);
     const conditionner = (showIf) => {
         if (!showIfSection) return showIf;
@@ -243,6 +243,14 @@ export function blocRepresentation(prefixe = null, { section = null, showIfSecti
           // Voir Partie::PIECES_A_CONFIRMER : la pièce correspondante ne bloque pas non plus.
           note: 'Facultatif : la forme exacte reste à arbitrer avec l\'étude.',
           showIf: MOTIF_EST(prefixe, 'Représentation légale (tutelle, curatelle)') },
+
+        // Module Vente, lot 3. Hors des autres actes : leurs questionnaires ne changent pas.
+        ...(vente ? [
+            { id: cle('repr_piece_autorite'), label: 'Pièce du représentant délivrée par', type: 'text',
+              placeholder: 'Ministère de la Sécurité', showIf: EST_REPRESENTE(prefixe) },
+            { id: cle('repr_pouvoir_encaisser'), label: 'Le mandataire peut-il encaisser le prix ?', type: 'select',
+              options: ['Oui', 'Non'], showIf: MOTIF_EST(prefixe, 'Procuration') },
+        ] : []),
     ];
 
     return champs.map((champ, i) => ({
@@ -1146,54 +1154,118 @@ const SOCIETE_MERE_FIELDS = [
     { id: 'mere.email', label: 'Email de la société mère', type: 'email', placeholder: 'contact@societe.com', required: false },
 ];
 
-/**
- * Les deux parties d'une vente — les trois ventes les partagent (module Vente, lot 2).
- *
- * Chacune est une personne ou une société (`rendreBimodal`). `physiqueParDefaut` : les ventes
- * antérieures n'ont pas de « Nature », et leur état civil disparaîtrait sous la forme stricte.
- * Le serveur suit la même règle : `App\Enums\VarianteVente`.
- */
-const VENDEUR_VENTE = rendreBimodal([
-    { id: 'pp.civilite', label: 'Civilité du vendeur', type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Vendeur', clientRole: 'vendeur' },
-    { id: 'pp.prenom_nom', label: 'Nom et prénoms du vendeur', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
-    { id: 'pp.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
-    { id: 'pp.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
-    { id: 'pp.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-    { id: 'pp.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
-    { id: 'pp.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
-    { id: 'pp.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
-    { id: 'pp.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
-    { id: 'pp.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
-    { id: 'pp.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
-    { id: 'pp.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
-    { id: 'pp.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
-    { id: 'pp.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
-    { id: 'pp.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
-    { id: 'pp.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
-    { id: 'pp.telephone', label: 'Téléphone vendeur', type: 'tel', placeholder: '622 XX XX XX', required: false },
-    { id: 'pp.email', label: 'Email vendeur', type: 'email', placeholder: 'email@exemple.com', required: false },
-], { prefixe: 'pp', section: 'Vendeur', clientRole: 'vendeur', physiqueParDefaut: true });
+/** Partie principale ⇒ bloc des personnes ajoutées du même côté. */
+const BLOCS_VENTE = { pp: 'co_vendeurs', acq: 'co_acquereurs' };
 
-const ACQUEREUR_VENTE = rendreBimodal([
-    { id: 'acq.civilite', label: "Civilité de l'acquéreur", type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Acquéreur', clientRole: 'acheteur' },
-    { id: 'acq.prenom_nom', label: "Nom et prénoms de l'acquéreur", type: 'text', placeholder: 'Mariama SOW', required: true },
-    { id: 'acq.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
-    { id: 'acq.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
-    { id: 'acq.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-    { id: 'acq.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
-    { id: 'acq.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
-    { id: 'acq.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
-    { id: 'acq.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
-    { id: 'acq.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
-    { id: 'acq.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
-    { id: 'acq.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
-    { id: 'acq.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
-    { id: 'acq.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
-    { id: 'acq.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
-    { id: 'acq.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
-    { id: 'acq.telephone', label: "Téléphone acquéreur", type: 'tel', placeholder: '622 XX XX XX', required: false },
-    { id: 'acq.email', label: "Email acquéreur", type: 'email', placeholder: 'email@exemple.com', required: false },
-], { prefixe: 'acq', section: 'Acquéreur', clientRole: 'acheteur', physiqueParDefaut: true });
+/**
+ * Une partie à une vente — les trois ventes et les quatre cartes (vendeur, acquéreur, et les
+ * personnes ajoutées de chaque côté) partagent ce schéma (module Vente, lot 3).
+ *
+ * `prefixe` : `pp` / `acq` pour la partie principale, `null` pour une ligne de bloc.
+ *
+ * Une personne ou une société. Dans la section principale, « Nature » reste facultative et tout ce
+ * qui n'est pas une société est une personne : les ventes antérieures n'ont pas ce champ, et leur
+ * état civil disparaîtrait. Le serveur suit la même règle : `App\Enums\VarianteVente`.
+ *
+ * Les mentions que la fiche client ne porte pas (père, mère, circonscription, autorité, capital,
+ * sigle, date du RCCM) restent saisies ici même quand une fiche est liée.
+ */
+function partieVente(prefixe, { section = null, clientRole = null, quoi }) {
+    const cle = (id) => (prefixe ? `${prefixe}.${id}` : id);
+    const MORALE = { field: cle('type_personne'), equals: 'Personne morale' };
+    const PHYSIQUE = { ...MORALE, not: true };
+    const personne = (id, label, reste = {}) => ({ id: cle(id), label, type: 'text', required: false, ...reste, showIf: PHYSIQUE });
+    const societe = (id, label, reste = {}) => ({ id: cle(id), label, type: 'text', required: false, ...reste, showIf: MORALE });
+
+    return [
+        { id: cle('type_personne'), label: 'Nature', type: 'select', options: ['Personne physique', 'Personne morale'],
+          required: !prefixe, ...(section ? { section, clientRole } : {}) },
+
+        personne('civilite', `Civilité ${quoi}`, { type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true }),
+        personne('prenom_nom', `Nom et prénoms ${quoi}`, { placeholder: 'Ibrahima DIALLO', required: true }),
+        personne('pere_nom', 'Nom du père', { placeholder: 'Mamadou DIALLO' }),
+        personne('mere_nom', 'Nom de la mère', { placeholder: 'Fatoumata BAH' }),
+        personne('ne_a', 'Né(e) à', { placeholder: 'Conakry' }),
+        personne('date_naissance', 'Date de naissance', { type: 'date', placeholder: '15/03/1985' }),
+        personne('nationalite', 'Nationalité', { placeholder: 'Guinéenne' }),
+        personne('situation_matrimoniale', 'Situation matrimoniale', { type: 'select', options: SITUATIONS_MATRIMONIALES }),
+        personne('regime_matrimonial', 'Régime matrimonial', { type: 'select', options: REGIMES_MATRIMONIAUX }),
+        personne('demeurant_ville', 'Ville (résidence)', { placeholder: 'Conakry', required: true }),
+        personne('commune', 'Commune (résidence)', { placeholder: 'Kaloum', required: true }),
+        personne('quartier', 'Quartier (résidence)', { placeholder: 'Almamya', required: true }),
+        personne('circonscription', 'Circonscription', { placeholder: 'Commune de Ratoma, Conakry / Préfecture de Kindia' }),
+        personne('pays', 'Pays de résidence', { placeholder: 'Guinée', readonly: true }),
+        personne('piece_type', 'Type de pièce', { placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES }),
+        personne('piece_numero', 'Numéro de pièce', { placeholder: 'GN00123456', required: true, mono: true }),
+        personne('piece_delivree_le', 'Pièce délivrée le', { type: 'date', placeholder: '01/01/2020' }),
+        personne('piece_delivree_a', 'Délivrée à', { placeholder: 'Conakry' }),
+        personne('piece_autorite', 'Délivrée par', { placeholder: 'Ministère de la Sécurité' }),
+        personne('piece_expire_le', 'Expire le', { type: 'date', placeholder: '01/01/2030' }),
+
+        societe('denomination', 'Dénomination', { placeholder: 'FAYA DISTRIBUTION', required: true,
+            note: "Sans article : l'acte écrit « LA SOCIETE » ou « L'ENTREPRISE »." }),
+        societe('sigle', 'Sigle', { placeholder: 'FD' }),
+        societe('forme', 'Forme juridique en toutes lettres', { placeholder: 'Société Anonyme / Entreprise Individuelle' }),
+        societe('capital_chiffres', 'Capital (GNF)', { type: 'number', placeholder: '100000000', mono: true }),
+        societe('siege_ville', 'Ville du siège', { placeholder: 'Conakry', required: true }),
+        societe('siege_commune', 'Commune du siège', { placeholder: 'Kaloum', required: true }),
+        societe('siege_quartier', 'Quartier du siège', { placeholder: 'Almamya', required: true }),
+        societe('siege_pays', 'Pays du siège', { placeholder: 'République de Guinée' }),
+        societe('siege_adresse', 'Adresse du siège', { placeholder: 'Immeuble, 7ème Avenue, BP 1234' }),
+        societe('rccm', 'Numéro RCCM', { placeholder: 'GN.TCC.2020.B.00000', required: true, mono: true }),
+        societe('rccm_date', 'Date du RCCM', { type: 'date' }),
+
+        { id: cle('telephone'), label: 'Téléphone', type: 'tel', placeholder: '622 XX XX XX', required: false },
+        { id: cle('email'), label: 'Email', type: 'email', placeholder: 'email@exemple.com', required: false },
+        // Répartition décidée entre les parties : jamais demandée au client par le lien public.
+        { id: cle('part'), label: 'Part (%)', type: 'number', placeholder: '50', required: false, mono: true, decimals: 2, interne: true,
+          ...(prefixe ? { showIf: { field: BLOCS_VENTE[prefixe] } } : {}) },
+
+        // Une société ne comparaît que par quelqu'un : la case devient obligatoire pour elle.
+        ...blocRepresentation(prefixe, { vente: true }).map(f => (f.id === cle('est_represente') ? {
+            ...f, requisSi: MORALE,
+            raisonSiVide: 'Une société est représentée à l’acte : cochez, puis désignez son représentant',
+        } : f)),
+
+        // Les lignes n'ont pas de carte à part pour le procès-verbal : il suit la société.
+        ...(prefixe ? [] : pvVente(null, MORALE)),
+    ];
+}
+
+/** Procès-verbal d'une société qui vend ou achète. */
+function pvVente(prefixe, MORALE, section = null) {
+    const cle = (id) => (prefixe ? `${prefixe}.${id}` : id);
+
+    return [
+        { id: cle('pv_date'), label: 'Date du procès-verbal', type: 'date', required: false, showIf: MORALE, ...(section ? { section } : {}) },
+        { id: cle('pv_heure'), label: 'Heure de la réunion', type: 'time', required: false, showIf: MORALE },
+        { id: cle('pv_operation'), label: 'Opération autorisée', type: 'text', placeholder: "L'achat de la parcelle n° 12", required: false, showIf: MORALE },
+        prefixe
+            ? { id: cle('pv_associes'), label: 'Associé présent', type: 'repeatable', min: 0, max: 30, boutonAjout: 'Ajouter un associé', showIf: MORALE, fields: [
+                { id: 'nom', label: 'Nom et prénoms / Dénomination', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
+                { id: 'parts', label: 'Nombre de parts', type: 'number', placeholder: '50', required: false, mono: true },
+            ] }
+            // Un bloc ne se répète pas dans un bloc.
+            : { id: 'pv_associes', label: 'Associés présents et leurs parts', type: 'textarea', placeholder: 'Ibrahima DIALLO : 50 parts', required: false, showIf: MORALE },
+    ];
+}
+
+/** Un côté de la vente : la partie principale, les personnes ajoutées, le procès-verbal. */
+function coteVente(prefixe, { section, clientRole, quoi, autres }) {
+    return [
+        ...partieVente(prefixe, { section, clientRole, quoi }),
+        { id: BLOCS_VENTE[prefixe], label: autres.label, type: 'repeatable', required: false, section: autres.section,
+          clientRole: autres.clientRole, min: 0, max: 10, boutonAjout: 'Ajouter une personne',
+          fields: partieVente(null, { quoi }) },
+        ...pvVente(prefixe, { field: `${prefixe}.type_personne`, equals: 'Personne morale' }, `Procès-verbal de la société (${section.toLowerCase()})`),
+    ];
+}
+
+const VENDEUR_VENTE = coteVente('pp', { section: 'Vendeur', clientRole: 'vendeur', quoi: 'du vendeur',
+    autres: { section: 'Autres vendeurs', label: 'Autre vendeur', clientRole: 'co_vendeur' } });
+
+const ACQUEREUR_VENTE = coteVente('acq', { section: 'Acquéreur', clientRole: 'acheteur', quoi: "de l'acquéreur",
+    autres: { section: 'Autres acquéreurs', label: 'Autre acquéreur', clientRole: 'co_acheteur' } });
 
 /** Ce que devient un bien occupé. Miroir de `DocumentsVente::ISSUES` : chaque réponse appelle une lettre. */
 export const ISSUES_OCCUPATION = ['Le locataire part', 'Le bail continue', 'Le vendeur libère les lieux'];
@@ -1203,10 +1275,90 @@ export const CHAMPS_CHOIX_VENTE = [
     'pp.type_personne', 'acq.type_personne', 'procuration.par_etude', 'bien.occupe', 'bien.occupation_issue',
 ];
 
+const SI_ISSUE = (...issues) => ({ all: [
+    { field: 'bien.occupe', equals: true },
+    ...(issues.length === 1 ? [{ field: 'bien.occupation_issue', equals: issues[0] }] : []),
+] });
+
 const OCCUPATION_VENTE = [
     { id: 'bien.occupe', label: 'Le bien est occupé', type: 'checkbox', required: false, section: 'Occupation du bien' },
     { id: 'bien.occupation_issue', label: 'Que devient l\'occupation ?', type: 'select', options: ISSUES_OCCUPATION, required: true,
-      note: 'Détermine la lettre ou l\'engagement à produire.', showIf: { field: 'bien.occupe', equals: true } },
+      note: 'Détermine la lettre ou l\'engagement à produire.', showIf: SI_ISSUE() },
+    { id: 'bien.occupant_nom', label: "Nom de l'occupant", type: 'text', placeholder: 'Mariama SOW', required: false, showIf: SI_ISSUE() },
+    { id: 'bien.occupant_adresse', label: "Adresse de l'occupant", type: 'text', placeholder: 'Quartier, Commune, Ville', required: false, showIf: SI_ISSUE() },
+    { id: 'bien.preavis_debut', label: 'Début du préavis', type: 'date', required: false, showIf: SI_ISSUE('Le locataire part') },
+    { id: 'bien.preavis_duree_chiffres', label: 'Durée du préavis (mois)', type: 'number', placeholder: '3', required: false, mono: true, showIf: SI_ISSUE('Le locataire part') },
+    { id: 'bien.preavis_fin', label: 'Fin du préavis', type: 'date', required: false, showIf: SI_ISSUE('Le locataire part') },
+    { id: 'bien.loyers_avance_chiffres', label: "Loyers payés d'avance (GNF)", type: 'number', placeholder: '5000000', required: false, mono: true,
+      showIf: { all: [SI_ISSUE(), { field: 'bien.occupation_issue', equals: 'Le vendeur libère les lieux', not: true }] } },
+    { id: 'bien.liberation_date', label: 'Date limite de libération des lieux', type: 'date', required: false,
+      showIf: { all: [SI_ISSUE(), { field: 'bien.occupation_issue', equals: 'Le bail continue', not: true }] } },
+];
+
+/** D'où le vendeur tient le bien. Miroir de `DocumentsVente::ORIGINE_ACHAT` pour le premier. */
+export const ORIGINES_BIEN = ['Achat', 'Héritage', 'Donation', 'Autre'];
+
+const ORIGINE_VENTE = [
+    { id: 'bien.origine_mode', label: 'Comment le vendeur a-t-il eu le bien ?', type: 'select', options: ORIGINES_BIEN, required: false, section: 'Origine de propriété',
+      avertir: { si: ['Héritage', 'Donation', 'Autre'], message: "Le texte de l'acte ne convient qu'à un vendeur qui a acheté le bien : demandez à l'étude la rédaction à employer." } },
+    { id: 'bien.ancien_proprietaire_civilite', label: "Civilité de l'ancien propriétaire", type: 'select', options: ['Monsieur', 'Madame'], required: false },
+    { id: 'bien.ancien_proprietaire_nom', label: "Nom de l'ancien propriétaire", type: 'text', placeholder: 'Mamadou BAH', required: false },
+    { id: 'bien.origine_acte_nature', label: "Nature de l'acte d'origine", type: 'text', placeholder: 'acte de vente notarié', required: false },
+    { id: 'bien.origine_acte_date', label: "Date de l'acte d'origine", type: 'date', required: false },
+    { id: 'bien.origine_depot_notaire', label: 'Déposé chez le notaire', type: 'text', placeholder: 'Maître …, notaire à Conakry', required: false },
+    { id: 'bien.origine_bordereau', label: "Numéro du bordereau d'origine", type: 'text', required: false, mono: true },
+    { id: 'bien.origine_propriete', label: "Précisions sur l'origine", type: 'textarea', placeholder: 'Achat selon acte du…', required: false },
+];
+
+/**
+ * Tarif d'enregistrement : normal, ou l'un des trois cas de faveur de l'article 534 du CGI.
+ * Miroir de `DocumentsVente::FAVEURS`. Sans réponse, la vente est au tarif normal.
+ */
+export const REGIMES_FISCAUX_VENTE = [
+    'Tarif normal',
+    'Bâtiment à démolir pour reconstruire',
+    "Terrain destiné à des maisons exclusivement d'habitation",
+    'Achat par une entreprise industrielle pour son exploitation',
+];
+
+const FISCALITE_VENTE = [
+    { id: 'fiscalite.regime', label: "Droits d'enregistrement", type: 'select', options: REGIMES_FISCAUX_VENTE, required: false, defaut: 'Tarif normal', section: 'Fiscalité',
+      note: "Les trois autres choix sont les cas de faveur de l'article 534 du Code général des impôts." },
+];
+
+const USAGES_BIEN = ['Habitation', 'Résidentiel', 'Commercial', 'Industriel', 'Mixte', 'Agricole'];
+
+/** Ce que les deux ventes d'immeuble décrivent de la même façon. */
+const immeubleVente = ({ parcelleRequise, lieu }) => [
+    { id: 'bien.parcelle_numero', label: 'Numéro de parcelle', type: 'text', placeholder: '12', required: parcelleRequise, mono: true, section: 'Bien immobilier', publicIntake: true },
+    { id: 'bien.lot', label: 'Lot', type: 'text', placeholder: '7', required: false, publicIntake: true },
+    lieu,
+    { id: 'bien.quartier', label: 'Quartier du bien', type: 'text', placeholder: 'Kaporo', required: false, publicIntake: true },
+    { id: 'bien.commune', label: 'Commune du bien', type: 'text', placeholder: 'Ratoma', required: false, publicIntake: true },
+    { id: 'bien.prefecture', label: 'Préfecture', type: 'text', placeholder: 'Dubréka', required: false, publicIntake: true },
+    { id: 'bien.ville', label: 'Ville du bureau foncier et du plan', type: 'text', placeholder: 'Dubréka', required: false,
+      note: 'Laissée vide, la préfecture est reprise.' },
+    { id: 'bien.bati', label: 'Bâti ou non bâti', type: 'select', options: ['Bâti', 'Non bâti'], required: false, publicIntake: true },
+    { id: 'bien.nature_terrain', label: 'Nature du terrain', type: 'text', placeholder: 'un terrain urbain bâti, comportant des constructions', required: true, publicIntake: true },
+    { id: 'bien.usage', label: 'Usage', type: 'select', options: USAGES_BIEN, required: true, publicIntake: true },
+    { id: 'bien.superficie', label: 'Superficie (m²)', type: 'number', placeholder: '500', required: true, mono: true, publicIntake: true },
+];
+
+/**
+ * Prix, origine des fonds et échéancier — les trois ventes. La somme des versements doit égaler le
+ * prix : `SOMMES`, contrôlé aussi par le serveur.
+ */
+const prixVente = ({ noteEcheancier = null } = {}) => [
+    { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
+    { id: 'acq.origine_fonds', label: "Origine des fonds de l'acquéreur", type: 'text', placeholder: 'fonds propres', required: false, defaut: 'fonds propres' },
+    { id: 'echeancier', label: 'Versement', type: 'repeatable', required: false, min: 0, max: 12, boutonAjout: 'Ajouter un versement',
+      ...(noteEcheancier ? { note: noteEcheancier } : {}),
+      fields: [
+          { id: 'nature', label: 'Nature', type: 'select', options: ['Acompte', 'Solde'], required: true },
+          { id: 'montant_chiffres', label: 'Montant (GNF)', type: 'number', placeholder: '100000000', required: true, mono: true },
+          { id: 'date_limite', label: 'Date limite', type: 'date', required: false },
+          { id: 'condition', label: 'Condition du versement', type: 'text', placeholder: 'à la libération effective du bien', required: false },
+      ] },
 ];
 
 const PROCURATION_VENTE = [
@@ -1638,23 +1790,24 @@ export const QUESTIONNAIRES = {
     vente_immeuble: [
         ...VENDEUR_VENTE,
         ...ACQUEREUR_VENTE,
-        { id: 'bien.parcelle_numero', label: 'Numéro de parcelle', type: 'text', placeholder: 'P-001', required: false, mono: true, section: 'Bien immobilier', publicIntake: true },
-        { id: 'bien.lot', label: 'Lot', type: 'text', placeholder: 'Lot 12', required: false, publicIntake: true },
-        { id: 'bien.lieu_de', label: 'Situé à', type: 'text', placeholder: 'Quartier, Commune, Ville', required: true, publicIntake: true },
-        { id: 'bien.nature_terrain', label: 'Nature du terrain', type: 'text', placeholder: 'Terrain nu / Immeuble bâti', required: true, publicIntake: true },
-        { id: 'bien.usage', label: 'Usage', type: 'select', options: ['Résidentiel', 'Commercial', 'Industriel', 'Mixte', 'Agricole'], required: true, publicIntake: true },
-        { id: 'bien.superficie', label: 'Superficie (m²)', type: 'number', placeholder: '500', required: true, mono: true, publicIntake: true },
-        { id: 'bien.pcp', label: 'PCP (Plan Cadastral Parcellaire)', type: 'text', placeholder: 'PCP-XXX', required: false, mono: true },
+        ...immeubleVente({ parcelleRequise: false,
+            lieu: { id: 'bien.lieu_de', label: 'Situé à', type: 'text', placeholder: 'Quartier, Commune, Ville', required: true, publicIntake: true } }),
+        { id: 'bien.pcp', label: 'PCP (Plan de Codification Parcellaire)', type: 'text', placeholder: 'PCP-XXX', required: false, mono: true },
         { id: 'bien.titre_foncier_numero', label: 'Numéro du titre foncier', type: 'text', placeholder: 'TF-2018-KAL-004521', required: true, mono: true, publicIntake: true },
+        { id: 'bien.titre_foncier_date', label: 'Date du titre foncier', type: 'date', required: false },
+        { id: 'bien.titre_foncier_volume', label: 'Volume', type: 'text', placeholder: '12', required: false, mono: true },
+        { id: 'bien.titre_foncier_folio', label: 'Folio', type: 'text', placeholder: '45', required: false, mono: true },
         { id: 'bien.livre_foncier_ville', label: 'Ville du livre foncier', type: 'text', placeholder: 'Conakry', required: true },
+        { id: 'bien.dernier_bordereau', label: 'Numéro du dernier bordereau', type: 'text', required: false, mono: true },
         { id: 'bien.limite_nord', label: 'Limite Nord', type: 'text', placeholder: 'Rue de la Paix', required: false },
-        { id: 'bien.limite_sud', label: 'Limite Sud', type: 'text', placeholder: 'Parcelle de M. Camara', required: false },
+        { id: 'bien.limite_sud', label: 'Limite Sud', type: 'text', placeholder: 'Parcelle voisine', required: false },
         { id: 'bien.limite_est', label: 'Limite Est', type: 'text', placeholder: 'Route Nationale', required: false },
         { id: 'bien.limite_ouest', label: 'Limite Ouest', type: 'text', placeholder: 'Cours d\'eau', required: false },
-        { id: 'bien.origine_propriete', label: 'Origine de la propriété', type: 'textarea', placeholder: 'Achat selon acte du…', required: false },
+        ...ORIGINE_VENTE,
         ...OCCUPATION_VENTE,
+        ...FISCALITE_VENTE,
         ...PROCURATION_VENTE,
-        { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
+        ...prixVente(),
         { id: 'transaction.taxe_plusvalue_chiffres', label: 'Taxe de plus-value (GNF)', type: 'number', placeholder: '0', required: false, mono: true },
         { id: 'transaction.provision_chiffres', label: 'Provision réclamée (GNF)', type: 'number', placeholder: '5000000', required: false, mono: true },
     ],
@@ -1663,34 +1816,44 @@ export const QUESTIONNAIRES = {
     vente_sans_titre: [
         ...VENDEUR_VENTE,
         ...ACQUEREUR_VENTE,
-        { id: 'bien.parcelle_numero', label: 'Numéro de parcelle', type: 'text', placeholder: 'P-001', required: true, mono: true, section: 'Bien immobilier', publicIntake: true },
-        { id: 'bien.lot', label: 'Lot', type: 'text', placeholder: 'Lot 12', required: false, publicIntake: true },
-        { id: 'bien.lieu_de', label: 'Situé à', type: 'text', placeholder: 'Quartier, Commune, Ville', required: true, publicIntake: true },
-        { id: 'bien.nature_terrain', label: 'Nature du terrain', type: 'text', placeholder: 'Terrain nu / Immeuble bâti', required: true, publicIntake: true },
-        { id: 'bien.usage', label: 'Usage', type: 'select', options: ['Résidentiel', 'Commercial', 'Industriel', 'Mixte', 'Agricole'], required: true, publicIntake: true },
-        { id: 'bien.superficie', label: 'Superficie (m²)', type: 'number', placeholder: '500', required: true, mono: true, publicIntake: true },
-        { id: 'bien.autorisation_occuper', label: "Autorisation d'occuper / Acte de cession", type: 'text', placeholder: 'AO-XXX / Référence', required: false, mono: true, publicIntake: true },
-        { id: 'bien.origine_propriete', label: 'Origine de la propriété', type: 'textarea', placeholder: 'Achat selon acte du…', required: false },
+        ...immeubleVente({ parcelleRequise: true,
+            lieu: { id: 'bien.lieu_de', label: 'Lotissement', type: 'text', placeholder: 'Kaporo Rails', required: true, publicIntake: true } }),
+        { id: 'bien.autorisation_occuper', label: "Acte d'acquisition du vendeur", type: 'text',
+          placeholder: 'attestation de vente sous seing-privé établi et visé par le Chef de quartier', required: false, publicIntake: true,
+          note: "Repris tel quel dans l'acte, après « suivant »." },
+        { id: 'bien.autorisation_date', label: 'Date de cet acte', type: 'date', required: false },
+        { id: 'bien.plan_auteur', label: 'Plan de masse dressé par', type: 'text', placeholder: 'chargé du cadastre', required: false, defaut: 'chargé du cadastre' },
+        { id: 'bien.plan_date', label: 'Date du plan de masse', type: 'date', required: false },
+        ...ORIGINE_VENTE,
         ...OCCUPATION_VENTE,
+        ...FISCALITE_VENTE,
         ...PROCURATION_VENTE,
-        { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
+        // Relevé dans le contrat de l'étude : « a payé au VENDEUR dès avant ce jour », prix entier.
+        ...prixVente({ noteEcheancier: "Le contrat sans titre foncier dit que le prix entier est déjà payé : relisez-le si vous prévoyez un acompte." }),
         { id: 'transaction.taxe_plusvalue_chiffres', label: 'Taxe de plus-value (GNF)', type: 'number', placeholder: '0', required: false, mono: true },
         { id: 'transaction.provision_chiffres', label: 'Provision réclamée (GNF)', type: 'number', placeholder: '5000000', required: false, mono: true },
     ],
 
     // ── Vente de biens meubles ──────────────────────────────────────────────
-    // Le strict nécessaire pour ouvrir le dossier : la liste des articles arrive au lot 3.
     vente_meubles: [
         ...VENDEUR_VENTE,
         ...ACQUEREUR_VENTE,
-        { id: 'bien.nature', label: 'Nature des biens', type: 'text', placeholder: 'outils de menuiserie', required: true, section: 'Biens vendus', publicIntake: true,
+        { id: 'articles', label: 'Article', type: 'repeatable', required: true, min: 1, max: 100, section: 'Biens vendus', completer: 'article', boutonAjout: 'Ajouter un article',
+          fields: [
+              { id: 'quantite', label: 'Quantité', type: 'text', placeholder: '01', required: true, mono: true },
+              { id: 'quantite_lettres', label: 'Quantité en lettres', type: 'text', placeholder: 'UNE', required: true,
+                note: 'Proposée : écrivez « UNE » si le bien est féminin.' },
+              { id: 'designation', label: 'Désignation', type: 'text', placeholder: 'SCIE CIRCULAIRE', required: true },
+          ] },
+        { id: 'bien.accessoires', label: 'et leurs accessoires', type: 'checkbox', required: false, defaut: true },
+        { id: 'bien.nature', label: 'Nature des biens', type: 'text', placeholder: 'outils de menuiserie', required: true, publicIntake: true,
           note: 'Au pluriel et sans article.' },
         { id: 'bien.nom_pluriel', label: 'Mot employé dans l\'acte', type: 'select', options: ['outils', 'matériels', 'meubles', 'équipements'], required: true },
         { id: 'bien.intitule', label: 'Titre de la page de garde, après « VENTE DE »', type: 'text', placeholder: 'matériel de menuiserie', required: false },
         { id: 'bien.origine_propriete', label: 'Origine de la propriété', type: 'textarea', placeholder: 'les avoir achetés lui-même', required: false,
           note: 'Suite de « appartiennent au vendeur pour ».' },
         ...PROCURATION_VENTE,
-        { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
+        ...prixVente(),
     ],
 
     // ── Bail d'habitation ───────────────────────────────────────────────────
@@ -2145,8 +2308,14 @@ export const QUESTIONNAIRES = {
 // valeur est un tableau de libellés : c'est ce qui rend les blocs de la modification de
 // société conditionnels au type de modification décidé, sans logique ad hoc dans le rendu.
 // ─────────────────────────────────────────────────────────────────────────────
+//
+// `requisSi` : obligatoire selon une réponse (une société doit être représentée, une personne non).
+// Résolu **ici**, seul passage commun aux moteurs de rendu et à `blocantsEtape` : l'astérisque et le
+// blocage ne peuvent pas diverger.
 export function getVisibleFields(fields, values) {
-    return fields.filter(field => estVisible(field.showIf, values));
+    return fields
+        .filter(field => estVisible(field.showIf, values))
+        .map(field => (field.requisSi && estVisible(field.requisSi, values) ? { ...field, required: true } : field));
 }
 
 /**
@@ -2289,6 +2458,10 @@ export const TRIPLETS_GEO = [
     { ville: 'requerant.demeurant_ville',    commune: 'requerant.commune',              quartier: 'requerant.quartier' },
     // Siège **de la liquidation**, distinct du siège social de la société dissoute.
     { ville: 'dissolution.siege_ville',      commune: 'dissolution.siege_commune',      quartier: 'dissolution.siege_quartier' },
+    // Siège d'une société qui vend ou achète (module Vente, lot 3).
+    { ville: 'pp.siege_ville',               commune: 'pp.siege_commune',               quartier: 'pp.siege_quartier' },
+    { ville: 'acq.siege_ville',              commune: 'acq.siege_commune',              quartier: 'acq.siege_quartier' },
+    { ville: 'siege_ville',                  commune: 'siege_commune',                  quartier: 'siege_quartier' },
     // Blocs répétables (associés, gérants) : les champs y sont nommés sans préfixe.
     { ville: 'demeurant_ville',              commune: 'commune',                        quartier: 'quartier' },
     // Sous-espace du représentant. Écrit en clair, comme PAIRES_DATES et pour la même raison :
@@ -2395,6 +2568,12 @@ export const CONTRAINTES_DATES = [
         apres: 'soc.date_constitution',
         message: "L'assemblée ne peut pas précéder la constitution de la société.",
     },
+    {
+        champ: 'bien.preavis_fin',
+        genre: 'ordre',
+        apres: 'bien.preavis_debut',
+        message: 'La fin du préavis ne peut pas précéder son début.',
+    },
 ];
 
 /**
@@ -2496,6 +2675,13 @@ export const SOMMES = [
         champ: 'parts_acquises',
         total: { bloc: 'modif.cedants', champ: 'parts_cedees' },
         message: 'Les parts acquises par les cessionnaires doivent égaler les parts cédées.',
+    },
+    {
+        // Échéancier d'une vente (module Vente, lot 3).
+        bloc: 'echeancier',
+        champ: 'montant_chiffres',
+        total: 'bien.prix_vente_chiffres',
+        message: 'La somme des versements doit être égale au prix de vente.',
     },
 ];
 

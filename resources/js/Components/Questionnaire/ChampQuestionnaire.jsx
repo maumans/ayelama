@@ -118,6 +118,7 @@ export function ChampQuestionnaire({
                 disabled={disabled}
             />
 
+            <Avertissement field={field} value={value} />
             <PartDuTotal field={field} valeurs={valeurs} />
             <PrixUnitaire field={field} valeurs={valeurs} />
 
@@ -502,7 +503,8 @@ function Avertissement({ field, value, className }) {
     if (!field.avertir) return null;
 
     const actuelle = field.type === 'checkbox' ? !!value : value;
-    if (actuelle !== field.avertir.si) return null;
+    // Une valeur, ou plusieurs qui appellent la même mise en garde.
+    if (![field.avertir.si].flat().includes(actuelle)) return null;
 
     return (
         <p className={cn('flex items-start gap-1 text-xs text-amber-700', className)}>

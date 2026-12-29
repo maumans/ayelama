@@ -39,6 +39,8 @@ const { QUESTIONNAIRES, TYPE_ACTE_CODE_MAP } = modules;
 const champ = (f) => ({
     id: f.id,
     label: f.label ?? f.id,
+    // Relu par `LibellesQuestionnaires::avecCases()` : une case arrive au serveur en texte.
+    ...(['checkbox', 'checkbox_required'].includes(f.type) ? { case: true } : {}),
     ...(f.type === 'repeatable' ? { champs: (f.fields ?? []).map(champ) } : {}),
 });
 

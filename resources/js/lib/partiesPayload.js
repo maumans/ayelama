@@ -161,7 +161,7 @@ export function buildPartiesPayload(questionnaire, formValues, clientLinks, stag
         if (field.type !== 'repeatable' || !field.clientRole) continue;
         const items = formValues[field.id] ?? [];
         items.forEach((item, idx) => {
-            const nom = item.nom || item.prenom_nom;
+            const nom = item.nom || item.prenom_nom || item.denomination;
             if (!nom) return;
 
             const piecesGroup = stagedPieces[field.id] ?? {};
@@ -220,9 +220,11 @@ export function buildPartiesPayload(questionnaire, formValues, clientLinks, stag
                 donnees_bloc: field.id,
                 donnees_index: idx,
                 type_personne: typePersonneCanonique(item.type_personne),
-                cni: item.cni ?? item.piece_numero ?? null,
+                cni: item.cni || item.piece_numero || item.rccm || null,
                 telephone: item.telephone ?? null,
-                adresse: item.adresse ?? item.domicile ?? null,
+                adresse: item.adresse || item.domicile
+                    || [item.quartier, item.commune, item.demeurant_ville].filter(Boolean).join(', ')
+                    || [item.siege_quartier, item.siege_commune, item.siege_ville].filter(Boolean).join(', ') || null,
                 email: item.email ?? null,
                 pieces: Object.keys(itemPieces).length > 0 ? itemPieces : undefined,
                 pieces_brouillon: Object.keys(itemPiecesBrouillon).length > 0 ? itemPiecesBrouillon : undefined,
@@ -746,7 +748,8 @@ export function getPublicIntakeFields(questionnaire, clientRole) {
     // Exclusion par construction, et non par omission d'un champ dans le schéma : celui-ci est
     // partagé, et une édition ultérieure le réexposerait en silence. Un test l'affirme pour les
     // 16 questionnaires et les 19 rôles.
-    roleFields = roleFields.filter(f => !estChampRepresentation(f.id));
+    // `interne` : une donnée que l'étude tient, sans être une représentation (la part de chacun).
+    roleFields = roleFields.filter(f => !estChampRepresentation(f.id) && !f.interne);
 
     // Les conditions résiduelles sont celles que le client peut réellement satisfaire —
     // typiquement « cette personne est-elle physique ou morale ». Voir conditionsInternes().

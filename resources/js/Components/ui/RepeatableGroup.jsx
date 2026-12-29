@@ -11,6 +11,8 @@ import { ClientRoleSection } from '@/Components/ui/client-role-section';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
 import { mapClientToRepeatableItem, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
 import { manquantsPourFiche, interditsPourRepresentant, natureAttendue, amorceDeFiche } from '@/lib/partiesPayload';
+import { normaliserHeure } from '@/lib/heures';
+import { completerLigne } from '@/lib/articlesVente';
 import { getVisibleFields, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
 import { PieceGedRow } from '@/Components/Formalites/PieceGedRow';
 import { PieceStagedRow } from '@/Components/ui/PieceStagedRow';
@@ -143,7 +145,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
 
     const updateItem = (idx, fieldId, fieldValue) => {
         const next = value.map((item, i) =>
-            i === idx ? { ...item, [fieldId]: fieldValue } : item
+            i === idx ? completerLigne(fieldDef.completer, { ...item, [fieldId]: fieldValue }, fieldId) : item
         );
         onChange(next);
     };
@@ -487,6 +489,21 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                                             disabled={!!f.readonly}
                                             className="text-sm"
                                         />
+                                    ) : f.type === 'time' ? (
+                                        <Input
+                                            type="time"
+                                            value={normaliserHeure(item[f.id]) ?? ''}
+                                            onChange={e => updateItem(idx, f.id, e.target.value)}
+                                            className="w-36 text-sm font-ref"
+                                        />
+                                    ) : f.type === 'textarea' ? (
+                                        <textarea
+                                            rows={3}
+                                            value={item[f.id] ?? ''}
+                                            onChange={e => updateItem(idx, f.id, e.target.value)}
+                                            placeholder={f.placeholder ?? ''}
+                                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-seal focus:outline-none focus:ring-1 focus:ring-seal"
+                                        />
                                     ) : f.type === 'number' ? (
                                         <NumberField
                                             decimals={f.decimals ?? 0}
@@ -527,6 +544,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                                             className={`text-sm ${f.mono ? 'font-ref' : ''} ${f.readonly ? 'bg-slate-50 text-slate-500' : ''}`}
                                         />
                                     )}
+                                    {f.note && <p className="mt-1 text-[11px] text-slate-500">{f.note}</p>}
                                     </>
                                     )}
                                     <MotifLigne motif={motifs?.get(`${fieldDef.id}.${idx}.${f.id}`)} />
@@ -707,7 +725,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                     className="flex items-center gap-2 border-dashed border-seal text-seal hover:bg-seal-light"
                 >
                     <Plus className="h-4 w-4" />
-                    Ajouter {label.toLowerCase()}
+                    {fieldDef.boutonAjout ?? `Ajouter ${label.toLowerCase()}`}
                 </Button>
             )}
 

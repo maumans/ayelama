@@ -77,6 +77,11 @@ final class VariantesRedaction
             }
         }
 
+        // Vente d'immeuble : la ville du bureau foncier et du plan est la préfecture, sauf réponse contraire.
+        if (blank($donnees['bien.ville'] ?? null) && filled($donnees['bien.prefecture'] ?? null)) {
+            $ajouts['bien.ville'] = $donnees['bien.prefecture'];
+        }
+
         foreach (['nombre_parts', 'nombre_actions', 'premier_exercice_annee'] as $champ) {
             $valeur = $donnees["soc.{$champ}"] ?? null;
             if (is_numeric($valeur) && (float) $valeur > 0) {
