@@ -164,6 +164,11 @@ class ReglesGestionHonorairesSeeder extends Seeder
                 . 'aucune de ses notes revenait à inventer un débours.',
         ],
         [
+            'types'   => ['VTE-FDS', 'VTE-VEH'],
+            'libelle' => 'Frais de mutation Conservation Foncière',
+            'motif'   => "Désactivé le 2026-12-29 : un fonds de commerce ou un véhicule n'a pas de titre foncier à muter.",
+        ],
+        [
             'types'   => ['VTE-SAN'],
             'libelle' => 'Frais de mutation Conservation Foncière',
             'motif'   => "Désactivé le 2026-10-30 : la note « vente sans titre foncier » de l'étude "
