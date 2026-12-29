@@ -51,20 +51,28 @@ export function typePersonneCanonique(valeur) {
  * `donnees` : les réponses du questionnaire, quand une pièce en dépend (2026-12-24, le PV d'une
  * société mère que l'étude rédige elle-même) — règle servie, `Partie::piecesSelonQuestionnaire()`.
  *
- * @param {{role?: string, typePersonne?: string, motif?: string, donnees?: object}} personne
+ * `typeActe` : le code du type d'acte, quand il ajoute des pièces au rôle — le titre foncier du bien
+ * vendu (module Vente, lot 3). Règle servie, `Partie::PIECES_PAR_TYPE_ACTE`.
+ *
+ * @param {{role?: string, typePersonne?: string, motif?: string, donnees?: object, typeActe?: string}} personne
  * @returns {Record<string, string>} catégorie → libellé
  */
-export function piecesRequisesPour(regles, { role, typePersonne, motif, donnees } = {}) {
+export function piecesRequisesPour(regles, { role, typePersonne, motif, donnees, typeActe } = {}) {
     if (!regles || !role) return {};
 
     const jeu = (typePersonneCanonique(typePersonne) === 'morale'
         ? regles.moraleParRole?.[role]
         : null) ?? regles.parRole?.[role];
 
-    const pieces = { ...(jeu ? (regles.jeux?.[jeu] ?? {}) : {}) };
+    const jeuDuBien = regles.parTypeActe?.[typeActe]?.[role];
+    const pieces = {
+        ...(jeu ? (regles.jeux?.[jeu] ?? {}) : {}),
+        ...(jeuDuBien ? (regles.jeux?.[jeuDuBien] ?? {}) : {}),
+    };
 
-    for (const { champ, valeur, retire } of regles.selonQuestionnaire?.[role] ?? []) {
-        if (donnees?.[champ] === valeur) for (const categorie of retire) delete pieces[categorie];
+    for (const { champ, valeur, retire, sauf } of regles.selonQuestionnaire?.[role] ?? []) {
+        // `sauf` : la règle s'applique tant que la réponse n'est **pas** celle-là.
+        if ((donnees?.[champ] === valeur) !== !!sauf) for (const categorie of retire) delete pieces[categorie];
     }
 
     const regleMotif = motif ? regles.parMotif?.[motif] : null;

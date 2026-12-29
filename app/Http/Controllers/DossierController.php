@@ -443,6 +443,7 @@ class DossierController extends Controller
                 'echeance'      => $data['echeance'] ?? null,
                 'urgent'        => $data['urgent'] ?? false,
                 'notes'         => $data['notes'] ?? null,
+                'pieces_vente_exigees' => DocumentsVente::concerne($typeActe->code),
             ]);
 
             Questionnaire::create([
@@ -937,7 +938,7 @@ class DossierController extends Controller
             // **pas** passée ici : la modale d'édition du questionnaire lisait donc une prop
             // absente, et ajouter une personne depuis un dossier existant n'offrait jamais de
             // déposer ses pièces. Create et Show ne montraient pas la même chose.
-            'piecesRequises' => Partie::reglesPiecesRequises(),
+            'piecesRequises' => Partie::reglesPiecesRequises($dossier),
             // Impact statutaire, actes produits et formalités à venir d'un dossier de
             // modification (`null` pour tout autre type d'acte). Calculé depuis le
             // 2026-08-05 mais jamais affiché : le clerc ne pouvait pas savoir, en consultant

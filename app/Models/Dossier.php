@@ -22,6 +22,7 @@ class Dossier extends Model
         'date_signature_client', 'date_signature_notaire',
         'non_abouti_at', 'non_abouti_motif', 'non_abouti_precision', 'non_abouti_par_id',
         'documents_choisis',
+        'pieces_vente_exigees',
     ];
 
     /**
@@ -57,6 +58,7 @@ class Dossier extends Model
             'date_signature_notaire' => 'date',
             'non_abouti_at'    => 'datetime',
             'documents_choisis' => 'array',
+            'pieces_vente_exigees' => 'boolean',
             'non_abouti_motif' => \App\Enums\MotifNonAbouti::class,
         ];
     }
@@ -196,6 +198,7 @@ class Dossier extends Model
         // dossier de modification s'affichait sans nom de client dans la liste.
         'cessionnaire', 'gerant_entrant', 'cedant', 'souscripteur',
         'vendeur', 'locataire', 'creancier',
+        'co_acheteur', 'co_vendeur',
         'administrateur', 'membre',
     ];
 

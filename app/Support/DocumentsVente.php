@@ -6,6 +6,7 @@ use App\Enums\EtapeDossier;
 use App\Enums\VarianteVente;
 use App\Models\Dossier;
 use App\Models\ModeleActe;
+use App\Models\Partie;
 
 /**
  * Les documents d'une vente se choisissent dossier par dossier (module Vente, lot 2).
@@ -42,6 +43,20 @@ final class DocumentsVente
         VarianteVente::CLE_VENDEUR, VarianteVente::CLE_ACQUEREUR,
         self::CLE_PROCURATION, self::CLE_OCCUPE, self::CLE_ISSUE,
     ];
+
+    /** Seule origine que le texte de l'étude sait raconter. Miroir de `ORIGINES_BIEN` (questionnaires.js). */
+    public const ORIGINE_ACHAT = 'Achat';
+
+    /** Cas de faveur de l'article 534 du CGI. Miroir de `REGIMES_FISCAUX_VENTE` (questionnaires.js). */
+    public const TARIF_NORMAL = 'Tarif normal';
+    public const FAVEURS = [
+        'Bâtiment à démolir pour reconstruire',
+        "Terrain destiné à des maisons exclusivement d'habitation",
+        'Achat par une entreprise industrielle pour son exploitation',
+    ];
+
+    /** Le cas de faveur que la clause du contrat décrit, par type d'acte. */
+    public const FAVEUR_DU_CONTRAT = ['VTE-SAN' => self::FAVEURS[0], 'VTE-IMM' => self::FAVEURS[1]];
 
     /** Documents facultatifs, dans l'ordre d'affichage. Tout autre type est présélectionné toujours. */
     public const FACULTATIFS = [
@@ -154,7 +169,10 @@ final class DocumentsVente
             'documents'      => $documents,
             'quittances'     => $modeles->get(self::QUITTANCE, collect())->where('est_actif', true)
                 ->map(fn (ModeleActe $m) => ['id' => $m->id, 'nom' => $m->nom])->values()->all(),
-            'avertissements' => self::avertissements($dossier->typeActe->code, $donnees),
+            'avertissements' => [
+                ...self::avertissements($dossier->typeActe->code, $donnees),
+                ...self::piecesEnAlerte($dossier),
+            ],
         ];
     }
 
@@ -164,12 +182,47 @@ final class DocumentsVente
         $vendeur   = VarianteVente::estSociete($donnees[VarianteVente::CLE_VENDEUR] ?? null);
         $acquereur = VarianteVente::estSociete($donnees[VarianteVente::CLE_ACQUEREUR] ?? null);
 
+        $origine = $donnees['bien.origine_mode'] ?? null;
+        $regime  = $donnees['fiscalite.regime'] ?? null;
+        $clause  = self::FAVEUR_DU_CONTRAT[$codeTypeActe] ?? null;
+
         return array_values(array_filter([
+            ! empty($donnees['co_vendeurs']) || ! empty($donnees['co_acquereurs'])
+                ? "Plusieurs vendeurs ou acquéreurs : les modèles n'en présentent qu'un de chaque côté. Ajoutez les autres dans l'acte."
+                : null,
+            filled($origine) && $origine !== self::ORIGINE_ACHAT
+                ? "Le vendeur n'a pas acheté le bien ({$origine}) : le texte sur l'origine de propriété ne convient pas, l'étude doit fournir la rédaction."
+                : null,
+            $clause && $regime === self::TARIF_NORMAL
+                ? "Droits au tarif normal : retirez du contrat la clause de faveur de l'article 534."
+                : null,
+            $clause && in_array($regime, self::FAVEURS, true) && $regime !== $clause
+                ? "Le cas de faveur choisi n'est pas celui que décrit la clause du contrat (article 534) : l'étude doit fournir le texte."
+                : null,
+            $codeTypeActe === 'VTE-SAN' && collect($donnees['echeancier'] ?? [])->contains(fn ($v) => ($v['nature'] ?? null) === 'Acompte')
+                ? 'Un acompte est prévu, mais le contrat sans titre foncier dit que le prix entier est déjà payé : relisez-le.'
+                : null,
             $vendeur ? "Le vendeur est une société : l'étude n'a pas fourni de modèle pour le procès-verbal qui autorise la vente. Déposez-le vous-même." : null,
             $codeTypeActe === 'VTE-IMM' && ($vendeur || $acquereur)
                 ? "Les modèles de vente avec titre foncier ne prévoient que des personnes : relisez la présentation de la société dans l'acte."
                 : null,
         ]));
+    }
+
+    /** @return array<int, string> pièces demandées qui manquent sans empêcher d'avancer */
+    private static function piecesEnAlerte(Dossier $dossier): array
+    {
+        if (! $dossier->pieces_vente_exigees) {
+            return [];
+        }
+
+        $manques = $dossier->parties
+            ->flatMap(fn (Partie $p) => $p->piecesChecklist())
+            ->filter(fn (array $piece) => ! $piece['est_fourni'] && in_array($piece['categorie'], Partie::PIECES_FACULTATIVES, true))
+            ->map(fn (array $piece) => str_replace(' (facultatif)', '', $piece['label']))
+            ->unique();
+
+        return $manques->isEmpty() ? [] : ['Pièces non fournies, sans blocage : ' . $manques->implode(', ') . '.'];
     }
 
     /** Une case cochée arrive en booléen du formulaire, en texte de l'adresse d'un aperçu. */

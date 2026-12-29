@@ -1710,6 +1710,7 @@ export default function DossierCreate() {
                                                             const prefixePieces = group.fields[0].id.split('.')[0];
                                                             const piecesRequisesSection = piecesRequisesPour(piecesRequises, {
                                                                 role: group.clientRole,
+                                                                typeActe: typeActe?.code,
                                                                 donnees: formValues,
                                                                 typePersonne: formValues[`${prefixePieces}.type_personne`],
                                                                 // Une personne représentée doit aussi le titre de son représentant —

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\FormeTitreRepresentation;
 use App\Enums\MotifRepresentation;
 use App\Enums\VarianteSuccursale;
+use App\Support\LibellesQuestionnaires;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -151,6 +152,38 @@ class Partie extends Model
      */
     public const FONCTIONS_REPRESENTANT_LEGAL = [self::FONCTION_PRESIDENT, self::FONCTION_PCA, self::FONCTION_ADMINISTRATEUR_GENERAL];
 
+    /** Pièces d'un immeuble vendu qui alertent sans bloquer, avec ou sans titre foncier. */
+    private const PIECES_IMMEUBLE_FACULTATIVES = [
+        'permis_construire'     => 'Permis de construire (facultatif)',
+        'certificat_conformite' => 'Certificat de conformité (facultatif)',
+        'quitus_seg'            => 'Quitus SEG (facultatif)',
+        'quitus_edg'            => 'Quitus EDG (facultatif)',
+        'quitus_orange'         => 'Quitus Orange (facultatif)',
+        'rapport_expertise'     => "Rapport d'expertise (facultatif)",
+        'quittance_fonciere'    => 'Quittance foncière (facultatif)',
+        'bail'                  => 'Bail en cours (facultatif)',
+    ];
+
+    /**
+     * Pièces demandées dont l'absence n'empêche pas d'avancer — « en alerte seulement » dans le
+     * cahier des charges du module Vente. À distinguer de PIECES_A_CONFIRMER, dont la nature même
+     * reste à arbitrer.
+     */
+    public const PIECES_FACULTATIVES = [
+        'acte_achat', 'permis_construire', 'certificat_conformite', 'quitus_seg', 'quitus_edg',
+        'quitus_orange', 'rapport_expertise', 'quittance_fonciere', 'bail', 'justificatif_achat',
+    ];
+
+    /** Rôles des ventes : leurs pièces ne sont exigées que des dossiers ouverts depuis le lot 3. */
+    public const ROLES_VENTE = ['vendeur', 'acheteur', 'co_vendeur', 'co_acheteur'];
+
+    /** Type d'acte ⇒ rôle ⇒ jeu qui **s'ajoute** à celui de la personne. */
+    private const PIECES_PAR_TYPE_ACTE = [
+        'VTE-IMM' => ['vendeur' => 'bien_titre_foncier'],
+        'VTE-SAN' => ['vendeur' => 'bien_sans_titre'],
+        'VTE-MEU' => ['vendeur' => 'bien_meubles'],
+    ];
+
     /**
      * Pièces requises par rôle (+ type de personne pour un associé) — reflète le
      * questionnaire papier officiel (constitution SARL/SARLU). Toutes les catégories
@@ -200,6 +233,28 @@ class Partie extends Model
             // n'a pas été arbitré avec l'étude. Déclaré ici et nulle part ailleurs, et rendu
             // non bloquant par PIECES_A_CONFIRMER tant que la réponse n'est pas connue.
             'acte_tutelle' => 'Décision désignant le tuteur ou le curateur (forme à préciser)',
+        ],
+        // ── Ventes (module Vente, lot 3) ─────────────────────────────────────
+        // Chaque personne apporte sa pièce d'identité, chaque société son RCCM ; celle du
+        // représentant est demandée au représentant lui-même.
+        'partie_vente' => [
+            'cni' => "Pièce d'identité",
+        ],
+        'partie_vente_morale' => [
+            'declaration_rccm' => 'RCCM',
+        ],
+        // Les pièces du **bien** : c'est le vendeur qui les apporte, elles sont donc les siennes.
+        // « (facultatif) » : demandées, jamais bloquantes — voir PIECES_FACULTATIVES.
+        'bien_titre_foncier' => [
+            'titre_foncier' => 'Titre foncier',
+            'acte_achat'    => "Acte d'achat du vendeur (facultatif)",
+        ] + self::PIECES_IMMEUBLE_FACULTATIVES,
+        'bien_sans_titre' => [
+            'acte_acquisition' => "Acte d'acquisition du vendeur",
+            'plan_masse'       => 'Plan de masse',
+        ] + self::PIECES_IMMEUBLE_FACULTATIVES,
+        'bien_meubles' => [
+            'justificatif_achat' => "Justificatif d'achat des meubles (facultatif)",
         ],
         // Aucun jeu pour l'organique : le PV d'assemblée et la déclaration RCCM sont déjà
         // collectés par `associe_morale`. Voir MotifRepresentation::jeuDePiecesDuTitre().
@@ -282,6 +337,12 @@ class Partie extends Model
         // personne morale par definition, et les deux chemins de resolution (`moraleParRole`
         // puis `parRole`) donnent alors le meme jeu, quelle que soit la nature transmise.
         'societe_mere'   => 'associe_morale',
+        // Ventes (lot 3). `co_*` : les personnes ajoutées du même côté — un rôle ne désigne qu'une
+        // carte du questionnaire.
+        'vendeur'        => 'partie_vente',
+        'acheteur'       => 'partie_vente',
+        'co_vendeur'     => 'partie_vente',
+        'co_acheteur'    => 'partie_vente',
     ];
 
     /**
@@ -330,7 +391,7 @@ class Partie extends Model
         // blanche de Create.jsx, qui leur affichait une checklist toujours vide faute de jeu
         // déclaré ici. Le comportement est donc inchangé — mais il est désormais écrit, et
         // c'est le seul endroit où le corriger le jour où l'étude tranchera.
-        'vendeur', 'acheteur', 'bailleur', 'locataire', 'creancier', 'debiteur',
+        'bailleur', 'locataire', 'creancier', 'debiteur',
         'membre',
         // Associés de la société mère d'une succursale (2026-12-24) : ils signent le PV que l'étude
         // rédige. Le questionnaire de l'étude n'exige de pièces que de la société mère et du
@@ -345,13 +406,19 @@ class Partie extends Model
      * acte du dossier quand l'étude le rédige. L'exiger dans le second cas bloquerait la sortie
      * d'Initialisation pour un document produit à l'étape suivante.
      *
-     * @return array<string, list<array{champ: string, valeur: string, retire: list<string>}>>
+     * @return array<string, list<array{champ: string, valeur: string|bool, retire: list<string>, sauf?: bool}>>
      */
     public static function piecesSelonQuestionnaire(): array
     {
         return [
             'societe_mere' => [
                 ['champ' => VarianteSuccursale::CLE, 'valeur' => VarianteSuccursale::PvEtude->label(), 'retire' => ['pv_ag']],
+            ],
+            // Un terrain nu n'a pas de permis ; un bien libre n'a pas de bail. `sauf` : la règle
+            // s'applique tant que la réponse n'est **pas** celle-là.
+            'vendeur' => [
+                ['champ' => 'bien.bati', 'valeur' => 'Non bâti', 'retire' => ['permis_construire', 'certificat_conformite']],
+                ['champ' => 'bien.occupe', 'valeur' => true, 'retire' => ['bail'], 'sauf' => true],
             ],
         ];
     }
@@ -388,7 +455,8 @@ class Partie extends Model
      */
     public static function jeuMoraleParRole(): array
     {
-        return array_fill_keys(self::ROLES_ADMETTANT_PERSONNE_MORALE, 'associe_morale');
+        return array_fill_keys(self::ROLES_ADMETTANT_PERSONNE_MORALE, 'associe_morale')
+            + array_fill_keys(self::ROLES_VENTE, 'partie_vente_morale');
     }
 
     /**
@@ -421,8 +489,25 @@ class Partie extends Model
      * recevaient auparavant la seule table des jeux et recomposaient la règle chacun de son
      * côté — d'où deux affichages différents pour le même dossier. Un accesseur unique rend la
      * divergence impossible : il n'y a plus qu'une chose à passer.
+     *
+     * `$dossier` : une vente antérieure au lot 3 ne doit pas se voir proposer des pièces que
+     * `piecesRequisesDefinition()` ne lui réclame pas.
      */
-    public static function reglesPiecesRequises(): array
+    public static function reglesPiecesRequises(?Dossier $dossier = null): array
+    {
+        $regles = self::reglesCompletes();
+
+        if ($dossier && ! $dossier->pieces_vente_exigees) {
+            $sansVentes = array_flip(self::ROLES_VENTE);
+            $regles['parRole']       = array_diff_key($regles['parRole'], $sansVentes);
+            $regles['moraleParRole'] = array_diff_key($regles['moraleParRole'], $sansVentes);
+            $regles['parTypeActe']   = [];
+        }
+
+        return $regles;
+    }
+
+    private static function reglesCompletes(): array
     {
         return [
             'jeux'          => self::piecesRequisesParCle(),
@@ -439,6 +524,7 @@ class Partie extends Model
             // le résolveur ne doit porter aucun nom de rôle (PiecesRequisesParRoleTest).
             'roleRepresentant' => MotifRepresentation::ROLE,
             'selonQuestionnaire' => self::piecesSelonQuestionnaire(),
+            'parTypeActe'        => self::PIECES_PAR_TYPE_ACTE,
         ];
     }
 
@@ -493,8 +579,8 @@ class Partie extends Model
 
     public static function piecesRequisesPour(string $role, string $typePersonne = 'physique'): array
     {
-        if ($typePersonne === 'morale' && in_array($role, self::ROLES_ADMETTANT_PERSONNE_MORALE, true)) {
-            return self::PIECES_REQUISES['associe_morale'] ?? [];
+        if ($typePersonne === 'morale' && isset(self::jeuMoraleParRole()[$role])) {
+            return self::PIECES_REQUISES[self::jeuMoraleParRole()[$role]] ?? [];
         }
 
         $jeu = self::JEU_PAR_ROLE[$role] ?? null;
@@ -526,8 +612,24 @@ class Partie extends Model
     {
         $requis = self::piecesRequisesPour($this->role ?? '', $this->type_personne ?? 'physique');
 
-        foreach (self::piecesSelonQuestionnaire()[$this->role ?? ''] ?? [] as $regle) {
-            if (($this->dossier?->questionnaire?->donnees[$regle['champ']] ?? null) === $regle['valeur']) {
+        if (in_array($this->role, self::ROLES_VENTE, true) && $this->dossier) {
+            // Une vente ouverte avant le lot 3 n'a jamais eu à fournir ces pièces : la bloquer
+            // aujourd'hui l'arrêterait en cours de route. Le titre de son représentant, lui, reste dû.
+            $jeuDuBien = self::PIECES_PAR_TYPE_ACTE[$this->dossier->typeActe?->code][$this->role] ?? null;
+            $requis = $this->dossier->pieces_vente_exigees
+                ? $requis + ($jeuDuBien ? self::PIECES_REQUISES[$jeuDuBien] : [])
+                : [];
+        }
+
+        $conditions = self::piecesSelonQuestionnaire()[$this->role ?? ''] ?? [];
+        $reponses   = $conditions === [] ? [] : LibellesQuestionnaires::avecCases(
+            $this->dossier?->questionnaire?->donnees ?? [],
+            $this->dossier?->typeActe?->code,
+        );
+
+        foreach ($conditions as $regle) {
+            $repond = ($reponses[$regle['champ']] ?? null) === $regle['valeur'];
+            if ($repond !== ($regle['sauf'] ?? false)) {
                 $requis = array_diff_key($requis, array_flip($regle['retire']));
             }
         }
@@ -551,13 +653,13 @@ class Partie extends Model
     /**
      * Cette pièce bloque-t-elle l'avancement si elle manque ?
      *
-     * Tout bloque, sauf ce dont l'étude n'a pas encore arrêté la nature — voir
-     * PIECES_A_CONFIRMER. Lu par la checklist et par le contrôle d'étape, pour que les deux
+     * Tout bloque, sauf ce dont l'étude n'a pas encore arrêté la nature (PIECES_A_CONFIRMER) et ce
+     * qu'elle demande sans l'exiger (PIECES_FACULTATIVES). Lu par la checklist et par le contrôle d'étape, pour que les deux
      * disent la même chose.
      */
     public static function pieceEstBloquante(string $categorie): bool
     {
-        return ! in_array($categorie, self::PIECES_A_CONFIRMER, true);
+        return ! in_array($categorie, [...self::PIECES_A_CONFIRMER, ...self::PIECES_FACULTATIVES], true);
     }
 
     /**

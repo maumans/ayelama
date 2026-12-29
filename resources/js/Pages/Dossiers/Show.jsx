@@ -1271,6 +1271,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                                     piecesRequises,
                                                     {
                                                         role: group.clientRole,
+                                                        typeActe: dossier.typeActe?.code,
                                                         donnees: formValues,
                                                         typePersonne:
                                                             formValues[
@@ -2217,7 +2218,7 @@ function InformationsTab({
                                                         variant="secondary"
                                                         className="mt-1"
                                                     >
-                                                        {partie.role}
+                                                        {String(partie.role ?? "").replace(/_/g, " ")}
                                                     </Badge>
                                                 </div>
                                                 <div className="space-y-1 text-xs text-slate-500">
