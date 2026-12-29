@@ -182,6 +182,13 @@ final class RedactionVente
             }
         }
         $gabarit->accorder($feminins);
+        $gabarit->accorder(self::accordsSinguliers($donnees));
+
+        // Le texte de l'étude ne connaît que l'achat. En attendant sa rédaction pour un héritage ou une
+        // donation, il reste, surligné : l'avertissement à l'écran ne suit pas l'acte imprimé.
+        if ($contrat && filled($donnees['bien.origine_mode'] ?? null) && $donnees['bien.origine_mode'] !== DocumentsVente::ORIGINE_ACHAT) {
+            $gabarit->surligner('/pour l.avoir acquis de \$\{[^}]+\}(?: \$\{[^}]+\})?/u');
+        }
 
         if ($contrat && self::clauseARetirer($codeTypeActe, $donnees)
             && ! $gabarit->oterParagraphes('/ARTICLE 534 DU CODE/u', '/tarif de faveur/u')) {
@@ -449,7 +456,7 @@ final class RedactionVente
     private static function accordsPluriel(string $prefixe, string $genre): array
     {
         $f = $genre === 'f';
-        $terme = $prefixe === 'pp' ? 'VENDEUR' : '(?:ACQUEREUR|CLIENT)';
+        $terme = self::terme($prefixe);
         $noms = '\$\{' . $prefixe . '\.autres\}';
         $accords = ['/^\s*Ci-après (dénommée?)\b.*' . $terme . '/u' => $f ? 'dénommées' : 'dénommés'];
 
@@ -461,6 +468,39 @@ final class RedactionVente
         ] : [
             "/{$noms}\\s*qui (interviendra)\\b/u" => 'interviendront',
         ]);
+    }
+
+    /**
+     * Les mots que les modèles écrivent au masculin quelle que soit la partie : « Ci-après dénommé »
+     * des ventes de meubles, « dûment habilité » du représentant ; et « LAQUELLE » en capitales dans la
+     * quittance sans titre foncier, comme dans celle avec titre.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, string>
+     */
+    private static function accordsSinguliers(array $donnees): array
+    {
+        $accords = ['/^\s*\$\{pp\.(lequel)\}/u' => 'lequel_capitales'];
+        $habilite = fn (string $balise, mixed $civilite) => self::genreDe($civilite) === 'f'
+            ? ['/\$\{' . $balise . '\}, dûment (habilité)(?!\p{L})/u' => 'habilitée'] : [];
+
+        foreach (self::BLOCS as $prefixe => $bloc) {
+            $accords += $habilite("{$prefixe}\.repr_prenom_nom", $donnees["{$prefixe}.repr_civilite"] ?? null);
+            foreach (self::lignes($donnees, $bloc) as $i => $ligne) {
+                $accords += $habilite("{$bloc}\.repr_prenom_nom#" . ($i + 1), $ligne['repr_civilite'] ?? null);
+            }
+            $genre = self::estSociete(self::sousEspace($donnees, $prefixe)) ? 'f' : self::genreDe($donnees["{$prefixe}.civilite"] ?? null);
+            if (! self::plusieurs($donnees, $prefixe) && in_array($genre, ['f', 'p'], true)) {
+                $accords['/^\s*Ci-après (dénommé)(?!\p{L}).*' . self::terme($prefixe) . '/u'] = $genre === 'f' ? 'dénommée' : 'dénommés';
+            }
+        }
+
+        return $accords;
+    }
+
+    private static function terme(string $prefixe): string
+    {
+        return $prefixe === 'pp' ? 'VENDEUR' : '(?:ACQUEREUR|CLIENT)';
     }
 
     /** @return 'f'|'m' féminin seulement si toutes les parties le sont ; une société l'est */

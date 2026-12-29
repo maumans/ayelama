@@ -220,7 +220,7 @@ class VenteLot4Test extends TestCase
         $this->assertStringContainsString('Représentée par sa Directrice Générale, Madame Zz REPRESENTANT', $texte);
         $this->assertStringContainsString('Monsieur Zz VENDEUR et Madame Zz SECONDE, vendent en s’obligeant', $texte);
         $quittance = $dossier->documents()->where('categorie', 'quittance')->first();
-        $this->assertStringContainsString('Lesquels reconnaissent avoir reçu', self::texte(self::partie(Storage::disk('public')->path($quittance->versionActuelle->chemin_fichier), 'word/document.xml')));
+        $this->assertStringContainsString('LESQUELS reconnaissent avoir reçu', self::texte(self::partie(Storage::disk('public')->path($quittance->versionActuelle->chemin_fichier), 'word/document.xml')));
     }
 
     public function test_un_vendeur_represente_garde_le_nom_de_son_mandataire(): void

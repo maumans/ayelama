@@ -290,4 +290,46 @@ class VenteCorrections2Test extends TestCase
         $annexe->update(['est_actif' => true]);
         $this->assertTrue(self::document($dossier, 'annexe')['coche'], 'Actif, il reste présélectionné comme avant.');
     }
+
+    public function test_les_accords_des_quittances_et_des_ventes_de_meubles(): void
+    {
+        $femme = fn (string $nom) => self::identite('Mme', $nom);
+        $quittance = self::acte($this->produire($this->dossier('VTE-SAN', self::cote('pp', $femme('Zz VENDEUSE')) + self::cote('acq', self::societe('ZZ ACHETANTE', 'Mme', 'Gérante')) + self::BIEN)), 'quittance');
+        $this->assertStringContainsString('LAQUELLE reconnait avoir reçu', $quittance);
+        $this->assertStringContainsString('Madame Zz GERANT, dûment habilitée', $quittance);
+        $quittance = self::acte($this->produire($this->dossier('VTE-SAN', self::cote('pp', self::societe('ZZ VENDANTE', 'M.', 'Gérant')) + self::cote('acq', self::identite('M.', 'Zz ACHETEUR')) + self::BIEN)), 'quittance');
+        $this->assertStringContainsString('Monsieur Zz GERANT, dûment habilité.', $quittance);
+
+        $meubles = ['meubles.articles' => [['designation' => 'Meuble fictif', 'quantite' => '1']], 'meubles.prix_chiffres' => '1000000'];
+        foreach ([['M.', 'Mme', 'dénommé', 'dénommée'], ['Mme', 'M.', 'dénommée', 'dénommé']] as [$v, $a, $vendeur, $acheteur]) {
+            $contrat = self::acte($this->produire($this->dossier('VTE-MEU', self::cote('pp', self::identite($v, 'Zz VEND')) + self::cote('acq', self::identite($a, 'Zz ACHETE')) + $meubles)), 'acte_principal');
+            $this->assertMatchesRegularExpression("/Ci-après {$vendeur} : «LE VENDEUR/u", $contrat);
+            $this->assertMatchesRegularExpression("/Ci-après {$acheteur} : « LE CLIENT/u", $contrat);
+        }
+    }
+
+    public function test_une_origine_autre_qu_un_achat_est_surlignee(): void
+    {
+        foreach (['VTE-IMM', 'VTE-SAN'] as $code) {
+            $xml = [];
+            foreach (['Achat', 'Héritage'] as $origine) {
+                $dossier = $this->dossier($code, ['bien.origine_mode' => $origine] + self::cote('pp', self::identite('M.', 'Zz VENDEUR')) + self::cote('acq', self::identite('Mme', 'Zz ACHETEUSE')) + self::BIEN);
+                app(ActesGeneratorService::class)->produireActes($dossier, ['acte_principal']);
+                $xml[$origine] = self::xml(Storage::disk('public')->path($dossier->documents()->sole()->versionActuelle->chemin_fichier));
+            }
+            // Les modèles ont déjà du jaune, mais sur des lignes vides : seul un texte surligné compte.
+            $jaune = function (string $x): string {
+                $dom = new \DOMDocument;
+                $dom->loadXML($x);
+                $xp = new \DOMXPath($dom);
+                $xp->registerNamespace('w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main');
+
+                return implode('', array_map(fn ($r) => $r->textContent, iterator_to_array($xp->query('//w:r[w:rPr/w:highlight/@w:val="yellow"]'), false)));
+            };
+            $this->assertSame('', $jaune($xml['Achat']));
+            $this->assertSame(str_repeat('pour l’avoir acquis de Madame Zz ANCIENNE', 2), $jaune($xml['Héritage']), $code);
+            // Le texte et le reste de la mise en forme ne bougent pas.
+            $this->assertSame(strip_tags($xml['Achat']), strip_tags($xml['Héritage']));
+        }
+    }
 }

@@ -394,6 +394,112 @@ class GabaritWord extends TemplateProcessor
     }
 
     /**
+     * Surligne en jaune les passages qui répondent au motif, sans changer ni leur texte ni leur
+     * mise en forme : un signal pour qui relit, à retirer avec la correction.
+     */
+    public function surligner(string $motif): bool
+    {
+        return $this->retoucher(function (DOMXPath $xp, array $paragraphes) use ($motif): bool {
+            $change = false;
+            foreach ($paragraphes as $p) {
+                if (! preg_match_all($motif, $this->texteDe($xp, $p), $trouves, PREG_OFFSET_CAPTURE)) {
+                    continue;
+                }
+                foreach ($trouves[0] as [$passage, $debut]) {
+                    $fin = $debut + strlen($passage);
+                    $position = 0;
+                    foreach (iterator_to_array($xp->query('.//w:t', $p), false) as $t) {
+                        $de = $position;
+                        $a = $position += strlen($t->textContent);
+                        if ($a <= $debut || $de >= $fin || $t->parentNode->localName !== 'r') {
+                            continue;
+                        }
+                        $this->poserSurlignage($this->isoler($t, max(0, $debut - $de), min($a, $fin) - $de));
+                        $change = true;
+                    }
+                }
+            }
+
+            return $change;
+        });
+    }
+
+    /** Coupe le run de `$t` pour que les octets `$de` à `$a` de ce texte soient seuls dans le leur. */
+    private function isoler(DOMElement $t, int $de, int $a): DOMElement
+    {
+        $texte = $t->textContent;
+        $run = $t->parentNode;
+        $proprietes = null;
+        foreach ($run->childNodes as $enfant) {
+            $proprietes ??= $enfant instanceof DOMElement && $enfant->localName === 'rPr' ? $enfant : null;
+        }
+        $neuf = function () use ($run, $proprietes): DOMElement {
+            $r = $run->ownerDocument->createElementNS(self::W, 'w:r');
+            if ($proprietes) {
+                $r->appendChild($proprietes->cloneNode(true));
+            }
+
+            return $r;
+        };
+        $morceau = function (string $contenu) use ($run): DOMElement {
+            $e = $run->ownerDocument->createElementNS(self::W, 'w:t');
+            $e->appendChild($run->ownerDocument->createTextNode($contenu));
+            $e->setAttribute('xml:space', 'preserve');
+
+            return $e;
+        };
+
+        // Ce qui suit le passage (texte, tabulations, sauts) part dans un run à lui, juste après.
+        $suite = [];
+        for ($n = $t->nextSibling; $n; $n = $n->nextSibling) {
+            $suite[] = $n;
+        }
+        $passage = $neuf();
+        $passage->appendChild($morceau(substr($texte, $de, $a - $de)));
+        $run->parentNode->insertBefore($passage, $run->nextSibling);
+        if ($a < strlen($texte) || $suite !== []) {
+            $apres = $neuf();
+            if ($a < strlen($texte)) {
+                $apres->appendChild($morceau(substr($texte, $a)));
+            }
+            foreach ($suite as $n) {
+                $apres->appendChild($n);
+            }
+            $run->parentNode->insertBefore($apres, $passage->nextSibling);
+        }
+        if ($de > 0) {
+            $run->replaceChild($morceau(substr($texte, 0, $de)), $t);
+        } else {
+            $run->removeChild($t);
+        }
+
+        return $passage;
+    }
+
+    private function poserSurlignage(DOMElement $run): void
+    {
+        $dom = $run->ownerDocument;
+        $rPr = $run->firstChild instanceof DOMElement && $run->firstChild->localName === 'rPr'
+            ? $run->firstChild : $run->insertBefore($dom->createElementNS(self::W, 'w:rPr'), $run->firstChild);
+        // L'ordre des propriétés est imposé par Word : le surlignage précède celles-ci.
+        $suivants = ['u', 'effect', 'bdr', 'shd', 'fitText', 'vertAlign', 'rtl', 'cs', 'em', 'lang', 'eastAsianLayout', 'specVanish', 'oMath', 'rPrChange'];
+        $avant = null;
+        foreach (iterator_to_array($rPr->childNodes, false) as $enfant) {
+            if (! $enfant instanceof DOMElement) {
+                continue;
+            }
+            if ($enfant->localName === 'highlight') {
+                $rPr->removeChild($enfant);
+            } elseif ($avant === null && in_array($enfant->localName, $suivants, true)) {
+                $avant = $enfant;
+            }
+        }
+        $surlignage = $dom->createElementNS(self::W, 'w:highlight');
+        $surlignage->setAttributeNS(self::W, 'w:val', 'yellow');
+        $rPr->insertBefore($surlignage, $avant);
+    }
+
+    /**
      * Ôte les paragraphes du premier qui répond à `$debut` jusqu'au premier, au plus huit plus loin,
      * qui répond à `$fin` (le même par défaut), et la ligne vide qui suit. Rend `false` sans rien
      * toucher si le modèle ne les porte pas, ou si l'un d'eux porte la mise en page d'une section.
