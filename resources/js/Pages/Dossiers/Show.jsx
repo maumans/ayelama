@@ -83,6 +83,7 @@ import {
     motifsParChamp,
 } from "@/lib/blocantsEtape";
 import { BlocantsPanel } from "@/Components/Dossiers/BlocantsPanel";
+import { AlertesVente, DepotFoncierCard, PrixVenteTab } from "@/Components/Dossiers/SuiviVente";
 import { RepeatableGroup } from "@/Components/ui/RepeatableGroup";
 import { DateField } from "@/components/ui/date-field";
 import { ModalEnvoiCourrier } from "@/Components/Courriers/ModalEnvoiCourrier";
@@ -2506,7 +2507,37 @@ function InformationsTab({
 }
 
 function SignatureTab({ dossier, can }) {
-    const [signatureTypeEdit, setSignatureTypeEdit] = useState(null); // 'client' or 'notaire'
+    const [enCours, setEnCours] = useState(null);
+
+    // Une vente a une date par signataire ; les autres actes gardent une date commune au client.
+    const lignes = [
+        ...(dossier.signataires?.length
+            ? dossier.signataires.map((s) => ({
+                  cle: s.id,
+                  nom: s.nom,
+                  qualite: s.qualite,
+                  date: s.date,
+                  envoi: (date) => ({ signataires: { [s.id]: date } }),
+              }))
+            : [
+                  {
+                      cle: "client",
+                      nom:
+                          dossier.parties?.map((p) => p.nom).join(" & ") ||
+                          "Client",
+                      qualite: "Partie(s) au dossier",
+                      date: dossier.date_signature_client,
+                      envoi: (date) => ({ date_signature_client: date }),
+                  },
+              ]),
+        {
+            cle: "notaire",
+            nom: dossier.notaire?.name || "Notaire",
+            qualite: "Notaire instrumentant",
+            date: dossier.date_signature_notaire,
+            envoi: (date) => ({ date_signature_notaire: date }),
+        },
+    ];
 
     return (
         <div className="space-y-5">
@@ -2541,110 +2572,64 @@ function SignatureTab({ dossier, can }) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {/* Client */}
-                            <tr className="hover:bg-slate-50/50 transition-colors">
-                                <td className="px-6 py-4">
-                                    <div className="font-medium text-slate-800">
-                                        {dossier.parties
-                                            ?.map((p) => p.nom)
-                                            .join(" & ") || "Client"}
-                                    </div>
-                                    <div className="text-xs text-slate-500">
-                                        Partie(s) au dossier
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                    {dossier.date_signature_client ? (
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-50 text-green-700 font-medium text-sm">
-                                            <CheckCircle2 className="h-4 w-4" />
-                                            {isoDateToFR(
-                                                dossier.date_signature_client,
-                                            )}
-                                        </span>
-                                    ) : (
-                                        <span className="text-slate-400 italic">
-                                            Non renseignée
-                                        </span>
-                                    )}
-                                </td>
-                                {can?.enregistrerSignatures && (
-                                    <td className="px-6 py-4 text-right">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() =>
-                                                setSignatureTypeEdit("client")
-                                            }
-                                        >
-                                            <CalendarDays className="h-3.5 w-3.5 mr-1.5" />
-                                            {dossier.date_signature_client
-                                                ? "Modifier"
-                                                : "Renseigner"}
-                                        </Button>
+                            {lignes.map((ligne) => (
+                                <tr
+                                    key={ligne.cle}
+                                    className="hover:bg-slate-50/50 transition-colors"
+                                >
+                                    <td className="px-6 py-4">
+                                        <div className="font-medium text-slate-800">
+                                            {ligne.nom}
+                                        </div>
+                                        <div className="text-xs text-slate-500">
+                                            {ligne.qualite}
+                                        </div>
                                     </td>
-                                )}
-                            </tr>
-                            {/* Notaire */}
-                            <tr className="hover:bg-slate-50/50 transition-colors">
-                                <td className="px-6 py-4">
-                                    <div className="font-medium text-slate-800">
-                                        {dossier.notaire?.name || "Notaire"}
-                                    </div>
-                                    <div className="text-xs text-slate-500">
-                                        Notaire instrumentant
-                                    </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                    {dossier.date_signature_notaire ? (
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-50 text-green-700 font-medium text-sm">
-                                            <CheckCircle2 className="h-4 w-4" />
-                                            {isoDateToFR(
-                                                dossier.date_signature_notaire,
-                                            )}
-                                        </span>
-                                    ) : (
-                                        <span className="text-slate-400 italic">
-                                            Non renseignée
-                                        </span>
-                                    )}
-                                </td>
-                                {can?.enregistrerSignatures && (
-                                    <td className="px-6 py-4 text-right">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() =>
-                                                setSignatureTypeEdit("notaire")
-                                            }
-                                        >
-                                            <CalendarDays className="h-3.5 w-3.5 mr-1.5" />
-                                            {dossier.date_signature_notaire
-                                                ? "Modifier"
-                                                : "Renseigner"}
-                                        </Button>
+                                    <td className="px-6 py-4">
+                                        {ligne.date ? (
+                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-green-50 text-green-700 font-medium text-sm">
+                                                <CheckCircle2 className="h-4 w-4" />
+                                                {isoDateToFR(ligne.date)}
+                                            </span>
+                                        ) : (
+                                            <span className="text-slate-400 italic">
+                                                Non renseignée
+                                            </span>
+                                        )}
                                     </td>
-                                )}
-                            </tr>
+                                    {can?.enregistrerSignatures && (
+                                        <td className="px-6 py-4 text-right">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setEnCours(ligne)}
+                                            >
+                                                <CalendarDays className="h-3.5 w-3.5 mr-1.5" />
+                                                {ligne.date
+                                                    ? "Modifier"
+                                                    : "Renseigner"}
+                                            </Button>
+                                        </td>
+                                    )}
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </CardContent>
             </Card>
 
             <ModalSaisieDateSignature
-                open={!!signatureTypeEdit}
-                onClose={() => setSignatureTypeEdit(null)}
-                type={signatureTypeEdit}
+                ligne={enCours}
+                onClose={() => setEnCours(null)}
                 dossier={dossier}
             />
         </div>
     );
 }
 
-function ModalSaisieDateSignature({ open, onClose, type, dossier }) {
-    const isClient = type === "client";
-    const existingDate = isClient
-        ? dossier?.date_signature_client
-        : dossier?.date_signature_notaire;
+function ModalSaisieDateSignature({ ligne, onClose, dossier }) {
+    const open = !!ligne;
+    const existingDate = ligne?.date;
     const [date, setDate] = useState(existingDate ?? "");
     const [saving, setSaving] = useState(false);
 
@@ -2671,10 +2656,7 @@ function ModalSaisieDateSignature({ open, onClose, type, dossier }) {
         // générique du dossier, ils ne sont modifiables qu'à l'étape Signature.
         router.patch(
             `/dossiers/${dossier.reference}/signatures`,
-            {
-                [isClient ? "date_signature_client" : "date_signature_notaire"]:
-                    date || null,
-            },
+            ligne.envoi(date || null),
             {
                 preserveScroll: true,
                 preserveState: true,
@@ -2690,11 +2672,7 @@ function ModalSaisieDateSignature({ open, onClose, type, dossier }) {
             <DialogContent className="max-w-md">
                 <DialogHeader>
                     <DialogTitle>
-                        Date de signature —{" "}
-                        {isClient
-                            ? dossier.parties?.map((p) => p.nom).join(" & ") ||
-                              "Client"
-                            : dossier.notaire?.name || "Notaire"}
+                        Date de signature — {ligne?.nom}
                     </DialogTitle>
                 </DialogHeader>
                 <form onSubmit={submit} className="space-y-4">
@@ -3745,6 +3723,7 @@ function FormalitesTab({ dossier, reference, can }) {
 
     return (
         <div className="space-y-3">
+            <DepotFoncierCard dossier={dossier} peutGerer={peutGerer} />
             {formalites.length > 0 && (
                 <Card>
                     <CardContent className="p-4 space-y-3">
@@ -4190,6 +4169,9 @@ function ExpeditionTab({ dossier, reference, can }) {
  * C'est la propriété qui compte — un blocage nouveau est toujours visible, jamais avalé.
  */
 const CIBLES_BLOCANTS = {
+    // Vente (module Vente, lot 5).
+    prix_vente: { tab: "prix", action: "Voir le prix" },
+    liberation: { tab: "prix", action: "Constater la libération" },
     // Règles de société — la correction passe par le questionnaire ou la fiche société.
     soc_denomination: {
         tab: "informations",
@@ -4401,9 +4383,12 @@ function getStepBlockers(dossier) {
         }
         case "signature": {
             const b = [];
-            if (!dossier.date_signature_client) {
+            const nonSignes = (dossier.signataires ?? []).filter((s) => !s.date);
+            if (nonSignes.length || !dossier.date_signature_client) {
                 b.push({
-                    texte: "La date de signature du client n'est pas renseignée",
+                    texte: nonSignes.length
+                        ? `Date de signature manquante : ${nonSignes.map((s) => s.nom).join(", ")}`
+                        : "La date de signature du client n'est pas renseignée",
                     tab: "signature",
                     action: "Renseigner",
                 });
@@ -4440,8 +4425,13 @@ function getStepBlockers(dossier) {
             ];
         }
         case "expedition": {
-            // Règle alignée sur verifierExpedition() : la facture doit être soldée.
-            const b = [];
+            // Règle alignée sur verifierExpedition() : la facture doit être soldée — sauf pour une
+            // vente, où le serveur donne ce qui bloque et où la facture n'est qu'un rappel.
+            const b = (dossier.blocantsMetier ?? []).map((a) => ({
+                ...(CIBLES_BLOCANTS[a.cle] ?? {}),
+                ...a,
+            }));
+            if (dossier.suiviPrix) return b;
             const factures = dossier?.factures ?? [];
             const resteAPayer = factures.reduce(
                 (acc, f) => acc + (f.soldeRestant ?? 0),
@@ -6345,6 +6335,8 @@ export default function DossierShow() {
                             </Card>
                         </motion.div>
 
+                        <AlertesVente alertes={dossier.alertesVente} />
+
                         {/* Onglets */}
                         <motion.div
                             initial={{ opacity: 0, y: 6 }}
@@ -6501,6 +6493,14 @@ export default function DossierShow() {
                                                 )}
                                         </span>
                                     </TabsTrigger>
+                                    {dossier.suiviPrix && (
+                                        <TabsTrigger value="prix">
+                                            <span className="flex items-center gap-1.5">
+                                                <Banknote className="h-3.5 w-3.5" />
+                                                Prix de vente
+                                            </span>
+                                        </TabsTrigger>
+                                    )}
                                     <TabsTrigger value="facturation">
                                         <span className="flex items-center gap-1.5">
                                             <Receipt className="h-3.5 w-3.5" />
@@ -7233,6 +7233,13 @@ export default function DossierShow() {
                                         pièce on regardait sur un long inventaire. */}
                                     <ClotureTab dossier={dossier} can={can} />
                                 </TabsContent>
+
+                                {/* Onglet Prix de vente (ventes seulement) */}
+                                {dossier.suiviPrix && (
+                                    <TabsContent value="prix">
+                                        <PrixVenteTab dossier={dossier} can={can} />
+                                    </TabsContent>
+                                )}
 
                                 {/* Onglet Facturation */}
                                 <TabsContent value="facturation">

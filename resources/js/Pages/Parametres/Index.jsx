@@ -19,7 +19,7 @@ import {
     AlertTriangle, Check, CheckCircle, CheckCircle2, ChevronDown, ChevronUp,
     ClipboardCheck, ExternalLink, FileText, Lock, Palette, Pencil, Percent, Plus,
     Scale, Search, Settings, Shield, ShieldCheck, Trash2, Upload, UserCog, Users, X, XCircle, MapPin,
-    Landmark,
+    Landmark, Clock,
 } from 'lucide-react';
 import { notifyValidationError } from '@/lib/toast';
 import { ROLE_META } from '@/data/roles';
@@ -52,6 +52,7 @@ const TABS = [
     { id: 'types-actes',  label: "Types d'actes",      icon: FileText      },
     { id: 'assignations', label: 'Assignations',       icon: UserCog       },
     { id: 'banques',      label: 'Comptes bancaires',  icon: Landmark      },
+    { id: 'ventes',       label: 'Ventes',             icon: Clock         },
     { id: 'apparence',    label: 'Apparence',          icon: Palette       },
     { id: 'securite',     label: 'Sécurité',           icon: ShieldCheck   },
 ];
@@ -1034,6 +1035,39 @@ function TabSecurite({ securite = {} }) {
     );
 }
 
+/** Délais des rappels d'une vente — App\Support\AlertesVente. */
+function TabVentes({ ventes }) {
+    const [form, setForm] = useState(ventes);
+    const [saving, setSaving] = useState(false);
+
+    const save = (e) => {
+        e.preventDefault();
+        setSaving(true);
+        router.post('/parametres/ventes', form, { preserveScroll: true, onError: notifyValidationError, onFinish: () => setSaving(false) });
+    };
+    const champ = (cle, label, min, max) => (
+        <div className="space-y-1.5">
+            <Label htmlFor={cle}>{label}</Label>
+            <Input id={cle} type="number" min={min} max={max} value={form[cle] ?? ''} className="w-32"
+                onChange={(e) => setForm(p => ({ ...p, [cle]: e.target.value }))} />
+        </div>
+    );
+
+    return (
+        <form onSubmit={save} className="space-y-5 max-w-lg">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div>
+                    <h3 className="text-sm font-semibold text-ink">Rappels des ventes</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">Ces rappels ne bloquent jamais un dossier.</p>
+                </div>
+                {champ('vente_enregistrement_jours', "Délai d'enregistrement de l'acte aux impôts (jours après la signature)", 1, 365)}
+                {champ('vente_alerte_avant_jours', "Prévenir combien de jours avant une échéance", 0, 90)}
+            </div>
+            <Button type="submit" variant="seal" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+        </form>
+    );
+}
+
 /* ═══════════════════════════════════════════════════════════
    Page principale
 ═══════════════════════════════════════════════════════════ */
@@ -1046,6 +1080,7 @@ export default function ParametresIndex({
     securite = {},
     defauts = {},
     comptesBancaires = [],
+    ventes = {},
 }) {
     const [activeTab, setActiveTab] = useState('utilisateurs');
 
@@ -1190,6 +1225,9 @@ export default function ParametresIndex({
                                 )}
                                 {activeTab === 'banques' && (
                                     <TabComptesBancaires comptes={comptesBancaires} />
+                                )}
+                                {activeTab === 'ventes' && (
+                                    <TabVentes ventes={ventes} />
                                 )}
                                 {activeTab === 'apparence' && (
                                     <TabApparence apparence={apparence} />
