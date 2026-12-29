@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             TypeActeSeeder::class,
             DossierSeeder::class,
             ModeleActeSeeder::class,
+            // Après les modèles historiques : il n'active que ce qu'aucun d'eux ne sert déjà.
+            ModelesVenteSeeder::class,
             ModeleCourrierSeeder::class,
             BaremeSeeder::class,
             // Après BaremeSeeder : les tarifs officiels du CR de juillet 2026 corrigent

@@ -12,6 +12,7 @@
   "SOC-DIS": "dissolution",
   "VTE-IMM": "vente_immeuble",
   "VTE-SAN": "vente_sans_titre",
+  "VTE-MEU": "vente_meubles",
   "BAI-HAB": "bail_habitation",
   "BAI-COM": "bail_commercial",
   "BAI-CON": "bail_construction",
@@ -4214,6 +4215,10 @@
     "role": "vendeur",
     "champs": [
      {
+      "id": "pp.type_personne",
+      "label": "Nature"
+     },
+     {
       "id": "pp.civilite",
       "label": "Civilité du vendeur"
      },
@@ -4284,6 +4289,22 @@
      {
       "id": "pp.email",
       "label": "Email vendeur"
+     },
+     {
+      "id": "pp.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "pp.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "pp.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "pp.representant_qualite",
+      "label": "Qualité du représentant légal"
      }
     ]
    },
@@ -4291,6 +4312,10 @@
     "section": "Acquéreur",
     "role": "acheteur",
     "champs": [
+     {
+      "id": "acq.type_personne",
+      "label": "Nature"
+     },
      {
       "id": "acq.civilite",
       "label": "Civilité de l'acquéreur"
@@ -4362,6 +4387,22 @@
      {
       "id": "acq.email",
       "label": "Email acquéreur"
+     },
+     {
+      "id": "acq.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "acq.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "acq.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "acq.representant_qualite",
+      "label": "Qualité du représentant légal"
      }
     ]
    },
@@ -4428,6 +4469,30 @@
     ]
    },
    {
+    "section": "Occupation du bien",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.occupe",
+      "label": "Le bien est occupé"
+     },
+     {
+      "id": "bien.occupation_issue",
+      "label": "Que devient l'occupation ?"
+     }
+    ]
+   },
+   {
+    "section": "Procuration",
+    "role": null,
+    "champs": [
+     {
+      "id": "procuration.par_etude",
+      "label": "Une partie est représentée et l'étude rédige la procuration"
+     }
+    ]
+   },
+   {
     "section": "Transaction",
     "role": null,
     "champs": [
@@ -4451,6 +4516,10 @@
     "section": "Vendeur",
     "role": "vendeur",
     "champs": [
+     {
+      "id": "pp.type_personne",
+      "label": "Nature"
+     },
      {
       "id": "pp.civilite",
       "label": "Civilité du vendeur"
@@ -4522,6 +4591,22 @@
      {
       "id": "pp.email",
       "label": "Email vendeur"
+     },
+     {
+      "id": "pp.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "pp.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "pp.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "pp.representant_qualite",
+      "label": "Qualité du représentant légal"
      }
     ]
    },
@@ -4529,6 +4614,10 @@
     "section": "Acquéreur",
     "role": "acheteur",
     "champs": [
+     {
+      "id": "acq.type_personne",
+      "label": "Nature"
+     },
      {
       "id": "acq.civilite",
       "label": "Civilité de l'acquéreur"
@@ -4600,6 +4689,22 @@
      {
       "id": "acq.email",
       "label": "Email acquéreur"
+     },
+     {
+      "id": "acq.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "acq.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "acq.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "acq.representant_qualite",
+      "label": "Qualité du représentant légal"
      }
     ]
    },
@@ -4642,6 +4747,30 @@
     ]
    },
    {
+    "section": "Occupation du bien",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.occupe",
+      "label": "Le bien est occupé"
+     },
+     {
+      "id": "bien.occupation_issue",
+      "label": "Que devient l'occupation ?"
+     }
+    ]
+   },
+   {
+    "section": "Procuration",
+    "role": null,
+    "champs": [
+     {
+      "id": "procuration.par_etude",
+      "label": "Une partie est représentée et l'étude rédige la procuration"
+     }
+    ]
+   },
+   {
     "section": "Transaction",
     "role": null,
     "champs": [
@@ -4656,6 +4785,246 @@
      {
       "id": "transaction.provision_chiffres",
       "label": "Provision réclamée (GNF)"
+     }
+    ]
+   }
+  ],
+  "vente_meubles": [
+   {
+    "section": "Vendeur",
+    "role": "vendeur",
+    "champs": [
+     {
+      "id": "pp.type_personne",
+      "label": "Nature"
+     },
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du vendeur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms du vendeur"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "pp.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "pp.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "pp.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "pp.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "pp.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone vendeur"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email vendeur"
+     },
+     {
+      "id": "pp.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "pp.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "pp.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "pp.representant_qualite",
+      "label": "Qualité du représentant légal"
+     }
+    ]
+   },
+   {
+    "section": "Acquéreur",
+    "role": "acheteur",
+    "champs": [
+     {
+      "id": "acq.type_personne",
+      "label": "Nature"
+     },
+     {
+      "id": "acq.civilite",
+      "label": "Civilité de l'acquéreur"
+     },
+     {
+      "id": "acq.prenom_nom",
+      "label": "Nom et prénoms de l'acquéreur"
+     },
+     {
+      "id": "acq.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "acq.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "acq.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "acq.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "acq.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "acq.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "acq.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "acq.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "acq.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "acq.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "acq.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "acq.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "acq.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "acq.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "acq.telephone",
+      "label": "Téléphone acquéreur"
+     },
+     {
+      "id": "acq.email",
+      "label": "Email acquéreur"
+     },
+     {
+      "id": "acq.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "acq.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "acq.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "acq.representant_qualite",
+      "label": "Qualité du représentant légal"
+     }
+    ]
+   },
+   {
+    "section": "Biens vendus",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.nature",
+      "label": "Nature des biens"
+     },
+     {
+      "id": "bien.nom_pluriel",
+      "label": "Mot employé dans l'acte"
+     },
+     {
+      "id": "bien.intitule",
+      "label": "Titre de la page de garde, après « VENTE DE »"
+     },
+     {
+      "id": "bien.origine_propriete",
+      "label": "Origine de la propriété"
+     }
+    ]
+   },
+   {
+    "section": "Procuration",
+    "role": null,
+    "champs": [
+     {
+      "id": "procuration.par_etude",
+      "label": "Une partie est représentée et l'étude rédige la procuration"
+     }
+    ]
+   },
+   {
+    "section": "Transaction",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.prix_vente_chiffres",
+      "label": "Prix de vente (GNF)"
      }
     ]
    }

@@ -1146,6 +1146,73 @@ const SOCIETE_MERE_FIELDS = [
     { id: 'mere.email', label: 'Email de la société mère', type: 'email', placeholder: 'contact@societe.com', required: false },
 ];
 
+/**
+ * Les deux parties d'une vente — les trois ventes les partagent (module Vente, lot 2).
+ *
+ * Chacune est une personne ou une société (`rendreBimodal`). `physiqueParDefaut` : les ventes
+ * antérieures n'ont pas de « Nature », et leur état civil disparaîtrait sous la forme stricte.
+ * Le serveur suit la même règle : `App\Enums\VarianteVente`.
+ */
+const VENDEUR_VENTE = rendreBimodal([
+    { id: 'pp.civilite', label: 'Civilité du vendeur', type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Vendeur', clientRole: 'vendeur' },
+    { id: 'pp.prenom_nom', label: 'Nom et prénoms du vendeur', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
+    { id: 'pp.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
+    { id: 'pp.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
+    { id: 'pp.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
+    { id: 'pp.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
+    { id: 'pp.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
+    { id: 'pp.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
+    { id: 'pp.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
+    { id: 'pp.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
+    { id: 'pp.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
+    { id: 'pp.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
+    { id: 'pp.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
+    { id: 'pp.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
+    { id: 'pp.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
+    { id: 'pp.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
+    { id: 'pp.telephone', label: 'Téléphone vendeur', type: 'tel', placeholder: '622 XX XX XX', required: false },
+    { id: 'pp.email', label: 'Email vendeur', type: 'email', placeholder: 'email@exemple.com', required: false },
+], { prefixe: 'pp', section: 'Vendeur', clientRole: 'vendeur', physiqueParDefaut: true });
+
+const ACQUEREUR_VENTE = rendreBimodal([
+    { id: 'acq.civilite', label: "Civilité de l'acquéreur", type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Acquéreur', clientRole: 'acheteur' },
+    { id: 'acq.prenom_nom', label: "Nom et prénoms de l'acquéreur", type: 'text', placeholder: 'Mariama SOW', required: true },
+    { id: 'acq.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
+    { id: 'acq.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
+    { id: 'acq.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
+    { id: 'acq.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
+    { id: 'acq.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
+    { id: 'acq.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
+    { id: 'acq.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
+    { id: 'acq.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
+    { id: 'acq.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
+    { id: 'acq.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
+    { id: 'acq.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
+    { id: 'acq.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
+    { id: 'acq.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
+    { id: 'acq.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
+    { id: 'acq.telephone', label: "Téléphone acquéreur", type: 'tel', placeholder: '622 XX XX XX', required: false },
+    { id: 'acq.email', label: "Email acquéreur", type: 'email', placeholder: 'email@exemple.com', required: false },
+], { prefixe: 'acq', section: 'Acquéreur', clientRole: 'acheteur', physiqueParDefaut: true });
+
+/** Ce que devient un bien occupé. Miroir de `DocumentsVente::ISSUES` : chaque réponse appelle une lettre. */
+export const ISSUES_OCCUPATION = ['Le locataire part', 'Le bail continue', 'Le vendeur libère les lieux'];
+
+/** Réponses dont dépendent la variante et les documents d'une vente. Miroir de `DocumentsVente::CLES`. */
+export const CHAMPS_CHOIX_VENTE = [
+    'pp.type_personne', 'acq.type_personne', 'procuration.par_etude', 'bien.occupe', 'bien.occupation_issue',
+];
+
+const OCCUPATION_VENTE = [
+    { id: 'bien.occupe', label: 'Le bien est occupé', type: 'checkbox', required: false, section: 'Occupation du bien' },
+    { id: 'bien.occupation_issue', label: 'Que devient l\'occupation ?', type: 'select', options: ISSUES_OCCUPATION, required: true,
+      note: 'Détermine la lettre ou l\'engagement à produire.', showIf: { field: 'bien.occupe', equals: true } },
+];
+
+const PROCURATION_VENTE = [
+    { id: 'procuration.par_etude', label: "Une partie est représentée et l'étude rédige la procuration", type: 'checkbox', required: false, section: 'Procuration' },
+];
+
 export const QUESTIONNAIRES = {
 
     // ── SARLU — Associé unique ──────────────────────────────────────────────
@@ -1569,42 +1636,8 @@ export const QUESTIONNAIRES = {
 
     // ── Vente immobilière avec titre foncier ────────────────────────────────
     vente_immeuble: [
-        { id: 'pp.civilite', label: 'Civilité du vendeur', type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Vendeur', clientRole: 'vendeur' },
-        { id: 'pp.prenom_nom', label: 'Nom et prénoms du vendeur', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
-        { id: 'pp.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'pp.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
-        { id: 'pp.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-        { id: 'pp.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
-        { id: 'pp.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
-        { id: 'pp.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
-        { id: 'pp.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
-        { id: 'pp.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
-        { id: 'pp.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
-        { id: 'pp.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
-        { id: 'pp.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
-        { id: 'pp.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
-        { id: 'pp.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'pp.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
-        { id: 'pp.telephone', label: 'Téléphone vendeur', type: 'tel', placeholder: '622 XX XX XX', required: false },
-        { id: 'pp.email', label: 'Email vendeur', type: 'email', placeholder: 'email@exemple.com', required: false },
-        { id: 'acq.civilite', label: "Civilité de l'acquéreur", type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Acquéreur', clientRole: 'acheteur' },
-        { id: 'acq.prenom_nom', label: "Nom et prénoms de l'acquéreur", type: 'text', placeholder: 'Mariama SOW', required: true },
-        { id: 'acq.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'acq.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
-        { id: 'acq.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-        { id: 'acq.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
-        { id: 'acq.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
-        { id: 'acq.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
-        { id: 'acq.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
-        { id: 'acq.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
-        { id: 'acq.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
-        { id: 'acq.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
-        { id: 'acq.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
-        { id: 'acq.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
-        { id: 'acq.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'acq.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
-        { id: 'acq.telephone', label: "Téléphone acquéreur", type: 'tel', placeholder: '622 XX XX XX', required: false },
-        { id: 'acq.email', label: "Email acquéreur", type: 'email', placeholder: 'email@exemple.com', required: false },
+        ...VENDEUR_VENTE,
+        ...ACQUEREUR_VENTE,
         { id: 'bien.parcelle_numero', label: 'Numéro de parcelle', type: 'text', placeholder: 'P-001', required: false, mono: true, section: 'Bien immobilier', publicIntake: true },
         { id: 'bien.lot', label: 'Lot', type: 'text', placeholder: 'Lot 12', required: false, publicIntake: true },
         { id: 'bien.lieu_de', label: 'Situé à', type: 'text', placeholder: 'Quartier, Commune, Ville', required: true, publicIntake: true },
@@ -1619,6 +1652,8 @@ export const QUESTIONNAIRES = {
         { id: 'bien.limite_est', label: 'Limite Est', type: 'text', placeholder: 'Route Nationale', required: false },
         { id: 'bien.limite_ouest', label: 'Limite Ouest', type: 'text', placeholder: 'Cours d\'eau', required: false },
         { id: 'bien.origine_propriete', label: 'Origine de la propriété', type: 'textarea', placeholder: 'Achat selon acte du…', required: false },
+        ...OCCUPATION_VENTE,
+        ...PROCURATION_VENTE,
         { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
         { id: 'transaction.taxe_plusvalue_chiffres', label: 'Taxe de plus-value (GNF)', type: 'number', placeholder: '0', required: false, mono: true },
         { id: 'transaction.provision_chiffres', label: 'Provision réclamée (GNF)', type: 'number', placeholder: '5000000', required: false, mono: true },
@@ -1626,42 +1661,8 @@ export const QUESTIONNAIRES = {
 
     // ── Vente immobilière sans titre foncier ────────────────────────────────
     vente_sans_titre: [
-        { id: 'pp.civilite', label: 'Civilité du vendeur', type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Vendeur', clientRole: 'vendeur' },
-        { id: 'pp.prenom_nom', label: 'Nom et prénoms du vendeur', type: 'text', placeholder: 'Ibrahima DIALLO', required: true },
-        { id: 'pp.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'pp.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
-        { id: 'pp.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-        { id: 'pp.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
-        { id: 'pp.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
-        { id: 'pp.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
-        { id: 'pp.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
-        { id: 'pp.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
-        { id: 'pp.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
-        { id: 'pp.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
-        { id: 'pp.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
-        { id: 'pp.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
-        { id: 'pp.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'pp.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
-        { id: 'pp.telephone', label: 'Téléphone vendeur', type: 'tel', placeholder: '622 XX XX XX', required: false },
-        { id: 'pp.email', label: 'Email vendeur', type: 'email', placeholder: 'email@exemple.com', required: false },
-        { id: 'acq.civilite', label: "Civilité de l'acquéreur", type: 'select', options: ['M.', 'Mme', 'Mlle', 'M. et Mme'], required: true, section: 'Acquéreur', clientRole: 'acheteur' },
-        { id: 'acq.prenom_nom', label: "Nom et prénoms de l'acquéreur", type: 'text', placeholder: 'Mariama SOW', required: true },
-        { id: 'acq.ne_a', label: 'Né(e) à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'acq.date_naissance', label: 'Date de naissance', type: 'date', placeholder: '15/03/1985', required: false },
-        { id: 'acq.nationalite', label: 'Nationalité', type: 'text', placeholder: 'Guinéenne', required: false },
-        { id: 'acq.situation_matrimoniale', label: 'Situation matrimoniale', type: 'select', options: SITUATIONS_MATRIMONIALES, required: false },
-        { id: 'acq.regime_matrimonial', label: 'Régime matrimonial', type: 'select', options: REGIMES_MATRIMONIAUX, required: false },
-        { id: 'acq.demeurant_ville', label: 'Ville (résidence)', type: 'text', placeholder: 'Conakry', required: true },
-        { id: 'acq.commune', label: 'Commune (résidence)', type: 'text', placeholder: 'Kaloum', required: true },
-        { id: 'acq.quartier', label: 'Quartier (résidence)', type: 'text', placeholder: 'Almamya', required: true },
-        { id: 'acq.pays', label: 'Pays de résidence', type: 'text', placeholder: 'Guinée', required: false, readonly: true },
-        { id: 'acq.piece_type', label: "Type de pièce", type: 'text', placeholder: 'CNI CEDEAO / Passeport', required: true, datalist: PIECES_TYPES },
-        { id: 'acq.piece_numero', label: 'Numéro de pièce', type: 'text', placeholder: 'GN00123456', required: true, mono: true },
-        { id: 'acq.piece_delivree_le', label: 'Pièce délivrée le', type: 'date', placeholder: '01/01/2020', required: false },
-        { id: 'acq.piece_delivree_a', label: 'Délivrée à', type: 'text', placeholder: 'Conakry', required: false },
-        { id: 'acq.piece_expire_le', label: 'Expire le', type: 'date', placeholder: '01/01/2030', required: false },
-        { id: 'acq.telephone', label: "Téléphone acquéreur", type: 'tel', placeholder: '622 XX XX XX', required: false },
-        { id: 'acq.email', label: "Email acquéreur", type: 'email', placeholder: 'email@exemple.com', required: false },
+        ...VENDEUR_VENTE,
+        ...ACQUEREUR_VENTE,
         { id: 'bien.parcelle_numero', label: 'Numéro de parcelle', type: 'text', placeholder: 'P-001', required: true, mono: true, section: 'Bien immobilier', publicIntake: true },
         { id: 'bien.lot', label: 'Lot', type: 'text', placeholder: 'Lot 12', required: false, publicIntake: true },
         { id: 'bien.lieu_de', label: 'Situé à', type: 'text', placeholder: 'Quartier, Commune, Ville', required: true, publicIntake: true },
@@ -1670,9 +1671,26 @@ export const QUESTIONNAIRES = {
         { id: 'bien.superficie', label: 'Superficie (m²)', type: 'number', placeholder: '500', required: true, mono: true, publicIntake: true },
         { id: 'bien.autorisation_occuper', label: "Autorisation d'occuper / Acte de cession", type: 'text', placeholder: 'AO-XXX / Référence', required: false, mono: true, publicIntake: true },
         { id: 'bien.origine_propriete', label: 'Origine de la propriété', type: 'textarea', placeholder: 'Achat selon acte du…', required: false },
+        ...OCCUPATION_VENTE,
+        ...PROCURATION_VENTE,
         { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
         { id: 'transaction.taxe_plusvalue_chiffres', label: 'Taxe de plus-value (GNF)', type: 'number', placeholder: '0', required: false, mono: true },
         { id: 'transaction.provision_chiffres', label: 'Provision réclamée (GNF)', type: 'number', placeholder: '5000000', required: false, mono: true },
+    ],
+
+    // ── Vente de biens meubles ──────────────────────────────────────────────
+    // Le strict nécessaire pour ouvrir le dossier : la liste des articles arrive au lot 3.
+    vente_meubles: [
+        ...VENDEUR_VENTE,
+        ...ACQUEREUR_VENTE,
+        { id: 'bien.nature', label: 'Nature des biens', type: 'text', placeholder: 'outils de menuiserie', required: true, section: 'Biens vendus', publicIntake: true,
+          note: 'Au pluriel et sans article.' },
+        { id: 'bien.nom_pluriel', label: 'Mot employé dans l\'acte', type: 'select', options: ['outils', 'matériels', 'meubles', 'équipements'], required: true },
+        { id: 'bien.intitule', label: 'Titre de la page de garde, après « VENTE DE »', type: 'text', placeholder: 'matériel de menuiserie', required: false },
+        { id: 'bien.origine_propriete', label: 'Origine de la propriété', type: 'textarea', placeholder: 'les avoir achetés lui-même', required: false,
+          note: 'Suite de « appartiennent au vendeur pour ».' },
+        ...PROCURATION_VENTE,
+        { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
     ],
 
     // ── Bail d'habitation ───────────────────────────────────────────────────
@@ -2222,6 +2240,7 @@ export const TYPE_ACTE_CODE_MAP = {
     // Vente
     'VTE-IMM': 'vente_immeuble',
     'VTE-SAN': 'vente_sans_titre',
+    'VTE-MEU': 'vente_meubles',
     // Bail
     'BAI-HAB': 'bail_habitation',
     'BAI-COM': 'bail_commercial',

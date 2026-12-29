@@ -59,6 +59,14 @@ trait HasTypeDocumentLabel
         'pv_modification'  => "Procès-verbal de l'assemblée",
         'statuts_maj'      => 'Statuts mis à jour',
         'declaration_rccm' => 'Déclaration de modification RCCM',
+        // Vente (module Vente, lot 2) : des documents que l'on choisit dossier par dossier, d'où un
+        // type chacun — `App\Support\DocumentsVente` les présélectionne par ce type.
+        'procuration'            => 'Procuration',
+        'pv_societe'             => "Procès-verbal autorisant l'achat",
+        'preavis'                => 'Lettre de préavis',
+        'notification_locataire' => 'Notification au locataire',
+        'engagement_liberation'  => 'Engagement de libérer les lieux',
+        'quittance'              => 'Quittance',
         'note_frais'       => 'Note de frais',
         'bordereau'        => 'Bordereau / Tableau',
         'annexe'           => 'Annexe',

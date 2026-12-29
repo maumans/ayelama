@@ -245,7 +245,7 @@ function TabUtilisateurs({ utilisateurs = [], roles = [] }) {
 
 const CATEGORIES_LISTE = [
     { value: 'societe',         label: 'Société' },
-    { value: 'vente',           label: "Vente d'immeubles" },
+    { value: 'vente',           label: 'Ventes' },
     { value: 'hypotheque',      label: "Contrat d'hypothèque" },
     { value: 'bail',            label: 'Bail' },
     { value: 'donation',        label: 'Donation' },

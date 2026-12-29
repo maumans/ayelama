@@ -34,6 +34,8 @@ class NumerotationActes
      */
     public const CATEGORIES_NON_ACTES = [
         'accord_client', 'page_garde', 'annexe', 'procedure', 'lettre', 'recepisse', 'note_frais', 'bordereau',
+        // Deux lettres, sous leur type propre depuis le module Vente.
+        'preavis', 'notification_locataire',
     ];
 
     /** Les actes du dossier qui ont un fichier. */

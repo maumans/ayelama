@@ -11,6 +11,7 @@ acq.date_naissance_lettres
 acq.date_naissance_texte
 acq.demeurant_ville
 acq.email
+acq.forme
 acq.identite_notariale
 acq.il
 acq.le
@@ -36,6 +37,7 @@ acq.piece_type
 acq.prenom_nom
 acq.prenoms
 acq.quartier
+acq.rccm
 acq.regime_matrimonial
 acq.repr_adresse
 acq.repr_civilite
@@ -84,8 +86,11 @@ acq.repr_titre_forme
 acq.repr_titre_reference
 acq.repr_type_personne
 acq.repr_ville
+acq.representant_legal
+acq.representant_qualite
 acq.situation_matrimoniale
 acq.telephone
+acq.type_personne
 acte.annee
 acte.nb_pages
 acte.nb_pages_lettres
@@ -967,6 +972,7 @@ bail.valeur_constructions_lettres
 bien.adresse
 bien.autorisation_occuper
 bien.description
+bien.intitule
 bien.lieu_de
 bien.limite_est
 bien.limite_nord
@@ -974,7 +980,11 @@ bien.limite_ouest
 bien.limite_sud
 bien.livre_foncier_ville
 bien.lot
+bien.nature
 bien.nature_terrain
+bien.nom_pluriel
+bien.occupation_issue
+bien.occupe
 bien.origine_propriete
 bien.parcelle_numero
 bien.pcp
@@ -3447,6 +3457,7 @@ president.repr_titre_reference
 president.repr_type_personne
 president.repr_ville
 president.situation_matrimoniale
+procuration.par_etude
 pv.a_pris
 pv.annee_capitales
 pv.auteur

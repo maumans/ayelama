@@ -23,7 +23,11 @@ class BaremeSeeder extends Seeder
         // ═════════════════════════════════════════════════════════════════
         // VENTE D'IMMEUBLE
         // ═════════════════════════════════════════════════════════════════
-        $ventesTypes = TypeActe::where('categorie', 'vente')->pluck('id');
+        // Les biens meubles ont leur grille : ni Conservation foncière, ni APIP, ni plus-value.
+        $ventesTypes = TypeActe::where('categorie', 'vente')->where('code', '!=', 'VTE-MEU')->pluck('id');
+        if ($meubles = TypeActe::where('code', 'VTE-MEU')->value('id')) {
+            self::poserGrilleVenteMeubles($meubles);
+        }
 
         foreach ($ventesTypes as $typeActeId) {
             $this->creerBaremes($typeActeId, [
@@ -425,6 +429,37 @@ class BaremeSeeder extends Seeder
         }
 
         return $resultat;
+    }
+
+    /**
+     * La grille d'une vente de biens meubles (module Vente, 2026-12-28). Partagée avec la migration ;
+     * `firstOrCreate` : un montant corrigé par l'étude n'est jamais repris.
+     */
+    public static function poserGrilleVenteMeubles(int $typeActeId): void
+    {
+        $lignes = [
+            [
+                'organisme' => 'Notaire', 'libelle' => 'Honoraires du notaire',
+                'taux' => 5.0000, 'base_calcul' => 'valeur_acte', 'description' => '5% du prix de vente', 'ordre' => 1,
+            ],
+            [
+                'organisme' => 'Impots', 'libelle' => "Droits d'enregistrement",
+                'montant_fixe' => 100000.00, 'base_calcul' => 'montant_fixe', 'ordre' => 2,
+                'description' => "Montant fixe, à confirmer par l'étude : fixe ou pourcentage du prix.",
+                'a_confirmer' => true,
+                'genere_formalite' => true, 'type_impot' => 'droits_enregistrement',
+                'delai_heures' => 120, 'pieces_requises' => ['Acte de vente signé'],
+            ],
+        ];
+
+        foreach ($lignes as $ligne) {
+            Bareme::firstOrCreate(
+                ['type_acte_id' => $typeActeId, 'organisme' => $ligne['organisme'], 'libelle' => $ligne['libelle']],
+                [...$ligne, 'actif' => true, 'source' => "Module Vente de l'étude, 2026-12-28"],
+            );
+        }
+
+        ReglesGestionHonorairesSeeder::poserLignesALaPage($typeActeId);
     }
 
     /**

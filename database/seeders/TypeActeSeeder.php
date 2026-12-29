@@ -42,6 +42,7 @@ class TypeActeSeeder extends Seeder
             // Vente
             ['categorie' => CategorieActe::Vente, 'code' => 'VTE-IMM',   'label' => 'Vente immobilière (avec TF)',     'prefixe_reference' => 'VTE', 'delai_jours' => 21, 'description' => 'Acte authentique de vente immobilière avec titre foncier'],
             ['categorie' => CategorieActe::Vente, 'code' => 'VTE-SAN',   'label' => 'Vente immobilière (sans TF)',     'prefixe_reference' => 'VTE', 'delai_jours' => 21, 'description' => 'Acte authentique de vente immobilière sans titre foncier'],
+            ['categorie' => CategorieActe::Vente, 'code' => 'VTE-MEU',   'label' => 'Vente de biens meubles',         'prefixe_reference' => 'VTE', 'delai_jours' => 21, 'description' => 'Acte authentique de vente de biens meubles (outils, matériel, mobilier)'],
             ['categorie' => CategorieActe::Vente, 'code' => 'VTE-FDS',   'label' => 'Cession fonds de commerce',      'prefixe_reference' => 'VTE', 'delai_jours' => 30, 'description' => 'Cession de fonds de commerce et éléments incorporels'],
             ['categorie' => CategorieActe::Vente, 'code' => 'VTE-VEH',   'label' => 'Vente de véhicule',              'prefixe_reference' => 'VTE', 'delai_jours' => 7,  'description' => 'Acte notarié de vente de véhicule'],
 
