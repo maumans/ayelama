@@ -259,7 +259,7 @@ class GabaritWord extends TemplateProcessor
             $this->tempDocumentFooters[$i] = $this->exposer($xml, $variable, $morceaux);
         }
 
-        $this->setValue($variable, implode('', array_column($morceaux, 0)));
+        $this->setValue($variable, htmlspecialchars(implode('', array_column($morceaux, 0)), ENT_XML1 | ENT_COMPAT, 'UTF-8'));
     }
 
     private function exposer(string $xml, string $variable, array $morceaux): string
@@ -309,6 +309,240 @@ class GabaritWord extends TemplateProcessor
         }
 
         return $this->avecEntete($xml, $dom);
+    }
+
+    // ── Retouches d'un modèle avant remplissage (ventes, 2026-12-29) ─────────
+    //
+    // Elles ôtent, recopient ou accordent ce que le modèle contient ; aucune n'écrit de paragraphe.
+    // Le corps n'est réécrit que s'il a changé : un modèle qui n'en a pas besoin reste identique.
+
+    /**
+     * @param  callable(DOMXPath, list<DOMElement>): bool  $retouche  reçoit les paragraphes du corps
+     */
+    private function retoucher(callable $retouche): bool
+    {
+        $dom = new DOMDocument();
+        $dom->preserveWhiteSpace = true;
+        if (! @$dom->loadXML($this->tempDocumentMainPart)) {
+            throw new \RuntimeException("Le contenu du modèle n'a pas pu être lu.");
+        }
+        $xp = new DOMXPath($dom);
+        $xp->registerNamespace('w', self::W);
+
+        if (! $retouche($xp, iterator_to_array($xp->query('//w:body//w:p'), false))) {
+            return false;
+        }
+        $this->tempDocumentMainPart = $this->avecEntete($this->tempDocumentMainPart, $dom);
+
+        return true;
+    }
+
+    private function texteDe(DOMXPath $xp, DOMElement $paragraphe): string
+    {
+        return implode('', array_map(fn ($t) => $t->textContent, iterator_to_array($xp->query('.//w:t', $paragraphe), false)));
+    }
+
+    /** Remplace `$longueur` octets du paragraphe à partir de `$debut`, même répartis sur plusieurs runs. */
+    private function remplacerTexte(DOMXPath $xp, DOMElement $paragraphe, int $debut, int $longueur, string $nouveau): void
+    {
+        $position = 0;
+        $ecrit = false;
+        foreach ($xp->query('.//w:t', $paragraphe) as $t) {
+            /** @var DOMElement $t */
+            $texte = $t->textContent;
+            $de = $position;
+            $a = $position += strlen($texte);
+            // Une insertion pure (longueur nulle) se colle au texte qui la précède.
+            $touche = $longueur === 0 ? ($debut > $de && $debut <= $a) : ($a > $debut && $de < $debut + $longueur);
+            if (! $touche || ($ecrit && $longueur === 0)) {
+                continue;
+            }
+            $t->textContent = substr($texte, 0, max(0, $debut - $de))
+                . ($ecrit ? '' : $nouveau)
+                . ($a > $debut + $longueur ? substr($texte, $debut + $longueur - $de) : '');
+            $t->setAttribute('xml:space', 'preserve');
+            $ecrit = true;
+        }
+    }
+
+    /**
+     * Accorde des mots du modèle : le **groupe 1** du motif, lu sur le texte d'un paragraphe, prend la
+     * forme donnée. Motif et non simple recherche : « vend » ne s'accorde que là où la partie est sujet.
+     *
+     * @param  array<string, string>  $accords
+     */
+    public function accorder(array $accords): void
+    {
+        if ($accords === []) {
+            return;
+        }
+        $this->retoucher(function (DOMXPath $xp, array $paragraphes) use ($accords): bool {
+            $change = false;
+            foreach ($paragraphes as $p) {
+                foreach ($accords as $motif => $mot) {
+                    if (preg_match_all($motif, $this->texteDe($xp, $p), $trouves, PREG_OFFSET_CAPTURE)) {
+                        foreach (array_reverse($trouves[1]) as [$ancien, $debut]) {
+                            $this->remplacerTexte($xp, $p, $debut, strlen($ancien), $mot);
+                            $change = true;
+                        }
+                    }
+                }
+            }
+
+            return $change;
+        });
+    }
+
+    /**
+     * Ôte les paragraphes du premier qui répond à `$debut` jusqu'au premier, au plus huit plus loin,
+     * qui répond à `$fin` (le même par défaut), et la ligne vide qui suit. Rend `false` sans rien
+     * toucher si le modèle ne les porte pas, ou si l'un d'eux porte la mise en page d'une section.
+     */
+    public function oterParagraphes(string $debut, ?string $fin = null): bool
+    {
+        return $this->retoucher(function (DOMXPath $xp, array $paragraphes) use ($debut, $fin): bool {
+            foreach ($paragraphes as $i => $p) {
+                if (! preg_match($debut, $this->texteDe($xp, $p))) {
+                    continue;
+                }
+                $j = $i;
+                while ($fin !== null && $j < $i + 9 && isset($paragraphes[$j]) && ! preg_match($fin, $this->texteDe($xp, $paragraphes[$j]))) {
+                    $j++;
+                }
+                if ($j === $i + 9 || ! isset($paragraphes[$j])) {
+                    return false;
+                }
+                if (isset($paragraphes[$j + 1]) && $this->estVide($xp, $paragraphes[$j + 1])) {
+                    $j++;
+                }
+                $aOter = array_slice($paragraphes, $i, $j - $i + 1);
+                foreach ($aOter as $x) {
+                    if ($xp->query('.//w:sectPr', $x)->length > 0) {
+                        return false;
+                    }
+                }
+                foreach ($aOter as $x) {
+                    $x->parentNode->removeChild($x);
+                }
+
+                return true;
+            }
+
+            return false;
+        });
+    }
+
+    private function estVide(DOMXPath $xp, DOMElement $p): bool
+    {
+        return trim($this->texteDe($xp, $p)) === '' && $xp->query('.//w:drawing | .//w:pict | .//w:br | .//w:sectPr', $p)->length === 0;
+    }
+
+    /**
+     * Recopie les paragraphes qui présentent une partie, une fois par personne ajoutée, à la suite et
+     * avec leur mise en forme. Les balises de la copie lisent la ligne du bloc (`co_vendeurs.ne_a#1`).
+     *
+     * @param  list<int>  $rangs     rangs des lignes du bloc à présenter
+     * @param  int        $decalage  personnes déjà ajoutées avant celle-ci : « 2°) » devient « 3°) »
+     * @return bool le modèle présente-t-il cette partie dans des paragraphes à elle ?
+     */
+    public function repeterComparution(string $partie, string $bloc, array $rangs, int $decalage = 0): bool
+    {
+        if ($rangs === [] && $decalage === 0) {
+            return true;
+        }
+
+        return $this->retoucher(function (DOMXPath $xp, array $paragraphes) use ($partie, $bloc, $rangs, $decalage): bool {
+            $balise = '${' . $partie . '.';
+            $debut = '/^\s*(?:(\d+)°\)\s*)?(?:LA SOCIETE |L’ENTREPRISE )?\$\{' . $partie . '\.(?:civilite_longue|denomination)\}.*(?:demeurant|domicili|capital|siège)/u';
+            $trouve = false;
+
+            for ($i = 0; $i < count($paragraphes); $i++) {
+                $texte = $this->texteDe($xp, $paragraphes[$i]);
+                if (! preg_match($debut, $texte, $m, PREG_OFFSET_CAPTURE)) {
+                    continue;
+                }
+                $j = $i;
+                for ($k = $i + 1; $k < count($paragraphes); $k++) {
+                    $suite = $this->texteDe($xp, $paragraphes[$k]);
+                    if (trim($suite) === '' && $k <= $j + 2) {
+                        continue;
+                    }
+                    if (! str_contains($suite, $balise) || preg_match('/^\s*(Ci-après|LEQUEL|LAQUELLE|\$\{' . $partie . '\.lequel)/u', $suite)) {
+                        break;
+                    }
+                    $j = $k;
+                }
+
+                $rang = isset($m[1]) && $m[1][0] !== '' ? (int) $m[1][0] : null;
+                if ($rang !== null && $decalage > 0) {
+                    $this->remplacerTexte($xp, $paragraphes[$i], $m[1][1], strlen($m[1][0]), (string) ($rang + $decalage));
+                }
+
+                $modele = array_slice($paragraphes, $i, $j - $i + 1);
+                $apres = $paragraphes[$j]->nextSibling;
+                $parent = $paragraphes[$j]->parentNode;
+                foreach ($rangs as $n => $ligne) {
+                    foreach ($modele as $x => $p) {
+                        $copie = $p->cloneNode(true);
+                        // Identifiants uniques dans un document Word : la copie n'en a pas.
+                        foreach (iterator_to_array($copie->attributes) as $attribut) {
+                            if (in_array($attribut->localName, ['paraId', 'textId'], true)) {
+                                $copie->removeAttributeNode($attribut);
+                            }
+                        }
+                        foreach (iterator_to_array($xp->query('.//w:bookmarkStart | .//w:bookmarkEnd', $copie)) as $signet) {
+                            $signet->parentNode->removeChild($signet);
+                        }
+                        if ($x === 0 && $rang !== null) {
+                            $ici = (string) ($rang + $decalage);
+                            $this->remplacerTexte($xp, $copie, strpos($this->texteDe($xp, $copie), $ici), strlen($ici), (string) ($rang + $decalage + $n + 1));
+                        }
+                        foreach ($xp->query('.//w:t', $copie) as $t) {
+                            $t->textContent = preg_replace_callback(
+                                '/\$\{' . $partie . '\.([^}]+)\}/',
+                                function (array $b) use ($bloc, $ligne): string {
+                                    $this->balises["{$bloc}.{$b[1]}"] = 1;
+
+                                    return '${' . "{$bloc}.{$b[1]}#{$ligne}" . '}';
+                                },
+                                $t->textContent,
+                            );
+                        }
+                        $parent->insertBefore($copie, $apres);
+                    }
+                }
+                $trouve = true;
+                $i = $j;
+            }
+
+            return $trouve;
+        });
+    }
+
+    /**
+     * Là où le modèle **cite** une partie sans la présenter (« Monsieur X, vend … à Madame Y »), pose
+     * la balise `${partie.$champ}` à la suite de son nom — après son représentant pour une société.
+     */
+    public function ajouterApresLeNom(string $partie, string $champ): void
+    {
+        $this->retoucher(function (DOMXPath $xp, array $paragraphes) use ($partie, $champ): bool {
+            $change = false;
+            foreach ($paragraphes as $p) {
+                $texte = $this->texteDe($xp, $p);
+                // Suivi de l'adresse ou du siège, le nom ouvre une présentation : une autre personne n'y a pas sa place.
+                $noms = str_contains($texte, '${' . "{$partie}.repr_prenom_nom" . '}') ? 'repr_prenom_nom' : '(?:prenom_nom|denomination)';
+                $motif = '/\$\{' . $partie . '\.' . $noms . '\}(?!\s*,?\s*(?:demeurant|domicili|au capital|ayant son siège|\$\{\w+\.(?:domicilie|repr_domicilie|forme)\}))/u';
+                if (! preg_match_all($motif, $texte, $trouves, PREG_OFFSET_CAPTURE)) {
+                    continue;
+                }
+                foreach (array_reverse($trouves[0]) as [$nom, $debut]) {
+                    $this->remplacerTexte($xp, $p, $debut + strlen($nom), 0, '${' . "{$partie}.{$champ}" . '}');
+                    $change = true;
+                }
+            }
+
+            return $change;
+        });
     }
 
     private function mettreEnExposant(DOMDocument $dom, DOMElement $run): void

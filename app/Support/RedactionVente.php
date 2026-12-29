@@ -1,0 +1,611 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\VarianteVente;
+use App\Models\Dossier;
+use App\Services\NombreEnLettres;
+use Illuminate\Support\Carbon;
+
+/**
+ * Ce que les actes d'une vente écrivent sans que personne le saisisse (module Vente, lot 4) :
+ * accords, pièce d'identité rédigée, régime matrimonial, comparution, prix, date de l'acte.
+ *
+ * Même place que {@see RedactionSau} et {@see RedactionSuccursale}, et même règle : une donnée
+ * absente rend des **pointillés**, jamais un blanc. D'où `sansVides()` avant tout calcul, et les
+ * clés simplement omises quand on ne sait pas — le générateur y met les pointillés.
+ *
+ * Plusieurs vendeurs ou acquéreurs : les modèles de l'étude n'en présentent qu'un de chaque côté.
+ * {@see preparer()} recopie les paragraphes de comparution **du modèle**, avec leur mise en forme,
+ * et accorde les quelques mots dont ces personnes sont le sujet. « LE VENDEUR » et « L'ACQUEREUR »
+ * restent au singulier : ce sont les termes que l'acte définit pour l'ensemble d'un côté.
+ *
+ * ⚠️ Miroir assumé dans `tools/generer-balises-resolvables.mjs`.
+ */
+final class RedactionVente
+{
+    /** Partie principale ⇒ bloc des personnes ajoutées. Miroir de `BLOCS_VENTE` (questionnaires.js). */
+    public const BLOCS = ['pp' => 'co_vendeurs', 'acq' => 'co_acquereurs'];
+
+    /** Date de l'acte, quand elle est fixée avant la signature. */
+    public const CLE_DATE = 'vente.date_acte';
+
+    private const P = RedactionSau::POINTILLES;
+
+    /** « à usage … ». Miroir de `USAGES_BIEN` (questionnaires.js) ; un autre texte est repris tel quel. */
+    private const USAGES = ['Habitation' => 'd’habitation', 'Commercial' => 'de commerce'];
+
+    /** « sous le régime de la … » : la forme de l'étude pour la séparation, « des biens ». */
+    private const REGIMES = ['Séparation de biens' => 'séparation des biens'];
+
+    /**
+     * Les ajouts, à poser **par-dessus** les données (déjà passées par `sansVides()`).
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, mixed>
+     */
+    public static function ajouts(array $donnees, ?string $nomActe = null, ?string $typeDocument = null): array
+    {
+        $ajouts = [];
+
+        foreach (self::BLOCS as $prefixe => $bloc) {
+            $principale = [];
+            foreach ($donnees as $cle => $valeur) {
+                if (str_starts_with($cle, "{$prefixe}.")) {
+                    $principale[substr($cle, strlen($prefixe) + 1)] = $valeur;
+                }
+            }
+            $autres = self::lignes($donnees, $bloc);
+            foreach (self::partie($principale) as $cle => $valeur) {
+                $ajouts["{$prefixe}.{$cle}"] = $valeur;
+            }
+            // La procuration n'est donnée que par une personne : elle reste au singulier.
+            if ($autres !== [] && $typeDocument !== 'procuration') {
+                $ajouts[$bloc] = array_map(fn (array $l) => self::partie($l) + $l, $autres);
+                $ajouts = array_merge($ajouts, self::pluriel($prefixe, [$principale, ...$autres]));
+                $ajouts["{$prefixe}.autres"] = self::enumerer(array_map(self::nom(...), $autres));
+            }
+        }
+
+        $prix = VariantesRedaction::nombre($donnees['bien.prix_vente_chiffres'] ?? null);
+        if ($prix !== null && $prix > 0) {
+            $ajouts['bien.prix_elision'] = preg_match('/^UN\b/u', NombreEnLettres::convertir($prix, '')) ? 'd’' : 'de ';
+        }
+        if (($usage = self::texte($donnees['bien.usage'] ?? null)) !== null) {
+            $ajouts['bien.usage_de'] = self::USAGES[$usage] ?? mb_strtolower($usage, 'UTF-8');
+        }
+        if (($articles = self::articles($donnees)) !== null) {
+            $ajouts['bien.articles_phrase'] = $articles;
+        }
+
+        return $ajouts + self::montants($donnees, $prix, $nomActe) + self::procesVerbal($donnees);
+    }
+
+    /**
+     * La date que porte l'acte, `null` tant qu'elle n'est pas fixée — jamais celle de la génération.
+     *
+     * Une procuration est datée d'avant la vente : par sa propre date. Une quittance l'est du
+     * versement qu'elle constate, que rien n'enregistre encore : pointillés.
+     */
+    public static function dateActe(Dossier $dossier, ?string $typeDocument): ?Carbon
+    {
+        $donnees = $dossier->questionnaire?->donnees ?? [];
+        $lire = function (string $cle) use ($donnees): ?Carbon {
+            $valeur = DatesDonnees::normaliser([$cle => $donnees[$cle] ?? null])[$cle];
+
+            return is_string($valeur) && preg_match('#^\d{2}/\d{2}/\d{4}$#', $valeur)
+                ? Carbon::createFromFormat('d/m/Y', $valeur)->startOfDay() : null;
+        };
+
+        return match ($typeDocument) {
+            DocumentsVente::QUITTANCE => null,
+            'procuration'             => $lire('pp.repr_titre_date'),
+            default                   => $dossier->derniereSignature() ?? $lire(self::CLE_DATE),
+        };
+    }
+
+    /**
+     * Les balises de date d'une vente. Sans date : l'année en cours, et des pointillés pour le jour,
+     * comme dans les originaux de l'étude.
+     *
+     * @return array<string, string>
+     */
+    public static function balisesDate(?Carbon $date): array
+    {
+        return [
+            'date_acte_jma'             => $date?->format('d/m/Y') ?? self::P,
+            'annee_lettres'             => NombreEnLettres::millesime(($date ?? now())->year),
+            'date_acte_lettres'         => $date ? NombreEnLettres::dateJourMois($date) : self::P,
+            'date_acte_lettres_complete' => ($date ? NombreEnLettres::dateJourMois($date) : self::P) . ' ' . NombreEnLettres::millesime(($date ?? now())->year),
+            'date_acte_court'           => $date ? (VariantesRedaction::dateCourte($date) ?? self::P) : self::P,
+        ];
+    }
+
+    /**
+     * Ce qui se fait sur le modèle **avant** de le remplir. Rien n'est touché dans une vente entre
+     * deux personnes au tarif de faveur du contrat : le texte est alors celui du fichier.
+     *
+     * @param  array<string, mixed>  $donnees  déjà enrichies par `ajouts()`
+     * @return array<int, string>  ce qui était à retirer et n'a pas été trouvé dans le modèle
+     */
+    public static function preparer(GabaritWord $gabarit, array $donnees, ?string $codeTypeActe, ?string $typeDocument): array
+    {
+        $introuvables = [];
+        $contrat = $typeDocument === 'acte_principal';
+
+        // La procuration est celle d'une seule personne : les autres vendeurs ne la donnent pas.
+        if ($typeDocument !== 'procuration') {
+            $decalage = 0;
+            foreach (self::BLOCS as $prefixe => $bloc) {
+                $lignes = self::lignes($donnees, $bloc);
+                $semblables = array_keys(array_filter(
+                    $lignes,
+                    fn (array $l) => self::estSociete($l) === VarianteVente::estSociete($donnees["{$prefixe}.type_personne"] ?? null),
+                ));
+                $gabarit->repeterComparution($prefixe, $bloc, array_map(fn (int $i) => $i + 1, $semblables), $decalage);
+                $decalage += count($semblables);
+                if ($lignes !== []) {
+                    $gabarit->ajouterApresLeNom($prefixe, 'autres');
+                    $gabarit->accorder(self::accordsPluriel($prefixe, self::genre([self::sousEspace($donnees, $prefixe), ...$lignes])));
+                }
+            }
+        }
+
+        // « représentée par son Gérant », « par sa Directrice Générale ».
+        $feminins = [];
+        foreach (self::BLOCS as $prefixe => $bloc) {
+            if (self::demandeSa($donnees["{$prefixe}.repr_qualite"] ?? null)) {
+                $feminins['/par (son) \$\{' . $prefixe . '\.repr_qualite\}/u'] = 'sa';
+            }
+            foreach (self::lignes($donnees, $bloc) as $i => $ligne) {
+                if (self::demandeSa($ligne['repr_qualite'] ?? null)) {
+                    $feminins['/par (son) \$\{' . $bloc . '\.repr_qualite#' . ($i + 1) . '\}/u'] = 'sa';
+                }
+            }
+        }
+        $gabarit->accorder($feminins);
+
+        if ($contrat && self::clauseARetirer($codeTypeActe, $donnees)
+            && ! $gabarit->oterParagraphes('/ARTICLE 534 DU CODE/u', '/tarif de faveur/u')) {
+            $introuvables[] = "la clause de faveur de l'article 534";
+        }
+        if ($contrat && $codeTypeActe === 'VTE-MEU' && self::sansAccessoires($donnees)
+            && ! $gabarit->oterParagraphes('/^\s*ET LEURS ACCESSOIRES\.?\s*$/u')) {
+            $introuvables[] = 'la ligne « ET LEURS ACCESSOIRES »';
+        }
+
+        return $introuvables;
+    }
+
+    /**
+     * La clause du contrat décrit un seul cas de faveur. Au tarif normal elle est fausse, et pour un
+     * autre motif aussi : elle ferait déclarer à l'acquéreur ce qu'il n'a pas dit. Sans réponse
+     * (dossiers d'avant le lot 3), le texte reste.
+     *
+     * @param  array<string, mixed>  $donnees
+     */
+    public static function clauseARetirer(?string $codeTypeActe, array $donnees): bool
+    {
+        $clause = DocumentsVente::FAVEUR_DU_CONTRAT[$codeTypeActe] ?? null;
+        $regime = $donnees['fiscalite.regime'] ?? null;
+
+        return $clause !== null && filled($regime) && $regime !== $clause;
+    }
+
+    /**
+     * L'adresse du siège, « ème », « er », « ère » en exposant après un chiffre (« 7ème Avenue »).
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, list<array{0: string, 1: bool}>>
+     */
+    public static function exposants(array $donnees): array
+    {
+        $adresses = [];
+        foreach (self::BLOCS as $prefixe => $bloc) {
+            $adresses["{$prefixe}.siege_adresse"] = $donnees["{$prefixe}.siege_adresse"] ?? null;
+            foreach (self::lignes($donnees, $bloc) as $i => $ligne) {
+                $adresses["{$bloc}.siege_adresse#" . ($i + 1)] = $ligne['siege_adresse'] ?? null;
+            }
+        }
+
+        $exposants = [];
+        foreach ($adresses as $cle => $adresse) {
+            if (($texte = self::texte($adresse)) === null) {
+                continue;
+            }
+            $morceaux = preg_split('/(?<=\d)(ème|ère|er)(?![\p{L}\d])/u', $texte, -1, PREG_SPLIT_DELIM_CAPTURE);
+            if (count($morceaux) > 1) {
+                $exposants[$cle] = array_values(array_filter(
+                    array_map(fn (string $m, int $i) => [$m, $i % 2 === 1], $morceaux, array_keys($morceaux)),
+                    fn (array $m) => $m[0] !== '',
+                ));
+            }
+        }
+
+        return $exposants;
+    }
+
+    /** @param array<string, mixed> $donnees */
+    public static function plusieurs(array $donnees, string $prefixe): bool
+    {
+        return self::lignes($donnees, self::BLOCS[$prefixe]) !== [];
+    }
+
+    /** Une personne et une société du même côté : le modèle n'a les paragraphes que de l'une. */
+    public static function natureMelangee(array $donnees): bool
+    {
+        foreach (self::BLOCS as $prefixe => $bloc) {
+            foreach (self::lignes($donnees, $bloc) as $ligne) {
+                if (self::estSociete($ligne) !== VarianteVente::estSociete($donnees["{$prefixe}.type_personne"] ?? null)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // ── Une partie ───────────────────────────────────────────────────────────
+
+    /**
+     * Les mentions d'une partie, clés à plat, et celles de son représentant sous `repr_`.
+     *
+     * @param  array<string, mixed>  $l
+     * @return array<string, string>
+     */
+    private static function partie(array $l): array
+    {
+        $ajouts = self::personne($l);
+
+        $representant = [];
+        foreach ($l as $cle => $valeur) {
+            if (is_string($cle) && str_starts_with($cle, 'repr_')) {
+                $representant[substr($cle, 5)] = $valeur;
+            }
+        }
+        foreach (self::personne($representant) as $cle => $valeur) {
+            $ajouts["repr_{$cle}"] = $valeur;
+        }
+
+        if (($regime = self::regime($l)) !== null) {
+            $ajouts['regime_phrase'] = $regime;
+        }
+        // L'ancien texte « Célibataire, [régime], ainsi déclaré » : rien à compléter pour qui n'est pas marié.
+        if (filled($l['situation_matrimoniale'] ?? null) && ! self::estMarie($l)) {
+            $ajouts['regime_matrimonial'] = '';
+        }
+        $ajouts['comparution'] = self::comparution($l, $representant);
+
+        return $ajouts;
+    }
+
+    /** @return array<string, string> */
+    private static function personne(array $l): array
+    {
+        $ajouts = [];
+        $genre = self::genreDe($l['civilite'] ?? null);
+
+        if ($genre !== null) {
+            $e = ['m' => '', 'f' => 'e', 'p' => 's'][$genre];
+            $ajouts = [
+                'ne'               => "Né{$e}",
+                'denomme'          => "dénommé{$e}",
+                'domicilie'        => "domicilié{$e}",
+                'lequel'           => ['m' => 'Lequel', 'f' => 'Laquelle', 'p' => 'Lesquels'][$genre],
+                'lequel_capitales' => ['m' => 'LEQUEL', 'f' => 'LAQUELLE', 'p' => 'LESQUELS'][$genre],
+            ];
+            $longue = $genre === 'p' ? 'Monsieur et Madame' : (VariantesRedaction::personne((string) $l['civilite'])['civilite_longue'] ?? null);
+            if ($longue !== null) {
+                $ajouts['civilite_longue'] = $longue;
+            }
+            // Un couple n'a pas les mêmes parents : pointillés.
+            if ($genre !== 'p') {
+                $ajouts['fils'] = $genre === 'f' ? 'Fille' : 'Fils';
+            }
+        }
+
+        if (($type = self::texte($l['piece_type'] ?? null)) !== null) {
+            [$ajouts['piece_type_du'], $ajouts['piece_delivre']] = self::piece($type);
+        }
+
+        return $ajouts;
+    }
+
+    /** « du passeport … délivré », « de la carte d’identité CEDEAO … délivrée ». @return array{0: string, 1: string} */
+    private static function piece(string $type): array
+    {
+        $minuscule = mb_strtolower(mb_substr($type, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($type, 1, null, 'UTF-8');
+
+        return match (true) {
+            (bool) preg_match('/^(cni|carte .*identit)/iu', $type) => ['de la carte d’identité CEDEAO', 'délivrée'],
+            (bool) preg_match('/^carte/iu', $type)                 => ['de la ' . mb_strtolower($type, 'UTF-8'), 'délivrée'],
+            (bool) preg_match('/^[aeiouyéèh]/iu', $type)           => ["de l’{$minuscule}", 'délivré'],
+            default                                                => ["du {$minuscule}", 'délivré'],
+        };
+    }
+
+    /** « Marié sous le régime de la séparation des biens, ainsi déclaré » ; « Célibataire, ainsi déclaré ». */
+    private static function regime(array $l): ?string
+    {
+        $situation = self::texte($l['situation_matrimoniale'] ?? null);
+        $genre = self::genreDe($l['civilite'] ?? null);
+        if ($situation === null || $genre === null) {
+            return null;
+        }
+        $e = ['m' => '', 'f' => 'e', 'p' => 's'][$genre];
+
+        $mot = match (true) {
+            (bool) preg_match('/^mari/iu', $situation)   => "Marié{$e}",
+            (bool) preg_match('/^divorc/iu', $situation) => "Divorcé{$e}",
+            (bool) preg_match('/^veu/iu', $situation)    => ['m' => 'Veuf', 'f' => 'Veuve', 'p' => 'Veufs'][$genre],
+            (bool) preg_match('/^c[ée]lib/iu', $situation) => $genre === 'p' ? 'Célibataires' : 'Célibataire',
+            default                                      => $situation,
+        };
+        if (self::estMarie($l)) {
+            $regime = self::texte($l['regime_matrimonial'] ?? null);
+            $regime = $regime === null ? self::P : (self::REGIMES[$regime] ?? mb_strtolower($regime, 'UTF-8'));
+            $mot .= " sous le régime de la {$regime}";
+        }
+
+        return "{$mot}, ainsi déclaré{$e}";
+    }
+
+    private static function estMarie(array $l): bool
+    {
+        return (bool) preg_match('/^mari/iu', (string) self::texte($l['situation_matrimoniale'] ?? null));
+    }
+
+    /**
+     * « A ce, présent », « présente », ou « A ce, représentée par … en vertu d'une procuration … ».
+     *
+     * Une société est décrite dans le modèle avec son représentant (« Représentée par son Gérant … ») :
+     * la mention dit seulement qu'il est là, et s'accorde avec lui. Pour une personne, la phrase de
+     * `MentionComparutionService` est gardée — elle seule nomme le mandataire —, avec la tournure
+     * de l'étude et sans son point : le modèle ponctue lui-même.
+     */
+    private static function comparution(array $l, array $representant): string
+    {
+        $present = fn (mixed $civilite) => match (self::genreDe($civilite)) {
+            'm' => 'A ce, présent', 'f' => 'A ce, présente', 'p' => 'A ce, présents',
+            default => 'A ce, ' . self::P,
+        };
+        if (self::estSociete($l)) {
+            return $present($representant['civilite'] ?? null);
+        }
+
+        $phrase = rtrim((string) self::texte($l['comparution'] ?? null), '. ');
+        if (str_starts_with($phrase, 'ici représenté')) {
+            // La mention s'accorde sur la fiche ; sans fiche, sur la civilité du questionnaire.
+            $e = ['m' => '', 'f' => 'e', 'p' => 's'][self::genreDe($l['civilite'] ?? null) ?? ''] ?? null;
+
+            return 'A ce, ' . ($e === null ? substr($phrase, 4) : preg_replace('/^ici représentée?/u', "représenté{$e}", $phrase));
+        }
+        if (filter_var($l['est_represente'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $e = ['m' => '', 'f' => 'e', 'p' => 's'][self::genreDe($l['civilite'] ?? null) ?? ''] ?? '(e)';
+
+            return "A ce, représenté{$e} par " . (self::texte($representant['prenom_nom'] ?? null) === null ? self::P : self::nom($representant));
+        }
+
+        return $present($l['civilite'] ?? null);
+    }
+
+    // ── Plusieurs parties ────────────────────────────────────────────────────
+
+    /** @return array<string, string> les mentions qui parlent de tout un côté */
+    private static function pluriel(string $prefixe, array $parties): array
+    {
+        $f = self::genre($parties) === 'f';
+
+        return [
+            "{$prefixe}.denomme"          => $f ? 'dénommées' : 'dénommés',
+            "{$prefixe}.lequel"           => $f ? 'Lesquelles' : 'Lesquels',
+            "{$prefixe}.lequel_capitales" => $f ? 'LESQUELLES' : 'LESQUELS',
+        ];
+    }
+
+    /** @return array<string, string> motif (le groupe 1 est le mot à remplacer) ⇒ mot accordé */
+    private static function accordsPluriel(string $prefixe, string $genre): array
+    {
+        $f = $genre === 'f';
+        $terme = $prefixe === 'pp' ? 'VENDEUR' : '(?:ACQUEREUR|CLIENT)';
+        $noms = '\$\{' . $prefixe . '\.autres\}';
+        $accords = ['/^\s*Ci-après (dénommée?)\b.*' . $terme . '/u' => $f ? 'dénommées' : 'dénommés'];
+
+        return $accords + ($prefixe === 'pp' ? [
+            "/{$noms}[,\\s]*(vend) en s/u"   => 'vendent',
+            '/^\s*(A) [Vv]endu en s/u'       => 'Ont',
+            '/^\s*(?:LEQUEL|LAQUELLE|\$\{pp\.lequel(?:_capitales)?\}) (reconna[iî]t)\b/u' => 'reconnaissent',
+            '/^\s*(LEQUEL|LAQUELLE)\b/u'     => $f ? 'LESQUELLES' : 'LESQUELS',
+        ] : [
+            "/{$noms}\\s*qui (interviendra)\\b/u" => 'interviendront',
+        ]);
+    }
+
+    /** @return 'f'|'m' féminin seulement si toutes les parties le sont ; une société l'est */
+    private static function genre(array $parties): string
+    {
+        foreach ($parties as $partie) {
+            if (! self::estSociete($partie) && self::genreDe($partie['civilite'] ?? null) !== 'f') {
+                return 'm';
+            }
+        }
+
+        return 'f';
+    }
+
+    /** @return 'm'|'f'|'p'|null */
+    private static function genreDe(mixed $civilite): ?string
+    {
+        return match (self::texte($civilite)) {
+            'M.', 'M', 'Monsieur'                          => 'm',
+            'Mme', 'Madame', 'Mlle', 'Mademoiselle'        => 'f',
+            'M. et Mme', 'Monsieur et Madame'              => 'p',
+            default                                        => null,
+        };
+    }
+
+    /** @param array<string, mixed> $l */
+    private static function nom(array $l): string
+    {
+        if (self::estSociete($l)) {
+            return 'LA SOCIETE ' . self::texte($l['denomination'] ?? null);
+        }
+        $civilite = self::personne($l)['civilite_longue'] ?? '';
+        $nom = VariantesRedaction::nomNotarial($l['prenoms'] ?? null, $l['nom_famille'] ?? null) ?? self::texte($l['prenom_nom'] ?? null);
+
+        return trim("{$civilite} {$nom}");
+    }
+
+    /** « et Madame B », « , Monsieur B et Madame C » : la suite d'un nom déjà écrit. */
+    private static function enumerer(array $noms): string
+    {
+        $dernier = array_pop($noms);
+
+        return implode('', array_map(fn (string $n) => ", {$n}", $noms)) . " et {$dernier}";
+    }
+
+    /**
+     * Les personnes ajoutées d'un côté, à leur rang. Une ligne sans nom ne compte pas.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function lignes(array $donnees, string $bloc): array
+    {
+        $lignes = array_values(array_filter(is_array($donnees[$bloc] ?? null) ? $donnees[$bloc] : [], 'is_array'));
+
+        return array_values(array_filter(
+            $lignes,
+            fn (array $l) => self::texte($l[self::estSociete($l) ? 'denomination' : 'prenom_nom'] ?? null) !== null,
+        ));
+    }
+
+    /** @return array<string, mixed> */
+    private static function sousEspace(array $donnees, string $prefixe): array
+    {
+        return ['type_personne' => $donnees["{$prefixe}.type_personne"] ?? null, 'civilite' => $donnees["{$prefixe}.civilite"] ?? null];
+    }
+
+    private static function estSociete(array $l): bool
+    {
+        return VarianteVente::estSociete($l['type_personne'] ?? null);
+    }
+
+    /** « sa Gérante », « sa Directrice Générale », mais « son Administratrice » devant une voyelle. */
+    private static function demandeSa(mixed $qualite): bool
+    {
+        $texte = (string) self::texte($qualite);
+
+        return (bool) preg_match('/^(?![aeiouyéèêh])\p{L}*(trice|ante|ente|ée)\b/iu', $texte);
+    }
+
+    // ── Bien, prix, procès-verbal ────────────────────────────────────────────
+
+    /** « Une scie circulaire, une raboteuse et leurs accessoires », sans point final. */
+    private static function articles(array $donnees): ?string
+    {
+        $articles = [];
+        foreach (is_array($donnees['articles'] ?? null) ? $donnees['articles'] : [] as $article) {
+            $designation = is_array($article) ? self::texte($article['designation'] ?? null) : null;
+            if ($designation === null) {
+                continue;
+            }
+            // Saisie en capitales pour la liste de l'acte ; un sigle isolé d'une saisie normale est gardé.
+            if ($designation === mb_strtoupper($designation, 'UTF-8')) {
+                $designation = mb_strtolower($designation, 'UTF-8');
+            }
+            $quantite = self::texte($article['quantite_lettres'] ?? null);
+            $articles[] = ($quantite === null ? self::P : mb_strtolower($quantite, 'UTF-8')) . " {$designation}";
+        }
+        if ($articles === []) {
+            return null;
+        }
+        $fin = self::sansAccessoires($donnees) ? (count($articles) > 1 ? array_pop($articles) : null) : 'leurs accessoires';
+        $phrase = implode(', ', $articles) . ($fin === null ? '' : " et {$fin}");
+
+        return mb_strtoupper(mb_substr($phrase, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($phrase, 1, null, 'UTF-8');
+    }
+
+    /** Seule une case **décochée** retire la mention : sans réponse, le texte de l'étude reste. */
+    private static function sansAccessoires(array $donnees): bool
+    {
+        return isset($donnees['bien.accessoires']) && ! filter_var($donnees['bien.accessoires'], FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * L'acompte et le solde du contrat, et le montant d'une quittance, lus dans l'échéancier.
+     *
+     * Le contrat n'a qu'une ligne pour l'acompte : plusieurs acomptes ne s'y additionnent pas, ils
+     * laissent des pointillés (`DocumentsVente` le signale).
+     *
+     * @return array<string, string>
+     */
+    private static function montants(array $donnees, ?float $prix, ?string $nomActe): array
+    {
+        $versements = array_filter(is_array($donnees['echeancier'] ?? null) ? $donnees['echeancier'] : [], 'is_array');
+        $unique = function (string $nature) use ($versements): ?float {
+            $trouves = array_values(array_filter($versements, fn (array $v) => ($v['nature'] ?? null) === $nature));
+
+            return count($trouves) === 1 ? VariantesRedaction::nombre($trouves[0]['montant_chiffres'] ?? null) : null;
+        };
+        $acompte = $unique('Acompte');
+        $solde = $unique('Solde') ?? ($acompte !== null && $prix !== null && count($versements) === 1 ? $prix - $acompte : null);
+        $quittance = match (true) {
+            (bool) preg_match('/solde/iu', (string) $nomActe)   => $solde,
+            (bool) preg_match('/acompte/iu', (string) $nomActe) => $acompte,
+            default                                             => null,
+        };
+
+        return array_map(
+            fn (float $m) => (string) round($m),
+            array_filter([
+                'vente.acompte_chiffres'     => $acompte,
+                'vente.solde_chiffres'       => $solde,
+                'versement.montant_chiffres' => $quittance,
+            ], fn (?float $m) => $m !== null && $m > 0),
+        );
+    }
+
+    /**
+     * Le procès-verbal d'une société qui achète : sa date, les associés présents et leurs parts. Le
+     * total ne s'écrit que si toutes les parts sont connues, et les pourcentages du capital jamais :
+     * on ne sait pas s'il manque des associés. Ils restent en pointillés.
+     *
+     * @return array<string, mixed>
+     */
+    private static function procesVerbal(array $donnees): array
+    {
+        $ajouts = [];
+        $date = self::texte($donnees['acq.pv_date'] ?? null);
+        if ($date !== null && preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $date, $m)) {
+            $ajouts['acq.pv_an'] = mb_strtolower(NombreEnLettres::millesime((int) $m[3]), 'UTF-8');
+            $ajouts['acq.pv_jour'] = trim(str_replace($m[3], '', (string) VariantesRedaction::dateCourte($date)));
+        }
+        if (($heure = Heure::normaliser($donnees['acq.pv_heure'] ?? null)) !== null) {
+            // Le modèle écrit « à … heures ».
+            $ajouts['acq.pv_heures'] = preg_replace('/:00$/', '', $heure);
+        }
+
+        $associes = array_values(array_filter(is_array($donnees['acq.pv_associes'] ?? null) ? $donnees['acq.pv_associes'] : [], 'is_array'));
+        if ($associes === []) {
+            // Une ligne en pointillés plutôt qu'un bloc vide, que le moteur retirerait.
+            return $ajouts + ['acq.pv_associes' => [['rang' => '1']]];
+        }
+        $parts = array_map(fn (array $a) => VariantesRedaction::nombre($a['parts'] ?? null), $associes);
+        $total = in_array(null, $parts, true) ? null : array_sum($parts);
+
+        foreach ($associes as $i => $associe) {
+            if ($parts[$i] !== null) {
+                $associes[$i]['parts_lettres'] = mb_strtolower(NombreEnLettres::convertir($parts[$i], ''), 'UTF-8');
+            }
+        }
+
+        return $ajouts + ['acq.pv_associes' => $associes]
+            + ($total ? ['acq.pv_total_parts' => FormatNombre::milliers($total)] : [])
+            + ['acq.pv_signataires' => implode('                                ', array_filter(array_map(fn (array $a) => self::texte($a['nom'] ?? null), $associes)))];
+    }
+
+    private static function texte(mixed $valeur): ?string
+    {
+        return is_scalar($valeur) && trim((string) $valeur) !== '' ? trim((string) $valeur) : null;
+    }
+}

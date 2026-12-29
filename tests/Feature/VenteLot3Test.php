@@ -226,7 +226,8 @@ class VenteLot3Test extends TestCase
         $this->assertStringContainsString("n'a pas acheté le bien (Héritage)", $avertir('VTE-SAN', ['bien.origine_mode' => 'Héritage']));
         $this->assertStringContainsString('Plusieurs vendeurs', $avertir('VTE-MEU', ['co_vendeurs' => [['prenom_nom' => 'ZZSECOND Mory']]]));
         $this->assertStringContainsString('acompte', $avertir('VTE-SAN', ['bien.prix_vente_chiffres' => '10', 'echeancier' => [['nature' => 'Acompte', 'montant_chiffres' => '10']]]));
-        $this->assertStringContainsString('tarif normal', $avertir('VTE-IMM', ['fiscalite.regime' => DocumentsVente::TARIF_NORMAL]));
+        // Au tarif normal, la clause se retire seule depuis le lot 4 (VenteLot4Test) : plus rien à relire.
+        $this->assertSame('', $avertir('VTE-IMM', ['fiscalite.regime' => DocumentsVente::TARIF_NORMAL]));
         // Le contrat avec titre décrit un terrain pour habitation, celui sans titre un bien à démolir.
         $this->assertStringContainsString("n'est pas celui", $avertir('VTE-IMM', ['fiscalite.regime' => DocumentsVente::FAVEURS[0]]));
         $this->assertSame('', $avertir('VTE-SAN', ['bien.origine_mode' => 'Achat', 'fiscalite.regime' => DocumentsVente::FAVEURS[0]]));

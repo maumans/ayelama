@@ -61,11 +61,6 @@ class BalisesGabaritsActifsTest extends TestCase
      * balise devenue résolvable doit quitter la liste.
      */
     private const VENTE_A_VENIR = [
-        'acq.denomme', 'acq.domicilie', 'acq.fils', 'acq.piece_delivre', 'acq.piece_type_du',
-        'acq.regime_phrase', 'acq.repr_civilite_longue', 'acq.repr_domicilie', 'acq.repr_ne', 'acq.repr_piece_delivre',
-        'acq.repr_piece_type_du', 'bien.articles_phrase', 'bien.prix_elision', 'bien.usage_de', 'pp.denomme',
-        'pp.domicilie', 'pp.fils', 'pp.piece_delivre', 'pp.piece_type_du', 'pp.regime_phrase',
-        'pp.repr_civilite_longue', 'pp.repr_domicilie', 'pp.repr_ne', 'pp.repr_piece_delivre', 'pp.repr_piece_type_du',
     ];
 
     /** Les blocs répétables : `${associes.nom}` est résolu par le bloc, pas par la liste. */

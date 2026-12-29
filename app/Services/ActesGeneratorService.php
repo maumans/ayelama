@@ -33,6 +33,14 @@ class ActesGeneratorService
      */
     private bool $vierge = false;
 
+    /** Type et nom de l'acte en cours : une vente ne date pas sa procuration comme son contrat. */
+    private ?string $typeEnCours = null;
+
+    private ?string $nomEnCours = null;
+
+    /** @var array<int, string> Ce que `RedactionVente::preparer()` n'a pas trouvé à ôter. */
+    private array $introuvables = [];
+
     /**
      * Régénère un document déjà généré depuis son modèle actif, avec les données
      * (questionnaire) à jour. Retourne false sans effet si aucun modèle actif ne
@@ -103,6 +111,7 @@ class ActesGeneratorService
             $document->save();
         }
 
+        [$this->typeEnCours, $this->nomEnCours] = [$document->categorie, $document->nom];
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($document->nom), $referenceActe);
 
         $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
@@ -193,6 +202,7 @@ class ActesGeneratorService
         $redacteurInitials = $dossier->redacteur?->initiales ?? 'XX';
         $referenceActe = sprintf('%s/%s/%s/%02d', $notaireInitials, $redacteurInitials, $dossier->reference, $numeroActe);
 
+        [$this->typeEnCours, $this->nomEnCours] = [$type, $nom];
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($nom), $referenceActe);
 
         $document = $dossier->documents()->create([
@@ -1102,17 +1112,80 @@ class ActesGeneratorService
 
     private function genererDepuisModele(Dossier $dossier, string $templateAbsPath, string $outputAbsPath, string $outputName, ?string $referenceActe = null): int
     {
+        $this->introuvables = [];
         $tp = $this->remplirGabarit($dossier, $templateAbsPath, $referenceActe);
         $nbBalises = $this->consignerChampsManquants($tp, $dossier, $outputName);
         $residuelles = [...$tp->getVariables(), ...$tp->balisesPointillees()];
         $blanches = $tp->balisesBlanches();
         $this->effacerMacrosResiduelles($tp, $dossier);
 
+        // Le modèle a été réécrit par l'étude : ce qu'on devait en ôter y est peut-être encore.
+        if ($this->introuvables !== []) {
+            JournalActivite::enregistrer(
+                $dossier,
+                "Document « {$outputName} » : relisez-le, " . implode(' et ', $this->introuvables) . " n'a pas été trouvée dans le modèle pour en être retirée",
+                'generation',
+                ['document' => $outputName],
+            );
+        }
+
         $tp->saveAs($outputAbsPath);
         $this->avecNombreDePages($dossier, $templateAbsPath, $referenceActe, $outputAbsPath);
-        $this->champsVides = \App\Support\ChampsVides::retenir($residuelles, $blanches, $dossier->questionnaire?->donnees ?? []);
+        $this->champsVides = $this->retenirChampsVides($dossier, $residuelles, $blanches);
 
         return $nbBalises;
+    }
+
+    /**
+     * @param  array<int, string>  $residuelles
+     * @param  array<int, string>  $blanches
+     * @return array<int, string>
+     */
+    private function retenirChampsVides(Dossier $dossier, array $residuelles, array $blanches): array
+    {
+        $vente = DocumentsVente::concerne($dossier->typeActe?->code);
+
+        // Une vente retire ses cases vides avant de remplir : un blanc y est voulu.
+        return \App\Support\ChampsVides::retenir($residuelles, $vente ? [] : $blanches, $dossier->questionnaire?->donnees ?? [], $vente);
+    }
+
+    /**
+     * Ce que chaque acte à produire laisserait en pointillés, **avant** de le produire. Les modèles
+     * sont remplis en mémoire comme pour la génération, sans écrire ni journaliser : une seconde
+     * liste de champs obligatoires finirait par ne plus dire la même chose que les actes.
+     *
+     * @return array<int, array{nom: string, champs: array<int, string>}>
+     */
+    public function champsManquants(Dossier $dossier): array
+    {
+        $dossier->loadMissing('documents', 'questionnaire', 'typeActe');
+        $presents = $dossier->documents->pluck('nom')->all();
+        $manquants = [];
+
+        foreach ($this->actesAProduire($dossier) as $acte) {
+            if (in_array($acte['nom'], $presents, true) || ! isset($acte['gabarit']['relatif'])) {
+                continue;
+            }
+            $relatif = $acte['gabarit']['relatif'];
+            $chemin = Storage::disk('local')->path(str_starts_with($relatif, 'modeles/') ? $relatif : 'modeles/' . $relatif);
+            if (! file_exists($chemin)) {
+                continue;
+            }
+            [$this->typeEnCours, $this->nomEnCours] = [$acte['type_document'], $acte['nom']];
+            try {
+                $tp = $this->remplirGabarit($dossier, $chemin, null);
+            } catch (\Throwable $e) {
+                // Modèle illisible : la génération l'annoncera. La liste des autres reste utile.
+                report($e);
+                continue;
+            }
+            $manquants[] = [
+                'nom'    => $acte['nom'],
+                'champs' => $this->retenirChampsVides($dossier, [...$tp->getVariables(), ...$tp->balisesPointillees()], $tp->balisesBlanches()),
+            ];
+        }
+
+        return $manquants;
     }
 
     /**
@@ -1287,6 +1360,14 @@ class ActesGeneratorService
         $tp->setValue('acte.numero',           $referenceActe ?? '');
         $tp->setValue('acte.reference',        $referenceActe ?? '');
         $tp->setValue('dossier.objet',         $dossier->objet ?? '');
+        // Une vente porte la date de l'acte, jamais celle de la génération (lot 4). Posée d'abord : une
+        // balise déjà remplie ne l'est plus par les lignes qui suivent.
+        if (DocumentsVente::concerne($dossier->typeActe?->code)) {
+            $dateVente = $dateActe ?? \App\Support\RedactionVente::dateActe($dossier, $this->typeEnCours);
+            foreach (\App\Support\RedactionVente::balisesDate($dateVente) as $balise => $valeur) {
+                $tp->setValue($balise, $valeur);
+            }
+        }
         $tp->setValue('date_acte_jma',              $now->format('d/m/Y'));
         $tp->setValue('annee_lettres',               NombreEnLettres::millesime($now->year));
         $tp->setValue('date_acte_lettres',           $this->dateJourMoisEnLettres($now));
@@ -1326,6 +1407,16 @@ class ActesGeneratorService
         // social en liste, numérotation des parts (modèles finaux du 2026-11-20). **Après** la
         // dérivation des personnes : le gérant d'une SARLU hérite ainsi aussi de ses accords.
         $donnees = array_merge($donnees, \App\Support\VariantesRedaction::racine($donnees));
+
+        if ($tp instanceof \App\Support\GabaritWord && DocumentsVente::concerne($dossier->typeActe?->code)) {
+            $introuvables = \App\Support\RedactionVente::preparer($tp, $donnees, $dossier->typeActe->code, $this->typeEnCours);
+            if ($introuvables !== []) {
+                $this->introuvables = $introuvables;
+            }
+            foreach (\App\Support\RedactionVente::exposants($donnees) as $cle => $morceaux) {
+                $tp->remplacerAvecExposants($cle, $morceaux);
+            }
+        }
 
         // Le siège chez l'office porte le « 3ème » de l'étude, « ème » en exposant (comme
         // `office.adresse`) : posé avant le parcours, qui n'écrirait que le texte à plat.
@@ -1619,6 +1710,11 @@ class ActesGeneratorService
             $donnees = array_merge($donnees, \App\Support\RedactionSuccursale::ajouts($donnees));
         }
 
+        if (DocumentsVente::concerne($typeActeCode)) {
+            $donnees = \App\Support\RedactionSau::sansVides($donnees);
+            $donnees = array_merge($donnees, \App\Support\RedactionVente::ajouts($donnees, $this->nomEnCours, $this->typeEnCours));
+        }
+
         if ($formeConstituee?->estSocieteAnonyme()) {
             $donnees += \App\Support\VariantesRedaction::organesSa($donnees);
             $donnees += \App\Support\VariantesRedaction::dirigeantsParFonction(
@@ -1763,7 +1859,11 @@ class ActesGeneratorService
         // Les deux numérotent les variables `#1`, `#2`… : la suite est commune.
         $variables = $tp->getVariables();
 
-        if (in_array($bloc, $variables, true)) {
+        // Vente à plusieurs : les paragraphes sont déjà recopiés et leurs balises numérotées
+        // (`GabaritWord::repeterComparution()`), il ne reste qu'à les remplir.
+        if (preg_grep('/^' . preg_quote($bloc, '/') . '\..+#\d+$/', $variables)) {
+            // Rien à cloner.
+        } elseif (in_array($bloc, $variables, true)) {
             // ⚠️ `cloneBlock()` ne traite qu'**une** occurrence du bloc — la dernière, son motif
             // commençant par un `.*` gourmand. Les statuts de SARL énumèrent pourtant les associés
             // trois fois (comparution, apports, répartition des parts) : sans cette boucle, les
@@ -1910,7 +2010,8 @@ class ActesGeneratorService
     // forme validée.
     private function effacerMacrosResiduelles(TemplateProcessor $tp, Dossier $dossier): void
     {
-        $repli = in_array($dossier->typeActe?->code, ['SOC-SAU', \App\Support\RedactionSuccursale::TYPE_ACTE], true)
+        // Les trois ventes du module aussi (2026-12-29).
+        $repli = in_array($dossier->typeActe?->code, ['SOC-SAU', \App\Support\RedactionSuccursale::TYPE_ACTE, ...DocumentsVente::TYPES_ACTES], true)
             ? \App\Support\RedactionSau::POINTILLES : '';
 
         foreach ($tp->getVariables() as $var) {

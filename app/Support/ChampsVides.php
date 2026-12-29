@@ -17,15 +17,19 @@ final class ChampsVides
     /** Vides par nature : arrivent plus tard, se comptent seuls, ou n'existent pas pour tout le monde. */
     private const NORMAUX = '#^/|^(acte|retour|dossier|office)\.|(^|\.)(sigle\w*|comparution|repr_\w+|mention_liquidation)$#';
 
+    private const NORMAUX_VENTE = '#^/|^(acte|dossier|office)\.|(^|\.)sigle\w*$#';
+
     /**
      * @param  array<int, string>  $residuelles  balises que rien n'a remplies, ou de pointillés composés
      * @param  array<int, string>  $blanches     balises remplies d'un blanc
      * @param  array<string, mixed>  $donnees    le questionnaire : une balise blanche n'est un manque que
      *                                           si le champ s'y saisit ; sinon c'est un accord masculin
      *                                           ou une mention sans objet, vides à dessein
+     * @param  bool  $vente  les modèles de vente se choisissent selon la nature des parties : une balise
+     *                       de représentant n'y figure que s'il en faut un, et son vide est un manque
      * @return array<int, string>
      */
-    public static function retenir(array $residuelles, array $blanches = [], array $donnees = []): array
+    public static function retenir(array $residuelles, array $blanches = [], array $donnees = [], bool $vente = false): array
     {
         $saisis = [];
         foreach ($donnees as $cle => $valeur) {
@@ -39,7 +43,7 @@ final class ChampsVides
 
         return array_values(array_unique(array_filter(
             [...$residuelles, ...array_filter($blanches, fn (string $b) => isset($saisis[self::champ($b)]))],
-            fn (string $b) => ! preg_match(self::NORMAUX, preg_replace('/#\d+$/', '', $b)),
+            fn (string $b) => ! preg_match($vente ? self::NORMAUX_VENTE : self::NORMAUX, preg_replace('/#\d+$/', '', $b)),
         )));
     }
 

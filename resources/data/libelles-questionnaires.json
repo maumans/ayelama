@@ -5530,6 +5530,10 @@
       "label": "Prix de vente (GNF)"
      },
      {
+      "id": "vente.date_acte",
+      "label": "Date de l'acte"
+     },
+     {
       "id": "acq.origine_fonds",
       "label": "Origine des fonds de l'acquéreur"
      },
@@ -6840,6 +6844,10 @@
       "label": "Prix de vente (GNF)"
      },
      {
+      "id": "vente.date_acte",
+      "label": "Date de l'acte"
+     },
+     {
       "id": "acq.origine_fonds",
       "label": "Origine des fonds de l'acquéreur"
      },
@@ -8036,6 +8044,10 @@
      {
       "id": "bien.prix_vente_chiffres",
       "label": "Prix de vente (GNF)"
+     },
+     {
+      "id": "vente.date_acte",
+      "label": "Date de l'acte"
      },
      {
       "id": "acq.origine_fonds",

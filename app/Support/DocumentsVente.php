@@ -187,17 +187,26 @@ final class DocumentsVente
         $clause  = self::FAVEUR_DU_CONTRAT[$codeTypeActe] ?? null;
 
         return array_values(array_filter([
-            ! empty($donnees['co_vendeurs']) || ! empty($donnees['co_acquereurs'])
-                ? "Plusieurs vendeurs ou acquéreurs : les modèles n'en présentent qu'un de chaque côté. Ajoutez les autres dans l'acte."
+            RedactionVente::natureMelangee($donnees)
+                ? "Une personne et une société sont du même côté : l'acte cite les deux, mais ne présente en détail que celles de la même nature que la première. Ajoutez l'autre présentation."
+                : null,
+            RedactionVente::plusieurs($donnees, 'pp') || RedactionVente::plusieurs($donnees, 'acq')
+                ? "Plusieurs vendeurs ou acquéreurs : la suite des textes reste écrite pour « LE VENDEUR » et « L'ACQUEREUR ». Relisez les accords."
+                : null,
+            $codeTypeActe === 'VTE-IMM' && RedactionVente::plusieurs($donnees, 'acq')
+                ? 'Plusieurs acquéreurs : la quittance avec titre foncier ne présente que le premier. Ajoutez les autres.'
+                : null,
+            self::estVrai($donnees[self::CLE_PROCURATION] ?? null) && ! self::estVrai($donnees['pp.est_represente'] ?? null)
+                ? "Le modèle de procuration ne sert qu'au premier vendeur : il ne convient pas à une autre partie représentée."
                 : null,
             filled($origine) && $origine !== self::ORIGINE_ACHAT
                 ? "Le vendeur n'a pas acheté le bien ({$origine}) : le texte sur l'origine de propriété ne convient pas, l'étude doit fournir la rédaction."
                 : null,
-            $clause && $regime === self::TARIF_NORMAL
-                ? "Droits au tarif normal : retirez du contrat la clause de faveur de l'article 534."
-                : null,
             $clause && in_array($regime, self::FAVEURS, true) && $regime !== $clause
-                ? "Le cas de faveur choisi n'est pas celui que décrit la clause du contrat (article 534) : l'étude doit fournir le texte."
+                ? "Le cas de faveur choisi n'est pas celui que décrit la clause du contrat (article 534) : elle n'est pas écrite dans l'acte, l'étude doit fournir le texte."
+                : null,
+            $codeTypeActe === 'VTE-IMM' && ! empty($donnees['echeancier']) && collect($donnees['echeancier'])->where('nature', 'Acompte')->count() !== 1
+                ? 'Le contrat avec titre foncier prévoit un acompte et un solde : votre échéancier est différent, complétez le prix dans l’acte.'
                 : null,
             $codeTypeActe === 'VTE-SAN' && collect($donnees['echeancier'] ?? [])->contains(fn ($v) => ($v['nature'] ?? null) === 'Acompte')
                 ? 'Un acompte est prévu, mais le contrat sans titre foncier dit que le prix entier est déjà payé : relisez-le.'

@@ -288,6 +288,18 @@ balises.add('mere_associes_morales.representant');
 // Une personne physique prend la forme `comparant` : `nom` et `cni` y deviennent ceux d'une identité.
 for (const s of ['prenom_nom', 'piece_numero', 'designation', 'qualite', 'actionnaire_accord']) balises.add(`mere_associes_physiques.${s}`);
 
+// Module Vente, lot 4 — miroir de App\Support\RedactionVente::ajouts().
+for (const partie of ['pp', 'acq', 'co_vendeurs', 'co_acquereurs']) {
+    for (const s of ['ne', 'denomme', 'domicilie', 'lequel', 'lequel_capitales', 'civilite_longue', 'fils', 'piece_type_du', 'piece_delivre']) {
+        balises.add(`${partie}.${s}`);
+        balises.add(`${partie}.repr_${s}`);
+    }
+    balises.add(`${partie}.regime_phrase`);
+}
+for (const b of ['pp.autres', 'acq.autres', 'bien.prix_elision', 'bien.usage_de', 'bien.articles_phrase',
+                 'acq.pv_an', 'acq.pv_jour', 'acq.pv_heures', 'acq.pv_total_parts', 'acq.pv_signataires', 'acq.pv_associes.parts_lettres']) balises.add(b);
+for (const b of ['vente.acompte_chiffres', 'vente.solde_chiffres', 'versement.montant_chiffres']) ajouter(b, 'number');
+
 // La forme en toutes lettres — FormeSociete::libelleLong(), posée par
 // ActesGeneratorService::deriverPersonnesParDefaut() d'après le type d'acte ou `soc.forme`.
 balises.add('soc.forme_libelle');

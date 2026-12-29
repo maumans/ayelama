@@ -1350,6 +1350,9 @@ const immeubleVente = ({ parcelleRequise, lieu }) => [
  */
 const prixVente = ({ noteEcheancier = null } = {}) => [
     { id: 'bien.prix_vente_chiffres', label: 'Prix de vente (GNF)', type: 'number', placeholder: '250000000', required: true, mono: true, section: 'Transaction', publicIntake: true },
+    // Fixée avant la signature, elle s'écrit dans l'acte ; la date de signature l'emporte ensuite.
+    { id: 'vente.date_acte', label: "Date de l'acte", type: 'date', required: false, interne: true,
+      note: "Laissez vide tant qu'elle n'est pas fixée : l'acte garde des pointillés." },
     { id: 'acq.origine_fonds', label: "Origine des fonds de l'acquéreur", type: 'text', placeholder: 'fonds propres', required: false, defaut: 'fonds propres' },
     { id: 'echeancier', label: 'Versement', type: 'repeatable', required: false, min: 0, max: 12, boutonAjout: 'Ajouter un versement',
       ...(noteEcheancier ? { note: noteEcheancier } : {}),
