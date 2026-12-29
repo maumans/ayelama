@@ -23,6 +23,7 @@ class Dossier extends Model
         'non_abouti_at', 'non_abouti_motif', 'non_abouti_precision', 'non_abouti_par_id',
         'documents_choisis',
         'pieces_vente_exigees',
+        'bordereau_numero', 'registre_numero', 'registre_date', 'liberation_constatee_le',
     ];
 
     /**
@@ -59,6 +60,8 @@ class Dossier extends Model
             'non_abouti_at'    => 'datetime',
             'documents_choisis' => 'array',
             'pieces_vente_exigees' => 'boolean',
+            'registre_date'    => 'date',
+            'liberation_constatee_le' => 'date',
             'non_abouti_motif' => \App\Enums\MotifNonAbouti::class,
         ];
     }
@@ -205,6 +208,12 @@ class Dossier extends Model
     public function journal()
     {
         return $this->hasMany(JournalActivite::class)->orderByDesc('created_at');
+    }
+
+    /** Versements du **prix de vente** — jamais comptés avec les factures ni les décaissements. */
+    public function versementsPrix()
+    {
+        return $this->hasMany(VersementPrix::class)->orderBy('date_versement')->orderBy('id');
     }
 
     /** Ce que l'étude a versé aux organismes pour ce dossier (comptabilité des dossiers, 2026-11-23). */

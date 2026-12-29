@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\VarianteVente;
 use App\Models\Dossier;
+use App\Models\VersementPrix;
 use App\Services\NombreEnLettres;
 use Illuminate\Support\Carbon;
 
@@ -85,9 +86,9 @@ final class RedactionVente
      * La date que porte l'acte, `null` tant qu'elle n'est pas fixée — jamais celle de la génération.
      *
      * Une procuration est datée d'avant la vente : par sa propre date. Une quittance l'est du
-     * versement qu'elle constate, que rien n'enregistre encore : pointillés.
+     * versement qu'elle constate ; produite sans versement, elle garde des pointillés.
      */
-    public static function dateActe(Dossier $dossier, ?string $typeDocument): ?Carbon
+    public static function dateActe(Dossier $dossier, ?string $typeDocument, ?VersementPrix $versement = null): ?Carbon
     {
         $donnees = $dossier->questionnaire?->donnees ?? [];
         $lire = function (string $cle) use ($donnees): ?Carbon {
@@ -98,10 +99,27 @@ final class RedactionVente
         };
 
         return match ($typeDocument) {
-            DocumentsVente::QUITTANCE => null,
+            DocumentsVente::QUITTANCE => $versement?->date_versement,
             'procuration'             => $lire('pp.repr_titre_date'),
             default                   => $dossier->derniereSignature() ?? $lire(self::CLE_DATE),
         };
+    }
+
+    /**
+     * Ce qui ne vient pas du questionnaire (lot 5) : le versement que constate une quittance, et les
+     * numéros du dépôt à la Conservation foncière. À poser par-dessus {@see ajouts()}.
+     *
+     * @return array<string, string>
+     */
+    public static function suivi(Dossier $dossier, ?VersementPrix $versement): array
+    {
+        return array_filter([
+            'versement.montant_chiffres' => $versement ? (string) round((float) $versement->montant) : null,
+            'versement.cheque_numero'    => $versement?->cheque_numero,
+            'bien.bordereau_numero'      => $dossier->bordereau_numero,
+            'bien.registre_numero'       => $dossier->registre_numero,
+            'bien.registre_date_court'   => $dossier->registre_date ? VariantesRedaction::dateCourte($dossier->registre_date) : null,
+        ], filled(...));
     }
 
     /**

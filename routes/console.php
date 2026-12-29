@@ -10,6 +10,8 @@ Artisan::command('inspire', function () {
 
 Schedule::command('ayelema:alerter-echeances')->hourly();
 Schedule::command('ayelema:alerter-formalites')->hourly();
+// Quotidienne : ces délais se comptent en jours. Voir App\Support\AlertesVente.
+Schedule::command('ayelema:alerter-ventes')->dailyAt('07:15');
 
 // Quotidienne et non horaire : une échéance de liquidation se compte en années, pas en heures.
 // Voir App\Enums\JalonLiquidation — ces délais ne sont pas garantis et n'ont aucun effet bloquant.

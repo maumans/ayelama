@@ -95,6 +95,7 @@ class ParametresController extends Controller
             'securite'          => $this->securiteSettings(),
             'defauts'           => Setting::defaultAssignees(),
             'comptesBancaires'  => $this->comptesBancaires(),
+            'ventes'            => \App\Support\AlertesVente::delais(),
         ]);
     }
 
@@ -1184,6 +1185,17 @@ class ParametresController extends Controller
         return back()->with('success', 'Assignations par défaut mises à jour.');
     }
 
+    /** Délais des rappels d'une vente ({@see \App\Support\AlertesVente}). */
+    public function updateVentes(Request $request)
+    {
+        Setting::setMany($request->validate([
+            'vente_enregistrement_jours' => ['required', 'integer', 'min:1', 'max:365'],
+            'vente_alerte_avant_jours'   => ['required', 'integer', 'min:0', 'max:90'],
+        ]));
+
+        return back()->with('success', 'Délais des ventes mis à jour.');
+    }
+
     // ── Comptes bancaires de l'étude ──────────────────────────────────────
 
     /** @return array<string, array<int, mixed>> */
@@ -1248,6 +1260,7 @@ class ParametresController extends Controller
             'securite'  => $this->securiteSettings(),
             'defauts'   => Setting::defaultAssignees(),
             'comptesBancaires' => $this->comptesBancaires(),
+            'ventes'    => \App\Support\AlertesVente::delais(),
         ], $extra);
     }
 }

@@ -21,6 +21,8 @@ class Partie extends Model
         // frontend, seul détenteur du schéma (voir la migration
         // add_donnees_mapping_to_parties_table et ClientProjectionService).
         'donnees_prefixe', 'donnees_bloc', 'donnees_index',
+        // Ventes seulement — voir App\Support\SignaturesVente.
+        'date_signature',
         // Représentation : portée par le REPRÉSENTÉ (un mandataire sert plusieurs
         // mandants, chacun avec son propre titre).
         'represente_par_partie_id', 'representation_motif', 'representation_qualite',
@@ -35,6 +37,7 @@ class Partie extends Model
             'representation_motif'       => MotifRepresentation::class,
             'representation_titre_forme' => FormeTitreRepresentation::class,
             'representation_titre_date'  => 'date',
+            'date_signature'             => 'date',
         ];
     }
 

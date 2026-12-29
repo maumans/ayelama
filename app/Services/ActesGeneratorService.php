@@ -38,6 +38,9 @@ class ActesGeneratorService
 
     private ?string $nomEnCours = null;
 
+    /** Le versement que constate la quittance en cours, s'il est enregistré (module Vente, lot 5). */
+    private ?\App\Models\VersementPrix $versementEnCours = null;
+
     /** @var array<int, string> Ce que `RedactionVente::preparer()` n'a pas trouvé à ôter. */
     private array $introuvables = [];
 
@@ -112,6 +115,7 @@ class ActesGeneratorService
         }
 
         [$this->typeEnCours, $this->nomEnCours] = [$document->categorie, $document->nom];
+        $this->versementEnCours = \App\Models\VersementPrix::where('quittance_id', $document->id)->first();
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($document->nom), $referenceActe);
 
         $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
@@ -176,23 +180,27 @@ class ActesGeneratorService
      * Une quittance de plus : il y en a une par versement, là où les autres actes n'existent qu'une
      * fois. Le rang dans le nom les distingue, et `modele_acte_id` permet de la refaire.
      */
-    public function produireQuittance(Dossier $dossier, ModeleActe $modele): DocumentFichier
+    public function produireQuittance(Dossier $dossier, ModeleActe $modele, ?\App\Models\VersementPrix $versement = null): DocumentFichier
     {
         $dossier->loadMissing('questionnaire', 'typeActe');
         // Le plus grand rang et non le nombre : une quittance supprimée ne doit pas faire doublon.
         $rang = $dossier->documents()->where('categorie', DocumentsVente::QUITTANCE)->pluck('nom')
             ->map(fn (string $nom) => preg_match('/ n° (\d+)$/u', $nom, $m) ? (int) $m[1] : 0)->max() + 1;
 
-        return $this->creerActe(
+        $quittance = $this->creerActe(
             $dossier,
             "{$modele->nom} n° {$rang}",
             DocumentsVente::QUITTANCE,
             $this->gabaritPour($dossier, DocumentsVente::QUITTANCE, $modele),
             $modele->id,
+            $versement,
         );
+        $versement?->update(['quittance_id' => $quittance->id]);
+
+        return $quittance;
     }
 
-    private function creerActe(Dossier $dossier, string $nom, string $type, array $gabarit, ?int $modeleId): DocumentFichier
+    private function creerActe(Dossier $dossier, string $nom, string $type, array $gabarit, ?int $modeleId, ?\App\Models\VersementPrix $versement = null): DocumentFichier
     {
         $numeroActe = DocumentFichier::where('documentable_type', Dossier::class)
             ->where('documentable_id', $dossier->id)
@@ -203,6 +211,7 @@ class ActesGeneratorService
         $referenceActe = sprintf('%s/%s/%s/%02d', $notaireInitials, $redacteurInitials, $dossier->reference, $numeroActe);
 
         [$this->typeEnCours, $this->nomEnCours] = [$type, $nom];
+        $this->versementEnCours = $versement;
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($nom), $referenceActe);
 
         $document = $dossier->documents()->create([
@@ -1171,7 +1180,7 @@ class ActesGeneratorService
             if (! file_exists($chemin)) {
                 continue;
             }
-            [$this->typeEnCours, $this->nomEnCours] = [$acte['type_document'], $acte['nom']];
+            [$this->typeEnCours, $this->nomEnCours, $this->versementEnCours] = [$acte['type_document'], $acte['nom'], null];
             try {
                 $tp = $this->remplirGabarit($dossier, $chemin, null);
             } catch (\Throwable $e) {
@@ -1363,7 +1372,7 @@ class ActesGeneratorService
         // Une vente porte la date de l'acte, jamais celle de la génération (lot 4). Posée d'abord : une
         // balise déjà remplie ne l'est plus par les lignes qui suivent.
         if (DocumentsVente::concerne($dossier->typeActe?->code)) {
-            $dateVente = $dateActe ?? \App\Support\RedactionVente::dateActe($dossier, $this->typeEnCours);
+            $dateVente = $dateActe ?? \App\Support\RedactionVente::dateActe($dossier, $this->typeEnCours, $this->versementEnCours);
             foreach (\App\Support\RedactionVente::balisesDate($dateVente) as $balise => $valeur) {
                 $tp->setValue($balise, $valeur);
             }
@@ -1407,6 +1416,11 @@ class ActesGeneratorService
         // social en liste, numérotation des parts (modèles finaux du 2026-11-20). **Après** la
         // dérivation des personnes : le gérant d'une SARLU hérite ainsi aussi de ses accords.
         $donnees = array_merge($donnees, \App\Support\VariantesRedaction::racine($donnees));
+
+        // Ce qui vient du dossier et non des réponses, que `deriverPersonnesParDefaut()` ne voit pas.
+        if (DocumentsVente::concerne($dossier->typeActe?->code)) {
+            $donnees = array_merge($donnees, \App\Support\RedactionVente::suivi($dossier, $this->versementEnCours));
+        }
 
         if ($tp instanceof \App\Support\GabaritWord && DocumentsVente::concerne($dossier->typeActe?->code)) {
             $introuvables = \App\Support\RedactionVente::preparer($tp, $donnees, $dossier->typeActe->code, $this->typeEnCours);

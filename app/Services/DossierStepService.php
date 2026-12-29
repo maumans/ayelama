@@ -23,6 +23,9 @@ use App\Notifications\FactureAEncaisserNotification;
 use App\Notifications\RevisionEnAttenteNotification;
 use App\Notifications\SignatureClientEnAttenteNotification;
 use App\Services\ActesGeneratorService;
+use App\Support\DocumentsVente;
+use App\Support\SignaturesVente;
+use App\Support\SuiviPrixVente;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -413,6 +416,11 @@ class DossierStepService
             );
         }
 
+        // Une vente attend le prix et la libération des lieux (module Vente, lot 5).
+        if ($dossier->etape === EtapeDossier::Expedition) {
+            return SuiviPrixVente::blocages($dossier);
+        }
+
         if (! in_array($dossier->etape, [EtapeDossier::Initialisation, EtapeDossier::Edition], true)) {
             return [];
         }
@@ -509,7 +517,9 @@ class DossierStepService
     private function verifierSignature(Dossier $dossier): void
     {
         $errors = [];
-        if (!$dossier->date_signature_client) {
+        if ($manquants = SignaturesVente::manquants($dossier)) {
+            $errors['date_signature_client'] = ['Date de signature manquante : ' . implode(', ', $manquants) . '.'];
+        } elseif (!$dossier->date_signature_client) {
             $errors['date_signature_client'] = ["La date de signature du client doit être renseignée avant de passer aux formalités."];
         }
         if (!$dossier->date_signature_notaire) {
@@ -670,10 +680,15 @@ class DossierStepService
     private function verifierExpedition(Dossier $dossier): void
     {
         $erreurs = [];
+        foreach (SuiviPrixVente::blocages($dossier) as $blocage) {
+            $erreurs[$blocage['cle']] = [$blocage['texte']];
+        }
 
+        // Une vente s'archive sans attendre la facture de l'étude : `AlertesVente` la signale, et
+        // `DossierPolicy::gererFacturation` permet de l'encaisser ensuite.
         // Facture soldée : un dossier clos est un dossier payé. Aucun contrôle n'existait
         // — un dossier avait été clôturé avec 5 195 000 GNF impayés.
-        if (!$dossier->estSolde()) {
+        if (! DocumentsVente::concerne($dossier->typeActe?->code) && ! $dossier->estSolde()) {
             // Une proforma ne reçoit aucun paiement (R20) : dire « non soldée » sans dire
             // « émettez-la » laisserait le comptable chercher pourquoi l'encaissement est refusé.
             $proforma = $dossier->factures()->where('statut', \App\Enums\StatutFacture::Proforma)

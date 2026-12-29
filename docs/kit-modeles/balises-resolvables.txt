@@ -1065,6 +1065,7 @@ bien.autorisation_date_lettres
 bien.autorisation_date_texte
 bien.autorisation_occuper
 bien.bati
+bien.bordereau_numero
 bien.commune
 bien.dernier_bordereau
 bien.description
@@ -1128,6 +1129,8 @@ bien.prix_vente_chiffres
 bien.prix_vente_formate
 bien.prix_vente_lettres
 bien.quartier
+bien.registre_date_court
+bien.registre_numero
 bien.superficie
 bien.titre_foncier_date
 bien.titre_foncier_date_court
@@ -4291,6 +4294,7 @@ vente.date_acte_texte
 vente.solde_chiffres
 vente.solde_formate
 vente.solde_lettres
+versement.cheque_numero
 versement.montant_chiffres
 versement.montant_formate
 versement.montant_lettres

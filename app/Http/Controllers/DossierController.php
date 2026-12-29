@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\DocumentsVente;
 use App\Support\LibellesQuestionnaires;
+use App\Support\SignaturesVente;
 use App\Enums\CategorieActe;
 use App\Enums\EtapeDossier;
 use App\Enums\MotifNonAbouti;
@@ -241,7 +242,7 @@ class DossierController extends Controller
                     // Toutes les pièces de l'inventaire doivent avoir été vérifiées
                     // dans l'onglet Archivage — la configuration « documents obligatoires
                     // par type d'acte » a été supprimée le 2026-08-04.
-                    EtapeDossier::Expedition => $pretsACloturer[$d->id] ?? false,
+                    EtapeDossier::Expedition => ($pretsACloturer[$d->id] ?? false) && $this->stepService->anomaliesMetier($d) === [],
                     // Étape terminale : le bouton n'est de toute façon pas rendu
                     // (voir Dossiers/Index.jsx), mais false est la réponse juste.
                     EtapeDossier::Cloture    => false,
@@ -889,6 +890,7 @@ class DossierController extends Controller
             'parties.client', 'parties.pieces.versionActuelle', 'journal.user',
             'factures.lignes', 'factures.paiements.recu', 'factures.paiements.enregistrePar',
             'decaissements.enregistrePar',
+            'versementsPrix.quittance', 'versementsPrix.enregistrePar',
             'courriers.redacteur', 'courriers.signeCachetePar',
         ]);
 
@@ -901,6 +903,14 @@ class DossierController extends Controller
                 // l'écart doit se voir, sinon un acte manquant reste invisible.
                 'actesManquants' => $this->actesManquants($dossier, $generateur),
                 'documentsVente' => DocumentsVente::pourDossier($dossier, $this->typesProductibles($dossier)),
+                'suiviPrix'      => \App\Support\SuiviPrixVente::pourEcran($dossier),
+                'signataires'    => SignaturesVente::pourEcran($dossier),
+                'alertesVente'   => \App\Support\AlertesVente::pour($dossier),
+                'depotFoncier'   => $dossier->typeActe?->code === 'VTE-IMM' ? [
+                    'bordereau_numero' => $dossier->bordereau_numero,
+                    'registre_numero'  => $dossier->registre_numero,
+                    'registre_date'    => $dossier->registre_date?->toDateString(),
+                ] : null,
             ],
             'can'        => [
                 'update'          => auth()->user()->can('update', $dossier),
@@ -914,6 +924,7 @@ class DossierController extends Controller
                 'genererDocuments' => auth()->user()->can('genererDocuments', $dossier),
                 'choisirDocuments' => auth()->user()->can('choisirDocuments', $dossier),
                 'produireQuittance' => auth()->user()->can('produireQuittance', $dossier),
+                'gererPrixVente'    => auth()->user()->can('gererPrixVente', $dossier),
                 // Dépôt des pièces des personnes : Initialisation comprise, contrairement à
                 // `genererDocuments` — c'est l'étape qui les exige pour être franchie.
                 'gererPieces'      => auth()->user()->can('gererPieces', $dossier),
@@ -1127,6 +1138,9 @@ class DossierController extends Controller
             // régénérer les actes, sinon les balises ${pp.*}/${ger.*} garderaient
             // l'identité de l'ancien client.
             $projection->reprojeter($dossier->fresh());
+
+            // Un signataire ajouté après coup n'a pas signé : la date commune ne vaut plus.
+            SignaturesVente::synchroniser($dossier->fresh());
         });
 
         // Les actes déjà générés référencent l'ancien contenu du questionnaire — on les
@@ -1191,7 +1205,11 @@ class DossierController extends Controller
         $borne = ['sometimes', 'nullable', 'date', "after_or_equal:{$min}", "before_or_equal:{$max}"];
 
         $data = $request->validate(
-            ['date_signature_client' => $borne, 'date_signature_notaire' => $borne],
+            [
+                'date_signature_client' => $borne, 'date_signature_notaire' => $borne,
+                // Ventes : une date par signataire, identifiant de la partie ⇒ date.
+                'signataires' => ['sometimes', 'array'], 'signataires.*' => array_slice($borne, 1),
+            ],
             [
                 '*.after_or_equal'  => 'Une signature ne peut pas précéder la création du dossier ('
                     . \Carbon\Carbon::parse($min)->format('d/m/Y') . ').',
@@ -1199,7 +1217,18 @@ class DossierController extends Controller
             ],
         );
 
+        // Tous signent le même jour : une date commune vaut encore pour chacun.
+        $signataires = SignaturesVente::signataires($dossier);
+        $parPartie   = $data['signataires'] ?? [];
+        unset($data['signataires']);
+        if ($signataires->isNotEmpty() && array_key_exists('date_signature_client', $data)) {
+            $parPartie += $signataires->mapWithKeys(fn ($p) => [$p->id => $data['date_signature_client']])->all();
+        }
+
         $dossier->update($data);
+        if ($parPartie !== []) {
+            SignaturesVente::enregistrer($dossier, $parPartie);
+        }
         // Les délais des organismes courent de la signature, pas de l'ouverture du dossier.
         app(\App\Services\FormaliteGenerationService::class)->fixerEcheances($dossier);
 
@@ -1215,12 +1244,19 @@ class DossierController extends Controller
                 : 'date de signature du notaire retirée';
         }
 
+        foreach ($signataires->whereIn('id', array_keys($parPartie)) as $partie) {
+            if (! array_key_exists('date_signature_client', $data)) {
+                $date    = $parPartie[$partie->id];
+                $faits[] = $date ? "signature de {$partie->nom} le " . \Carbon\Carbon::parse($date)->format('d/m/Y') : "date de signature de {$partie->nom} retirée";
+            }
+        }
+
         if ($faits) {
             JournalActivite::enregistrer(
                 $dossier,
-                'Signatures — ' . implode(', ', $faits),
+                Str::limit('Signatures — ' . implode(', ', $faits), 240),
                 'signature',
-                $data,
+                $data + ($parPartie ? ['signataires' => $parPartie] : []),
             );
         }
 
@@ -1520,7 +1556,12 @@ class DossierController extends Controller
         $dossier->loadMissing('questionnaire', 'typeActe', 'documents');
         $data = $request->validate([
             'modele_acte_id' => ['required', Rule::in(array_column(DocumentsVente::pourDossier($dossier)['quittances'], 'id'))],
-        ], ['modele_acte_id.in' => "Ce modèle de quittance n'est pas disponible pour ce dossier."]);
+            // Un versement **de ce dossier** : la quittance prend son montant, sa date et son chèque.
+            'versement_id'   => ['nullable', Rule::exists('versements_prix', 'id')->where('dossier_id', $dossier->id)->whereNull('quittance_id')],
+        ], [
+            'modele_acte_id.in'   => "Ce modèle de quittance n'est pas disponible pour ce dossier.",
+            'versement_id.exists' => 'Ce versement a déjà sa quittance.',
+        ]);
 
         // Après la signature, les actes sont déjà numérotés : la quittance l'est aussitôt. Sans
         // initiales, pas de numéro possible — autant le dire avant de la créer.
@@ -1529,7 +1570,8 @@ class DossierController extends Controller
             return back()->with('error', 'Vos initiales manquent : la quittance ne peut pas être numérotée. Un administrateur les saisit dans Paramètres > Utilisateurs.');
         }
 
-        $quittance = $generateur->produireQuittance($dossier, \App\Models\ModeleActe::findOrFail($data['modele_acte_id']));
+        $quittance = $generateur->produireQuittance($dossier, \App\Models\ModeleActe::findOrFail($data['modele_acte_id']),
+            \App\Models\VersementPrix::find($data['versement_id'] ?? null));
         if ($aNumeroter) {
             $numerotation->attribuer($dossier, auth()->user());
             $numerotation->apposer($dossier, auth()->user());

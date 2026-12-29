@@ -254,6 +254,18 @@ class DossierPolicy
     }
 
     /**
+     * Suivre le prix de vente et la libération des lieux : ceux qui traitent le dossier, et ceux qui
+     * tiennent la caisse. À toute étape tant que le dossier n'est pas archivé.
+     */
+    public function gererPrixVente(User $user, Dossier $dossier): bool
+    {
+        if (! $user->actif || $this->estFige($dossier)) return false;
+        if (! DocumentsVente::concerne($dossier->typeActe?->code)) return false;
+
+        return $this->produireQuittance($user, $dossier) || $this->gererFacturation($user, $dossier);
+    }
+
+    /**
      * Modifier le questionnaire, la liste des parties et l'accord signé du client —
      * **Initialisation seule** (étape réintroduite le 2026-08-04).
      *
@@ -318,7 +330,11 @@ class DossierPolicy
         //
         // La clôture seule, et non `estFige()` : clôturer exige un dossier soldé, alors qu'un
         // dossier non abouti peut laisser une facture à encaisser ou un versement à reporter.
-        if ($dossier->etape === EtapeDossier::Cloture) return false;
+        //
+        // Une vente s'archive sans attendre sa facture (module Vente, lot 5) : tant qu'il reste à
+        // encaisser, la facturation doit donc rester ouverte.
+        if ($dossier->etape === EtapeDossier::Cloture
+            && (! DocumentsVente::concerne($dossier->typeActe?->code) || $dossier->estSolde())) return false;
 
         return $user->hasAnyRole(RoleUtilisateur::peuventGererFacturation());
     }

@@ -132,6 +132,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dossiers/{dossier:reference}/decaissements', [\App\Http\Controllers\DecaissementController::class, 'store'])->name('dossiers.decaissements.store');
     Route::patch('/decaissements/{decaissement}', [\App\Http\Controllers\DecaissementController::class, 'update'])->name('decaissements.update');
     Route::delete('/decaissements/{decaissement}', [\App\Http\Controllers\DecaissementController::class, 'destroy'])->name('decaissements.destroy');
+    // Suivi d'une vente (module Vente, lot 5) : prix payé au vendeur, libération des lieux, dépôt foncier.
+    Route::post('/dossiers/{dossier:reference}/versements-prix', [\App\Http\Controllers\SuiviVenteController::class, 'enregistrerVersement'])->name('dossiers.versements_prix.store');
+    Route::patch('/versements-prix/{versement}', [\App\Http\Controllers\SuiviVenteController::class, 'corrigerVersement'])->name('versements_prix.update');
+    Route::delete('/versements-prix/{versement}', [\App\Http\Controllers\SuiviVenteController::class, 'supprimerVersement'])->name('versements_prix.destroy');
+    Route::patch('/dossiers/{dossier:reference}/liberation', [\App\Http\Controllers\SuiviVenteController::class, 'constaterLiberation'])->name('dossiers.liberation');
+    Route::patch('/dossiers/{dossier:reference}/depot-foncier', [\App\Http\Controllers\SuiviVenteController::class, 'enregistrerDepot'])->name('dossiers.depot_foncier');
     Route::get('/comptabilite', [\App\Http\Controllers\ComptabiliteController::class, 'index'])->name('comptabilite.index');
     Route::get('/comptabilite/export.csv', [\App\Http\Controllers\ComptabiliteController::class, 'export'])->name('comptabilite.export');
     Route::post('/dossiers/{dossier:reference}/paiements', [FactureController::class, 'enregistrerPaiement'])->name('dossiers.paiements.store');
@@ -294,6 +300,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/apparence/logo', [ParametresController::class, 'deleteLogo'])->name('apparence.logo.delete');
         Route::get('/securite', [ParametresController::class, 'securite'])->name('securite');
         Route::post('/securite', [ParametresController::class, 'updateSecurite'])->name('securite.update');
+        Route::post('/ventes', [ParametresController::class, 'updateVentes'])->name('ventes.update');
         Route::post('/defauts', [ParametresController::class, 'updateDefauts'])->name('defauts.update');
         // Comptes bancaires de l'étude, imprimés sur la facture selon la banque choisie (2026-11-20).
         // Pas de suppression : une facture remise cite le compte — on le désactive.

@@ -115,6 +115,23 @@ final class DocumentsVente
         ));
     }
 
+    /** @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, ModeleActe>> */
+    private static function modeles(Dossier $dossier): \Illuminate\Support\Collection
+    {
+        $variante = VariantesTypeActe::valeursDuDossier($dossier)[0] ?? null;
+
+        return ModeleActe::pourTypeActe($dossier->type_acte_id)->with('rattachements')->orderBy('id')->get()
+            ->filter(fn (ModeleActe $m) => $m->applicablePour($dossier->typeActe, $variante))
+            ->groupBy('type_document');
+    }
+
+    /** @return array<int, array{id: int, nom: string}> les modèles de quittance actifs pour ce dossier */
+    public static function quittances(Dossier $dossier, ?\Illuminate\Support\Collection $modeles = null): array
+    {
+        return ($modeles ?? self::modeles($dossier))->get(self::QUITTANCE, collect())->where('est_actif', true)
+            ->map(fn (ModeleActe $m) => ['id' => $m->id, 'nom' => $m->nom])->values()->all();
+    }
+
     /**
      * Ce que la fiche du dossier affiche : les documents, les quittances possibles, les manques.
      *
@@ -128,10 +145,7 @@ final class DocumentsVente
         }
 
         $donnees  = $dossier->questionnaire?->donnees ?? [];
-        $variante = VariantesTypeActe::valeursDuDossier($dossier)[0] ?? null;
-        $modeles  = ModeleActe::pourTypeActe($dossier->type_acte_id)->with('rattachements')->orderBy('id')->get()
-            ->filter(fn (ModeleActe $m) => $m->applicablePour($dossier->typeActe, $variante))
-            ->groupBy('type_document');
+        $modeles  = self::modeles($dossier);
         $presents = $dossier->documents->pluck('nom')->all();
         $types    = collect(['acte_principal', 'page_garde', ...self::FACULTATIFS, ...$modeles->keys()])
             ->unique()->reject(self::QUITTANCE);
@@ -167,8 +181,7 @@ final class DocumentsVente
 
         return [
             'documents'      => $documents,
-            'quittances'     => $modeles->get(self::QUITTANCE, collect())->where('est_actif', true)
-                ->map(fn (ModeleActe $m) => ['id' => $m->id, 'nom' => $m->nom])->values()->all(),
+            'quittances'     => self::quittances($dossier, $modeles),
             'avertissements' => [
                 ...self::avertissements($dossier->typeActe->code, $donnees),
                 ...self::piecesEnAlerte($dossier),
