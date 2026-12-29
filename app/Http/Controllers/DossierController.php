@@ -906,6 +906,7 @@ class DossierController extends Controller
                 'suiviPrix'      => \App\Support\SuiviPrixVente::pourEcran($dossier),
                 'signataires'    => SignaturesVente::pourEcran($dossier),
                 'alertesVente'   => \App\Support\AlertesVente::pour($dossier),
+                'factureVente'   => \App\Support\FacturationVente::pourEcran($dossier),
                 'depotFoncier'   => $dossier->typeActe?->code === 'VTE-IMM' ? [
                     'bordereau_numero' => $dossier->bordereau_numero,
                     'registre_numero'  => $dossier->registre_numero,

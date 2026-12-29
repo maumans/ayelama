@@ -63,6 +63,13 @@ final class DocumentsVente
         'bordereau', 'procuration', 'pv_societe', 'preavis', 'notification_locataire', 'engagement_liberation',
     ];
 
+    /** La vente relève d'un cas de faveur de l'article 534 : droits d'enregistrement au taux réduit. */
+    public static function enFaveur(\App\Models\Dossier $dossier): bool
+    {
+        return self::concerne($dossier->typeActe?->code)
+            && in_array($dossier->questionnaire?->donnees['fiscalite.regime'] ?? null, self::FAVEURS, true);
+    }
+
     public static function concerne(?string $codeTypeActe): bool
     {
         return in_array($codeTypeActe, self::TYPES_ACTES, true);

@@ -18,6 +18,9 @@ class LigneFacture extends Model
         // deja etablie. Voir la migration `ordonner_les_lignes_de_facture`.
         'ordre',
         'designation',
+        // Ventes (lot 6) : place dans le fichier Excel, et taux quand la ligne se calcule sur le prix.
+        'cle',
+        'taux',
         // Honoraire ou débours — copiée du barème à la génération (2026-11-23).
         'nature',
         'quantite',
@@ -54,6 +57,7 @@ class LigneFacture extends Model
             'ordre'         => 'integer',
             'quantite'      => 'integer',
             'montant'       => 'decimal:2',
+            'taux'          => 'decimal:4',
             'remise_autorisee' => 'boolean',
             'remise_type'   => TypeRemise::class,
             'nature'        => NatureLigne::class,
@@ -75,6 +79,18 @@ class LigneFacture extends Model
     public function bareme()
     {
         return $this->belongsTo(Bareme::class);
+    }
+
+    /** « 5 » ou « 2,5 » ; `null` pour une ligne qui ne se calcule pas sur le prix. */
+    public function tauxAffiche(): ?string
+    {
+        return $this->taux === null ? null : rtrim(rtrim(number_format((float) $this->taux, 4, ',', ''), '0'), ',');
+    }
+
+    /** « Honoraires = 5% », comme sur la note de l'étude. */
+    public function designationImprimee(): string
+    {
+        return $this->designation . ($this->taux === null ? '' : " = {$this->tauxAffiche()}%");
     }
 
     /** Montant avant remise : quantité × montant unitaire. */

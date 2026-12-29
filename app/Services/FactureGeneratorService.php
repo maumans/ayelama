@@ -49,7 +49,7 @@ class FactureGeneratorService
         foreach ($lignes as $i => $ligne) {
             $n = $i + 1;
             $tp->setValue("ligne.numero#{$n}", (string) $n);
-            $tp->setValue("ligne.designation#{$n}", $this->echapper($ligne->designation));
+            $tp->setValue("ligne.designation#{$n}", $this->echapper($ligne->designationImprimee()));
             $tp->setValue("ligne.quantite#{$n}", (string) $ligne->quantite);
             // Le **total de la ligne**, remise deduite — et non le montant unitaire, qui etait
             // ecrit ici jusqu'au 2026-09-29. Deux raisons : le PDF vivant

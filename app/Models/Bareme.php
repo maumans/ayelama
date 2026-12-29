@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Bareme extends Model
 {
     protected $fillable = [
-        'type_acte_id', 'organisme', 'nature', 'libelle',
-        'taux', 'montant_fixe', 'tranches', 'quantite_defaut', 'par_page', 'base_calcul',
+        'type_acte_id', 'cle', 'organisme', 'nature', 'libelle',
+        'taux', 'taux_reduit', 'facultatif', 'montant_fixe', 'tranches', 'quantite_defaut', 'par_page', 'base_calcul',
         'condition_modification',
         'description', 'source', 'a_confirmer', 'actif', 'ordre',
         'genere_formalite', 'depend_de_bareme_id', 'type_impot',
@@ -21,6 +21,9 @@ class Bareme extends Model
     {
         return [
             'taux'             => 'decimal:4',
+            // Ventes (lot 6) : taux de l'article 534, et ligne proposée sans être comptée d'office.
+            'taux_reduit'      => 'decimal:4',
+            'facultatif'       => 'boolean',
             'montant_fixe'     => 'decimal:2',
             // Montant par tranche de l'assiette (le capital, pour une société) : [{a_partir_de, montant}].
             'tranches'         => 'array',
@@ -152,7 +155,18 @@ class Bareme extends Model
         );
     }
 
-    public function calculerMontant(float $valeurActe): float
+    /**
+     * Le taux de ce dossier : réduit quand le barème en porte un et que la vente relève d'un cas de
+     * faveur choisi dans « Fiscalité ». Lu par la facture **et** par la démarche d'enregistrement.
+     */
+    public function tauxPour(Dossier $dossier): ?float
+    {
+        $reduit = $this->taux_reduit !== null && \App\Support\DocumentsVente::enFaveur($dossier);
+
+        return $reduit ? (float) $this->taux_reduit : ($this->taux !== null ? (float) $this->taux : null);
+    }
+
+    public function calculerMontant(float $valeurActe, ?float $taux = null): float
     {
         // Le débours des constitutions n'a plus de grille par capital (2026-12-17) : une valeur
         // par défaut, modifiable comme toute ligne. La colonne `tranches` demeure, vide.
@@ -160,7 +174,7 @@ class Bareme extends Model
             return (float) ($this->montant_fixe ?? 0);
         }
 
-        return round($valeurActe * ((float) $this->taux / 100), 2);
+        return round($valeurActe * (($taux ?? (float) $this->taux) / 100), 2);
     }
 
     public function organismeLabel(): string

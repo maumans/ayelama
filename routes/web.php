@@ -149,6 +149,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // La note de frais en PDF, rendue en mémoire — voir FacturePdfService.
     Route::get('/factures/{facture}/telecharger', [FactureController::class, 'telechargerPdf'])->name('factures.telecharger');
     // Proforma → facture émise (R20), et en-tête modifiable : date et expéditeur (R11).
+    // Ventes : le classeur de l'étude rempli, et une ligne facultative de la grille (lot 6).
+    Route::get('/factures/{facture}/excel', [FactureController::class, 'telechargerExcel'])->name('factures.excel');
+    Route::post('/factures/{facture}/facultatives/{bareme}', [FactureController::class, 'ajouterFacultative'])->name('factures.facultatives.store');
     Route::post('/factures/{facture}/emettre', [FactureController::class, 'emettre'])->name('factures.emettre');
     Route::patch('/factures/{facture}/entete', [FactureController::class, 'updateEntete'])->name('factures.entete');
     Route::post('/factures/{facture}/lignes', [FactureController::class, 'storeLigne'])->name('factures.lignes.store');

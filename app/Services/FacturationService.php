@@ -89,7 +89,12 @@ class FacturationService
             // la suppression de la note les emporterait **en silence**. Le défaut n'existait
             // pas tant que la régénération n'était offerte nulle part ; le bouton « Recalculer »
             // du 2026-12-08 la met à portée de clic, et c'est ce qui rend la perte possible.
-            $lignesManuelles = $this->lignesSaisiesALaMain($dossier);
+            $lignesManuelles = $this->lignesSaisiesALaMain($dossier, $assiette);
+
+            // Une ligne facultative ne vient que si l'étude l'a ajoutée : alors, elle reste.
+            $dejaLa  = LigneFacture::whereIn('facture_id', $dossier->factures()->principales()->pluck('id'))->pluck('bareme_id')->filter();
+            $vente   = \App\Support\DocumentsVente::concerne($dossier->typeActe?->code);
+            $baremes = $baremes->filter(fn (Bareme $b) => ! ($vente && $b->facultatif) || $dejaLa->contains($b->id));
 
             // Même raison pour l'en-tête saisi à la main : la banque choisie, le nombre de pages
             // (timbres, rôles) et l'expéditeur. Jusqu'au 2026-11-20, une régénération les effaçait
@@ -121,7 +126,7 @@ class FacturationService
                 // Le montant liquidé au retour d'une formalité prime sur le prix du barème
                 // (droits d'enregistrement, 2026-12-17) — voir appliquerMontantDuRetour().
                 $montant = $this->montantDuRetour($dossier, $bareme)
-                    ?? $bareme->calculerMontant((float) ($assiette ?? 0));
+                    ?? $bareme->calculerMontant((float) ($assiette ?? 0), $bareme->tauxPour($dossier));
 
                 /*
                  * ⚠️ **Aucune ligne n'est écartée parce qu'elle vaut zéro.**
@@ -159,7 +164,7 @@ class FacturationService
                     // La ligne sait d'où elle vient : c'est ce qui permet de retrouver sa
                     // remise à la prochaine régénération, et de savoir si elle est remisable.
                     'bareme_id'   => $bareme->id,
-                    'designation' => $this->formaterDesignation($bareme, $assiette),
+                    ...$this->libelleEtTaux($dossier, $bareme, $assiette),
                     'quantite'    => $quantite,
                     'montant'     => $montant,
                     // Copié, pas relu : une facture émise garde la règle du jour où elle a été
@@ -195,7 +200,7 @@ class FacturationService
      *
      * @return list<array<string, mixed>>
      */
-    private function lignesSaisiesALaMain(Dossier $dossier): array
+    private function lignesSaisiesALaMain(Dossier $dossier, ?float $assiette): array
     {
         return LigneFacture::query()
             ->whereIn('facture_id', $dossier->factures()->principales()->pluck('id'))
@@ -206,7 +211,9 @@ class FacturationService
                 'designation'      => $l->designation,
                 'nature'           => $l->nature,
                 'quantite'         => $l->quantite,
-                'montant'          => $l->montant,
+                'taux'             => $l->taux,
+                // Une ligne au taux suit le prix, comme celles des barèmes.
+                'montant'          => $l->taux !== null ? self::montantAuTaux($assiette, (float) $l->taux) : $l->montant,
                 'remise_autorisee' => $l->remise_autorisee,
                 'remise_type'      => $l->remise_type,
                 'remise_valeur'    => $l->remise_valeur,
@@ -362,6 +369,47 @@ class FacturationService
         }
 
         return null;
+    }
+
+    public static function montantAuTaux(?float $assiette, float $taux): float
+    {
+        return round((float) $assiette * $taux / 100, 2);
+    }
+
+    /**
+     * Pour une vente, le taux est une donnée de la ligne : la note de l'étude écrit « Honoraires = 5% »
+     * et le prix une seule fois, en tête. Les autres actes gardent leur désignation.
+     *
+     * @return array{designation: string, cle: ?string, taux: ?float}
+     */
+    private function libelleEtTaux(Dossier $dossier, Bareme $bareme, ?float $assiette): array
+    {
+        $vente = \App\Support\DocumentsVente::concerne($dossier->typeActe?->code);
+
+        return [
+            'designation' => $vente ? $bareme->libelle : $this->formaterDesignation($bareme, $assiette),
+            'cle'         => $vente ? $bareme->cle : null,
+            'taux'        => $vente && $bareme->base_calcul === 'valeur_acte' ? $bareme->tauxPour($dossier) : null,
+        ];
+    }
+
+    /** Ajoute une ligne facultative de la grille (« Frais de mutation… ») à une note déjà faite. */
+    public function ajouterFacultative(Facture $facture, Bareme $bareme): LigneFacture
+    {
+        $dossier  = $facture->dossier;
+        $assiette = (float) $facture->assiette_chiffres;
+        $ligne = LigneFacture::create([
+            'facture_id'       => $facture->id,
+            'bareme_id'        => $bareme->id,
+            ...$this->libelleEtTaux($dossier, $bareme, $assiette),
+            'quantite'         => $bareme->par_page ? (int) ($facture->nb_pages ?? 0) : ($bareme->quantite_defaut ?? 1),
+            'montant'          => $bareme->calculerMontant($assiette, $bareme->tauxPour($dossier)),
+            'remise_autorisee' => (bool) $bareme->remise_autorisee,
+            'nature'           => $bareme->nature,
+        ]);
+        $facture->recalculerTotal();
+
+        return $ligne;
     }
 
     /**

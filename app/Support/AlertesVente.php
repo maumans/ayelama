@@ -45,6 +45,8 @@ final class AlertesVente
             ...self::occupation($dossier, $delais['vente_alerte_avant_jours']),
             self::prix($dossier, $delais['vente_alerte_avant_jours']),
             self::facture($dossier),
+            self::provision($dossier),
+            FacturationVente::ecart($dossier),
         ]));
     }
 
@@ -122,6 +124,21 @@ final class AlertesVente
         return $suivi && $dossier->derniereSignature()
             ? ['cle' => 'solde', 'texte' => "Prix de vente : {$montant} GNF restent à verser.", 'notifier' => false]
             : null;
+    }
+
+    /** Rien d'encaissé alors que l'on signe : l'étude avancerait les droits. À dire, pas à bloquer. */
+    private static function provision(Dossier $dossier): ?array
+    {
+        $proche = in_array($dossier->etape, [EtapeDossier::Revision, EtapeDossier::Signature], true) && ! $dossier->derniereSignature();
+        $factures = $dossier->factures->filter(fn ($f) => (float) $f->total_chiffres > 0);
+
+        return $proche && $factures->isNotEmpty() && $factures->sum(fn ($f) => $f->totalPaye()) <= 0 ? [
+            'cle'      => 'provision',
+            'texte'    => "Aucune provision reçue avant la signature. La facture de l'étude s'élève à "
+                . FormatNombre::milliers($factures->sum(fn ($f) => (float) $f->total_chiffres)) . ' GNF.'
+                . ($factures->every(fn ($f) => $f->estProforma()) ? ' Émettez-la pour enregistrer un paiement.' : ''),
+            'notifier' => false,
+        ] : null;
     }
 
     /** L'archivage d'une vente n'attend plus la facture : au moins le dire avant d'archiver. */

@@ -179,7 +179,7 @@
         </thead>
         <tbody>
             @forelse($lignes as $index => $ligne)
-                @php([$intitule, $precision] = $decouper($ligne->designation))
+                @php([$intitule, $precision] = $decouper($ligne->designationImprimee()))
                 <tr>
                     <td class="rang">{{ $index + 1 }}</td>
                     <td>

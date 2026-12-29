@@ -38,12 +38,19 @@ use Barryvdh\DomPDF\Facade\Pdf;
  */
 class FacturePdfService
 {
-    public function __construct(private FactureGeneratorService $gabarit) {}
+    public function __construct(private FactureGeneratorService $gabarit, private FactureVenteService $vente) {}
 
     /** Le PDF de la note de frais, en mémoire. */
     public function rendre(Facture $facture): string
     {
-        $facture->loadMissing(['lignes', 'dossier']);
+        $facture->loadMissing(['lignes', 'dossier.typeActe']);
+
+        // Une vente s'imprime depuis le fichier Excel de l'étude (lot 6). Sans LibreOffice, on rend
+        // l'ancienne présentation plutôt que rien : la facturation ne doit pas s'arrêter, et la carte
+        // de la facture le dit (`FactureVenteService::dernierPdfEnEchec`).
+        if (FactureVenteService::concerne($facture) && ($pdf = $this->vente->pdf($facture)) !== null) {
+            return $pdf;
+        }
 
         return Pdf::loadView('factures.pdf', [
             'facture' => $facture,

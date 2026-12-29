@@ -776,6 +776,10 @@ class ParametresController extends Controller
             'nature'              => $b->nature?->value,
             'libelle'             => $b->libelle,
             'taux'                => $b->taux,
+            'taux_reduit'         => $b->taux_reduit,
+            'facultatif'          => (bool) $b->facultatif,
+            // Ces deux réglages n'ont d'effet que sur les trois ventes : l'écran ne les montre que là.
+            'vente'               => \App\Support\DocumentsVente::concerne($b->typeActe?->code),
             'montant_fixe'        => $b->montant_fixe,
             'quantite_defaut'     => $b->quantite_defaut ?? 1,
             // ⚠️ **Rendu visible le 2026-12-09.** Une ligne « à la page » tire sa quantité du
@@ -820,7 +824,7 @@ class ParametresController extends Controller
                 'label'          => $t->label,
                 'categorie'      => $t->categorie?->value,
                 'categorieLabel' => $t->categorie?->label(),
-                'baremes'        => $t->baremes->map(fn ($b) => $this->baremeToArray($b))->values(),
+                'baremes'        => $t->baremes->map(fn ($b) => $this->baremeToArray($b->setRelation('typeActe', $t)))->values(),
             ]);
 
         return Inertia::render('Parametres/Baremes', [
@@ -875,6 +879,8 @@ class ParametresController extends Controller
             'organisme'         => ['required', 'string', 'max:100'],
             'libelle'           => ['required', 'string', 'max:200'],
             'taux'              => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'taux_reduit'       => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'facultatif'        => ['boolean'],
             'montant_fixe'      => ['nullable', 'numeric', 'min:0'],
             'quantite_defaut'   => ['nullable', 'integer', 'min:1'],
             'par_page'          => ['boolean'],
@@ -923,6 +929,8 @@ class ParametresController extends Controller
             'organisme'         => ['sometimes', 'string', 'max:100'],
             'libelle'           => ['sometimes', 'string', 'max:200'],
             'taux'              => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:100'],
+            'taux_reduit'       => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:100'],
+            'facultatif'        => ['sometimes', 'boolean'],
             'montant_fixe'      => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'quantite_defaut'   => ['sometimes', 'nullable', 'integer', 'min:1'],
             'par_page'          => ['sometimes', 'boolean'],

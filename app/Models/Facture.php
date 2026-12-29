@@ -356,6 +356,8 @@ class Facture extends Model
             'lignes'            => $this->lignes->map(fn (LigneFacture $l) => [
                 'id'          => $l->id,
                 'designation' => $l->designation,
+                'designationImprimee' => $l->designationImprimee(),
+                'taux'        => $l->taux !== null ? (float) $l->taux : null,
                 'nature'      => $l->nature?->value,
                 'natureLabel' => $l->nature?->label(),
                 'quantite'    => $l->quantite,

@@ -53,7 +53,7 @@ class FormaliteGenerationService
                     // Bareme::taux est en pourcentage (0-100), Formalite::calculerMontant()
                     // attend une fraction (0-1) — conversion faite ici, jamais visible à l'admin.
                     'taux'           => $bareme->base_calcul === 'valeur_acte' && $bareme->taux !== null
-                        ? (float) $bareme->taux / 100
+                        ? $bareme->tauxPour($dossier) / 100
                         : null,
                     'montant_base'   => $montantBase,
                     'type_impot'     => $bareme->type_impot,

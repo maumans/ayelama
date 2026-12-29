@@ -304,7 +304,7 @@ class VenteLot2Test extends TestCase
         $this->assertTrue((bool) $type->actif);
 
         $baremes = Bareme::where('type_acte_id', $type->id)->where('actif', true)->get();
-        $this->assertEqualsCanonicalizing(['Honoraires du notaire', "Droits d'enregistrement", 'Timbres fiscaux', 'Rôles'], $baremes->pluck('libelle')->all());
+        $this->assertEqualsCanonicalizing(['Honoraires', "Droits d'enregistrement", 'Timbres Fiscaux', 'Rôles'], $baremes->pluck('libelle')->all());
         $this->assertSame([], $baremes->whereIn('organisme', ['Conservation', 'APIP'])->all());
         $this->assertEquals(100000, $baremes->firstWhere('libelle', "Droits d'enregistrement")->montant_fixe);
     }

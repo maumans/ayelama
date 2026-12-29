@@ -412,6 +412,57 @@ class FactureController extends Controller
         ]);
     }
 
+    /** Le fichier Excel de l'étude, rempli : pour une vente seulement (lot 6). */
+    public function telechargerExcel(Facture $facture, \App\Services\FactureVenteService $note, FacturePdfService $pdfService)
+    {
+        $this->authorize('view', $facture->dossier);
+        abort_unless(\App\Services\FactureVenteService::concerne($facture), 404);
+
+        return response($note->classeur($facture), 200, [
+            'Content-Type'        => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="' . \Illuminate\Support\Str::replaceLast('.pdf', '.xlsx', $pdfService->nomFichier($facture)) . '"',
+        ]);
+    }
+
+    /**
+     * Ajoute à la note une ligne que la grille propose sans la compter d'office — la mutation foncière.
+     */
+    public function ajouterFacultative(Facture $facture, \App\Models\Bareme $bareme, \App\Services\FacturationService $facturation)
+    {
+        $this->authorize('gererFacturation', $facture->dossier);
+        $this->assertLignesModifiables($facture);
+        abort_unless($bareme->actif && $bareme->facultatif && $bareme->type_acte_id === $facture->dossier->type_acte_id, 404);
+        if ($facture->lignes()->where('bareme_id', $bareme->id)->exists()) {
+            throw ValidationException::withMessages(['ligne' => ['Cette ligne est déjà sur la facture.']]);
+        }
+
+        $facturation->ajouterFacultative($facture, $bareme);
+        JournalActivite::enregistrer($facture->dossier, "Ligne de facture ajoutée : {$bareme->libelle}", 'facturation');
+
+        return back()->with('success', 'Ligne ajoutée.');
+    }
+
+    /**
+     * Une ligne calculée au taux : le montant vient du prix, jamais du navigateur. Réservé aux ventes,
+     * dont la note écrit le taux dans la désignation.
+     */
+    private function auTaux(Facture $facture, array $data): array
+    {
+        if (! \App\Services\FactureVenteService::concerne($facture)) {
+            unset($data['taux']);
+
+            return $data;
+        }
+        if (! isset($data['taux'])) {
+            return $data;
+        }
+        if ((float) $facture->assiette_chiffres <= 0) {
+            throw ValidationException::withMessages(['taux' => ["Le prix de vente n'est pas renseigné : recalculez la facture, ou saisissez un montant."]]);
+        }
+
+        return ['quantite' => 1, 'montant' => \App\Services\FacturationService::montantAuTaux((float) $facture->assiette_chiffres, (float) $data['taux'])] + $data;
+    }
+
     /**
      * Verrou commun aux 3 méthodes ci-dessous : une fois qu'un paiement a été
      * enregistré sur la facture, la structure des lignes (et donc le total) ne
@@ -438,7 +489,9 @@ class FactureController extends Controller
             // Obligatoire : sans barème, rien d'autre ne dit si la ligne rémunère l'étude ou
             // passe aux organismes — et la comptabilité du dossier en dépend.
             'nature'      => ['required', Rule::enum(\App\Enums\NatureLigne::class)],
+            'taux'        => ['nullable', 'numeric', 'gt:0', 'max:100'],
         ]);
+        $data = $this->auTaux($facture, $data);
 
         $nature = \App\Enums\NatureLigne::from($data['nature']);
 
@@ -509,7 +562,9 @@ class FactureController extends Controller
             // qui en résulte n'est pas posté — il se calcule, et deux sources divergeraient.
             'remise_type'   => ['nullable', Rule::enum(TypeRemise::class)],
             'remise_valeur' => ['nullable', 'numeric', 'min:0', 'required_with:remise_type'],
+            'taux'          => ['sometimes', 'nullable', 'numeric', 'gt:0', 'max:100'],
         ]);
+        $data = $this->auTaux($facture, $data);
 
         $remise = $this->remiseValidee($ligne, $data);
 

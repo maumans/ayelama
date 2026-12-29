@@ -121,19 +121,7 @@ class ReglesGestionHonorairesSeeder extends Seeder
         ],
 
         // ── Ventes : deux notes, avec et sans titre foncier ──────────────────
-        'VTE-IMM' => [
-            ['cle' => 'Honoraires du notaire',                      'taux' => 5],
-            ['cle' => "Droits d'enregistrement",                    'taux' => 2],
-            ['cle' => 'Frais de mutation Conservation Foncière',    'taux' => 2],
-            ['cle' => 'Frais de virement',                          'montant_fixe' => 500_000],
-            ['cle' => 'Taxe sur plus-value immobilière',            'taux' => 15],
-        ],
-        'VTE-SAN' => [
-            ['cle' => 'Honoraires du notaire',   'taux' => 5],
-            ['cle' => "Droits d'enregistrement", 'taux' => 2],
-            ['cle' => 'Frais de virement',       'montant_fixe' => 500_000],
-            ['cle' => 'Taxe sur plus-value immobilière', 'taux' => 15],
-        ],
+        // Avec ou sans titre foncier, et de meubles : `GrilleVente`, posée en fin de `run()`.
 
         // ── Baux : deux notes, habitation et construction ────────────────────
         'BAI-HAB' => [
@@ -255,7 +243,7 @@ class ReglesGestionHonorairesSeeder extends Seeder
     /** Types d'acte dont la note de frais porte des timbres et des rôles. */
     private const TYPES_AVEC_PAGES = [
         'SOC-SARLU', 'SOC-SARL', 'SOC-SA', 'SOC-SAU', 'SOC-SAS', 'SOC-SASU', 'SOC-SNC', 'SOC-GIE',
-        'SOC-SUC', 'VTE-IMM', 'VTE-SAN', 'BAI-HAB', 'BAI-CON',
+        'SOC-SUC', 'BAI-HAB', 'BAI-CON',
     ];
 
     private const SOURCE = "Note de frais de l'étude (Documents reçus, 2026)";
@@ -316,6 +304,9 @@ class ReglesGestionHonorairesSeeder extends Seeder
         if (isset($types['SOC-SAU'])) {
             self::poserDroitsDepotSau($types['SOC-SAU']);
         }
+
+        // 4 ter. Les trois ventes : la note de l'étude, avec ses deux taux d'enregistrement.
+        \App\Support\GrilleVente::poser();
 
         // 5. Tout tarif actif que ce seeder n'a pas sourcé reste facturable, mais le dit.
         $this->marquerLeReste();

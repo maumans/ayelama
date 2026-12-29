@@ -329,6 +329,55 @@ class CompteurPagesActes
     }
 
     /**
+     * Le PDF d'un classeur, en mémoire ; `null` si la conversion échoue.
+     *
+     * Dans un profil **à part**, réglé en français : les cellules de l'étude s'écrivent « 57 500 000 »
+     * en français et « 57,500,000 » en anglais, selon la langue de LibreOffice — celle du serveur, donc.
+     * Le profil des actes n'est pas touché : sa pagination a été vérifiée.
+     */
+    public function classeurEnPdf(string $source): ?string
+    {
+        if (! is_file($source) || ! $this->convertisseurDisponible()) {
+            return null;
+        }
+        $sortie = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ayelama-classeur-' . bin2hex(random_bytes(6));
+        if (! @mkdir($sortie, 0700, true) && ! is_dir($sortie)) {
+            return null;
+        }
+
+        try {
+            $profil = $this->dossierProfil() . '-fr';
+            $pdf = $this->sousVerrou(function () use ($source, $sortie, $profil) {
+                $this->preparerProfilFrancais($profil);
+                $pdf = $this->convertir($source, $sortie, $profil);
+                if ($pdf === null && is_dir($profil)) {
+                    $this->effacer($profil);
+                    $this->preparerProfilFrancais($profil);
+                    $pdf = $this->convertir($source, $sortie, $profil);
+                }
+
+                return $pdf;
+            });
+
+            return $pdf === null ? null : (file_get_contents($pdf) ?: null);
+        } finally {
+            $this->effacer($sortie);
+        }
+    }
+
+    private function preparerProfilFrancais(string $profil): void
+    {
+        $fichier = "{$profil}/user/registrymodifications.xcu";
+        if (is_file($fichier) || (! @mkdir(dirname($fichier), 0700, true) && ! is_dir(dirname($fichier)))) {
+            return;
+        }
+        file_put_contents($fichier, '<?xml version="1.0" encoding="UTF-8"?>'
+            . '<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+            . '<item oor:path="/org.openoffice.Setup/L10N"><prop oor:name="ooSetupSystemLocale" oor:op="fuse"><value>fr-FR</value></prop></item>'
+            . '</oor:items>');
+    }
+
+    /**
      * Le profil LibreOffice **partagé**, qui survit d'une conversion à l'autre (décision #184).
      *
      * Jusqu'au 2026-12-17, chaque conversion recevait un profil neuf, effacé ensuite. Mesuré ce

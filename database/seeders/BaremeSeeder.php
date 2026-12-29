@@ -24,8 +24,11 @@ class BaremeSeeder extends Seeder
         // VENTE D'IMMEUBLE
         // ═════════════════════════════════════════════════════════════════
         // Les biens meubles ont leur grille : ni Conservation foncière, ni APIP, ni plus-value.
-        $ventesTypes = TypeActe::where('categorie', 'vente')->where('code', '!=', 'VTE-MEU')->pluck('id');
-        if ($meubles = TypeActe::where('code', 'VTE-MEU')->value('id')) {
+        // Une vente dont la note de l'étude est posée (`GrilleVente`) n'est plus reprise ici : ses lignes
+        // ont changé de libellé, et celles d'en dessous s'y ajouteraient en double.
+        $posees = Bareme::whereNotNull('cle')->pluck('type_acte_id')->unique();
+        $ventesTypes = TypeActe::where('categorie', 'vente')->where('code', '!=', 'VTE-MEU')->whereNotIn('id', $posees)->pluck('id');
+        if (($meubles = TypeActe::where('code', 'VTE-MEU')->value('id')) && ! $posees->contains($meubles)) {
             self::poserGrilleVenteMeubles($meubles);
         }
 
