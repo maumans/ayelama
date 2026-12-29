@@ -1188,6 +1188,8 @@ class DossierController extends Controller
         );
 
         $dossier->update($data);
+        // Les délais des organismes courent de la signature, pas de l'ouverture du dossier.
+        app(\App\Services\FormaliteGenerationService::class)->fixerEcheances($dossier);
 
         $faits = [];
         if (array_key_exists('date_signature_client', $data)) {

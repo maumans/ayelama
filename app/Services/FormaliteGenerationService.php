@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\StatutFormalite;
 use App\Models\Bareme;
 use App\Models\Dossier;
 use App\Models\Formalite;
@@ -58,7 +59,6 @@ class FormaliteGenerationService
                     'type_impot'     => $bareme->type_impot,
                     'retour_attendu' => $bareme->retour_attendu,
                     'delai_heures'   => $bareme->delai_heures,
-                    'echeance_at'    => $bareme->delai_heures ? now()->addHours($bareme->delai_heures) : null,
                 ]
             );
 
@@ -104,5 +104,29 @@ class FormaliteGenerationService
                 Formalite::whereKey($formaliteId)->update(['depend_de_formalite_id' => $dependFormaliteId]);
             }
         }
+
+        $this->fixerEcheances($dossier);
+    }
+
+    /**
+     * Pose l'échéance des démarches **à déposer** d'après la dernière signature de l'acte.
+     *
+     * Elles partaient de la création du dossier : un délai de 72 heures expirait pendant la rédaction,
+     * et le formaliste voyait en retard des démarches que personne ne pouvait encore faire. Tant que
+     * l'acte n'est pas signé par tous, il n'y a donc pas d'échéance — ni alerte.
+     *
+     * Rappelée à chaque date constatée ou corrigée. Ne touche ni une démarche déposée, dont
+     * l'échéance court du dépôt (`FormaliteController::deposer()`), ni une démarche saisie à la main,
+     * qui n'a pas de délai mais une date choisie.
+     */
+    public function fixerEcheances(Dossier $dossier): void
+    {
+        $signature = $dossier->derniereSignature();
+
+        $dossier->formalites()->where('statut', StatutFormalite::ADeposer->value)
+            ->whereNotNull('delai_heures')->whereNull('depose_at')->get()
+            ->each(fn (Formalite $f) => $f->update([
+                'echeance_at' => $signature?->copy()->addHours($f->delai_heures),
+            ]));
     }
 }
