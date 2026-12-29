@@ -59,6 +59,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/dossiers/{dossier:reference}/non-abouti', [DossierController::class, 'declarerNonAbouti'])->name('dossiers.non_abouti');
     Route::delete('/dossiers/{dossier:reference}/non-abouti', [DossierController::class, 'rouvrir'])->name('dossiers.rouvrir');
     Route::post('/dossiers/{dossier:reference}/generer-documents', [DossierController::class, 'genererDocuments'])->name('dossiers.generer_documents');
+    // Module Vente : les documents se choisissent dossier par dossier, les quittances à la demande.
+    Route::patch('/dossiers/{dossier:reference}/documents-choisis', [DossierController::class, 'choisirDocument'])->name('dossiers.documents_choisis');
+    Route::post('/dossiers/{dossier:reference}/quittances', [DossierController::class, 'produireQuittance'])->name('dossiers.quittances');
     Route::patch('/dossiers/{dossier:reference}/questionnaire', [DossierController::class, 'updateQuestionnaire'])->name('dossiers.questionnaire.update');
     Route::get('/dossiers/{dossier:reference}/fiche-recueil', [DossierController::class, 'telechargerFicheRecueil'])->name('dossiers.fiche_recueil');
     Route::post('/dossiers/{dossier:reference}/accord-client', [DossierController::class, 'televerserAccordClient'])->name('dossiers.accord_client.televerser');

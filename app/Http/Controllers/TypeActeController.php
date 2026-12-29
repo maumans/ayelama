@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EtapeDossier;
 use App\Models\Dossier;
 use App\Models\ModeleActe;
 use App\Models\TypeActe;
 use App\Services\ActesGeneratorService;
+use App\Support\DocumentsVente;
 use App\Support\VariantesTypeActe;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -38,12 +40,27 @@ class TypeActeController extends Controller
         $data = $request->validate([
             'variantes'   => ['sometimes', 'array'],
             'variantes.*' => ['string', Rule::in($connues)],
+            // Les ventes : les réponses dont dépendent la variante et le choix des documents.
+            'donnees'     => ['sometimes', 'array'],
         ]);
 
-        $actes = $generateur->actesPrevus($typeActe, array_values(array_unique(array_map(
+        $variantes = array_values(array_unique(array_map(
             fn (string $v) => $parLibelle[$v] ?? $v,
             $data['variantes'] ?? [],
-        ))));
+        )));
+
+        $donnees = array_intersect_key($data['donnees'] ?? [], array_flip(DocumentsVente::CLES));
+        if (DocumentsVente::concerne($typeActe->code)) {
+            $variantes = array_map(fn ($v) => $v->valeur(), VariantesTypeActe::depuisQuestionnaire($typeActe->code, $donnees));
+        }
+
+        // Tels qu'ils seront produits à l'entrée en Édition.
+        $actes = DocumentsVente::retenir(
+            $typeActe->code,
+            $generateur->actesPrevus($typeActe, $variantes),
+            $donnees,
+            EtapeDossier::Edition,
+        );
 
         return response()->json([
             'actes' => array_map(fn (array $a) => [

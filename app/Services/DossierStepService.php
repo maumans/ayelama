@@ -113,6 +113,15 @@ class DossierStepService
         // Décision #198 : le numéro s'imprime sur l'acte à l'arrivée aux Formalités, pas avant.
         if ($etapeSuivante === EtapeDossier::Formalites) {
             $this->numerotation->apposer($dossier, $user);
+
+            // Le bordereau analytique se dépose avec l'acte signé (module Vente) : produit ici, et
+            // non avec les actes à certifier.
+            if (\App\Support\DocumentsVente::concerne($dossier->typeActe?->code)) {
+                $crees = $this->actes->produireActes($dossier, ['bordereau'])['crees'];
+                if ($crees > 0) {
+                    JournalActivite::enregistrer($dossier, 'Bordereau analytique généré', 'generation', [], $user);
+                }
+            }
         }
 
         // Les actes sont produits en entrant en Édition, et non à la création : ils

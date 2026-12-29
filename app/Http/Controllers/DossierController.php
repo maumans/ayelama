@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\DocumentsVente;
 use App\Enums\CategorieActe;
 use App\Enums\EtapeDossier;
 use App\Enums\MotifNonAbouti;
@@ -722,6 +723,14 @@ class DossierController extends Controller
         }
     }
 
+    /** @return array<int, string>|null les documents que l'utilisateur peut produire ici ; `null` = tous */
+    private function typesProductibles(Dossier $dossier): ?array
+    {
+        $user = auth()->user();
+
+        return $user ? app(\App\Policies\DossierPolicy::class)->typesProductibles($user, $dossier) : [];
+    }
+
     /**
      * Actes prévus par la configuration mais absents du dossier.
      *
@@ -736,18 +745,16 @@ class DossierController extends Controller
      */
     private function actesManquants(Dossier $dossier, \App\Services\ActesGeneratorService $generateur): array
     {
-        if (! auth()->user()?->can('genererDocuments', $dossier)) {
+        $types = $this->typesProductibles($dossier);
+        if ($types === []) {
             return [];
         }
 
         $dossier->loadMissing('documents', 'questionnaire', 'typeActe');
         $presents = $dossier->documents->pluck('nom')->all();
 
-        return collect($generateur->actesPrevus(
-            $dossier->typeActe,
-            \App\Support\VariantesTypeActe::valeursDuDossier($dossier),
-        ))
-            ->filter(fn (array $a) => $a['a_gabarit'] && ! in_array($a['nom'], $presents, true))
+        return collect($generateur->actesPrevusPour($dossier))
+            ->filter(fn (array $a) => $a['a_gabarit'] && ($types === null || in_array($a['type_document'], $types, true)) && ! in_array($a['nom'], $presents, true))
             ->map(fn (array $a) => ['nom' => $a['nom'], 'type_document' => $a['type_document']])
             ->values()
             ->all();
@@ -891,6 +898,7 @@ class DossierController extends Controller
                 // correction ne doit pas modifier en silence les dossiers d'autres clercs — mais
                 // l'écart doit se voir, sinon un acte manquant reste invisible.
                 'actesManquants' => $this->actesManquants($dossier, $generateur),
+                'documentsVente' => DocumentsVente::pourDossier($dossier, $this->typesProductibles($dossier)),
             ],
             'can'        => [
                 'update'          => auth()->user()->can('update', $dossier),
@@ -902,6 +910,8 @@ class DossierController extends Controller
                 'gererFormalites' => auth()->user()->can('gererFormalites', $dossier),
                 'gererFacturation' => auth()->user()->can('gererFacturation', $dossier),
                 'genererDocuments' => auth()->user()->can('genererDocuments', $dossier),
+                'choisirDocuments' => auth()->user()->can('choisirDocuments', $dossier),
+                'produireQuittance' => auth()->user()->can('produireQuittance', $dossier),
                 // Dépôt des pièces des personnes : Initialisation comprise, contrairement à
                 // `genererDocuments` — c'est l'étape qui les exige pour être franchie.
                 'gererPieces'      => auth()->user()->can('gererPieces', $dossier),
@@ -1422,9 +1432,10 @@ class DossierController extends Controller
         Dossier $dossier,
         \App\Services\ActesGeneratorService $generatorService
     ) {
-        $this->authorize('genererDocuments', $dossier);
+        $types = $this->typesProductibles($dossier);
+        abort_if($types === [], 403);
 
-        $resultat = $generatorService->produireActes($dossier);
+        $resultat = $generatorService->produireActes($dossier, $types);
 
         // Trois situations distinctes, que l'ancien message confondait : rien de configuré est un
         // défaut de paramétrage, « déjà présents » et « n produits » sont des succès.
@@ -1450,6 +1461,70 @@ class DossierController extends Controller
             back()->with('success', "{$resultat['crees']} document(s) généré(s) depuis les modèles."),
             $dossier,
         );
+    }
+
+    /**
+     * Cocher ou décocher un document d'une vente. Seul l'écart à la présélection est gardé : la
+     * retrouver efface le choix, et les réponses du dossier décident de nouveau.
+     */
+    public function choisirDocument(Request $request, Dossier $dossier)
+    {
+        $this->authorize('choisirDocuments', $dossier);
+
+        $dossier->loadMissing('questionnaire', 'typeActe', 'documents');
+        $connus = array_column(DocumentsVente::pourDossier($dossier)['documents'], 'type');
+        $types  = $this->typesProductibles($dossier);
+
+        $data = $request->validate([
+            'type'  => ['required', 'string', Rule::in($types === null ? $connus : array_intersect($connus, $types))],
+            'coche' => ['required', 'boolean'],
+        ], ['type.in' => 'Ce document ne peut pas être choisi à cette étape.']);
+
+        $coche = (bool) $data['coche'];
+        $choix = $dossier->documents_choisis ?? [];
+        [$preselectionne] = DocumentsVente::preselection($data['type'], $dossier->questionnaire?->donnees ?? [], $dossier->etape);
+        if ($coche === $preselectionne) {
+            unset($choix[$data['type']]);
+        } else {
+            $choix[$data['type']] = $coche;
+        }
+        $dossier->update(['documents_choisis' => $choix ?: null]);
+
+        $label = \App\Models\ModeleActe::TYPES_DOCUMENT[$data['type']] ?? $data['type'];
+        JournalActivite::enregistrer($dossier, "« {$label} » " . ($coche ? 'ajouté aux' : 'retiré des') . ' documents du dossier', 'modification', []);
+
+        return back();
+    }
+
+    /** Une quittance de plus, à la demande (module Vente). */
+    public function produireQuittance(
+        Request $request,
+        Dossier $dossier,
+        \App\Services\ActesGeneratorService $generateur,
+        \App\Services\NumerotationActes $numerotation,
+    ) {
+        $this->authorize('produireQuittance', $dossier);
+
+        $dossier->loadMissing('questionnaire', 'typeActe', 'documents');
+        $data = $request->validate([
+            'modele_acte_id' => ['required', Rule::in(array_column(DocumentsVente::pourDossier($dossier)['quittances'], 'id'))],
+        ], ['modele_acte_id.in' => "Ce modèle de quittance n'est pas disponible pour ce dossier."]);
+
+        // Après la signature, les actes sont déjà numérotés : la quittance l'est aussitôt. Sans
+        // initiales, pas de numéro possible — autant le dire avant de la créer.
+        $aNumeroter = $dossier->etape->ordre() >= EtapeDossier::Formalites->ordre();
+        if ($aNumeroter && auth()->user()->initialesSaisies() === null) {
+            return back()->with('error', 'Vos initiales manquent : la quittance ne peut pas être numérotée. Un administrateur les saisit dans Paramètres > Utilisateurs.');
+        }
+
+        $quittance = $generateur->produireQuittance($dossier, \App\Models\ModeleActe::findOrFail($data['modele_acte_id']));
+        if ($aNumeroter) {
+            $numerotation->attribuer($dossier, auth()->user());
+            $numerotation->apposer($dossier, auth()->user());
+        }
+        JournalActivite::enregistrer($dossier, "« {$quittance->nom} » générée", 'generation', []);
+
+        return $this->signalerActesVierges(back()->with('success', "« {$quittance->nom} » générée."), $dossier);
     }
 
     private function genererReference(TypeActe $typeActe): string

@@ -28,7 +28,7 @@ class DocumentFichier extends Model
     }
 
     protected $fillable = [
-        'documentable_type', 'documentable_id', 'nom', 'categorie', 'statut',
+        'documentable_type', 'documentable_id', 'nom', 'categorie', 'statut', 'modele_acte_id',
         'est_requis', 'est_fourni', 'version_actuelle_id',
         'edite_par_id', 'edite_at', 'created_by_id',
         'est_signe_cachete', 'signe_cachete_at', 'signe_cachete_par_id',

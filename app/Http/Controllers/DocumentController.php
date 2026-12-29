@@ -38,7 +38,7 @@ class DocumentController extends Controller
             // `statuts` et `dnsv` ouverts le 2026-12-08 : sans eux, des statuts ajoutés à la
             // main ne pouvaient être typés que `acte_principal`, et échappaient donc au comptage
             // des pages timbrées (voir App\Services\CompteurPagesActes).
-            'categorie' => ['required', 'in:acte_principal,statuts,dnsv,annexe,procedure,lettre,recepisse'],
+            'categorie' => ['required', 'in:acte_principal,statuts,dnsv,annexe,procedure,lettre,recepisse,procuration,pv_societe'],
             'fichier'   => ['nullable', 'file', 'max:20480', 'mimes:pdf,doc,docx,odt,xlsx,xls'],
         ]);
 

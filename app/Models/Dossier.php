@@ -21,6 +21,7 @@ class Dossier extends Model
         'etape_changed_at',
         'date_signature_client', 'date_signature_notaire',
         'non_abouti_at', 'non_abouti_motif', 'non_abouti_precision', 'non_abouti_par_id',
+        'documents_choisis',
     ];
 
     /**
@@ -55,6 +56,7 @@ class Dossier extends Model
             'date_signature_client'  => 'date',
             'date_signature_notaire' => 'date',
             'non_abouti_at'    => 'datetime',
+            'documents_choisis' => 'array',
             'non_abouti_motif' => \App\Enums\MotifNonAbouti::class,
         ];
     }

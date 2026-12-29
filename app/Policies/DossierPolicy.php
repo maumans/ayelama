@@ -6,6 +6,7 @@ use App\Enums\EtapeDossier;
 use App\Enums\RoleUtilisateur;
 use App\Models\Dossier;
 use App\Models\User;
+use App\Support\DocumentsVente;
 
 class DossierPolicy
 {
@@ -218,6 +219,38 @@ class DossierPolicy
 
         return $dossier->redacteur_id === $user->id
             || $dossier->notaire_id === $user->id;
+    }
+
+    /**
+     * Choisir les documents d'une vente et les produire (module Vente, lot 2).
+     *
+     * Comme `genererDocuments`, plus l'étape **Formalités** pour le seul bordereau analytique : il
+     * se dépose avec l'acte signé et n'est pas soumis à la certification. {@see typesProductibles()}
+     */
+    public function choisirDocuments(User $user, Dossier $dossier): bool
+    {
+        if (! DocumentsVente::concerne($dossier->typeActe?->code)) return false;
+
+        return $this->genererDocuments($user, $dossier)
+            || ($dossier->etape === EtapeDossier::Formalites && $this->produireQuittance($user, $dossier));
+    }
+
+    /** @return array<int, string>|null `null` : tous les documents ; sinon ceux-là seulement */
+    public function typesProductibles(User $user, Dossier $dossier): ?array
+    {
+        if ($this->genererDocuments($user, $dossier)) return null;
+
+        return $this->choisirDocuments($user, $dossier) ? ['bordereau'] : [];
+    }
+
+    /** Une quittance constate un versement : elle se produit à toute étape d'un dossier ouvert. */
+    public function produireQuittance(User $user, Dossier $dossier): bool
+    {
+        if (! $user->actif || $this->estFige($dossier)) return false;
+        if (! DocumentsVente::concerne($dossier->typeActe?->code)) return false;
+        if ($user->hasRole(RoleUtilisateur::Administrateur)) return true;
+
+        return in_array($user->id, [$dossier->redacteur_id, $dossier->notaire_id, $dossier->formaliste_id], true);
     }
 
     /**

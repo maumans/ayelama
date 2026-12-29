@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import DocumentsVente from '@/Components/Dossiers/DocumentsVente';
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -3085,6 +3086,7 @@ function DocumentsTab({
                         </div>
                     </div>
                 )}
+                <DocumentsVente dossier={dossier} reference={reference} can={can} />
                 {/* Actes que la configuration prévoit et qui manquent au dossier. Corriger un
                     rattachement de gabarit ne réveille pas les dossiers existants — une correction
                     ne doit pas modifier en silence les dossiers d'autres clercs — mais sans cet
@@ -3464,6 +3466,8 @@ function ModalDeposerActe({ dossier, ouvert, onClose }) {
                             <option value="acte_principal">
                                 Acte principal
                             </option>
+                            <option value="procuration">Procuration</option>
+                            <option value="pv_societe">Procès-verbal d'une société</option>
                             <option value="annexe">Annexe</option>
                             <option value="procedure">Procédure</option>
                             <option value="lettre">Lettre</option>

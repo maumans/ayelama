@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { QUESTIONNAIRES, TYPE_ACTE_CODE_MAP, getVisibleFields, purgerChampsInvisibles, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
+import { QUESTIONNAIRES, CHAMPS_CHOIX_VENTE, TYPE_ACTE_CODE_MAP, getVisibleFields, purgerChampsInvisibles, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
 import { RepeatableGroup } from '@/Components/ui/RepeatableGroup';
 import { ClientRoleSection } from '@/Components/ui/client-role-section';
 import { ClientPicker } from '@/Components/ui/client-picker';
@@ -91,8 +91,8 @@ const categories = [
         iconColor: 'text-blue-600',
     },
     {
-        id: 'vente', label: "Vente d'immeubles", icon: Home,
-        desc: 'Acte de vente, cession, promesse de vente',
+        id: 'vente', label: 'Ventes', icon: Home,
+        desc: 'Vente d\'immeuble ou de biens meubles, cession',
         color: 'border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/50',
         activeColor: 'border-emerald-400 bg-emerald-50',
         iconColor: 'text-emerald-600',
@@ -782,7 +782,12 @@ export default function DossierCreate() {
      * étaient ignorés : le récapitulatif n'annonçait que les actes communs (2026-12-22).
      */
     const champVariante = questionnaire.find(f => CHAMPS_VARIANTE.includes(f.id))?.id;
-    const variantesChoisies = [formValues[champVariante] ?? []].flat().filter(Boolean);
+    // Une vente se décline sur **deux** réponses, et ses documents en dépendent aussi : elle envoie
+    // les réponses, et le serveur en tire la variante (`DocumentsVente`).
+    const reponsesVente = categorie === 'vente'
+        ? Object.fromEntries(CHAMPS_CHOIX_VENTE.filter(c => formValues[c] != null && formValues[c] !== '').map(c => [c, formValues[c]]))
+        : null;
+    const variantesChoisies = reponsesVente ? [] : [formValues[champVariante] ?? []].flat().filter(Boolean);
 
     useEffect(() => {
         const typeId = typeSelected?.id;
@@ -799,7 +804,7 @@ export default function DossierCreate() {
 
         axios
             .get(`/types-actes/${typeId}/actes-prevus`, {
-                params: { variantes: variantesChoisies },
+                params: { variantes: variantesChoisies, ...(reponsesVente ? { donnees: reponsesVente } : {}) },
                 signal: controleur.signal,
             })
             .then(({ data }) => setActesPrevus(data.actes ?? []))
@@ -812,7 +817,7 @@ export default function DossierCreate() {
             });
 
         return () => controleur.abort();
-    }, [typeSelected?.id, step, JSON.stringify(variantesChoisies)]);
+    }, [typeSelected?.id, step, JSON.stringify(variantesChoisies), JSON.stringify(reponsesVente)]);
 
     /**
      * Détache la fiche du registre **et retire ce qu'elle avait projeté**.

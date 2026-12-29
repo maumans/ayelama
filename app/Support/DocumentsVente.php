@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\EtapeDossier;
+use App\Enums\VarianteVente;
+use App\Models\Dossier;
+use App\Models\ModeleActe;
+
+/**
+ * Les documents d'une vente se choisissent dossier par dossier (module Vente, lot 2).
+ *
+ * Avant, un modèle actif était produit dans **toutes** les ventes du type : l'étude laissait donc
+ * inactifs sa procuration, son préavis et ses quittances. Chaque document porte désormais une
+ * présélection, lue dans les réponses du dossier, que l'étude peut cocher ou décocher.
+ *
+ * Seul l'**écart** à la présélection est enregistré (`dossiers.documents_choisis`) : tant que
+ * personne n'a tranché, une réponse corrigée change la présélection.
+ *
+ * Les ventes de fonds de commerce et de véhicule sont hors du module : rien ne change pour elles.
+ */
+final class DocumentsVente
+{
+    public const TYPES_ACTES = ['VTE-IMM', 'VTE-SAN', 'VTE-MEU'];
+
+    /** Produite à la demande, une par versement : jamais avec les autres documents. */
+    public const QUITTANCE = 'quittance';
+
+    public const CLE_PROCURATION = 'procuration.par_etude';
+    public const CLE_OCCUPE      = 'bien.occupe';
+    public const CLE_ISSUE       = 'bien.occupation_issue';
+
+    /** Ce que devient un bien occupé ⇒ document. Miroir de `ISSUES_OCCUPATION` (questionnaires.js). */
+    public const ISSUES = [
+        'preavis'                => 'Le locataire part',
+        'notification_locataire' => 'Le bail continue',
+        'engagement_liberation'  => 'Le vendeur libère les lieux',
+    ];
+
+    /** Réponses dont dépendent les documents. Miroir de `CHAMPS_CHOIX_VENTE` (questionnaires.js). */
+    public const CLES = [
+        VarianteVente::CLE_VENDEUR, VarianteVente::CLE_ACQUEREUR,
+        self::CLE_PROCURATION, self::CLE_OCCUPE, self::CLE_ISSUE,
+    ];
+
+    /** Documents facultatifs, dans l'ordre d'affichage. Tout autre type est présélectionné toujours. */
+    public const FACULTATIFS = [
+        'bordereau', 'procuration', 'pv_societe', 'preavis', 'notification_locataire', 'engagement_liberation',
+    ];
+
+    public static function concerne(?string $codeTypeActe): bool
+    {
+        return in_array($codeTypeActe, self::TYPES_ACTES, true);
+    }
+
+    /** @return array{0: bool, 1: string} présélectionné, et la règle qui le dit */
+    public static function preselection(string $type, array $donnees, EtapeDossier $etape): array
+    {
+        if (isset(self::ISSUES[$type])) {
+            return [
+                self::estVrai($donnees[self::CLE_OCCUPE] ?? null) && ($donnees[self::CLE_ISSUE] ?? null) === self::ISSUES[$type],
+                'Bien occupé : ' . mb_strtolower(self::ISSUES[$type]),
+            ];
+        }
+
+        return match ($type) {
+            'bordereau'     => [$etape->ordre() >= EtapeDossier::Formalites->ordre(), "À l'étape Formalités"],
+            'procuration'   => [self::estVrai($donnees[self::CLE_PROCURATION] ?? null), "Une partie est représentée et l'étude rédige la procuration"],
+            // Le texte de l'étude autorise un **achat** : il ne convient pas à une société qui vend.
+            'pv_societe'    => [VarianteVente::estSociete($donnees[VarianteVente::CLE_ACQUEREUR] ?? null), "L'acheteur est une société"],
+            self::QUITTANCE => [false, 'À la demande, une par versement'],
+            default         => [true, 'Toujours'],
+        };
+    }
+
+    public static function estRetenu(string $type, array $donnees, EtapeDossier $etape, ?array $choix = null): bool
+    {
+        if ($type === self::QUITTANCE) {
+            return false;
+        }
+
+        return (bool) ($choix[$type] ?? self::preselection($type, $donnees, $etape)[0]);
+    }
+
+    /**
+     * Ne garder, parmi les actes prévus par les modèles, que ceux que le dossier demande.
+     *
+     * @param  array<int, array{type_document: string}> $prevus
+     * @return array<int, array{type_document: string}>
+     */
+    public static function retenir(?string $codeTypeActe, array $prevus, array $donnees, EtapeDossier $etape, ?array $choix = null): array
+    {
+        if (! self::concerne($codeTypeActe)) {
+            return $prevus;
+        }
+
+        return array_values(array_filter(
+            $prevus,
+            fn (array $p) => self::estRetenu($p['type_document'], $donnees, $etape, $choix),
+        ));
+    }
+
+    /**
+     * Ce que la fiche du dossier affiche : les documents, les quittances possibles, les manques.
+     *
+     * @param  array<int, string>|null $productibles types ouverts à l'utilisateur ; `null` = tous
+     * @return array{documents: array<int, array<string, mixed>>, quittances: array<int, array{id: int, nom: string}>, avertissements: array<int, string>}|null
+     */
+    public static function pourDossier(Dossier $dossier, ?array $productibles = null): ?array
+    {
+        if (! self::concerne($dossier->typeActe?->code)) {
+            return null;
+        }
+
+        $donnees  = $dossier->questionnaire?->donnees ?? [];
+        $variante = VariantesTypeActe::valeursDuDossier($dossier)[0] ?? null;
+        $modeles  = ModeleActe::pourTypeActe($dossier->type_acte_id)->with('rattachements')->orderBy('id')->get()
+            ->filter(fn (ModeleActe $m) => $m->applicablePour($dossier->typeActe, $variante))
+            ->groupBy('type_document');
+        $presents = $dossier->documents->pluck('nom')->all();
+        $types    = collect(['acte_principal', 'page_garde', ...self::FACULTATIFS, ...$modeles->keys()])
+            ->unique()->reject(self::QUITTANCE);
+
+        $documents = [];
+        foreach ($types as $type) {
+            $duType  = $modeles->get($type, collect());
+            $actifs  = $duType->where('est_actif', true);
+            [$preselectionne, $regle] = self::preselection($type, $donnees, $dossier->etape);
+            $coche   = self::estRetenu($type, $donnees, $dossier->etape, $dossier->documents_choisis);
+            $present = $actifs->isNotEmpty() && $actifs->every(fn (ModeleActe $m) => in_array($m->nom, $presents, true));
+
+            // Ni modèle ni besoin : la ligne n'apprendrait rien. Le bordereau est propre au titre foncier.
+            if ($duType->isEmpty() && (! $coche || ($type === 'bordereau' && $dossier->typeActe->code !== 'VTE-IMM'))) {
+                continue;
+            }
+
+            $documents[] = [
+                'type'           => $type,
+                'label'          => $type === 'acte_principal' ? 'Contrat de vente' : (ModeleActe::TYPES_DOCUMENT[$type] ?? $type),
+                'coche'          => $coche,
+                'preselectionne' => $preselectionne,
+                'modifiable'     => $productibles === null || in_array($type, $productibles, true),
+                'regle'          => $regle,
+                'etat'           => match (true) {
+                    $present              => 'present',
+                    $actifs->isNotEmpty() => 'a_produire',
+                    $duType->isNotEmpty() => 'inactif',
+                    default               => 'sans_modele',
+                },
+            ];
+        }
+
+        return [
+            'documents'      => $documents,
+            'quittances'     => $modeles->get(self::QUITTANCE, collect())->where('est_actif', true)
+                ->map(fn (ModeleActe $m) => ['id' => $m->id, 'nom' => $m->nom])->values()->all(),
+            'avertissements' => self::avertissements($dossier->typeActe->code, $donnees),
+        ];
+    }
+
+    /** @return array<int, string> ce que les textes de l'étude ne couvrent pas */
+    private static function avertissements(string $codeTypeActe, array $donnees): array
+    {
+        $vendeur   = VarianteVente::estSociete($donnees[VarianteVente::CLE_VENDEUR] ?? null);
+        $acquereur = VarianteVente::estSociete($donnees[VarianteVente::CLE_ACQUEREUR] ?? null);
+
+        return array_values(array_filter([
+            $vendeur ? "Le vendeur est une société : l'étude n'a pas fourni de modèle pour le procès-verbal qui autorise la vente. Déposez-le vous-même." : null,
+            $codeTypeActe === 'VTE-IMM' && ($vendeur || $acquereur)
+                ? "Les modèles de vente avec titre foncier ne prévoient que des personnes : relisez la présentation de la société dans l'acte."
+                : null,
+        ]));
+    }
+
+    /** Une case cochée arrive en booléen du formulaire, en texte de l'adresse d'un aperçu. */
+    private static function estVrai(mixed $valeur): bool
+    {
+        return filter_var($valeur, FILTER_VALIDATE_BOOLEAN);
+    }
+}

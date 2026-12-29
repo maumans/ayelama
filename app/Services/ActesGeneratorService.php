@@ -12,6 +12,7 @@ use App\Models\ModeleActe;
 use App\Models\Partie;
 use App\Models\RevisionPoint;
 use App\Models\TypeActe;
+use App\Support\DocumentsVente;
 use App\Support\VariantesTypeActe;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -44,10 +45,34 @@ class ActesGeneratorService
 
         // `pourTypeActe` et non un `where` sur la colonne : un modèle peut servir plusieurs types
         // depuis le 2026-08-11 (les statuts d'une SARLU servent aussi à sa modification).
-        $modele = ModeleActe::pourTypeActe($dossier->type_acte_id)
-            ->where('nom', $document->nom)
-            ->where('est_actif', true)
-            ->first();
+        $modele = $this->modeleDuDocument($dossier, $document);
+
+        // Le vendeur ou l'acheteur a changé de nature : l'acte change de modèle, et prend son nom.
+        // Sans quoi l'ancien resterait au dossier, et le nouveau s'y ajouterait.
+        if ($modele && DocumentsVente::concerne($dossier->typeActe?->code)) {
+            $variantes = $this->variantesDuDossier($dossier);
+            if (! $this->sertUneVariante($modele, $dossier->typeActe, $variantes)) {
+                $ancien = $modele;
+                $modele = ModeleActe::pourTypeActe($dossier->type_acte_id)->with('rattachements')
+                    ->where('type_document', $ancien->type_document)->where('est_actif', true)->orderBy('id')->get()
+                    ->first(fn (ModeleActe $m) => $this->sertUneVariante($m, $dossier->typeActe, $variantes));
+
+                if (! $modele) {
+                    JournalActivite::enregistrer(
+                        $dossier,
+                        Str::limit("« {$document->nom} » n'a pas été refait : aucun modèle actif pour ce vendeur et cet acheteur", 240),
+                        'generation',
+                        ['document' => $document->nom, 'variantes' => $variantes],
+                    );
+
+                    return false;
+                }
+
+                $document->nom = str_replace($ancien->nom, $modele->nom, $document->nom);
+                $document->modele_acte_id = $modele->id;
+                $document->save();
+            }
+        }
 
         // `gabaritPour()` et non le modèle seul : sans ce partage, « Régénérer » repartirait du
         // gabarit de l'étude et écraserait des statuts reconstruits depuis ceux d'une société qu'on
@@ -112,14 +137,18 @@ class ActesGeneratorService
      * message trompeur : aucun gabarit configuré pour ce processus, tout est déjà présent au dossier,
      * ou *n* actes produits. Le premier cas est un défaut de configuration, les deux autres non.
      *
+     * @param  array<int, string>|null $types ne produire que ces types de document
      * @return array{crees: int, attendus: int}
      */
-    public function produireActes(Dossier $dossier): array
+    public function produireActes(Dossier $dossier, ?array $types = null): array
     {
         $dossier->loadMissing('documents', 'questionnaire', 'typeActe');
         $dejaPresents = $dossier->documents->pluck('nom')->all();
 
-        $aProduire = $this->actesAProduire($dossier);
+        $aProduire = array_filter(
+            $this->actesAProduire($dossier),
+            fn (array $acte) => $types === null || in_array($acte['type_document'], $types, true),
+        );
         $crees     = 0;
 
         foreach ($aProduire as $acte) {
@@ -127,28 +156,70 @@ class ActesGeneratorService
                 continue;
             }
 
-            $numeroActe = DocumentFichier::where('documentable_type', Dossier::class)
-                ->where('documentable_id', $dossier->id)
-                ->max('numero_acte') + 1;
-                
-            $notaireInitials = $dossier->notaire?->initiales ?? 'XX';
-            $redacteurInitials = $dossier->redacteur?->initiales ?? 'XX';
-            $referenceActe = sprintf('%s/%s/%s/%02d', $notaireInitials, $redacteurInitials, $dossier->reference, $numeroActe);
-
-            $chemin = $this->genererDepuisGabarit($dossier, $acte['gabarit'], Str::slug($acte['nom']), $referenceActe);
-
-            $document = $dossier->documents()->create([
-                'nom'       => $acte['nom'],
-                'categorie' => $acte['type_document'],
-                'statut'    => 'a_editer',
-                'numero_acte' => $numeroActe,
-                'reference_acte' => $referenceActe,
-            ]);
-            $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
+            $this->creerActe($dossier, $acte['nom'], $acte['type_document'], $acte['gabarit'], $acte['modele_acte_id']);
             $crees++;
         }
 
         return ['crees' => $crees, 'attendus' => count($aProduire)];
+    }
+
+    /**
+     * Une quittance de plus : il y en a une par versement, là où les autres actes n'existent qu'une
+     * fois. Le rang dans le nom les distingue, et `modele_acte_id` permet de la refaire.
+     */
+    public function produireQuittance(Dossier $dossier, ModeleActe $modele): DocumentFichier
+    {
+        $dossier->loadMissing('questionnaire', 'typeActe');
+        // Le plus grand rang et non le nombre : une quittance supprimée ne doit pas faire doublon.
+        $rang = $dossier->documents()->where('categorie', DocumentsVente::QUITTANCE)->pluck('nom')
+            ->map(fn (string $nom) => preg_match('/ n° (\d+)$/u', $nom, $m) ? (int) $m[1] : 0)->max() + 1;
+
+        return $this->creerActe(
+            $dossier,
+            "{$modele->nom} n° {$rang}",
+            DocumentsVente::QUITTANCE,
+            $this->gabaritPour($dossier, DocumentsVente::QUITTANCE, $modele),
+            $modele->id,
+        );
+    }
+
+    private function creerActe(Dossier $dossier, string $nom, string $type, array $gabarit, ?int $modeleId): DocumentFichier
+    {
+        $numeroActe = DocumentFichier::where('documentable_type', Dossier::class)
+            ->where('documentable_id', $dossier->id)
+            ->max('numero_acte') + 1;
+
+        $notaireInitials = $dossier->notaire?->initiales ?? 'XX';
+        $redacteurInitials = $dossier->redacteur?->initiales ?? 'XX';
+        $referenceActe = sprintf('%s/%s/%s/%02d', $notaireInitials, $redacteurInitials, $dossier->reference, $numeroActe);
+
+        $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($nom), $referenceActe);
+
+        $document = $dossier->documents()->create([
+            'nom'            => $nom,
+            'categorie'      => $type,
+            'statut'         => 'a_editer',
+            'numero_acte'    => $numeroActe,
+            'reference_acte' => $referenceActe,
+            'modele_acte_id' => $modeleId,
+        ]);
+        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
+
+        return $document;
+    }
+
+    /**
+     * Le modèle d'un document déjà produit. Par son **nom**, convention de toujours ; à défaut par
+     * `modele_acte_id`, seul lien d'une quittance, dont le nom porte un rang.
+     */
+    private function modeleDuDocument(Dossier $dossier, DocumentFichier $document): ?ModeleActe
+    {
+        $actifs = fn () => ModeleActe::pourTypeActe($dossier->type_acte_id)->with('rattachements')->where('est_actif', true);
+
+        return $actifs()->where('nom', $document->nom)->first()
+            ?? ($document->modele_acte_id && $document->categorie === DocumentsVente::QUITTANCE
+                ? $actifs()->whereKey($document->modele_acte_id)->first()
+                : null);
     }
 
     /**
@@ -167,12 +238,9 @@ class ActesGeneratorService
      */
     private function actesAProduire(Dossier $dossier): array
     {
-        $typeActe  = $dossier->typeActe;
-        $variantes = $this->variantesDuDossier($dossier);
-
         $aProduire = [];
 
-        foreach ($this->actesPrevus($typeActe, $variantes) as $prevu) {
+        foreach ($this->actesPrevusPour($dossier) as $prevu) {
             // `gabaritPour()` a besoin du dossier — il peut hériter des statuts de la société, ce
             // que `actesPrevus()` ne sait pas. Un acte annoncé « attendu sans gabarit » peut donc
             // devenir productible ici, et c'est voulu.
@@ -186,10 +254,28 @@ class ActesGeneratorService
                 'nom'           => $prevu['nom'],
                 'type_document' => $prevu['type_document'],
                 'gabarit'       => $gabarit,
+                'modele_acte_id' => $prevu['modele']?->id,
             ];
         }
 
         return $aProduire;
+    }
+
+    /**
+     * Les actes prévus pour **ce** dossier : ceux de sa procédure, moins ceux qu'une vente ne demande
+     * pas. Partagé par la génération et l'encart « actes manquants » : les deux doivent s'accorder.
+     *
+     * @return array<int, array{nom: string, type_document: string, modele: ?ModeleActe, a_gabarit: bool}>
+     */
+    public function actesPrevusPour(Dossier $dossier): array
+    {
+        return DocumentsVente::retenir(
+            $dossier->typeActe?->code,
+            $this->actesPrevus($dossier->typeActe, $this->variantesDuDossier($dossier)),
+            $dossier->questionnaire?->donnees ?? [],
+            $dossier->etape,
+            $dossier->documents_choisis,
+        );
     }
 
     /**

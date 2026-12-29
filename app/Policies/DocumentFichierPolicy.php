@@ -9,6 +9,7 @@ use App\Models\Dossier;
 use App\Models\Formalite;
 use App\Models\Partie;
 use App\Models\User;
+use App\Support\DocumentsVente;
 
 /**
  * Ce qu'on peut faire d'**un** document : le supprimer, le corriger. (La restauration d'une
@@ -48,6 +49,10 @@ class DocumentFichierPolicy
             // L'accord signé du client est déposé verrouillé ; s'il ne l'était pas, il reste un
             // élément de constitution, pas un acte produit.
             $document->categorie === 'accord_client'     => $this->dossiers->modifierQuestionnaire($user, $dossier),
+            // Une quittance se produit à toute étape, donc se retire de même — sauf numérotée : un
+            // numéro de l'étude ne disparaît pas.
+            $document->categorie === DocumentsVente::QUITTANCE && $document->numero_etude === null
+                => $this->dossiers->genererDocuments($user, $dossier) || $this->dossiers->produireQuittance($user, $dossier),
             $document->documentable instanceof Dossier   => $this->dossiers->genererDocuments($user, $dossier),
             default                                      => false,
         };
@@ -75,6 +80,13 @@ class DocumentFichierPolicy
 
         $dossier = $document->documentable;
         if ($dossier->estFige()) return false;
+        // Bordereau et quittances peuvent naître après la certification : personne ne les a
+        // certifiés, et il faut pouvoir les compléter. Un document certifié reste hors d'atteinte.
+        if (in_array($document->categorie, ['bordereau', DocumentsVente::QUITTANCE], true)
+            && $dossier->etape->ordre() > EtapeDossier::Revision->ordre()) {
+            return ! $dossier->revision?->points->contains(fn ($p) => (string) $p->point_id === (string) $document->id)
+                && $this->dossiers->produireQuittance($user, $dossier);
+        }
         if (! in_array($dossier->etape, [EtapeDossier::Edition, EtapeDossier::Revision], true)) {
             return false;
         }
