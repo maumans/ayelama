@@ -136,6 +136,28 @@ class Dossier extends Model
         return $this->morphMany(DocumentFichier::class, 'documentable')->orderBy('id');
     }
 
+    /** Date à laquelle le **dernier** signataire a signé — `null` tant qu'il en manque un. */
+    public function derniereSignature(): ?\Illuminate\Support\Carbon
+    {
+        if (! $this->date_signature_client || ! $this->date_signature_notaire) {
+            return null;
+        }
+
+        return $this->date_signature_client->max($this->date_signature_notaire);
+    }
+
+    /**
+     * Noms des actes remplacés par un document vierge, faute de modèle lisible.
+     *
+     * @return array<int, string>
+     */
+    public function actesVierges(): array
+    {
+        return $this->documents()->with('versionActuelle')->get()
+            ->filter(fn (DocumentFichier $d) => $d->versionActuelle?->source === DocumentVersion::SOURCE_VIERGE)
+            ->pluck('nom')->values()->all();
+    }
+
     public function revision()
     {
         return $this->hasOne(Revision::class);

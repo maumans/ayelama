@@ -52,6 +52,13 @@ class JournalActivite extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Consigne un fait. **Ne lève jamais** : l'historique raconte un travail, il ne l'interrompt pas.
+     *
+     * La longueur de `action` est réglée plus haut ; ceci couvre le reste (table verrouillée, valeur
+     * refusée par la base). L'échec part au journal technique, et l'entrée est rendue non
+     * enregistrée (`exists` faux). Hors transaction ouverte par l'appelant, rien d'autre n'est perdu.
+     */
     public static function enregistrer(
         Dossier $dossier,
         string $action,
@@ -59,13 +66,21 @@ class JournalActivite extends Model
         array $meta = [],
         ?User $user = null
     ): self {
-        return self::create([
+        $entree = new self([
             'dossier_id' => $dossier->id,
             'user_id'    => $user?->id ?? auth()->id(),
             'action'     => $action,
             'type'       => $type,
             'meta'       => $meta,
-            'created_at' => now(),
         ]);
+        $entree->created_at = now();
+
+        try {
+            $entree->save();
+        } catch (\Illuminate\Database\QueryException $e) {
+            report($e);
+        }
+
+        return $entree;
     }
 }

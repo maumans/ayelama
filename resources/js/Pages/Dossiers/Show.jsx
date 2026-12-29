@@ -3228,6 +3228,16 @@ function DocumentsTab({
                                                                         la main
                                                                     </Badge>
                                                                 )}
+                                                            {doc.est_vierge && (
+                                                                <Badge
+                                                                    variant="danger"
+                                                                    title="Le modèle de cet acte est absent ou illisible. Déposez l'acte corrigé, ou chargez le modèle dans « Modèles d'actes »."
+                                                                >
+                                                                    <AlertTriangle className="h-3 w-3" />
+                                                                    Document vierge,
+                                                                    modèle absent
+                                                                </Badge>
+                                                            )}
                                                             <ChampsVides
                                                                 champs={doc.champs_vides}
                                                                 typeActeCode={dossier.typeActe?.code}

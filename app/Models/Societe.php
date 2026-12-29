@@ -639,7 +639,9 @@ class Societe extends Model
     /** Version courante produite par l'application et jamais remplacée par un fichier du clerc. */
     private static function estGenerationBrute(DocumentFichier $piece): bool
     {
-        return $piece->versionActuelle?->source === 'genere';
+        // Un document vierge aussi : le prendre pour un texte retouché le recopierait dans chaque
+        // modification de la société. Il se reproduit depuis le modèle, une fois celui-ci chargé.
+        return in_array($piece->versionActuelle?->source, ['genere', DocumentVersion::SOURCE_VIERGE], true);
     }
 
     /** Chemin absolu de la version courante, si le fichier est bien présent sur le disque. */

@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class DocumentVersion extends Model
 {
+    /** Document produit à la place d'un modèle absent ou illisible : ce n'est pas un acte. */
+    public const SOURCE_VIERGE = 'vierge';
+
     protected $fillable = [
         'document_fichier_id', 'numero', 'chemin_fichier',
         'nom_original', 'mime_type', 'taille_octets', 'hash_sha256',

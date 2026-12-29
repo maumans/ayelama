@@ -40,6 +40,16 @@ class JournalActiviteTest extends TestCase
         $this->assertArrayNotHasKey('action_complete', $entree->meta);
     }
 
+    public function test_un_historique_impossible_a_ecrire_ne_bloque_rien(): void
+    {
+        $dossier = $this->dossier();
+        \Illuminate\Support\Facades\Schema::drop('journal_activites');
+
+        $entree = JournalActivite::enregistrer($dossier, 'Acte produit');
+
+        $this->assertFalse($entree->exists);
+    }
+
     private function dossier(): Dossier
     {
         $type = TypeActe::firstOrCreate(['code' => 'SOC-SAU'], ['label' => 'Constitution SAU', 'categorie' => 'societe']);

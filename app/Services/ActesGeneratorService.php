@@ -25,6 +25,14 @@ class ActesGeneratorService
     private array $champsVides = [];
 
     /**
+     * Le dernier document produit remplace-t-il un modèle absent ou illisible ?
+     *
+     * Retenu sur la version (`source = vierge`) : c'est ce qui permet de l'annoncer à l'écran et d'en
+     * refuser la certification. Il n'était que journalisé, donc découvert à l'ouverture du fichier.
+     */
+    private bool $vierge = false;
+
+    /**
      * Régénère un document déjà généré depuis son modèle actif, avec les données
      * (questionnaire) à jour. Retourne false sans effet si aucun modèle actif ne
      * correspond — appelant libre d'ignorer silencieusement ce cas (ex. régénération
@@ -72,7 +80,7 @@ class ActesGeneratorService
 
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($document->nom), $referenceActe);
 
-        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere', 'champs_vides' => $this->champsVides]);
+        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
         $document->update(['statut' => 'a_editer']);
 
         return true;
@@ -136,7 +144,7 @@ class ActesGeneratorService
                 'numero_acte' => $numeroActe,
                 'reference_acte' => $referenceActe,
             ]);
-            $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere', 'champs_vides' => $this->champsVides]);
+            $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
             $crees++;
         }
 
@@ -782,7 +790,7 @@ class ActesGeneratorService
     }
 
     /**
-     * Lit une date de `donnees`, qui les porte en **JJ/MM/AAAA**.
+     * Lit une date de `donnees`, qui les porte en **JJ/MM/AAAA** — et en ISO sur quelques dossiers.
      *
      * ⚠️ `createFromFormat('d/m/Y')` explicitement, jamais `Carbon::parse` : c'est lui qui a
      * inversé sept dates au jour et au mois (décision #40).
@@ -794,7 +802,7 @@ class ActesGeneratorService
         }
 
         try {
-            return \Illuminate\Support\Carbon::createFromFormat('d/m/Y', trim($valeur))->startOfDay();
+            return \Illuminate\Support\Carbon::createFromFormat('d/m/Y', \App\Support\DatesDonnees::francaise(trim($valeur)))->startOfDay();
         } catch (\Exception) {
             return null;
         }
@@ -846,6 +854,7 @@ class ActesGeneratorService
     private function genererDepuisGabarit(Dossier $dossier, array $gabarit, string $outputName, ?string $referenceActe = null): string
     {
         $this->champsVides = [];
+        $this->vierge = false;
 
         // Convention unifiée avec les documents téléversés manuellement (voir DocumentFichier /
         // plan GED) — auparavant ce service écrivait dans 'dossiers/{id}/', un dossier distinct
@@ -902,6 +911,7 @@ class ActesGeneratorService
                 ['gabarit_herite' => $gabarit['herite'], 'modele_attendu' => basename($templateAbsPath)],
             );
 
+            $this->vierge = true;
             $this->creerDocumentPlaceholder($dossier, $outputAbsolutePath, $outputName);
 
             return $outputPath;
@@ -923,6 +933,7 @@ class ActesGeneratorService
                 ['gabarit_herite' => $gabarit['herite']],
             );
 
+            $this->vierge = true;
             $this->creerDocumentPlaceholder($dossier, $outputAbsolutePath, $outputName);
 
             return $outputPath;
@@ -1219,7 +1230,9 @@ class ActesGeneratorService
 
     private function remplirQuestionnaire(TemplateProcessor $tp, Dossier $dossier): void
     {
-        $donnees = $dossier->questionnaire?->donnees ?? [];
+        // Dates ramenées à JJ/MM/AAAA avant toute lecture : une date ISO ne produisait ni `_lettres` ni
+        // `_texte`, sans avertissement. En mémoire seulement — le questionnaire est un instantané.
+        $donnees = \App\Support\DatesDonnees::normaliser($dossier->questionnaire?->donnees ?? []);
 
         $this->deriverPersonnesParDefaut($donnees, $dossier->typeActe?->code);
 

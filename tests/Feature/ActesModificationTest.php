@@ -112,6 +112,17 @@ class ActesModificationTest extends TestCase
         $this->assertStringContainsString($constitution->reference, $gabarit['origine']);
     }
 
+    /** Un document vierge n'est pas un texte retouché : il se reproduit, il ne se recopie pas. */
+    public function test_des_statuts_vierges_ne_servent_pas_de_texte_de_reference(): void
+    {
+        $constitution = $this->dossier('SOC-SARLU');
+        $societe = Societe::create(['denomination' => 'SOC TEST', 'dossier_id' => $constitution->id]);
+        $this->documentDocx($constitution, 'acte_principal', 'Document vierge');
+        $constitution->documents()->sole()->versionActuelle->update(['source' => \App\Models\DocumentVersion::SOURCE_VIERGE]);
+
+        $this->assertArrayHasKey('reproduire', $societe->fresh()->gabaritStatutsEnVigueur());
+    }
+
     public function test_les_statuts_maj_dune_modification_effective_primeent_sur_ceux_dorigine(): void
     {
         // Après une première modification, les statuts en vigueur sont ceux qu'elle a produits.

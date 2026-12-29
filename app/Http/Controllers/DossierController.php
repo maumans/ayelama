@@ -1131,7 +1131,7 @@ class DossierController extends Controller
 
         JournalActivite::enregistrer($dossier, $message, 'modification', []);
 
-        return back()->with('success', $message);
+        return $this->signalerActesVierges(back()->with('success', $message), $dossier);
     }
 
     /**
@@ -1385,7 +1385,25 @@ class DossierController extends Controller
 
         $dossier = $this->stepService->avancer($dossier, auth()->user());
 
-        return back()->with('success', "Dossier avancé à l'étape : {$dossier->etape->label()}.");
+        return $this->signalerActesVierges(
+            back()->with('success', "Dossier avancé à l'étape : {$dossier->etape->label()}."),
+            $dossier,
+        );
+    }
+
+    /**
+     * Dit à l'écran qu'un acte n'en est pas un — **uniquement en Édition**, où il peut être corrigé.
+     *
+     * Le remplacement par un document vierge n'était écrit que dans l'historique : l'étude trouvait un
+     * fichier au nom de l'acte et ne découvrait son contenu qu'en l'ouvrant.
+     */
+    private function signalerActesVierges(\Illuminate\Http\RedirectResponse $reponse, Dossier $dossier): \Illuminate\Http\RedirectResponse
+    {
+        $vierges = $dossier->etape === EtapeDossier::Edition ? $dossier->actesVierges() : [];
+
+        return $vierges === [] ? $reponse : $reponse->with('error',
+            'Modèle absent ou illisible pour ' . implode(', ', array_map(fn ($nom) => "« {$nom} »", $vierges))
+            . " : un document vierge a été créé à la place. Déposez l'acte corrigé, ou chargez le modèle dans « Modèles d'actes ».");
     }
 
     /**
@@ -1426,7 +1444,10 @@ class DossierController extends Controller
             [],
         );
 
-        return back()->with('success', "{$resultat['crees']} document(s) généré(s) depuis les modèles.");
+        return $this->signalerActesVierges(
+            back()->with('success', "{$resultat['crees']} document(s) généré(s) depuis les modèles."),
+            $dossier,
+        );
     }
 
     private function genererReference(TypeActe $typeActe): string
@@ -1503,6 +1524,8 @@ class DossierController extends Controller
             'chemin_fichier' => $doc->versionActuelle?->chemin_fichier,
             'has_file'       => (bool) $doc->versionActuelle,
             'version'        => $doc->versionActuelle?->numero,
+            // Document vierge produit faute de modèle : ce n'est pas l'acte, et l'écran le dit.
+            'est_vierge'     => $doc->versionActuelle?->source === \App\Models\DocumentVersion::SOURCE_VIERGE,
             'champs_vides'   => $doc->est_signe_cachete ? [] : ($doc->versionActuelle?->champs_vides ?? []),
             // Le numéro de l'étude (décision #198), et s'il est imprimé sur le fichier.
             'numero_etude'        => $doc->numero_etude,
