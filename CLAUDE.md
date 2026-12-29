@@ -45,6 +45,7 @@ périmètre**, sans qu'il faille le demander :
 | un `showIf` sur un champ de rôle | les **trois** moteurs doivent l'évaluer, `Intake/Show.jsx` compris. ⚠️ Le formulaire public ne peut évaluer que les conditions portant sur **un champ du même rôle** (`conditionsInternes()`) : le reste désigne des champs que le client ne voit pas, et que l'étude a déjà tranchés |
 | la **projection d'une fiche** sur une section | elle part de `champsDuRole()` — le schéma **complet** — et jamais du groupe rendu : dans un bloc bimodal, les champs que le rattachement fait apparaître ne sont pas encore visibles au moment où il a lieu. Même outil, contrôle D |
 | ce qui est **capté au retour d'une formalité** | `DonneeAuRetour::colonne()`, `EnregistrementRetourFormalite` **et** le `donnees_au_retour` semé sur les barèmes — semer par libellé a déjà servi les copies de `SOC-MOD` / `SOC-DIS`, qui ne délivrent pas ces données |
+| la **réouverture** d'un questionnaire enregistré | l'aller-retour doit être sans perte : rouvrir puis enregistrer sans rien changer ne doit rien effacer. Le représentant se rattache dans `initialClientLinks()` (sections) **et** `attachPartieIds()` (lignes de bloc), tous deux dans `partiesPayload.js`. Les cases passent par `LibellesQuestionnaires::avecCases()` : la base peut porter « 1 » et « 0 », que `showIf: { equals: true }` lit mal. Toute nouvelle lecture de `donnees` qui teste une case doit y passer. Même outil, contrôle S (représentant seulement) |
 
 ### Mesurer, pas supposer
 
