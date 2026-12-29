@@ -15,6 +15,8 @@
  *   M. Les champs obligatoires **des lignes** d'un bloc répétable bloquent bien l'étape.
  *   N. Aucun type de champ de ligne ne tombe sur le repli texte de RepeatableGroup.
  *   P. Un rôle ne désigne qu'**une** carte par questionnaire (demandes, formulaire public).
+ *   S. Rouvrir puis enregistrer un questionnaire garde la fiche et l'identifiant du représentant.
+ *   R. Dans une vente, une société doit être représentée ; la quantité d'un article s'écrit en lettres.
  *
  * **Le défaut que ce contrôle attrape.** `groupFieldsBySection()` ouvre une carte au **premier**
  * champ portant `section`. Un champ déclaré avant ce marqueur tombe donc dans la carte
@@ -82,9 +84,10 @@ const { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, role
         lignesDeRepartitionDepuisRegistre, repartitionEstVierge,
         optionsDynamiques, SOURCES_OPTIONS_DYNAMIQUES,
         reappliquerFiche, remplacerFicheDansLiens, manquantsPourFiche,
-        roleRepresentant, personnesDesignees, natureDuRole, natureAttendue, amorceDeFiche } = await import(urlParties);
+        roleRepresentant, initialClientLinks, attachPartieIds, personnesDesignees, natureDuRole, natureAttendue, amorceDeFiche } = await import(urlParties);
 const { suffixesIdentite, mapClientToPrefixedFields, mapClientToRepeatableItem } = await import(urlChampsClient);
 const { blocantsEtape } = await import(urlBlocants);
+const { quantiteEnLettres, completerLigne } = await import(copier('resources/js/lib/articlesVente.js'));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 
@@ -1177,4 +1180,79 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
         `Q. ${compte.societe} carte(s) de société, ${compte.les_deux} admettant les deux, ${compte.personne} de personne — ` +
         `${selecteurs} sélecteur(s) les distinguent.`,
     );
+}
+
+// ── R. Une société qui vend ou achète est représentée, et une quantité s'écrit en lettres ──────────
+//
+// `requisSi` rend une case obligatoire selon une autre réponse. Il est résolu par `getVisibleFields`,
+// seul passage commun au rendu et aux blocages : on vérifie les deux formes, section et ligne.
+{
+    const ecartsR = [];
+    const bloque = (champs, valeurs, cle) =>
+        blocantsEtape({ ...BASE_M, visibleFields: getVisibleFields(champs, valeurs), formValues: valeurs }).some((b) => b.cle === cle);
+
+    for (const nom of ['vente_immeuble', 'vente_sans_titre', 'vente_meubles']) {
+        for (const [prefixe, bloc] of [['pp', 'co_vendeurs'], ['acq', 'co_acquereurs']]) {
+            for (const [nature, attendu] of [['Personne morale', true], ['Personne physique', false]]) {
+                if (bloque(QUESTIONNAIRES[nom], { [`${prefixe}.type_personne`]: nature }, `${prefixe}.est_represente`) !== attendu)
+                    ecartsR.push(`  ${nom} → ${prefixe} (${nature})`);
+                if (bloque(QUESTIONNAIRES[nom], { [bloc]: [{ type_personne: nature }] }, `${bloc}.0.est_represente`) !== attendu)
+                    ecartsR.push(`  ${nom} → ${bloc} (${nature})`);
+            }
+        }
+    }
+    for (const [n, mot] of [['01', 'UN'], [21, 'VINGT ET UN'], [71, 'SOIXANTE ET ONZE'], [80, 'QUATRE-VINGTS'], [81, 'QUATRE-VINGT-UN'], [91, 'QUATRE-VINGT-ONZE'], [200, 'DEUX CENTS'], [215, 'DEUX CENT QUINZE'], ['', '']]) {
+        if (quantiteEnLettres(n) !== mot) ecartsR.push(`  ${n} → « ${quantiteEnLettres(n)} » au lieu de « ${mot} »`);
+    }
+    const une = completerLigne('article', { quantite: '1', designation: 'SCIE' }, 'quantite');
+    if (une.quantite !== '01' || une.quantite_lettres !== 'UN') ecartsR.push('  quantité 1 → « 01 / UN » attendu');
+    if (completerLigne('article', { ...une, quantite_lettres: 'UNE' }, 'designation').quantite_lettres !== 'UNE') ecartsR.push('  « UNE » écrit à la main est perdu');
+
+    if (ecartsR.length > 0) {
+        console.error(`\nVente, règles de saisie en défaut :\n\n${ecartsR.join('\n')}`);
+        process.exit(1);
+    }
+    console.log('R. Ventes : une société exige un représentant, une personne non ; quantités en lettres justes.');
+}
+
+// ── S. Un représentant survit à la réouverture du questionnaire ────────────────────────────────
+//
+// La fenêtre de modification ne rattachait ni la fiche du représentant d'une section, ni la partie
+// du représentant d'une ligne : enregistrer sans rien toucher vidait l'une et recréait l'autre.
+{
+    const ecartsS = [];
+    let representesS = 0;
+    const fiche = { ...ficheTest('physique'), id: 7 };
+
+    for (const [nom, champs] of Object.entries(QUESTIONNAIRES)) {
+        const sections = groupFieldsBySection(champs).filter((g) => g.clientRole && g.fields[0].type !== 'repeatable'
+            && g.fields.some((f) => f.id.endsWith('.est_represente')));
+        const blocs = champs.filter((f) => f.type === 'repeatable' && f.clientRole && f.fields.some((c) => c.id === 'est_represente'));
+
+        for (const [role, prefixe, bloc] of [
+            ...sections.map((g) => [g.clientRole, g.fields[0].id.split('.')[0], null]),
+            ...blocs.map((f) => [f.clientRole, null, f.id]),
+        ]) {
+            representesS++;
+            const parties = [
+                { id: 1, role, donnees_index: bloc ? 0 : null, client: null, representation: { representant_id: 2 } },
+                { id: 2, role: 'mandataire', client: fiche },
+            ];
+            const identite = { prenom_nom: 'ZZREPRESENTE Test', denomination: 'ZZREPRESENTE', est_represente: true, representation_motif: 'Procuration' };
+            const donnees = bloc
+                ? { [bloc]: [{ ...identite, repr_prenom_nom: 'ZZ' }] }
+                : Object.fromEntries(Object.entries({ ...identite, repr_prenom_nom: 'ZZ' }).map(([k, v]) => [`${prefixe}.${k}`, v]));
+
+            const payload = buildPartiesPayload(champs, attachPartieIds(champs, donnees, parties), initialClientLinks(champs, parties), {}, {}, parties);
+            const representant = payload.find((p) => p.role === 'mandataire');
+            if (representant?.client_id !== 7 || representant?.partie_id !== 2)
+                ecartsS.push(`  ${nom} → ${bloc ?? prefixe} : fiche ${representant?.client_id}, partie ${representant?.partie_id}`);
+        }
+    }
+
+    if (ecartsS.length > 0) {
+        console.error(`\nReprésentant perdu à la réouverture :\n\n${ecartsS.join('\n')}`);
+        process.exit(1);
+    }
+    console.log(`S. ${representesS} partie(s) représentable(s) — le représentant garde sa fiche et ses pièces à la réouverture.`);
 }

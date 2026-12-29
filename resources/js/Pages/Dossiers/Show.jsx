@@ -108,6 +108,8 @@ import {
 } from "@/lib/clientFields";
 import {
     groupFieldsBySection,
+    initialClientLinks,
+    attachPartieIds,
     buildPartiesPayload,
     getManagedClientRoles,
     roleRepresentant,
@@ -465,64 +467,6 @@ function ModalEditDossier({
 }
 
 // ── Modal : modifier le questionnaire ───────────────────────────────────────
-
-function initialClientLinks(fields, parties) {
-    const links = {};
-    for (const group of groupFieldsBySection(fields)) {
-        if (!group.clientRole) continue;
-        const partie = (parties ?? []).find(
-            (p) => p.role === group.clientRole && p.client,
-        );
-        if (partie) links[group.clientRole] = partie.client;
-    }
-    return links;
-}
-
-// Attache un `partie_id` à chaque item d'un bloc répétable en le faisant correspondre par
-// position aux `Partie` existantes du même rôle — rend explicite côté client la même
-// correspondance que le backend applique déjà (DossierController::updateQuestionnaire()),
-// pour permettre l'affichage de la checklist de pièces par personne et une resynchronisation
-// fiable à l'enregistrement (voir buildPartiesPayload()).
-function attachPartieIds(fields, values, parties) {
-    const next = { ...values };
-    for (const field of fields) {
-        if (field.type !== "repeatable" || !field.clientRole) continue;
-        const items = next[field.id] ?? [];
-        // Appariement sur `donnees_index`, l'emplacement réel de la partie dans le bloc, et
-        // non sur son rang dans la liste filtrée. Le rang se décale dès qu'un item du milieu
-        // n'a pas produit de Partie : la ligne 2 recevait alors l'id — donc les pièces — de
-        // la personne de la ligne 3. Repli sur le rang pour les parties antérieures au
-        // 2026-09-24, dont `donnees_index` est resté NULL (voir StoreDossierRequest, où les
-        // trois colonnes de localisation n'étaient pas validées, donc jamais persistées).
-        const partiesDuRole = (parties ?? []).filter(
-            (p) => p.role === field.clientRole,
-        );
-        const parIndex = new Map(
-            partiesDuRole
-                .filter(
-                    (p) =>
-                        p.donnees_index !== null &&
-                        p.donnees_index !== undefined,
-                )
-                .map((p) => [p.donnees_index, p]),
-        );
-        // `client` (l'objet, pas seulement l'id) est réattaché ici : sans lui, la
-        // ligne rouvrirait en saisie libre et réafficherait les champs d'identité
-        // que la refonte a justement retirés (voir ClientRoleSection).
-        next[field.id] = items.map((item, i) => {
-            const partie =
-                parIndex.get(i) ??
-                (parIndex.size === 0 ? partiesDuRole[i] : undefined);
-            return {
-                ...item,
-                partie_id: partie?.id ?? undefined,
-                client: partie?.client ?? item.client ?? undefined,
-                client_id: partie?.client?.id ?? item.client_id ?? undefined,
-            };
-        });
-    }
-    return next;
-}
 
 // `societe` est passee en prop et non lue depuis usePage() : ce composant recoit deja son
 // dossier ainsi, et un second canal de lecture pour la meme page rendrait les deux

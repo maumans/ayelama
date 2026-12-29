@@ -241,6 +241,81 @@ export function buildPartiesPayload(questionnaire, formValues, clientLinks, stag
     return parties;
 }
 
+// ── Rouvrir un questionnaire enregistré ─────────────────────────────────────────────
+//
+// Le représentant d'une partie se retrouve par la partie elle-même. Sans lui, la fenêtre rouvrait
+// une personne représentée **sans** la fiche de son représentant : l'enregistrement suivant la
+// détachait, vidait son identité dans l'acte et, pour une ligne de bloc, recréait la personne en
+// perdant ses pièces (module Vente, lot 3 — le défaut valait pour tous les actes).
+const partieDuRepresentant = (partie, parties) =>
+    (parties ?? []).find((p) => p.id === partie?.representation?.representant_id) ?? null;
+
+export function initialClientLinks(fields, parties) {
+    const links = {};
+    for (const group of groupFieldsBySection(fields)) {
+        if (!group.clientRole) continue;
+        const partie = (parties ?? []).find(
+            (p) => p.role === group.clientRole && p.client,
+        );
+        if (partie) links[group.clientRole] = partie.client;
+
+        const representee = (parties ?? []).find((p) => p.role === group.clientRole);
+        const representant = partieDuRepresentant(representee, parties);
+        if (representant?.client) links[roleRepresentant(group.clientRole)] = representant.client;
+    }
+    return links;
+}
+
+// Attache un `partie_id` à chaque item d'un bloc répétable en le faisant correspondre par
+// position aux `Partie` existantes du même rôle — rend explicite côté client la même
+// correspondance que le backend applique déjà (DossierController::updateQuestionnaire()),
+// pour permettre l'affichage de la checklist de pièces par personne et une resynchronisation
+// fiable à l'enregistrement (voir buildPartiesPayload()).
+export function attachPartieIds(fields, values, parties) {
+    const next = { ...values };
+    for (const field of fields) {
+        if (field.type !== "repeatable" || !field.clientRole) continue;
+        const items = next[field.id] ?? [];
+        // Appariement sur `donnees_index`, l'emplacement réel de la partie dans le bloc, et
+        // non sur son rang dans la liste filtrée. Le rang se décale dès qu'un item du milieu
+        // n'a pas produit de Partie : la ligne 2 recevait alors l'id — donc les pièces — de
+        // la personne de la ligne 3. Repli sur le rang pour les parties antérieures au
+        // 2026-09-24, dont `donnees_index` est resté NULL (voir StoreDossierRequest, où les
+        // trois colonnes de localisation n'étaient pas validées, donc jamais persistées).
+        const partiesDuRole = (parties ?? []).filter(
+            (p) => p.role === field.clientRole,
+        );
+        const parIndex = new Map(
+            partiesDuRole
+                .filter(
+                    (p) =>
+                        p.donnees_index !== null &&
+                        p.donnees_index !== undefined,
+                )
+                .map((p) => [p.donnees_index, p]),
+        );
+        // `client` (l'objet, pas seulement l'id) est réattaché ici : sans lui, la
+        // ligne rouvrirait en saisie libre et réafficherait les champs d'identité
+        // que la refonte a justement retirés (voir ClientRoleSection).
+        next[field.id] = items.map((item, i) => {
+            const partie =
+                parIndex.get(i) ??
+                (parIndex.size === 0 ? partiesDuRole[i] : undefined);
+            const representant = partieDuRepresentant(partie, parties);
+            return {
+                ...item,
+                representant_partie_id: representant?.id ?? undefined,
+                representant_client: representant?.client ?? item.representant_client ?? undefined,
+                representant_client_id: representant?.client?.id ?? item.representant_client_id ?? undefined,
+                partie_id: partie?.id ?? undefined,
+                client: partie?.client ?? item.client ?? undefined,
+                client_id: partie?.client?.id ?? item.client_id ?? undefined,
+            };
+        });
+    }
+    return next;
+}
+
 /**
  * Le rôle d'un représentant. Un seul pour les trois motifs — voir MotifRepresentation::ROLE.
  *

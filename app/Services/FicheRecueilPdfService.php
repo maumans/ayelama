@@ -266,7 +266,7 @@ class FicheRecueilPdfService
      */
     public function donneesGeneriques(Dossier $dossier, ?array $signature = null): array
     {
-        $donnees = $dossier->questionnaire?->donnees ?? [];
+        $donnees = LibellesQuestionnaires::avecCases($dossier->questionnaire?->donnees ?? [], $dossier->typeActe?->code);
         $groupes = [];
         $lues    = [];
 
@@ -287,6 +287,10 @@ class FicheRecueilPdfService
         }
 
         foreach (array_diff_key($donnees, $lues) as $cle => $valeur) {
+            if (self::estCalculee((string) $cle)) {
+                continue;
+            }
+
             if (is_array($valeur) && array_is_list($valeur)) {
                 $groupes = [...$groupes, ...$this->groupesDuBloc($this->libelleDepuisCle((string) $cle), $valeur, [])];
             } elseif (! is_array($valeur) && $valeur !== null && $valeur !== '') {
@@ -325,7 +329,8 @@ class FicheRecueilPdfService
             }
             // Ordre du formulaire d'abord, puis ce qu'il ne connaît plus.
             foreach ([...array_intersect_key(array_replace($libelles, $ligne), $libelles), ...$ligne] as $champ => $v) {
-                if (! array_key_exists($champ, $ligne) || is_array($v) || $v === null || $v === '' || str_starts_with((string) $champ, 'repr_')) {
+                if (! array_key_exists($champ, $ligne) || is_array($v) || $v === null || $v === '' 
+                    || (! isset($libelles[$champ]) && self::estCalculee((string) $champ))) {
                     continue;
                 }
                 $groupes[$titre . ' n° ' . ($i + 1)][] = $this->ligne(
@@ -337,6 +342,16 @@ class FicheRecueilPdfService
         }
 
         return $groupes;
+    }
+
+    /**
+     * Valeur que personne n'a saisie : la projection d'un représentant sous tous les noms que les
+     * modèles attendent, sa phrase de comparution, un repère de l'écran (`__saisieLibre`). Le client
+     * signe ce qu'il a déclaré, pas ces copies. Ne vaut que pour une clé absente du formulaire.
+     */
+    private static function estCalculee(string $cle): bool
+    {
+        return preg_match('/^__|(^|\.)(repr_\w+|comparution)$/', $cle) === 1;
     }
 
     /**
@@ -385,7 +400,8 @@ class FicheRecueilPdfService
 
         $lignes = [];
         foreach (['vendeur' => 'Signature du vendeur', 'acheteur' => "Signature de l'acquéreur"] as $role => $titre) {
-            $noms = $dossier->parties->where('role', $role)->pluck('nom')->filter()->values()->all() ?: [null];
+            // Avec les personnes ajoutées du même côté (`co_vendeur`, `co_acheteur`).
+            $noms = $dossier->parties->whereIn('role', [$role, "co_{$role}"])->sortByDesc(fn ($p) => $p->role === $role)->pluck('nom')->filter()->values()->all() ?: [null];
             foreach ($noms as $nom) {
                 $lignes[] = ['titre' => $titre, 'nom' => $nom, 'signature' => null];
             }

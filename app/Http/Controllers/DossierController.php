@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\DocumentsVente;
+use App\Support\LibellesQuestionnaires;
 use App\Enums\CategorieActe;
 use App\Enums\EtapeDossier;
 use App\Enums\MotifNonAbouti;
@@ -1627,7 +1628,9 @@ class DossierController extends Controller
             'reviseur'    => $d->reviseur   ? ['id' => $d->reviseur->id,   'name' => $d->reviseur->name,   'initiales' => $d->reviseur->initiales]   : null,
             'formaliste'  => $d->formaliste ? ['id' => $d->formaliste->id, 'name' => $d->formaliste->name, 'initiales' => $d->formaliste->initiales] : null,
             'etapeOrdre'  => $d->etapeOrdre(),
-            'questionnaire' => $d->questionnaire?->donnees,
+            'questionnaire' => $d->questionnaire?->donnees === null
+                ? null
+                : LibellesQuestionnaires::avecCases($d->questionnaire->donnees, $d->typeActe?->code),
             // L'accord client n'est pas un acte — exclu de la liste générique (Actes &
             // documents / Certification) et exposé à part, seul InformationsTab le consomme.
             'documents'   => $d->documents->where('categorie', '!=', 'accord_client')
