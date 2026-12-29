@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\CategorieActe;
+use App\Support\DatesDonnees;
 use App\Support\FormatNombre;
+use App\Support\LibellesQuestionnaires;
+use Illuminate\Support\Str;
 
 use App\Models\Dossier;
 use App\Models\Setting;
@@ -248,49 +252,155 @@ class FicheRecueilPdfService
 
     private function genererPdfGenerique(Dossier $dossier, ?array $signature = null)
     {
+        return Pdf::loadView('fiches_recueil.pdf', $this->donneesGeneriques($dossier, $signature));
+    }
+
+    /**
+     * Ce que la fiche générique imprime : sections et libellés **du formulaire**, dans son ordre.
+     *
+     * Ils venaient des clés (« PP », « Lieu de », « Prix vente chiffres ») sur une feuille que le
+     * client signe. Une clé que le formulaire ne connaît plus — un dossier ancien — garde son libellé
+     * d'avant, sous « Autres informations » : ce qui a été saisi ne disparaît pas de la fiche.
+     *
+     * @return array<string, mixed>
+     */
+    public function donneesGeneriques(Dossier $dossier, ?array $signature = null): array
+    {
+        $donnees = $dossier->questionnaire?->donnees ?? [];
         $groupes = [];
-        foreach ($dossier->questionnaire?->donnees ?? [] as $cle => $valeur) {
-            // Un bloc répétable — associés, dirigeants — devient un groupe par ligne. Les blocs
-            // étaient écartés avec les autres tableaux : la fiche que le client signe pour une SAS
-            // ne montrait ni ses associés ni, depuis le bloc `dirigeants` (2026-12-10), son
-            // président, qu'elle montrait jusque-là en champs plats.
-            if (is_array($valeur) && array_is_list($valeur)) {
-                foreach ($valeur as $i => $ligne) {
-                    if (!is_array($ligne)) {
-                        continue;
-                    }
-                    foreach ($ligne as $champ => $v) {
-                        if (is_array($v) || $v === null || $v === '' || str_starts_with((string) $champ, 'repr_')) {
-                            continue;
-                        }
-                        $groupes[$cle . ' n° ' . ($i + 1)][] = [
-                            'label'  => ucfirst(str_replace('_', ' ', (string) $champ)),
-                            'valeur' => is_bool($v) ? ($v ? 'Oui' : 'Non') : (string) $v,
-                        ];
-                    }
+        $lues    = [];
+
+        foreach (LibellesQuestionnaires::sections($dossier->typeActe?->code) as $section) {
+            $titre = $section['section'] ?? 'Informations générales';
+
+            foreach ($section['champs'] as $champ) {
+                $cle = $champ['id'];
+                $lues[$cle] = true;
+                $valeur = $donnees[$cle] ?? null;
+
+                if (is_array($valeur) && array_is_list($valeur)) {
+                    $groupes = [...$groupes, ...$this->groupesDuBloc($champ['label'], $valeur, $champ['champs'] ?? [])];
+                } elseif (! is_array($valeur) && $valeur !== null && $valeur !== '') {
+                    $groupes[$titre][] = $this->ligne($cle, $champ['label'], $valeur);
                 }
-
-                continue;
             }
-
-            if (is_array($valeur) || $valeur === null || $valeur === '') {
-                continue;
-            }
-
-            $segments = explode('.', $cle, 2);
-            $prefixe  = count($segments) > 1 ? $segments[0] : '';
-            $suffixe  = count($segments) > 1 ? $segments[1] : $segments[0];
-
-            $groupes[$prefixe][] = [
-                'label'  => ucfirst(str_replace('_', ' ', $suffixe)),
-                'valeur' => is_bool($valeur) ? ($valeur ? 'Oui' : 'Non') : (string) $valeur,
-            ];
         }
 
-        return Pdf::loadView('fiches_recueil.pdf', [
-            'dossier'   => $dossier,
-            'groupes'   => $groupes,
-            'signature' => $signature,
-        ]);
+        foreach (array_diff_key($donnees, $lues) as $cle => $valeur) {
+            if (is_array($valeur) && array_is_list($valeur)) {
+                $groupes = [...$groupes, ...$this->groupesDuBloc($this->libelleDepuisCle((string) $cle), $valeur, [])];
+            } elseif (! is_array($valeur) && $valeur !== null && $valeur !== '') {
+                $groupes['Autres informations'][] = $this->ligne((string) $cle, $this->libelleDepuisCle((string) $cle), $valeur);
+            }
+        }
+
+        $roles = LibellesQuestionnaires::roles($dossier->typeActe?->code);
+
+        return [
+            'dossier'     => $dossier,
+            'groupes'     => $groupes,
+            'roles'       => $dossier->parties->mapWithKeys(fn ($p) => [
+                $p->role => $roles[$p->role] ?? $this->libelleDepuisCle((string) $p->role),
+            ])->all(),
+            'signataires' => $this->signataires($dossier, $signature),
+            'signature'   => $signature,
+        ];
+    }
+
+    /**
+     * Un bloc répétable — associés, dirigeants — devient un groupe par ligne.
+     *
+     * @param  array<int, mixed>  $lignes
+     * @param  array<int, array{id: string, label: string}>  $champs
+     * @return array<string, array<int, array{label: string, valeur: string}>>
+     */
+    private function groupesDuBloc(string $titre, array $lignes, array $champs): array
+    {
+        $libelles = array_column($champs, 'label', 'id');
+        $groupes  = [];
+
+        foreach ($lignes as $i => $ligne) {
+            if (! is_array($ligne)) {
+                continue;
+            }
+            // Ordre du formulaire d'abord, puis ce qu'il ne connaît plus.
+            foreach ([...array_intersect_key(array_replace($libelles, $ligne), $libelles), ...$ligne] as $champ => $v) {
+                if (! array_key_exists($champ, $ligne) || is_array($v) || $v === null || $v === '' || str_starts_with((string) $champ, 'repr_')) {
+                    continue;
+                }
+                $groupes[$titre . ' n° ' . ($i + 1)][] = $this->ligne(
+                    (string) $champ,
+                    $libelles[$champ] ?? $this->libelleDepuisCle((string) $champ),
+                    $v,
+                );
+            }
+        }
+
+        return $groupes;
+    }
+
+    /**
+     * Une ligne de la fiche. Un montant s'écrit avec ses séparateurs et sa devise ; la devise, que le
+     * formulaire met dans le libellé (« Prix de vente (GNF) »), passe alors à côté du nombre.
+     *
+     * @return array{label: string, valeur: string}
+     */
+    private function ligne(string $cle, string $libelle, mixed $valeur): array
+    {
+        if (is_bool($valeur)) {
+            return ['label' => $libelle, 'valeur' => $valeur ? 'Oui' : 'Non'];
+        }
+
+        $texte = DatesDonnees::francaise((string) $valeur);
+        if (is_numeric($texte) && (FormatNombre::doitFormater($cle) || str_contains($libelle, '(GNF)'))) {
+            $texte = FormatNombre::milliers($texte);
+            if (str_contains($libelle, '(GNF)')) {
+                return ['label' => trim(str_replace('(GNF)', '', $libelle)), 'valeur' => $texte . ' GNF'];
+            }
+        }
+
+        return ['label' => $libelle, 'valeur' => $texte];
+    }
+
+    private function libelleDepuisCle(string $cle): string
+    {
+        $suffixe = str_contains($cle, '.') ? substr($cle, strpos($cle, '.') + 1) : $cle;
+
+        return ucfirst(str_replace('_', ' ', $suffixe));
+    }
+
+    /**
+     * Qui signe la fiche. Une vente engage deux parties : le vendeur et l'acquéreur signent chacun.
+     *
+     * Une signature recueillie à l'écran n'en porte qu'une. Elle va sous le nom de son signataire ;
+     * s'il n'est ni vendeur ni acquéreur, elle garde une ligne à elle — jamais celle d'un autre.
+     *
+     * @return array<int, array{titre: string, nom: ?string, signature: ?array}>
+     */
+    private function signataires(Dossier $dossier, ?array $signature): array
+    {
+        if ($dossier->typeActe?->categorie !== CategorieActe::Vente) {
+            return [['titre' => 'Signature du client', 'nom' => $signature['signataire'] ?? null, 'signature' => $signature]];
+        }
+
+        $lignes = [];
+        foreach (['vendeur' => 'Signature du vendeur', 'acheteur' => "Signature de l'acquéreur"] as $role => $titre) {
+            $noms = $dossier->parties->where('role', $role)->pluck('nom')->filter()->values()->all() ?: [null];
+            foreach ($noms as $nom) {
+                $lignes[] = ['titre' => $titre, 'nom' => $nom, 'signature' => null];
+            }
+        }
+
+        if ($signature) {
+            $cle   = fn (?string $n) => Str::slug((string) $n);
+            $place = collect($lignes)->search(fn (array $l) => $l['nom'] && $cle($l['nom']) === $cle($signature['signataire']));
+            if ($place === false) {
+                $lignes[] = ['titre' => 'Signature du client', 'nom' => $signature['signataire'], 'signature' => $signature];
+            } else {
+                $lignes[$place]['signature'] = $signature;
+            }
+        }
+
+        return $lignes;
     }
 }

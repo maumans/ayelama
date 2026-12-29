@@ -1,0 +1,6368 @@
+{
+ "codes": {
+  "SOC-SARLU": "creation_sarlu",
+  "SOC-SARL": "creation_sarl",
+  "SOC-SA": "creation_sa",
+  "SOC-SAU": "creation_sau",
+  "SOC-SAS": "creation_sas",
+  "SOC-SASU": "creation_sasu",
+  "SOC-SNC": "creation_snc",
+  "SOC-GIE": "creation_gie",
+  "SOC-SUC": "creation_succursale",
+  "SOC-DIS": "dissolution",
+  "VTE-IMM": "vente_immeuble",
+  "VTE-SAN": "vente_sans_titre",
+  "BAI-HAB": "bail_habitation",
+  "BAI-COM": "bail_commercial",
+  "BAI-CON": "bail_construction",
+  "HYP-CON": "hypotheque_conv",
+  "HYP-MAI": "mainlevee",
+  "SOC-MOD": "modification"
+ },
+ "questionnaires": {
+  "creation_sarlu": [
+   {
+    "section": "Société",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle (facultatif)"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF)"
+     },
+     {
+      "id": "soc.nombre_parts",
+      "label": "Nombre de parts sociales"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une part (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège social"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège social"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège social"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     },
+     {
+      "id": "soc.premier_exercice_annee",
+      "label": "1er exercice — année"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     },
+     {
+      "id": "soc.regime_fiscal_faveur",
+      "label": "Bénéficie d'un régime fiscal de faveur"
+     },
+     {
+      "id": "soc.regime_fiscal_reference",
+      "label": "Référence du décret/arrêté d'agrément"
+     }
+    ]
+   },
+   {
+    "section": "Associé unique",
+    "role": "associe_unique",
+    "champs": [
+     {
+      "id": "pp.type_personne",
+      "label": "Nature"
+     },
+     {
+      "id": "pp.civilite",
+      "label": "Civilité"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms / Dénomination"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité / Pays"
+     },
+     {
+      "id": "pp.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "pp.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "pp.demeurant_ville",
+      "label": "Ville (résidence / siège)"
+     },
+     {
+      "id": "pp.commune",
+      "label": "Commune (résidence / siège)"
+     },
+     {
+      "id": "pp.quartier",
+      "label": "Quartier (résidence / siège)"
+     },
+     {
+      "id": "pp.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email"
+     },
+     {
+      "id": "pp.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "pp.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "pp.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "pp.representant_qualite",
+      "label": "Qualité du représentant légal"
+     },
+     {
+      "id": "pp.est_represente",
+      "label": "Se fait représenter à l'acte"
+     },
+     {
+      "id": "pp.representation_motif",
+      "label": "À quel titre"
+     },
+     {
+      "id": "pp.repr_civilite",
+      "label": "Civilité du représentant"
+     },
+     {
+      "id": "pp.repr_prenom_nom",
+      "label": "Nom et prénoms du représentant"
+     },
+     {
+      "id": "pp.repr_ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.repr_date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.repr_nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.repr_demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "pp.repr_commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "pp.repr_quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "pp.repr_pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.repr_piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.repr_piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.repr_piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.repr_piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.repr_piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.repr_telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "pp.repr_email",
+      "label": "Email"
+     },
+     {
+      "id": "pp.repr_titre_forme",
+      "label": "Forme de la procuration"
+     },
+     {
+      "id": "pp.repr_titre_date",
+      "label": "Date de la procuration"
+     },
+     {
+      "id": "pp.repr_titre_autorite",
+      "label": "Établie par"
+     },
+     {
+      "id": "pp.repr_qualite",
+      "label": "Qualité du représentant"
+     },
+     {
+      "id": "pp.repr_titre_reference",
+      "label": "Décision qui institue la mesure"
+     }
+    ]
+   },
+   {
+    "section": "Gérant",
+    "role": "gerant",
+    "champs": [
+     {
+      "id": "ger.est_different",
+      "label": "Le gérant est une personne différente de l'associé unique"
+     },
+     {
+      "id": "ger.civilite",
+      "label": "Civilité du gérant"
+     },
+     {
+      "id": "ger.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "ger.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "ger.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "ger.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "ger.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "ger.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "ger.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "ger.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "ger.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "ger.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "ger.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "ger.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "ger.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "ger.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "ger.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "ger.email",
+      "label": "Email"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes titulaire",
+    "role": "commissaire_titulaire",
+    "champs": [
+     {
+      "id": "cac_titulaire.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_titulaire.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_titulaire.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_titulaire.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes suppléant",
+    "role": "commissaire_suppleant",
+    "champs": [
+     {
+      "id": "cac_suppleant.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_suppleant.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_suppleant.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_suppleant.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   }
+  ],
+  "creation_sarl": [
+   {
+    "section": "Société",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle (facultatif)"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF)"
+     },
+     {
+      "id": "soc.nombre_parts",
+      "label": "Nombre de parts sociales"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une part (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège social"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège social"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège social"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     },
+     {
+      "id": "soc.premier_exercice_annee",
+      "label": "1er exercice — année"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     },
+     {
+      "id": "soc.regime_fiscal_faveur",
+      "label": "Bénéficie d'un régime fiscal de faveur"
+     },
+     {
+      "id": "soc.regime_fiscal_reference",
+      "label": "Référence du décret/arrêté d'agrément"
+     }
+    ]
+   },
+   {
+    "section": "Associés",
+    "role": "associe",
+    "champs": [
+     {
+      "id": "associes",
+      "label": "Associés",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "parts_chiffres",
+        "label": "Nombre de parts"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro RCCM"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Gérant(s)",
+    "role": "gerant",
+    "champs": [
+     {
+      "id": "gerants",
+      "label": "Gérant(s)",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes titulaire",
+    "role": "commissaire_titulaire",
+    "champs": [
+     {
+      "id": "cac_titulaire.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_titulaire.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_titulaire.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_titulaire.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes suppléant",
+    "role": "commissaire_suppleant",
+    "champs": [
+     {
+      "id": "cac_suppleant.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_suppleant.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_suppleant.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_suppleant.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   }
+  ],
+  "creation_succursale": [
+   {
+    "section": "Succursale",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination de la succursale"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège"
+     },
+     {
+      "id": "soc.siege_bp",
+      "label": "Boîte postale"
+     },
+     {
+      "id": "soc.siege_chez_office",
+      "label": "Siège fixé provisoirement à l'office notarial"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la succursale"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la succursale"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social (en accord avec les activités de la société mère)"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.regime_fiscal_faveur",
+      "label": "Bénéficie d'un régime fiscal de faveur"
+     },
+     {
+      "id": "soc.regime_fiscal_reference",
+      "label": "Référence du décret/arrêté d'agrément"
+     }
+    ]
+   },
+   {
+    "section": "Société mère",
+    "role": "societe_mere",
+    "champs": [
+     {
+      "id": "mere.denomination",
+      "label": "Dénomination de la société mère"
+     },
+     {
+      "id": "mere.forme_juridique",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "mere.forme_autre",
+      "label": "Forme juridique, en toutes lettres"
+     },
+     {
+      "id": "mere.associes_nombre",
+      "label": "Nombre d'associés"
+     },
+     {
+      "id": "mere.pays",
+      "label": "Pays de la société mère"
+     },
+     {
+      "id": "mere.siege",
+      "label": "Adresse du siège social (société mère)"
+     },
+     {
+      "id": "mere.rccm",
+      "label": "N° RCCM (ou d'immatriculation) de la société mère"
+     },
+     {
+      "id": "mere.rccm_date",
+      "label": "Date d'immatriculation"
+     },
+     {
+      "id": "mere.capital_chiffres",
+      "label": "Capital social de la société mère"
+     },
+     {
+      "id": "mere.capital_devise",
+      "label": "Devise du capital"
+     },
+     {
+      "id": "mere.telephone",
+      "label": "Téléphone de la société mère"
+     },
+     {
+      "id": "mere.email",
+      "label": "Email de la société mère"
+     }
+    ]
+   },
+   {
+    "section": "Procès-verbal de la société mère",
+    "role": null,
+    "champs": [
+     {
+      "id": "pv.origine",
+      "label": "Procès-verbal de la société mère"
+     },
+     {
+      "id": "pv.date",
+      "label": "Date du procès-verbal"
+     },
+     {
+      "id": "pv.heure",
+      "label": "Heure"
+     },
+     {
+      "id": "pv.pages",
+      "label": "Nombre de pages du procès-verbal"
+     }
+    ]
+   },
+   {
+    "section": "Associés de la société mère",
+    "role": "associe_mere",
+    "champs": [
+     {
+      "id": "mere_associes",
+      "label": "Associés ou actionnaires de la société mère",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "registre",
+        "label": "Registre d'immatriculation"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro d'immatriculation"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "representant_qualite",
+        "label": "Qualité du représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "adresse_etrangere",
+        "label": "Adresse à l'étranger, telle que l'acte l'écrit"
+       },
+       {
+        "id": "profession",
+        "label": "Profession"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Représentant légal",
+    "role": "gerant",
+    "champs": [
+     {
+      "id": "ger.civilite",
+      "label": "Civilité du représentant légal"
+     },
+     {
+      "id": "ger.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "ger.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "ger.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "ger.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "ger.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "ger.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "ger.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "ger.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "ger.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "ger.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "ger.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "ger.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "ger.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "ger.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "ger.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "ger.email",
+      "label": "Email"
+     }
+    ]
+   }
+  ],
+  "creation_sa": [
+   {
+    "section": "Société",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle (facultatif)"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF — min. 140 000 000)"
+     },
+     {
+      "id": "soc.capital_libere_chiffres",
+      "label": "Capital libéré à la constitution (au moins le quart)"
+     },
+     {
+      "id": "soc.nombre_actions",
+      "label": "Nombre d'actions"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une action (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège social"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège social"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège social"
+     },
+     {
+      "id": "soc.siege_chez_office",
+      "label": "Siège fixé provisoirement à l'office notarial"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     },
+     {
+      "id": "soc.premier_exercice_annee",
+      "label": "1er exercice — année"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     },
+     {
+      "id": "soc.banque_depot",
+      "label": "Banque dépositaire des fonds"
+     },
+     {
+      "id": "soc.date_ag_constitutive",
+      "label": "Date de l'Assemblée Générale constitutive"
+     }
+    ]
+   },
+   {
+    "section": "Actionnaires",
+    "role": "actionnaire",
+    "champs": [
+     {
+      "id": "actionnaires",
+      "label": "Actionnaires",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "actions_chiffres",
+        "label": "Nombre d'actions souscrites"
+       },
+       {
+        "id": "libere_chiffres",
+        "label": "Montant versé (GNF)"
+       },
+       {
+        "id": "sigle",
+        "label": "Sigle"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "capital_chiffres",
+        "label": "Capital social (GNF)"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro RCCM"
+       },
+       {
+        "id": "rccm_date",
+        "label": "Date d'immatriculation"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "representant_qualite",
+        "label": "Qualité du représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Conseil d'Administration",
+    "role": "dirigeant",
+    "champs": [
+     {
+      "id": "administrateurs",
+      "label": "Membres du Conseil d'Administration",
+      "champs": [
+       {
+        "id": "fonction",
+        "label": "Fonction au conseil"
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Direction générale",
+    "role": "directeur_general",
+    "champs": [
+     {
+      "id": "dirigeants",
+      "label": "Direction générale",
+      "champs": [
+       {
+        "id": "fonction",
+        "label": "Fonction"
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Requérant (DNS, dépôt des PV)",
+    "role": "requerant",
+    "champs": [
+     {
+      "id": "requerant.civilite",
+      "label": "Civilité du requérant"
+     },
+     {
+      "id": "requerant.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "requerant.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "requerant.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "requerant.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "requerant.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "requerant.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "requerant.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "requerant.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "requerant.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "requerant.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "requerant.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "requerant.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "requerant.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "requerant.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "requerant.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "requerant.email",
+      "label": "Email"
+     },
+     {
+      "id": "requerant.qualite",
+      "label": "Qualité à l’acte"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes titulaire",
+    "role": "commissaire_titulaire",
+    "champs": [
+     {
+      "id": "cac_titulaire.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_titulaire.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_titulaire.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_titulaire.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes suppléant",
+    "role": "commissaire_suppleant",
+    "champs": [
+     {
+      "id": "cac_suppleant.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_suppleant.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_suppleant.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_suppleant.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Assemblée constitutive et premier Conseil",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.ag_ouverture_heure",
+      "label": "AG constitutive — heure d'ouverture"
+     },
+     {
+      "id": "soc.ag_cloture_heure",
+      "label": "AG constitutive — heure de clôture"
+     },
+     {
+      "id": "soc.ag_scrutateur_1",
+      "label": "AG — premier scrutateur"
+     },
+     {
+      "id": "soc.ag_scrutateur_2",
+      "label": "AG — second scrutateur"
+     },
+     {
+      "id": "soc.ag_secretaire",
+      "label": "AG — secrétaire de séance"
+     },
+     {
+      "id": "soc.mandat_administrateurs_annees",
+      "label": "Durée du mandat des premiers administrateurs (années)"
+     },
+     {
+      "id": "soc.date_attestation_versement",
+      "label": "Date de l'attestation de versement du capital (banque)"
+     },
+     {
+      "id": "soc.ca_date",
+      "label": "Premier Conseil — date"
+     },
+     {
+      "id": "soc.ca_heure",
+      "label": "Premier Conseil — heure"
+     },
+     {
+      "id": "soc.ca_convocateur",
+      "label": "Premier Conseil — convoqué par"
+     },
+     {
+      "id": "soc.ca_president",
+      "label": "Premier Conseil — président de séance"
+     },
+     {
+      "id": "soc.ca_secretaire",
+      "label": "Premier Conseil — secrétaire de séance"
+     }
+    ]
+   }
+  ],
+  "creation_sau": [
+   {
+    "section": "Société",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle (facultatif)"
+     },
+     {
+      "id": "soc.mode_administration",
+      "label": "Mode d'administration"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF — min. 140 000 000)"
+     },
+     {
+      "id": "soc.capital_libere_chiffres",
+      "label": "Capital libéré à la constitution (au moins le quart)"
+     },
+     {
+      "id": "soc.nombre_actions",
+      "label": "Nombre d'actions"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une action (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège social"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège social"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège social"
+     },
+     {
+      "id": "soc.siege_complement",
+      "label": "Complément d'adresse du siège"
+     },
+     {
+      "id": "soc.siege_chez_office",
+      "label": "Siège fixé provisoirement à l'office notarial"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     },
+     {
+      "id": "soc.premier_exercice_annee",
+      "label": "1er exercice — année"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     },
+     {
+      "id": "soc.banque_depot",
+      "label": "Banque dépositaire des fonds"
+     },
+     {
+      "id": "soc.compte_depot",
+      "label": "Numéro du compte de dépôt"
+     }
+    ]
+   },
+   {
+    "section": "Actionnaire unique",
+    "role": "actionnaire",
+    "champs": [
+     {
+      "id": "actionnaires",
+      "label": "Actionnaire unique",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "actions_chiffres",
+        "label": "Nombre d'actions souscrites"
+       },
+       {
+        "id": "libere_chiffres",
+        "label": "Montant versé (GNF)"
+       },
+       {
+        "id": "sigle",
+        "label": "Sigle"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "capital_chiffres",
+        "label": "Capital social (GNF)"
+       },
+       {
+        "id": "registre",
+        "label": "Registre d'immatriculation"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro d'immatriculation"
+       },
+       {
+        "id": "rccm_date",
+        "label": "Date d'immatriculation"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "representant_qualite",
+        "label": "Qualité du représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "adresse_etrangere",
+        "label": "Adresse à l'étranger, telle que l'acte l'écrit"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Conseil d'Administration",
+    "role": "dirigeant",
+    "champs": [
+     {
+      "id": "administrateurs",
+      "label": "Membres du Conseil d'Administration",
+      "champs": [
+       {
+        "id": "fonction",
+        "label": "Fonction au conseil"
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "adresse_etrangere",
+        "label": "Adresse à l'étranger, telle que l'acte l'écrit"
+       },
+       {
+        "id": "profession",
+        "label": "Profession"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Direction générale",
+    "role": "directeur_general",
+    "champs": [
+     {
+      "id": "dirigeants",
+      "label": "Direction générale",
+      "champs": [
+       {
+        "id": "fonction",
+        "label": "Fonction"
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "adresse_etrangere",
+        "label": "Adresse à l'étranger, telle que l'acte l'écrit"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Administrateur Général",
+    "role": "administrateur_general",
+    "champs": [
+     {
+      "id": "administrateurs_generaux",
+      "label": "Administrateur Général",
+      "champs": [
+       {
+        "id": "fonction",
+        "label": "Fonction"
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "adresse_etrangere",
+        "label": "Adresse à l'étranger, telle que l'acte l'écrit"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "mandat_annees",
+        "label": "Durée du premier mandat (années)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Requérant (DNSV, acte de dépôt)",
+    "role": "requerant",
+    "champs": [
+     {
+      "id": "requerant.civilite",
+      "label": "Civilité du requérant"
+     },
+     {
+      "id": "requerant.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "requerant.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "requerant.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "requerant.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "requerant.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "requerant.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "requerant.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "requerant.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "requerant.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "requerant.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "requerant.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "requerant.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "requerant.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "requerant.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "requerant.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "requerant.email",
+      "label": "Email"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes titulaire",
+    "role": "commissaire_titulaire",
+    "champs": [
+     {
+      "id": "cac_titulaire.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_titulaire.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_titulaire.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_titulaire.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes suppléant",
+    "role": "commissaire_suppleant",
+    "champs": [
+     {
+      "id": "cac_suppleant.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_suppleant.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_suppleant.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_suppleant.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Actes sous seing privé déposés",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.date_decisions_constitutives",
+      "label": "Décisions constitutives de l'actionnaire unique — date"
+     },
+     {
+      "id": "soc.depot_pages_decisions",
+      "label": "Décisions constitutives — nombre de pages"
+     },
+     {
+      "id": "soc.date_statuts_ssp",
+      "label": "Statuts sous seing privé — date"
+     },
+     {
+      "id": "soc.depot_pages_statuts",
+      "label": "Statuts — nombre de pages"
+     },
+     {
+      "id": "soc.ca_date",
+      "label": "Premier Conseil — date"
+     },
+     {
+      "id": "soc.depot_pages_conseil",
+      "label": "PV du premier Conseil — nombre de pages"
+     },
+     {
+      "id": "soc.mandat_administrateurs_annees",
+      "label": "Premier mandat des administrateurs et des commissaires (exercices)"
+     }
+    ]
+   }
+  ],
+  "creation_sas": [
+   {
+    "section": "Société",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle (facultatif)"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF)"
+     },
+     {
+      "id": "soc.nombre_parts",
+      "label": "Nombre d'actions"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une action (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège social"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège social"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège social"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     },
+     {
+      "id": "soc.premier_exercice_annee",
+      "label": "1er exercice — année"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     },
+     {
+      "id": "soc.regime_fiscal_faveur",
+      "label": "Bénéficie d'un régime fiscal de faveur"
+     },
+     {
+      "id": "soc.regime_fiscal_reference",
+      "label": "Référence du décret/arrêté d'agrément"
+     }
+    ]
+   },
+   {
+    "section": "Associés",
+    "role": "associe",
+    "champs": [
+     {
+      "id": "associes",
+      "label": "Associés",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "parts_chiffres",
+        "label": "Nombre d'actions"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro RCCM"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Dirigeants",
+    "role": "dirigeant",
+    "champs": [
+     {
+      "id": "dirigeants",
+      "label": "Dirigeants",
+      "champs": [
+       {
+        "id": "fonction",
+        "label": "Fonction"
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "mandat_annees",
+        "label": "Durée du mandat (années)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes titulaire",
+    "role": "commissaire_titulaire",
+    "champs": [
+     {
+      "id": "cac_titulaire.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_titulaire.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_titulaire.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_titulaire.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes suppléant",
+    "role": "commissaire_suppleant",
+    "champs": [
+     {
+      "id": "cac_suppleant.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_suppleant.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_suppleant.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_suppleant.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   }
+  ],
+  "creation_sasu": [
+   {
+    "section": "Société",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle (facultatif)"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF)"
+     },
+     {
+      "id": "soc.nombre_parts",
+      "label": "Nombre d'actions"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une action (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège social"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège social"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège social"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     },
+     {
+      "id": "soc.premier_exercice_annee",
+      "label": "1er exercice — année"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     },
+     {
+      "id": "soc.regime_fiscal_faveur",
+      "label": "Bénéficie d'un régime fiscal de faveur"
+     },
+     {
+      "id": "soc.regime_fiscal_reference",
+      "label": "Référence du décret/arrêté d'agrément"
+     }
+    ]
+   },
+   {
+    "section": "Associé unique",
+    "role": "associe_unique",
+    "champs": [
+     {
+      "id": "pp.type_personne",
+      "label": "Nature"
+     },
+     {
+      "id": "pp.civilite",
+      "label": "Civilité"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms / Dénomination"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité / Pays"
+     },
+     {
+      "id": "pp.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "pp.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "pp.demeurant_ville",
+      "label": "Ville (résidence / siège)"
+     },
+     {
+      "id": "pp.commune",
+      "label": "Commune (résidence / siège)"
+     },
+     {
+      "id": "pp.quartier",
+      "label": "Quartier (résidence / siège)"
+     },
+     {
+      "id": "pp.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email"
+     },
+     {
+      "id": "pp.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "pp.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "pp.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "pp.representant_qualite",
+      "label": "Qualité du représentant légal"
+     },
+     {
+      "id": "pp.est_represente",
+      "label": "Se fait représenter à l'acte"
+     },
+     {
+      "id": "pp.representation_motif",
+      "label": "À quel titre"
+     },
+     {
+      "id": "pp.repr_civilite",
+      "label": "Civilité du représentant"
+     },
+     {
+      "id": "pp.repr_prenom_nom",
+      "label": "Nom et prénoms du représentant"
+     },
+     {
+      "id": "pp.repr_ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.repr_date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.repr_nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.repr_demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "pp.repr_commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "pp.repr_quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "pp.repr_pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.repr_piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.repr_piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.repr_piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.repr_piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.repr_piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.repr_telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "pp.repr_email",
+      "label": "Email"
+     },
+     {
+      "id": "pp.repr_titre_forme",
+      "label": "Forme de la procuration"
+     },
+     {
+      "id": "pp.repr_titre_date",
+      "label": "Date de la procuration"
+     },
+     {
+      "id": "pp.repr_titre_autorite",
+      "label": "Établie par"
+     },
+     {
+      "id": "pp.repr_qualite",
+      "label": "Qualité du représentant"
+     },
+     {
+      "id": "pp.repr_titre_reference",
+      "label": "Décision qui institue la mesure"
+     }
+    ]
+   },
+   {
+    "section": "Dirigeants",
+    "role": "dirigeant",
+    "champs": [
+     {
+      "id": "dirigeants",
+      "label": "Dirigeants — sans ligne « Président », l'associé unique préside",
+      "champs": [
+       {
+        "id": "fonction",
+        "label": "Fonction"
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "mandat_annees",
+        "label": "Durée du mandat (années)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes titulaire",
+    "role": "commissaire_titulaire",
+    "champs": [
+     {
+      "id": "cac_titulaire.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_titulaire.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_titulaire.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_titulaire.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes suppléant",
+    "role": "commissaire_suppleant",
+    "champs": [
+     {
+      "id": "cac_suppleant.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_suppleant.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_suppleant.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_suppleant.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   }
+  ],
+  "creation_snc": [
+   {
+    "section": "Société",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle (facultatif)"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF)"
+     },
+     {
+      "id": "soc.nombre_parts",
+      "label": "Nombre de parts sociales"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une part (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège social"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège social"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège social"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     },
+     {
+      "id": "soc.premier_exercice_annee",
+      "label": "1er exercice — année"
+     },
+     {
+      "id": "soc.date_debut_activite",
+      "label": "Date de début d'activité"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     },
+     {
+      "id": "soc.regime_fiscal_faveur",
+      "label": "Bénéficie d'un régime fiscal de faveur"
+     },
+     {
+      "id": "soc.regime_fiscal_reference",
+      "label": "Référence du décret/arrêté d'agrément"
+     }
+    ]
+   },
+   {
+    "section": "Associés",
+    "role": "associe",
+    "champs": [
+     {
+      "id": "associes",
+      "label": "Associés (responsabilité illimitée)",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "apport_chiffres",
+        "label": "Apport (GNF)"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro RCCM"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       },
+       {
+        "id": "telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "email",
+        "label": "Email"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Gérant(s)",
+    "role": "gerant",
+    "champs": [
+     {
+      "id": "gerants",
+      "label": "Gérant(s)",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "piece_numero",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "creation_gie": [
+   {
+    "section": "Groupement",
+    "role": null,
+    "champs": [
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination du groupement"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital (GNF — facultatif)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet du groupement"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée (années)"
+     }
+    ]
+   },
+   {
+    "section": "Membres",
+    "role": "membre",
+    "champs": [
+     {
+      "id": "membres",
+      "label": "Membres",
+      "champs": [
+       {
+        "id": "nom",
+        "label": "Nom / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "apport_chiffres",
+        "label": "Apport (GNF)"
+       },
+       {
+        "id": "adresse",
+        "label": "Adresse"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Administration",
+    "role": "administrateur",
+    "champs": [
+     {
+      "id": "administrateurs",
+      "label": "Administrateur(s)",
+      "champs": [
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "fonction",
+        "label": "Fonction"
+       },
+       {
+        "id": "adresse",
+        "label": "Adresse"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes titulaire",
+    "role": "commissaire_titulaire",
+    "champs": [
+     {
+      "id": "cac_titulaire.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_titulaire.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_titulaire.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_titulaire.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes suppléant",
+    "role": "commissaire_suppleant",
+    "champs": [
+     {
+      "id": "cac_suppleant.civilite",
+      "label": "Civilité / Type"
+     },
+     {
+      "id": "cac_suppleant.prenom_nom",
+      "label": "Nom du cabinet ou expert"
+     },
+     {
+      "id": "cac_suppleant.agrement",
+      "label": "N° d'agrément"
+     },
+     {
+      "id": "cac_suppleant.adresse",
+      "label": "Adresse complète"
+     }
+    ]
+   }
+  ],
+  "dissolution": [
+   {
+    "section": "Société dissoute",
+    "role": null,
+    "champs": [
+     {
+      "id": "mode_traitement",
+      "label": "Qui rédige l'acte ?"
+     },
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination de la société dissoute"
+     },
+     {
+      "id": "soc.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "soc.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "soc.duree",
+      "label": "Durée initiale de la société (années)"
+     },
+     {
+      "id": "soc.date_constitution",
+      "label": "Date d'immatriculation au RCCM"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège"
+     }
+    ]
+   },
+   {
+    "section": "Phase de la procédure",
+    "role": null,
+    "champs": [
+     {
+      "id": "dissolution.phase",
+      "label": "Phase de la procédure"
+     }
+    ]
+   },
+   {
+    "section": "Décision de dissolution",
+    "role": null,
+    "champs": [
+     {
+      "id": "dissolution.date_assemblee",
+      "label": "Date de l'assemblée de dissolution"
+     },
+     {
+      "id": "dissolution.date_effet",
+      "label": "Date d'effet de la dissolution"
+     },
+     {
+      "id": "dissolution.raison",
+      "label": "Raison de dissolution"
+     },
+     {
+      "id": "dissolution.type",
+      "label": "Type de dissolution"
+     },
+     {
+      "id": "dissolution.siege_ville",
+      "label": "Ville du siège de liquidation"
+     },
+     {
+      "id": "dissolution.siege_commune",
+      "label": "Commune du siège de liquidation"
+     },
+     {
+      "id": "dissolution.siege_quartier",
+      "label": "Quartier du siège de liquidation"
+     }
+    ]
+   },
+   {
+    "section": "Associé unique (requérant)",
+    "role": "associe_unique",
+    "champs": [
+     {
+      "id": "pp.type_personne",
+      "label": "Nature"
+     },
+     {
+      "id": "pp.civilite",
+      "label": "Civilité de l'associé unique"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms / Dénomination"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "pp.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "pp.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "pp.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "pp.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email"
+     },
+     {
+      "id": "pp.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "pp.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "pp.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "pp.representant_qualite",
+      "label": "Qualité du représentant légal"
+     },
+     {
+      "id": "pp.qualite",
+      "label": "Qualité à l'acte"
+     },
+     {
+      "id": "pp.est_represente",
+      "label": "Se fait représenter à l'acte"
+     },
+     {
+      "id": "pp.representation_motif",
+      "label": "À quel titre"
+     },
+     {
+      "id": "pp.repr_civilite",
+      "label": "Civilité du représentant"
+     },
+     {
+      "id": "pp.repr_prenom_nom",
+      "label": "Nom et prénoms du représentant"
+     },
+     {
+      "id": "pp.repr_ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.repr_date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.repr_nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.repr_demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "pp.repr_commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "pp.repr_quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "pp.repr_pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.repr_piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.repr_piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.repr_piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.repr_piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.repr_piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.repr_telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "pp.repr_email",
+      "label": "Email"
+     },
+     {
+      "id": "pp.repr_titre_forme",
+      "label": "Forme de la procuration"
+     },
+     {
+      "id": "pp.repr_titre_date",
+      "label": "Date de la procuration"
+     },
+     {
+      "id": "pp.repr_titre_autorite",
+      "label": "Établie par"
+     },
+     {
+      "id": "pp.repr_qualite",
+      "label": "Qualité du représentant"
+     },
+     {
+      "id": "pp.repr_titre_reference",
+      "label": "Décision qui institue la mesure"
+     }
+    ]
+   },
+   {
+    "section": "Liquidateur",
+    "role": "liquidateur",
+    "champs": [
+     {
+      "id": "liquidateur.type_personne",
+      "label": "Nature"
+     },
+     {
+      "id": "liquidateur.civilite",
+      "label": "Civilité du liquidateur"
+     },
+     {
+      "id": "liquidateur.prenom_nom",
+      "label": "Nom et prénoms / Dénomination du liquidateur"
+     },
+     {
+      "id": "liquidateur.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "liquidateur.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "liquidateur.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "liquidateur.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "liquidateur.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "liquidateur.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "liquidateur.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "liquidateur.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "liquidateur.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "liquidateur.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "liquidateur.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "liquidateur.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "liquidateur.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "liquidateur.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "liquidateur.email",
+      "label": "Email"
+     },
+     {
+      "id": "liquidateur.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "liquidateur.rccm",
+      "label": "Numéro RCCM"
+     },
+     {
+      "id": "liquidateur.representant_legal",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "liquidateur.representant_qualite",
+      "label": "Qualité du représentant légal"
+     },
+     {
+      "id": "liquidateur.qualite",
+      "label": "Qualité du liquidateur"
+     },
+     {
+      "id": "liquidateur.duree_mandat_chiffres",
+      "label": "Durée du mandat (mois)"
+     },
+     {
+      "id": "liquidateur.remuneration",
+      "label": "Rémunération du liquidateur"
+     },
+     {
+      "id": "liquidateur.pouvoirs",
+      "label": "Pouvoirs conférés"
+     }
+    ]
+   },
+   {
+    "section": "Formalités",
+    "role": null,
+    "champs": [
+     {
+      "id": "dissolution.rccm_modificatif",
+      "label": "N° de déclaration modificative RCCM"
+     }
+    ]
+   },
+   {
+    "section": "Clôture de la liquidation",
+    "role": null,
+    "champs": [
+     {
+      "id": "cloture.date_assemblee",
+      "label": "Date de l'assemblée de clôture"
+     },
+     {
+      "id": "cloture.quitus",
+      "label": "Quitus donné au liquidateur"
+     },
+     {
+      "id": "cloture.boni_chiffres",
+      "label": "Boni de liquidation (GNF)"
+     },
+     {
+      "id": "cloture.observations",
+      "label": "Observations"
+     }
+    ]
+   }
+  ],
+  "vente_immeuble": [
+   {
+    "section": "Vendeur",
+    "role": "vendeur",
+    "champs": [
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du vendeur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms du vendeur"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "pp.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "pp.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "pp.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "pp.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "pp.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone vendeur"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email vendeur"
+     }
+    ]
+   },
+   {
+    "section": "Acquéreur",
+    "role": "acheteur",
+    "champs": [
+     {
+      "id": "acq.civilite",
+      "label": "Civilité de l'acquéreur"
+     },
+     {
+      "id": "acq.prenom_nom",
+      "label": "Nom et prénoms de l'acquéreur"
+     },
+     {
+      "id": "acq.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "acq.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "acq.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "acq.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "acq.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "acq.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "acq.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "acq.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "acq.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "acq.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "acq.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "acq.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "acq.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "acq.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "acq.telephone",
+      "label": "Téléphone acquéreur"
+     },
+     {
+      "id": "acq.email",
+      "label": "Email acquéreur"
+     }
+    ]
+   },
+   {
+    "section": "Bien immobilier",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.parcelle_numero",
+      "label": "Numéro de parcelle"
+     },
+     {
+      "id": "bien.lot",
+      "label": "Lot"
+     },
+     {
+      "id": "bien.lieu_de",
+      "label": "Situé à"
+     },
+     {
+      "id": "bien.nature_terrain",
+      "label": "Nature du terrain"
+     },
+     {
+      "id": "bien.usage",
+      "label": "Usage"
+     },
+     {
+      "id": "bien.superficie",
+      "label": "Superficie (m²)"
+     },
+     {
+      "id": "bien.pcp",
+      "label": "PCP (Plan Cadastral Parcellaire)"
+     },
+     {
+      "id": "bien.titre_foncier_numero",
+      "label": "Numéro du titre foncier"
+     },
+     {
+      "id": "bien.livre_foncier_ville",
+      "label": "Ville du livre foncier"
+     },
+     {
+      "id": "bien.limite_nord",
+      "label": "Limite Nord"
+     },
+     {
+      "id": "bien.limite_sud",
+      "label": "Limite Sud"
+     },
+     {
+      "id": "bien.limite_est",
+      "label": "Limite Est"
+     },
+     {
+      "id": "bien.limite_ouest",
+      "label": "Limite Ouest"
+     },
+     {
+      "id": "bien.origine_propriete",
+      "label": "Origine de la propriété"
+     }
+    ]
+   },
+   {
+    "section": "Transaction",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.prix_vente_chiffres",
+      "label": "Prix de vente (GNF)"
+     },
+     {
+      "id": "transaction.taxe_plusvalue_chiffres",
+      "label": "Taxe de plus-value (GNF)"
+     },
+     {
+      "id": "transaction.provision_chiffres",
+      "label": "Provision réclamée (GNF)"
+     }
+    ]
+   }
+  ],
+  "vente_sans_titre": [
+   {
+    "section": "Vendeur",
+    "role": "vendeur",
+    "champs": [
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du vendeur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms du vendeur"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "pp.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "pp.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "pp.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "pp.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "pp.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone vendeur"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email vendeur"
+     }
+    ]
+   },
+   {
+    "section": "Acquéreur",
+    "role": "acheteur",
+    "champs": [
+     {
+      "id": "acq.civilite",
+      "label": "Civilité de l'acquéreur"
+     },
+     {
+      "id": "acq.prenom_nom",
+      "label": "Nom et prénoms de l'acquéreur"
+     },
+     {
+      "id": "acq.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "acq.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "acq.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "acq.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "acq.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "acq.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "acq.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "acq.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "acq.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "acq.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "acq.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "acq.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "acq.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "acq.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "acq.telephone",
+      "label": "Téléphone acquéreur"
+     },
+     {
+      "id": "acq.email",
+      "label": "Email acquéreur"
+     }
+    ]
+   },
+   {
+    "section": "Bien immobilier",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.parcelle_numero",
+      "label": "Numéro de parcelle"
+     },
+     {
+      "id": "bien.lot",
+      "label": "Lot"
+     },
+     {
+      "id": "bien.lieu_de",
+      "label": "Situé à"
+     },
+     {
+      "id": "bien.nature_terrain",
+      "label": "Nature du terrain"
+     },
+     {
+      "id": "bien.usage",
+      "label": "Usage"
+     },
+     {
+      "id": "bien.superficie",
+      "label": "Superficie (m²)"
+     },
+     {
+      "id": "bien.autorisation_occuper",
+      "label": "Autorisation d'occuper / Acte de cession"
+     },
+     {
+      "id": "bien.origine_propriete",
+      "label": "Origine de la propriété"
+     }
+    ]
+   },
+   {
+    "section": "Transaction",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.prix_vente_chiffres",
+      "label": "Prix de vente (GNF)"
+     },
+     {
+      "id": "transaction.taxe_plusvalue_chiffres",
+      "label": "Taxe de plus-value (GNF)"
+     },
+     {
+      "id": "transaction.provision_chiffres",
+      "label": "Provision réclamée (GNF)"
+     }
+    ]
+   }
+  ],
+  "bail_habitation": [
+   {
+    "section": "Bailleur",
+    "role": "bailleur",
+    "champs": [
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du bailleur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.adresse",
+      "label": "Adresse du bailleur"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone bailleur"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email bailleur"
+     }
+    ]
+   },
+   {
+    "section": "Locataire / Preneur",
+    "role": "locataire",
+    "champs": [
+     {
+      "id": "loc.civilite",
+      "label": "Civilité du locataire/preneur"
+     },
+     {
+      "id": "loc.prenom_nom",
+      "label": "Nom et prénoms / Dénomination"
+     },
+     {
+      "id": "loc.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "loc.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "loc.nationalite",
+      "label": "Nationalité / Pays"
+     },
+     {
+      "id": "loc.adresse",
+      "label": "Adresse du locataire"
+     },
+     {
+      "id": "loc.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "loc.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "loc.telephone",
+      "label": "Téléphone locataire"
+     },
+     {
+      "id": "loc.email",
+      "label": "Email locataire"
+     }
+    ]
+   },
+   {
+    "section": "Bien immobilier",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.adresse",
+      "label": "Adresse du bien loué"
+     },
+     {
+      "id": "bien.description",
+      "label": "Description du bien"
+     },
+     {
+      "id": "bien.superficie",
+      "label": "Superficie (m²)"
+     },
+     {
+      "id": "bien.usage",
+      "label": "Usage"
+     },
+     {
+      "id": "bien.origine_propriete",
+      "label": "Origine de la propriété du bailleur"
+     }
+    ]
+   },
+   {
+    "section": "Conditions du bail",
+    "role": null,
+    "champs": [
+     {
+      "id": "bail.date_prise_effet",
+      "label": "Date de prise d'effet"
+     },
+     {
+      "id": "bail.duree_chiffres",
+      "label": "Durée du bail (années)"
+     },
+     {
+      "id": "bail.loyer_chiffres",
+      "label": "Loyer mensuel (GNF)"
+     },
+     {
+      "id": "bail.periodicite",
+      "label": "Périodicité du paiement"
+     },
+     {
+      "id": "bail.caution_chiffres",
+      "label": "Caution (GNF)"
+     },
+     {
+      "id": "bail.avance_loyer",
+      "label": "Avance sur loyer (mois)"
+     },
+     {
+      "id": "bail.destination",
+      "label": "Destination des lieux"
+     }
+    ]
+   }
+  ],
+  "bail_commercial": [
+   {
+    "section": "Bailleur",
+    "role": "bailleur",
+    "champs": [
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du bailleur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.adresse",
+      "label": "Adresse du bailleur"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone bailleur"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email bailleur"
+     }
+    ]
+   },
+   {
+    "section": "Locataire / Preneur",
+    "role": "locataire",
+    "champs": [
+     {
+      "id": "loc.civilite",
+      "label": "Civilité du locataire/preneur"
+     },
+     {
+      "id": "loc.prenom_nom",
+      "label": "Nom et prénoms / Dénomination"
+     },
+     {
+      "id": "loc.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "loc.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "loc.nationalite",
+      "label": "Nationalité / Pays"
+     },
+     {
+      "id": "loc.adresse",
+      "label": "Adresse du locataire"
+     },
+     {
+      "id": "loc.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "loc.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "loc.telephone",
+      "label": "Téléphone locataire"
+     },
+     {
+      "id": "loc.email",
+      "label": "Email locataire"
+     }
+    ]
+   },
+   {
+    "section": "Local commercial",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.adresse",
+      "label": "Adresse du local commercial"
+     },
+     {
+      "id": "bien.description",
+      "label": "Description du local"
+     },
+     {
+      "id": "bien.superficie",
+      "label": "Superficie (m²)"
+     }
+    ]
+   },
+   {
+    "section": "Conditions du bail",
+    "role": null,
+    "champs": [
+     {
+      "id": "bail.date_prise_effet",
+      "label": "Date de prise d'effet"
+     },
+     {
+      "id": "bail.duree_chiffres",
+      "label": "Durée du bail (années)"
+     },
+     {
+      "id": "bail.loyer_chiffres",
+      "label": "Loyer mensuel (GNF)"
+     },
+     {
+      "id": "bail.periodicite",
+      "label": "Périodicité du paiement"
+     },
+     {
+      "id": "bail.caution_chiffres",
+      "label": "Caution (GNF)"
+     },
+     {
+      "id": "bail.droit_entree_chiffres",
+      "label": "Droit d'entrée / Pas-de-porte (GNF)"
+     },
+     {
+      "id": "bail.destination",
+      "label": "Activité commerciale autorisée"
+     },
+     {
+      "id": "bail.clause_renouvellement",
+      "label": "Clause de renouvellement"
+     }
+    ]
+   }
+  ],
+  "bail_construction": [
+   {
+    "section": "Bailleur",
+    "role": "bailleur",
+    "champs": [
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du bailleur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.adresse",
+      "label": "Adresse du bailleur"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone bailleur"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email bailleur"
+     }
+    ]
+   },
+   {
+    "section": "Locataire / Preneur",
+    "role": "locataire",
+    "champs": [
+     {
+      "id": "loc.civilite",
+      "label": "Civilité du locataire/preneur"
+     },
+     {
+      "id": "loc.prenom_nom",
+      "label": "Nom et prénoms / Dénomination"
+     },
+     {
+      "id": "loc.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "loc.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "loc.nationalite",
+      "label": "Nationalité / Pays"
+     },
+     {
+      "id": "loc.adresse",
+      "label": "Adresse du locataire"
+     },
+     {
+      "id": "loc.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "loc.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "loc.telephone",
+      "label": "Téléphone locataire"
+     },
+     {
+      "id": "loc.email",
+      "label": "Email locataire"
+     }
+    ]
+   },
+   {
+    "section": "Terrain",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.superficie",
+      "label": "Superficie du terrain (m²)"
+     },
+     {
+      "id": "bien.lieu_de",
+      "label": "Situé à"
+     },
+     {
+      "id": "bien.titre_foncier_numero",
+      "label": "Numéro du titre foncier"
+     },
+     {
+      "id": "bien.description",
+      "label": "Description du terrain"
+     }
+    ]
+   },
+   {
+    "section": "Conditions du bail",
+    "role": null,
+    "champs": [
+     {
+      "id": "bail.date_prise_effet",
+      "label": "Date de prise d'effet"
+     },
+     {
+      "id": "bail.duree_chiffres",
+      "label": "Durée du bail à construction (années)"
+     },
+     {
+      "id": "bail.loyer_chiffres",
+      "label": "Redevance annuelle (GNF)"
+     },
+     {
+      "id": "bail.engagement_construction",
+      "label": "Engagement de construction"
+     },
+     {
+      "id": "bail.valeur_constructions_chiffres",
+      "label": "Valeur estimée des constructions (GNF)"
+     },
+     {
+      "id": "bail.destination",
+      "label": "Destination des constructions"
+     }
+    ]
+   }
+  ],
+  "hypotheque_conv": [
+   {
+    "section": "Débiteur / Emprunteur",
+    "role": "debiteur",
+    "champs": [
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du débiteur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "pp.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "pp.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "pp.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "pp.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "pp.regime_matrimonial",
+      "label": "Régime matrimonial"
+     },
+     {
+      "id": "pp.adresse",
+      "label": "Adresse complète"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "pp.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "pp.email",
+      "label": "Email"
+     }
+    ]
+   },
+   {
+    "section": "Banque / Créancier",
+    "role": "creancier",
+    "champs": [
+     {
+      "id": "bq.denomination",
+      "label": "Dénomination de la banque"
+     },
+     {
+      "id": "bq.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "bq.siege_ville",
+      "label": "Ville"
+     },
+     {
+      "id": "bq.siege_commune",
+      "label": "Commune du siège"
+     },
+     {
+      "id": "bq.siege_quartier",
+      "label": "Quartier du siège"
+     },
+     {
+      "id": "bq.representant_nom",
+      "label": "Représentant légal de la banque"
+     },
+     {
+      "id": "bq.representant_qualite",
+      "label": "Qualité du représentant"
+     },
+     {
+      "id": "bq.montant_credit_chiffres",
+      "label": "Montant du crédit accordé (GNF)"
+     },
+     {
+      "id": "bq.taux_interet",
+      "label": "Taux d'intérêt annuel (%)"
+     },
+     {
+      "id": "bq.duree_credit_chiffres",
+      "label": "Durée du crédit (mois)"
+     },
+     {
+      "id": "bq.type_garantie",
+      "label": "Type de garantie"
+     },
+     {
+      "id": "bq.rang_hypothecaire",
+      "label": "Rang de l'hypothèque"
+     }
+    ]
+   },
+   {
+    "section": "Bien hypothéqué",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.titre_foncier_numero",
+      "label": "Numéro du titre foncier hypothéqué"
+     },
+     {
+      "id": "bien.superficie",
+      "label": "Superficie (m²)"
+     },
+     {
+      "id": "bien.lieu_de",
+      "label": "Situé à"
+     },
+     {
+      "id": "bien.nature_terrain",
+      "label": "Nature du terrain / bien"
+     },
+     {
+      "id": "bien.limite_nord",
+      "label": "Limite Nord"
+     },
+     {
+      "id": "bien.limite_sud",
+      "label": "Limite Sud"
+     },
+     {
+      "id": "bien.limite_est",
+      "label": "Limite Est"
+     },
+     {
+      "id": "bien.limite_ouest",
+      "label": "Limite Ouest"
+     }
+    ]
+   }
+  ],
+  "mainlevee": [
+   {
+    "section": "Débiteur",
+    "role": "debiteur",
+    "champs": [
+     {
+      "id": "pp.civilite",
+      "label": "Civilité du débiteur"
+     },
+     {
+      "id": "pp.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "pp.adresse",
+      "label": "Adresse"
+     },
+     {
+      "id": "pp.piece_type",
+      "label": "Type de pièce"
+     },
+     {
+      "id": "pp.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "pp.telephone",
+      "label": "Téléphone"
+     }
+    ]
+   },
+   {
+    "section": "Banque créancière",
+    "role": "creancier",
+    "champs": [
+     {
+      "id": "bq.denomination",
+      "label": "Dénomination de la banque créancière"
+     },
+     {
+      "id": "bq.representant_nom",
+      "label": "Représentant légal"
+     },
+     {
+      "id": "bq.representant_qualite",
+      "label": "Qualité du représentant"
+     }
+    ]
+   },
+   {
+    "section": "Hypothèque à radier",
+    "role": null,
+    "champs": [
+     {
+      "id": "hypotheque.reference_acte",
+      "label": "Référence de l'acte d'hypothèque"
+     },
+     {
+      "id": "hypotheque.date_acte",
+      "label": "Date de l'acte"
+     },
+     {
+      "id": "hypotheque.notaire_acte",
+      "label": "Notaire instrumentaire"
+     },
+     {
+      "id": "hypotheque.montant_chiffres",
+      "label": "Montant garanti à l'origine (GNF)"
+     },
+     {
+      "id": "bien.titre_foncier_numero",
+      "label": "Numéro du titre foncier concerné"
+     },
+     {
+      "id": "hypotheque.rang",
+      "label": "Rang de l'hypothèque"
+     }
+    ]
+   }
+  ],
+  "modification": [
+   {
+    "section": "Société concernée",
+    "role": null,
+    "champs": [
+     {
+      "id": "mode_traitement",
+      "label": "Qui rédige l'acte ?"
+     },
+     {
+      "id": "soc.denomination",
+      "label": "Dénomination sociale"
+     },
+     {
+      "id": "soc.sigle",
+      "label": "Sigle"
+     },
+     {
+      "id": "soc.forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "soc.rccm",
+      "label": "Numéro RCCM actuel"
+     },
+     {
+      "id": "soc.nif",
+      "label": "NIF"
+     },
+     {
+      "id": "soc.date_constitution",
+      "label": "Date d'immatriculation au RCCM"
+     },
+     {
+      "id": "soc.capital_chiffres",
+      "label": "Capital social actuel (GNF)"
+     },
+     {
+      "id": "soc.nombre_parts",
+      "label": "Nombre de parts actuel"
+     },
+     {
+      "id": "soc.valeur_nominale_chiffres",
+      "label": "Valeur nominale d'une part (GNF)"
+     },
+     {
+      "id": "soc.siege_ville",
+      "label": "Ville du siège actuel"
+     },
+     {
+      "id": "soc.siege_commune",
+      "label": "Commune du siège actuel"
+     },
+     {
+      "id": "soc.siege_quartier",
+      "label": "Quartier du siège actuel"
+     },
+     {
+      "id": "soc.objet_social",
+      "label": "Objet social actuel"
+     },
+     {
+      "id": "soc.gerant_actuel",
+      "label": "Gérant / dirigeant actuel"
+     },
+     {
+      "id": "soc.email_societe",
+      "label": "Email de la société"
+     },
+     {
+      "id": "soc.telephone_societe",
+      "label": "Téléphone de la société"
+     }
+    ]
+   },
+   {
+    "section": "Modification(s) décidée(s)",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.types",
+      "label": "Modifications décidées"
+     }
+    ]
+   },
+   {
+    "section": "Assemblée générale",
+    "role": null,
+    "champs": [
+     {
+      "id": "ag.type",
+      "label": "Nature de la décision"
+     },
+     {
+      "id": "ag.date",
+      "label": "Date de l'assemblée"
+     },
+     {
+      "id": "ag.heure",
+      "label": "Heure"
+     },
+     {
+      "id": "ag.lieu",
+      "label": "Lieu de l'assemblée"
+     },
+     {
+      "id": "ag.president_seance",
+      "label": "Président de séance"
+     },
+     {
+      "id": "ag.secretaire_seance",
+      "label": "Secrétaire de séance"
+     },
+     {
+      "id": "ag.parts_representees",
+      "label": "Parts présentes ou représentées"
+     },
+     {
+      "id": "ag.quorum_atteint",
+      "label": "Quorum atteint"
+     },
+     {
+      "id": "ag.date_effet",
+      "label": "Date d'effet de la modification"
+     },
+     {
+      "id": "ag.resolutions",
+      "label": "Résolutions adoptées"
+     }
+    ]
+   },
+   {
+    "section": "Cession de parts — cédants",
+    "role": "cedant",
+    "champs": [
+     {
+      "id": "modif.cedants",
+      "label": "Cédant(s)",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "parts_detenues",
+        "label": "Parts détenues avant cession"
+       },
+       {
+        "id": "parts_cedees",
+        "label": "Parts cédées"
+       },
+       {
+        "id": "prix_cession",
+        "label": "Prix de cession (GNF)"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro RCCM"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       },
+       {
+        "id": "telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "email",
+        "label": "Email"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Cession de parts — cessionnaires",
+    "role": "cessionnaire",
+    "champs": [
+     {
+      "id": "modif.cessionnaires",
+      "label": "Cessionnaire(s)",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "parts_acquises",
+        "label": "Parts acquises"
+       },
+       {
+        "id": "prix_paye",
+        "label": "Prix payé (GNF)"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro RCCM"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       },
+       {
+        "id": "telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "email",
+        "label": "Email"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Cession de parts — conditions",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.date_cession",
+      "label": "Date de la cession"
+     },
+     {
+      "id": "modif.valeur_parts_cedees",
+      "label": "Valeur totale des parts cédées (GNF)"
+     },
+     {
+      "id": "modif.agrement_associes",
+      "label": "Agrément des associés obtenu"
+     }
+    ]
+   },
+   {
+    "section": "Transfert du siège social",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.siege_nouveau_ville",
+      "label": "Nouvelle ville"
+     },
+     {
+      "id": "modif.siege_nouveau_commune",
+      "label": "Nouvelle commune"
+     },
+     {
+      "id": "modif.siege_nouveau_quartier",
+      "label": "Nouveau quartier du siège"
+     },
+     {
+      "id": "modif.siege_justificatif",
+      "label": "Titre d'occupation du nouveau siège"
+     }
+    ]
+   },
+   {
+    "section": "Augmentation de capital",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.augmentation_montant",
+      "label": "Montant de l'augmentation (GNF)"
+     },
+     {
+      "id": "modif.augmentation_capital_apres",
+      "label": "Capital après augmentation (GNF)"
+     },
+     {
+      "id": "modif.augmentation_modalite",
+      "label": "Modalité de l'augmentation"
+     },
+     {
+      "id": "modif.augmentation_parts_nouvelles",
+      "label": "Nombre de parts nouvelles"
+     },
+     {
+      "id": "modif.augmentation_banque",
+      "label": "Banque de dépôt des fonds"
+     },
+     {
+      "id": "modif.augmentation_date_versement",
+      "label": "Date du versement"
+     }
+    ]
+   },
+   {
+    "section": "Augmentation de capital — souscripteurs",
+    "role": "souscripteur",
+    "champs": [
+     {
+      "id": "modif.souscripteurs",
+      "label": "Souscripteurs",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms / Dénomination"
+       },
+       {
+        "id": "type_personne",
+        "label": "Type"
+       },
+       {
+        "id": "parts_souscrites",
+        "label": "Parts souscrites"
+       },
+       {
+        "id": "montant_souscrit",
+        "label": "Montant souscrit (GNF)"
+       },
+       {
+        "id": "forme",
+        "label": "Forme juridique"
+       },
+       {
+        "id": "rccm",
+        "label": "Numéro RCCM"
+       },
+       {
+        "id": "representant_legal",
+        "label": "Représentant légal"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité / Pays"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "cni",
+        "label": "N° pièce d'identité"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte"
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       },
+       {
+        "id": "telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "email",
+        "label": "Email"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Diminution de capital",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.diminution_montant",
+      "label": "Montant de la réduction (GNF)"
+     },
+     {
+      "id": "modif.diminution_capital_apres",
+      "label": "Capital après réduction (GNF)"
+     },
+     {
+      "id": "modif.diminution_motif",
+      "label": "Motif de la réduction"
+     },
+     {
+      "id": "modif.diminution_parts_annulees",
+      "label": "Nombre de parts annulées"
+     }
+    ]
+   },
+   {
+    "section": "Répartition du capital après",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.repartition_apres",
+      "label": "Répartition du capital après modification",
+      "champs": [
+       {
+        "id": "associe",
+        "label": "Associé"
+       },
+       {
+        "id": "parts_chiffres",
+        "label": "Nombre de parts détenues"
+       },
+       {
+        "id": "pourcentage",
+        "label": "Pourcentage (%)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Gérant sortant",
+    "role": null,
+    "champs": [
+     {
+      "id": "gerant_sortant.prenom_nom",
+      "label": "Gérant sortant"
+     },
+     {
+      "id": "gerant_sortant.motif",
+      "label": "Motif de la cessation"
+     },
+     {
+      "id": "gerant_sortant.date_cessation",
+      "label": "Date de cessation des fonctions"
+     }
+    ]
+   },
+   {
+    "section": "Gérant entrant",
+    "role": "gerant_entrant",
+    "champs": [
+     {
+      "id": "gerant_entrant.civilite",
+      "label": "Civilité du gérant entrant"
+     },
+     {
+      "id": "gerant_entrant.prenom_nom",
+      "label": "Nom et prénoms"
+     },
+     {
+      "id": "gerant_entrant.ne_a",
+      "label": "Né(e) à"
+     },
+     {
+      "id": "gerant_entrant.date_naissance",
+      "label": "Date de naissance"
+     },
+     {
+      "id": "gerant_entrant.nationalite",
+      "label": "Nationalité"
+     },
+     {
+      "id": "gerant_entrant.situation_matrimoniale",
+      "label": "Situation matrimoniale"
+     },
+     {
+      "id": "gerant_entrant.demeurant_ville",
+      "label": "Ville (résidence)"
+     },
+     {
+      "id": "gerant_entrant.commune",
+      "label": "Commune (résidence)"
+     },
+     {
+      "id": "gerant_entrant.quartier",
+      "label": "Quartier (résidence)"
+     },
+     {
+      "id": "gerant_entrant.pays",
+      "label": "Pays de résidence"
+     },
+     {
+      "id": "gerant_entrant.piece_type",
+      "label": "Type de pièce d'identité"
+     },
+     {
+      "id": "gerant_entrant.piece_numero",
+      "label": "Numéro de pièce"
+     },
+     {
+      "id": "gerant_entrant.piece_delivree_le",
+      "label": "Pièce délivrée le"
+     },
+     {
+      "id": "gerant_entrant.piece_delivree_a",
+      "label": "Délivrée à"
+     },
+     {
+      "id": "gerant_entrant.piece_expire_le",
+      "label": "Expire le"
+     },
+     {
+      "id": "gerant_entrant.telephone",
+      "label": "Téléphone"
+     },
+     {
+      "id": "gerant_entrant.email",
+      "label": "Email"
+     },
+     {
+      "id": "gerant_entrant.duree_mandat",
+      "label": "Durée du mandat"
+     },
+     {
+      "id": "gerant_entrant.pouvoirs",
+      "label": "Pouvoirs conférés"
+     }
+    ]
+   },
+   {
+    "section": "Objet social",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.objet_operation",
+      "label": "Nature du changement d'objet"
+     },
+     {
+      "id": "modif.objet_nouveau",
+      "label": "Nouvel objet social"
+     }
+    ]
+   },
+   {
+    "section": "Modification de dénomination",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.denomination_nouvelle",
+      "label": "Nouvelle dénomination sociale"
+     },
+     {
+      "id": "modif.sigle_nouveau",
+      "label": "Nouveau sigle (facultatif)"
+     }
+    ]
+   },
+   {
+    "section": "Modification de forme juridique",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.forme_nouvelle",
+      "label": "Nouvelle forme juridique"
+     }
+    ]
+   },
+   {
+    "section": "Décision de gestion",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.decision_objet",
+      "label": "Objet de la décision"
+     },
+     {
+      "id": "modif.decision_texte",
+      "label": "Texte de la résolution"
+     },
+     {
+      "id": "modif.decision_mandataire",
+      "label": "Personne habilitée à exécuter la décision"
+     }
+    ]
+   },
+   {
+    "section": "Précisions",
+    "role": null,
+    "champs": [
+     {
+      "id": "objet_modification",
+      "label": "Précisions complémentaires"
+     }
+    ]
+   }
+  ]
+ }
+}

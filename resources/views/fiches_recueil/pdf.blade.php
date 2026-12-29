@@ -22,7 +22,7 @@
         .groupe td { padding: 3px 0; font-size: 11px; vertical-align: top; }
         .groupe td.label { width: 220px; color: #555; }
         .accord { margin-top: 30px; border: 1px solid #B0863C; background: #F5EDD8; padding: 12px; font-size: 11px; }
-        .signature { margin-top: 50px; }
+        .signature { margin-top: 40px; page-break-inside: avoid; }
         .signature .ligne { display: inline-block; width: 220px; border-top: 1px solid #999; padding-top: 4px; text-align: center; font-size: 11px; color: #555; }
         .signature .bloc { display: inline-block; width: 48%; text-align: center; }
     </style>
@@ -67,7 +67,7 @@
             </tr>
             @foreach($dossier->parties as $partie)
             <tr>
-                <td>{{ $partie->role }}</td>
+                <td>{{ $roles[$partie->role] ?? $partie->role }}</td>
                 <td>{{ $partie->nom }}</td>
                 <td>{{ $partie->cni ?: '—' }}</td>
                 <td>{{ $partie->telephone ?: '—' }}</td>
@@ -77,9 +77,9 @@
     </div>
     @endif
 
-    @foreach($groupes as $prefixe => $champs)
+    @foreach($groupes as $titre => $champs)
     <div class="groupe">
-        <h2>{{ $prefixe !== '' ? strtoupper($prefixe) : 'Informations générales' }}</h2>
+        <h2>{{ $titre }}</h2>
         <table>
             @foreach($champs as $champ)
             <tr>
@@ -91,6 +91,8 @@
     </div>
     @endforeach
 
+    {{-- D'un seul tenant : une signature seule sur sa page ne dit plus ce qu'elle approuve. --}}
+    <div style="page-break-inside: avoid;">
     <div class="accord">
         Je soussigné(e) certifie avoir pris connaissance des informations ci-dessus et les
         approuve pour la constitution du dossier référencé {{ $dossier->reference }}.
@@ -98,21 +100,24 @@
 
     {{-- Signée à l'écran (R23) : la date et la signature remplissent les lignes, et une mention
          dit qui, quand, et sur quel contenu. Sinon, lignes vierges à signer à la main. --}}
+    @foreach($signataires as $signataire)
     <div class="signature">
         <div class="bloc">
-            @if(!empty($signature))<div style="font-size: 12px; margin-bottom: 4px;">{{ $signature['date'] }}</div>@endif
+            @if($signataire['signature'])<div style="font-size: 12px; margin-bottom: 4px;">{{ $signataire['signature']['date'] }}</div>@endif
             <div class="ligne">Date</div>
         </div>
         <div class="bloc">
-            @if(!empty($signature))<img src="{{ $signature['image'] }}" alt="" style="max-height: 60px; max-width: 220px;">@endif
-            <div class="ligne">Signature du client{{ !empty($signature) ? ' — ' . $signature['signataire'] : '' }}</div>
+            @if($signataire['signature'])<img src="{{ $signataire['signature']['image'] }}" alt="" style="max-height: 60px; max-width: 220px;">@endif
+            <div class="ligne">{{ $signataire['titre'] }}{{ $signataire['nom'] ? ' — ' . $signataire['nom'] : '' }}</div>
         </div>
     </div>
+    @endforeach
     @if(!empty($signature))
         <div style="margin-top: 14px; font-size: 9px; color: #777;">
             Signé sur l'écran de l'étude le {{ $signature['date'] }} par {{ $signature['signataire'] }}.
             Empreinte du questionnaire approuvé (SHA-256) : {{ $signature['empreinte'] }}
         </div>
     @endif
+    </div>
 </body>
 </html>

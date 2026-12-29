@@ -1997,24 +1997,16 @@ function InformationsTab({
     const hasQuestData =
         dossier.questionnaire && Object.keys(dossier.questionnaire).length > 0;
 
-    // Sections ordonnées (les champs repeatable ont leur propre section)
-    const sections =
-        questFields.length > 0
-            ? [...new Set(questFields.map((f) => f.section ?? ""))].map(
-                  (sec) => ({
-                      name: sec,
-                      fields: questFields.filter(
-                          (f) => (f.section ?? "") === sec,
-                      ),
-                  }),
-              )
-            : [];
+    // `groupFieldsBySection` et non un filtre sur `field.section` : seul le **premier** champ d'une
+    // section la porte. Le filtre laissait donc un champ par carte et rangeait tous les autres dans
+    // un groupe sans nom, affiché sous la première — l'acquéreur et le bien sous « Vendeur ».
+    const sections = groupFieldsBySection(questFields);
 
     const renderQuestContent = () => {
         if (questFields.length > 0 && hasQuestData) {
             return (
                 <div className="space-y-6">
-                    {sections.map((sec) => {
+                    {sections.map((sec, i) => {
                         const filled = sec.fields.filter((f) => {
                             const v = dossier.questionnaire[f.id];
                             if (f.type === "repeatable")
@@ -2023,7 +2015,7 @@ function InformationsTab({
                         });
                         if (!filled.length) return null;
                         return (
-                            <div key={sec.name || "_"} className="space-y-3">
+                            <div key={`${sec.name ?? "_"}-${i}`} className="space-y-3">
                                 {sec.name && (
                                     <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-1.5">
                                         {sec.name}
