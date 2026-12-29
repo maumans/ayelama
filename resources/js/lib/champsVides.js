@@ -9,6 +9,10 @@ import { QUESTIONNAIRES, TYPE_ACTE_CODE_MAP } from '@/data/questionnaires';
 /** Ce que le moteur dérive d'un champ, ramené au champ qui se saisit. */
 const CHAMP_SAISI = {
     civilite_longue: 'civilite', ne: 'civilite', accord: 'civilite', lequel: 'civilite', il: 'civilite', le: 'civilite',
+    denomme: 'civilite', domicilie: 'civilite', fils: 'civilite', lequel_capitales: 'civilite', comparution: 'civilite',
+    piece_type_du: 'piece_type', piece_delivre: 'piece_type', usage_de: 'usage', prix_elision: 'prix_vente_chiffres',
+    regime_phrase: 'situation_matrimoniale',
+    pv_an: 'pv_date', pv_jour: 'pv_date', pv_heures: 'pv_heure', pv_total_parts: 'pv_associes', pv_signataires: 'pv_associes',
     actionnaire_accord: 'civilite', nom_famille: 'prenom_nom', prenoms: 'prenom_nom', designation: 'prenom_nom',
 };
 
@@ -30,6 +34,9 @@ const LIBELLES = {
     date_capitales: 'Date du procès-verbal', annee_capitales: 'Date du procès-verbal', jour_capitales: 'Date du procès-verbal', heure_capitales: 'Heure du procès-verbal',
     duree_reduite: "Durée réduite (date d'immatriculation à saisir)", date_expiration: "Date d'expiration (date d'immatriculation à saisir)",
     representant: 'Représentant légal',
+    // Ventes : ce que l'acte écrit, ramené à ce qui se saisit.
+    regime_phrase: 'Situation et régime matrimonial', articles_phrase: 'Articles vendus',
+    acompte_chiffres: "Montant de l'acompte (échéancier)", solde_chiffres: 'Montant du solde (échéancier)', montant_chiffres: 'Montant du versement',
 };
 
 /** Blocs que le moteur compose à partir de ceux du questionnaire. */
@@ -41,9 +48,12 @@ const BLOCS_DERIVES = {
 
 const GROUPES = {
     organes: 'Dirigeants', president: 'Président', directeurs_generaux: 'Directeurs généraux', dg: 'Directeur général',
-    pp: 'Comparant', ger: 'Gérant / dirigeant', soc: 'Société', depot: 'Actes déposés', seance: 'Séances', mere: 'Société mère', pv: 'Procès-verbal', dissolution: 'Dissolution', 'soc.activites': 'Société', associes: 'Associés',
+    pp: 'Comparant', acq: 'Acquéreur', ger: 'Gérant / dirigeant', soc: 'Société', depot: 'Actes déposés', seance: 'Séances', mere: 'Société mère', pv: 'Procès-verbal', dissolution: 'Dissolution', 'soc.activites': 'Société', associes: 'Associés',
     comparant: "Personne qui comparaît pour l'actionnaire",
 };
+
+/** Date de l'acte d'une vente : des balises sans préfixe, que le reste prendrait pour un bloc vide. */
+const DATES_ACTE = /^date_acte_/;
 
 const SUFFIXES = /_(texte|lettres|court|jma|formate)$/;
 const phrase = (mot) => (mot.charAt(0).toUpperCase() + mot.slice(1)).replace(/_/g, ' ');
@@ -66,7 +76,9 @@ function indexer(champs) {
 /** Du nom dérivé au nom saisi : `date_naissance_texte` → `date_naissance`, `soc.duree_lettres` → `soc.duree`. */
 function variantes(champ) {
     const nu = champ.replace(SUFFIXES, '');
-    return [champ, nu, `${nu}_chiffres`, CHAMP_SAISI[champ]].filter(Boolean);
+    // Le représentant d'une partie : `repr_ne` se remplit par `repr_civilite`.
+    const repr = champ.startsWith('repr_') ? CHAMP_SAISI[champ.slice(5)] : null;
+    return [champ, nu, `${nu}_chiffres`, CHAMP_SAISI[champ], repr && `repr_${repr}`].filter(Boolean);
 }
 
 /**
@@ -84,6 +96,10 @@ export function decrireChampsVides(balises, typeActeCode) {
     };
 
     for (const balise of balises ?? []) {
+        if (DATES_ACTE.test(balise)) {
+            ajouter('Acte', "Date de l'acte (en pointillés tant qu'elle n'est pas fixée)");
+            continue;
+        }
         const [nom, rang] = balise.split('#');
         const point = nom.lastIndexOf('.');
         const prefixe = point < 0 ? nom : nom.slice(0, point);

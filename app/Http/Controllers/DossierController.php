@@ -1498,6 +1498,16 @@ class DossierController extends Controller
         return back();
     }
 
+    /** Ce que les actes d'une vente laisseraient en pointillés, avant de les générer (module Vente). */
+    public function champsManquants(Dossier $dossier, \App\Services\ActesGeneratorService $generateur)
+    {
+        $this->authorize('view', $dossier);
+        $dossier->loadMissing('typeActe');
+        abort_unless(DocumentsVente::concerne($dossier->typeActe?->code), 404);
+
+        return response()->json(['actes' => $generateur->champsManquants($dossier)]);
+    }
+
     /** Une quittance de plus, à la demande (module Vente). */
     public function produireQuittance(
         Request $request,

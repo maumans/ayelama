@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import DocumentsVente from '@/Components/Dossiers/DocumentsVente';
+import ChampsManquantsVente from '@/Components/Dossiers/ChampsManquantsVente';
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -3032,6 +3033,12 @@ function DocumentsTab({
                     </div>
                 )}
                 <DocumentsVente dossier={dossier} reference={reference} can={can} />
+                <ChampsManquantsVente
+                    dossier={dossier}
+                    reference={reference}
+                    onCompleter={can?.modifierQuestionnaire ? onEditQuest : null}
+                    className="mx-5 mb-4"
+                />
                 {/* Actes que la configuration prévoit et qui manquent au dossier. Corriger un
                     rattachement de gabarit ne réveille pas les dossiers existants — une correction
                     ne doit pas modifier en silence les dossiers d'autres clercs — mais sans cet
@@ -6103,6 +6110,21 @@ export default function DossierShow() {
                                             )}
                                         </div>
                                     )}
+
+                                    {/* Les actes sortent en quittant l'Initialisation : c'est ici que la liste sert. */}
+                                    {can?.avancer &&
+                                        dossier.etape?.value === "initialisation" && (
+                                            <ChampsManquantsVente
+                                                dossier={dossier}
+                                                reference={reference}
+                                                onCompleter={
+                                                    can?.modifierQuestionnaire
+                                                        ? () => setEditQuestOpen(true)
+                                                        : null
+                                                }
+                                                className="mt-3"
+                                            />
+                                        )}
 
                                     {/* Conditions requises avant avancer */}
                                     {can?.avancer &&
