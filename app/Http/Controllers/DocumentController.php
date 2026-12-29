@@ -38,7 +38,12 @@ class DocumentController extends Controller
             // `statuts` et `dnsv` ouverts le 2026-12-08 : sans eux, des statuts ajoutés à la
             // main ne pouvaient être typés que `acte_principal`, et échappaient donc au comptage
             // des pages timbrées (voir App\Services\CompteurPagesActes).
-            'categorie' => ['required', 'in:acte_principal,statuts,dnsv,annexe,procedure,lettre,recepisse,procuration,pv_societe'],
+            // Les documents d'une vente aussi (2026-12-29) : quand leur modèle manque ou est inactif,
+            // l'étude dépose le sien, et il compte pour celui qui était coché.
+            'categorie' => ['required', \Illuminate\Validation\Rule::in([
+                'acte_principal', 'statuts', 'dnsv', 'annexe', 'procedure', 'lettre', 'recepisse', 'procuration', 'pv_societe',
+                ...(\App\Support\DocumentsVente::concerne($dossier->typeActe?->code) ? ['page_garde', ...\App\Support\DocumentsVente::FACULTATIFS] : []),
+            ])],
             'fichier'   => ['nullable', 'file', 'max:20480', 'mimes:pdf,doc,docx,odt,xlsx,xls'],
         ]);
 

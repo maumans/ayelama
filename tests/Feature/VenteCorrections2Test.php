@@ -252,4 +252,42 @@ class VenteCorrections2Test extends TestCase
         $migration->up();
         $this->assertFalse($contrat->fresh()->est_actif);
     }
+
+    private static function document(Dossier $dossier, string $type): ?array
+    {
+        return collect(DocumentsVente::pourDossier($dossier->fresh())['documents'])->firstWhere('type', $type);
+    }
+
+    public function test_un_document_coche_sans_modele_en_service_se_dit_et_se_depose(): void
+    {
+        $dossier = $this->dossier('VTE-IMM', self::cote('pp', self::identite('M.', 'Zz VENDEUR')) + self::cote('acq', self::identite('Mme', 'Zz ACHETEUSE')) + self::BIEN,
+            ['documents_choisis' => ['preavis' => true, 'notification_locataire' => false]]);
+        ModeleActe::where('type_document', 'preavis')->update(['est_actif' => false]);
+
+        $actes = array_keys($this->produire($dossier));
+        $this->assertSame([], array_values(array_filter($actes, fn (string $a) => preg_match('/^(preavis|notification)/', $a) === 1)));
+        $this->assertSame(['inactif', true], [self::document($dossier, 'preavis')['etat'], self::document($dossier, 'preavis')['a_deposer']]);
+        $this->assertFalse(self::document($dossier, 'notification_locataire')['a_deposer']);
+
+        $fichier = fn () => \Illuminate\Http\UploadedFile::fake()->create('preavis-fictif.pdf', 10, 'application/pdf');
+        $this->post("/dossiers/{$dossier->reference}/documents", ['nom' => 'Lettre de préavis', 'categorie' => 'preavis', 'fichier' => $fichier()])->assertSessionHasNoErrors();
+        $this->assertSame(['present', false], [self::document($dossier, 'preavis')['etat'], self::document($dossier, 'preavis')['a_deposer']]);
+
+        // Réservé aux ventes : un autre type d'acte garde sa liste.
+        $bail = $this->dossier('BAI-HAB', []);
+        $this->post("/dossiers/{$bail->reference}/documents", ['nom' => 'Zz', 'categorie' => 'preavis', 'fichier' => $fichier()])->assertSessionHasErrors('categorie');
+    }
+
+    public function test_un_modele_d_annexe_inactif_n_est_pas_coche_d_office(): void
+    {
+        $san = TypeActe::where('code', 'VTE-SAN')->value('id');
+        $annexe = ModeleActe::create(['nom' => "Modèle d'essai", 'type_document' => 'annexe', 'chemin_fichier' => 'modeles/vente/essai.docx', 'version' => '1.0', 'est_actif' => false]);
+        $annexe->definirRoles(['annexe']);
+        $annexe->rattachements()->create(['type_acte_id' => $san, 'variante' => null]);
+        $dossier = $this->dossier('VTE-SAN', []);
+
+        $this->assertFalse(self::document($dossier, 'annexe')['coche']);
+        $annexe->update(['est_actif' => true]);
+        $this->assertTrue(self::document($dossier, 'annexe')['coche'], 'Actif, il reste présélectionné comme avant.');
+    }
 }

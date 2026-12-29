@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { AlertTriangle, FilePlus } from 'lucide-react';
+import { AlertTriangle, FilePlus, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { notifyValidationError } from '@/lib/toast';
 
 const ETATS = {
     present: 'Au dossier',
     a_produire: 'À produire',
-    inactif: 'Modèle inactif',
-    sans_modele: 'Aucun modèle',
+    inactif: 'Modèle inactif : non généré',
+    sans_modele: 'Aucun modèle : non généré',
 };
 
 /**
@@ -69,6 +69,24 @@ export default function DocumentsVente({ dossier, reference, can }) {
                                 </span>
                             )}
                         </label>
+                        {/* Sans modèle en service, rien ne se générerait : l'étude dépose son document. */}
+                        {d.a_deposer && can?.genererDocuments && (
+                            <label className={`mb-2 ml-7 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-seal ${envoi ? 'pointer-events-none opacity-50' : ''}`}>
+                                <Upload className="h-3.5 w-3.5 shrink-0" />
+                                Déposer « {d.label} »
+                                <input
+                                    type="file"
+                                    accept=".pdf,.doc,.docx,.odt"
+                                    className="sr-only"
+                                    disabled={envoi}
+                                    onChange={(e) => {
+                                        const fichier = e.target.files?.[0];
+                                        e.target.value = '';
+                                        if (fichier) envoyer('post', `/dossiers/${reference}/documents`, { nom: d.label, categorie: d.type, fichier });
+                                    }}
+                                />
+                            </label>
+                        )}
                     </li>
                 ))}
             </ul>
