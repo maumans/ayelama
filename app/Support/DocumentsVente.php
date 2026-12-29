@@ -269,6 +269,12 @@ final class DocumentsVente
             $codeTypeActe === 'VTE-SAN' && collect($donnees['echeancier'] ?? [])->contains(fn ($v) => ($v['nature'] ?? null) === 'Acompte')
                 ? 'Un acompte est prévu, mais le contrat sans titre foncier dit que le prix entier est déjà payé : relisez-le.'
                 : null,
+            RedactionVente::bailContinue($donnees)
+                ? "Le bail continue, mais le contrat dit l'immeuble « libre de tout locataire ou occupant » : le passage est surligné dans l'acte, l'étude doit fournir la rédaction."
+                : null,
+            $codeTypeActe === 'VTE-IMM' && VarianteVente::estSociete($donnees[VarianteVente::CLE_ACQUEREUR] ?? null) && RedactionVente::parActions($donnees['acq.forme'] ?? null)
+                ? "L'acheteur est une société par actions : le procès-verbal écrit la qualité saisie et « actions », mais garde « les Associés » et « la gérance ». Rédaction à valider par l'étude."
+                : null,
             $vendeur ? "Le vendeur est une société : l'étude n'a pas fourni de modèle pour le procès-verbal qui autorise la vente. Déposez-le vous-même." : null,
         ]));
     }

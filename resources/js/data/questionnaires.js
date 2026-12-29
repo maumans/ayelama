@@ -1247,6 +1247,8 @@ function pvVente(prefixe, MORALE, section = null) {
             ] }
             // Un bloc ne se répète pas dans un bloc.
             : { id: 'pv_associes', label: 'Associés présents et leurs parts', type: 'textarea', placeholder: 'Ibrahima DIALLO : 50 parts', required: false, showIf: MORALE },
+        ...(prefixe ? [{ id: cle('pv_parts_capital'), label: 'Nombre total de parts ou actions de la société', type: 'number', placeholder: '100', required: false, mono: true, showIf: MORALE,
+            note: 'Seulement si un associé est absent. Vide, les pourcentages se calculent sur les associés saisis.' }] : []),
     ];
 }
 
@@ -1293,6 +1295,9 @@ const OCCUPATION_VENTE = [
       showIf: { all: [SI_ISSUE(), { field: 'bien.occupation_issue', equals: 'Le vendeur libère les lieux', not: true }] } },
     { id: 'bien.liberation_date', label: 'Date limite de libération des lieux', type: 'date', required: false,
       showIf: { all: [SI_ISSUE(), { field: 'bien.occupation_issue', equals: 'Le bail continue', not: true }] } },
+    // Distinct du préavis, qui est celui du locataire.
+    { id: 'bien.liberation_delai_chiffres', label: 'Délai de libération par le vendeur (mois)', type: 'number', placeholder: '3', required: false, mono: true,
+      note: "Laissé vide, le contrat n'écrit que la date limite.", showIf: SI_ISSUE('Le vendeur libère les lieux') },
 ];
 
 /** D'où le vendeur tient le bien. Miroir de `DocumentsVente::ORIGINE_ACHAT` pour le premier. */

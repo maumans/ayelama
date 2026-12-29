@@ -93,7 +93,7 @@ export default function DocumentsVente({ dossier, reference, can }) {
 
             {can?.produireQuittance && vente.quittances.length > 0 && (
                 <div className="mt-3 border-t border-slate-100 pt-3">
-                    <p className="text-xs text-slate-500">Quittances : une par versement, à tout moment.</p>
+                    <p className="text-xs text-slate-500">Quittances : une par versement. Enregistrez d'abord le versement dans « Prix de vente », sinon elle garde des pointillés.</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                         {vente.quittances.map((q) => (
                             <Button

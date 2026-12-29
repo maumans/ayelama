@@ -12,7 +12,7 @@ const CHAMP_SAISI = {
     denomme: 'civilite', domicilie: 'civilite', fils: 'civilite', lequel_capitales: 'civilite', comparution: 'civilite',
     piece_type_du: 'piece_type', piece_delivre: 'piece_type', usage_de: 'usage', prix_elision: 'prix_vente_chiffres',
     regime_phrase: 'situation_matrimoniale',
-    pv_an: 'pv_date', pv_jour: 'pv_date', pv_heures: 'pv_heure', pv_total_parts: 'pv_associes', pv_signataires: 'pv_associes',
+    pv_an: 'pv_date', pv_jour: 'pv_date', pv_heures: 'pv_heure', pv_total_parts: 'pv_associes', pv_total_pourcentage: 'pv_associes', parts_pourcentage: 'parts', pv_signataires: 'pv_associes',
     actionnaire_accord: 'civilite', nom_famille: 'prenom_nom', prenoms: 'prenom_nom', designation: 'prenom_nom',
 };
 
@@ -36,7 +36,7 @@ const LIBELLES = {
     representant: 'Représentant légal',
     // Ventes : ce que l'acte écrit, ramené à ce qui se saisit.
     regime_phrase: 'Situation et régime matrimonial', articles_phrase: 'Articles vendus',
-    acompte_chiffres: "Montant de l'acompte (échéancier)", solde_chiffres: 'Montant du solde (échéancier)', montant_chiffres: 'Montant du versement',
+    acompte_chiffres: "Montant de l'acompte (échéancier)", solde_chiffres: 'Montant du solde (échéancier)', montant_chiffres: 'Montant du versement', nature_acte: 'Nature du versement (acompte ou solde)',
 };
 
 /** Blocs que le moteur compose à partir de ceux du questionnaire. */

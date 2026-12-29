@@ -117,7 +117,7 @@ final class SuiviPrixVente
             'versements'   => $dossier->versementsPrix->map(fn (VersementPrix $v) => [
                 ...$v->versArray(),
                 'modeles'       => self::modelesPour($v, $quittances),
-                'avertissement' => self::avertissement($v, $quittances, self::prix($dossier)),
+                'avertissement' => self::avertissement($v, $quittances),
             ])->values()->all(),
             'liberation'   => [
                 'attendue'  => self::liberationAttendue($dossier),
@@ -151,7 +151,7 @@ final class SuiviPrixVente
     }
 
     /** Ce que le texte de l'étude affirme et que ce versement contredit. */
-    private static function avertissement(VersementPrix $versement, array $quittances, ?float $prix): ?string
+    private static function avertissement(VersementPrix $versement, array $quittances): ?string
     {
         if ($quittances === []) {
             return null;
@@ -161,8 +161,6 @@ final class SuiviPrixVente
         return match (true) {
             $parNature && $versement->moyen !== \App\Enums\MoyenPaiement::Cheque
                 => "La quittance avec titre foncier parle d'un chèque de l'office : corrigez-la pour un autre moyen de paiement.",
-            ! $parNature && $prix !== null && (float) $versement->montant < $prix
-                => "La quittance sans titre foncier écrit le prix entier et « solde » : corrigez-la pour un versement partiel.",
             default => null,
         };
     }

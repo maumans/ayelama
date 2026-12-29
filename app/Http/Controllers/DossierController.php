@@ -1564,6 +1564,18 @@ class DossierController extends Controller
             'versement_id.exists' => 'Ce versement a déjà sa quittance.',
         ]);
 
+        // Une quittance atteste un versement : s'il y en a un sans la sienne, c'est de lui qu'il s'agit.
+        $modele = \App\Models\ModeleActe::findOrFail($data['modele_acte_id']);
+        $versement = \App\Models\VersementPrix::find($data['versement_id'] ?? null);
+        if (! $versement) {
+            $libres = $dossier->versementsPrix()->whereNull('quittance_id')->get()
+                ->filter(fn ($v) => DocumentsVente::memeQuittance($modele->nom, $v->nature));
+            if ($libres->count() > 1) {
+                return back()->withErrors(['versement_id' => 'Plusieurs versements attendent leur quittance : produisez-la depuis « Prix de vente », sur le versement concerné.']);
+            }
+            $versement = $libres->first();
+        }
+
         // Après la signature, les actes sont déjà numérotés : la quittance l'est aussitôt. Sans
         // initiales, pas de numéro possible — autant le dire avant de la créer.
         $aNumeroter = $dossier->etape->ordre() >= EtapeDossier::Formalites->ordre();
@@ -1571,15 +1583,15 @@ class DossierController extends Controller
             return back()->with('error', 'Vos initiales manquent : la quittance ne peut pas être numérotée. Un administrateur les saisit dans Paramètres > Utilisateurs.');
         }
 
-        $quittance = $generateur->produireQuittance($dossier, \App\Models\ModeleActe::findOrFail($data['modele_acte_id']),
-            \App\Models\VersementPrix::find($data['versement_id'] ?? null));
+        $quittance = $generateur->produireQuittance($dossier, $modele, $versement);
         if ($aNumeroter) {
             $numerotation->attribuer($dossier, auth()->user());
             $numerotation->apposer($dossier, auth()->user());
         }
         JournalActivite::enregistrer($dossier, "« {$quittance->nom} » générée", 'generation', []);
 
-        return $this->signalerActesVierges(back()->with('success', "« {$quittance->nom} » générée."), $dossier);
+        return $this->signalerActesVierges(back()->with('success', "« {$quittance->nom} » générée."
+            . ($versement ? '' : ' Aucun versement enregistré : complétez les pointillés, ou enregistrez-le dans « Prix de vente » et produisez-la de là.')), $dossier);
     }
 
     private function genererReference(TypeActe $typeActe): string

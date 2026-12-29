@@ -146,7 +146,12 @@ class VenteLot4Test extends TestCase
     /** Le corps sans son texte : tout ce qui fait la mise en forme. */
     private static function ossature(string $xml): string
     {
-        return preg_replace('#(<w:t(?: [^>]*)?>)[^<]*(</w:t>)#', '<w:t></w:t>', str_replace('<w:t/>', '<w:t></w:t>', $xml));
+        // Forme canonique : un mot accordé fait réécrire le fichier, dont seule l'écriture change alors
+        // (ordre des déclarations, `<w:b/>` ou `<w:b />`), jamais les éléments ni leurs attributs.
+        $dom = new \DOMDocument();
+        self::assertTrue($dom->loadXML($xml));
+
+        return preg_replace('#(<w:t(?: [^>]*)?>)[^<]*(</w:t>)#', '<w:t></w:t>', $dom->C14N());
     }
 
     private function modele(string $type, Dossier $dossier): string
@@ -293,7 +298,9 @@ class VenteLot4Test extends TestCase
         // Sans exposant ni personne ajoutée, rien d'autre que le texte des balises ne doit changer.
         $societe = self::societe('acq', 'ZZ FICTIVE SA', 'M.', 'Gérant', ['siege_adresse' => 'Avenue fictive']);
         foreach ([['VTE-SAN', self::acheteuse()], ['VTE-SAN', $societe], ['VTE-IMM', self::acheteuse()]] as [$code, $acquereur]) {
-            $dossier = $this->dossier($code, self::vendeur() + $acquereur + self::BIEN);
+            // Occupé : un bien libre perd, à dessein, la phrase qui suit un délai sans objet.
+            $occupe = ['bien.occupe' => true, 'bien.occupation_issue' => 'Le locataire part'];
+            $dossier = $this->dossier($code, $occupe + self::vendeur() + $acquereur + self::BIEN);
             foreach ($this->produire($dossier) as $type => $xml) {
                 $modele = $this->modele($type, $dossier);
                 $acte = Storage::disk('public')->path($dossier->documents()->where('categorie', $type)->first()->versionActuelle->chemin_fichier);

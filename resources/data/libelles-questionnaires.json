@@ -4774,6 +4774,10 @@
         "label": "Nombre de parts"
        }
       ]
+     },
+     {
+      "id": "pp.pv_parts_capital",
+      "label": "Nombre total de parts ou actions de la société"
      }
     ]
    },
@@ -5322,6 +5326,10 @@
         "label": "Nombre de parts"
        }
       ]
+     },
+     {
+      "id": "acq.pv_parts_capital",
+      "label": "Nombre total de parts ou actions de la société"
      }
     ]
    },
@@ -5497,6 +5505,10 @@
      {
       "id": "bien.liberation_date",
       "label": "Date limite de libération des lieux"
+     },
+     {
+      "id": "bien.liberation_delai_chiffres",
+      "label": "Délai de libération par le vendeur (mois)"
      }
     ]
    },
@@ -6116,6 +6128,10 @@
         "label": "Nombre de parts"
        }
       ]
+     },
+     {
+      "id": "pp.pv_parts_capital",
+      "label": "Nombre total de parts ou actions de la société"
      }
     ]
    },
@@ -6664,6 +6680,10 @@
         "label": "Nombre de parts"
        }
       ]
+     },
+     {
+      "id": "acq.pv_parts_capital",
+      "label": "Nombre total de parts ou actions de la société"
      }
     ]
    },
@@ -6811,6 +6831,10 @@
      {
       "id": "bien.liberation_date",
       "label": "Date limite de libération des lieux"
+     },
+     {
+      "id": "bien.liberation_delai_chiffres",
+      "label": "Délai de libération par le vendeur (mois)"
      }
     ]
    },
@@ -7430,6 +7454,10 @@
         "label": "Nombre de parts"
        }
       ]
+     },
+     {
+      "id": "pp.pv_parts_capital",
+      "label": "Nombre total de parts ou actions de la société"
      }
     ]
    },
@@ -7978,6 +8006,10 @@
         "label": "Nombre de parts"
        }
       ]
+     },
+     {
+      "id": "acq.pv_parts_capital",
+      "label": "Nombre total de parts ou actions de la société"
      }
     ]
    },

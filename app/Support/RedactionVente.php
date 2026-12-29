@@ -70,7 +70,7 @@ final class RedactionVente
 
         $prix = VariantesRedaction::nombre($donnees['bien.prix_vente_chiffres'] ?? null);
         if ($prix !== null && $prix > 0) {
-            $ajouts['bien.prix_elision'] = preg_match('/^UN\b/u', NombreEnLettres::convertir($prix, '')) ? 'd’' : 'de ';
+            $ajouts['bien.prix_elision'] = self::elision($prix);
         }
         if (($usage = self::texte($donnees['bien.usage'] ?? null)) !== null) {
             $ajouts['bien.usage_de'] = self::USAGES[$usage] ?? mb_strtolower($usage, 'UTF-8');
@@ -116,6 +116,8 @@ final class RedactionVente
         return array_filter([
             'versement.montant_chiffres' => $versement ? (string) round((float) $versement->montant) : null,
             'versement.cheque_numero'    => $versement?->cheque_numero,
+            'versement.nature_acte'      => $versement?->nature,
+            'versement.elision'          => self::elision($versement ? (float) $versement->montant : null),
             'bien.bordereau_numero'      => $dossier->bordereau_numero,
             'bien.registre_numero'       => $dossier->registre_numero,
             'bien.registre_date_court'   => $dossier->registre_date ? VariantesRedaction::dateCourte($dossier->registre_date) : null,
@@ -190,6 +192,23 @@ final class RedactionVente
             $gabarit->surligner('/pour l.avoir acquis de \$\{[^}]+\}(?: \$\{[^}]+\})?/u');
         }
 
+        // Ce que le texte de l'étude fixe et que le dossier contredit (contrôle du 2026-12-29). Fait ici et
+        // non dans les fichiers : les modèles déjà installés, ou retouchés depuis, en profitent aussi.
+        $gabarit->accorder(match ($typeDocument) {
+            'acte_principal'           => self::retouchesContrat($donnees),
+            DocumentsVente::QUITTANCE  => self::retouchesQuittance($donnees),
+            'pv_societe'               => self::retouchesProcesVerbal($donnees),
+            default                    => [],
+        });
+        // Sans délai, « Passé ce délai … déguerpissement forcé » n'a plus d'objet : le contrat sans titre
+        // foncier, qui s'arrête à « occupant », ne l'écrit pas non plus.
+        if ($contrat && $codeTypeActe === 'VTE-IMM' && self::sansDelai($donnees)) {
+            $gabarit->oterParagraphes('/^\s*Passé ce délai et sans mise à disposition du bien/u');
+        }
+        if ($contrat && self::bailContinue($donnees)) {
+            $gabarit->surligner('/libre de tout locataire ou occupant/u');
+        }
+
         if ($contrat && self::clauseARetirer($codeTypeActe, $donnees)
             && ! $gabarit->oterParagraphes('/ARTICLE 534 DU CODE/u', '/tarif de faveur/u')) {
             $introuvables[] = "la clause de faveur de l'article 534";
@@ -200,6 +219,117 @@ final class RedactionVente
         }
 
         return $introuvables;
+    }
+
+    /** « d’UN MILLIARD », mais « de DEUX MILLIARDS » ; « de » devant des pointillés. */
+    private static function elision(?float $montant): string
+    {
+        return $montant !== null && preg_match('/^UN\b/u', NombreEnLettres::convertir($montant, '')) ? 'd’' : 'de ';
+    }
+
+    /**
+     * Contrat : l'origine des fonds saisie à la place de « fonds propres », et un délai de libération
+     * seulement s'il y a quelqu'un à faire partir. La durée du modèle est celle du préavis du
+     * locataire : quand c'est le vendeur qui part, c'est son délai, ou à défaut la seule date.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, string>
+     */
+    private static function retouchesContrat(array $donnees): array
+    {
+        $accords = [
+            '/ce qui est (acceptée) par lui/u'         => 'accepté',
+            '/acquisition au moyen de (fonds propres)/u' => '${acq.origine_fonds}',
+        ];
+        // « d’un prêt », « d’une vente », « d’économies ».
+        if (preg_match('/^[aeiouyéèê]/iu', (string) self::texte($donnees['acq.origine_fonds'] ?? null))) {
+            $accords['/acquisition au moyen (de )\$\{acq\.origine_fonds\}/u'] = 'd’';
+        }
+        $libre = 'libre de tout locataire ou occupant';
+        $duree = '\$\{bien\.preavis_duree_chiffres\}';
+        if (self::sansDelai($donnees)) {
+            return $accords + ['/' . $libre . '(\s+dans un délai de ' . $duree . '.*?\$\{bien\.liberation_date_texte\})/u' => ''];
+        }
+        if (($donnees[DocumentsVente::CLE_ISSUE] ?? null) === DocumentsVente::ISSUES['engagement_liberation']) {
+            return $accords + (self::texte($donnees['bien.liberation_delai_chiffres'] ?? null) === null
+                ? ["/{$libre}(\s+dans un délai de {$duree} mois à partir de la signature des présentes)(?=,)/u" => '']
+                : ["/{$libre} dans un délai de ({$duree}) mois/u" => '${bien.liberation_delai_chiffres}']);
+        }
+
+        return $accords;
+    }
+
+    /** Personne à faire partir : bien libre, ou locataire qui reste. */
+    private static function sansDelai(array $donnees): bool
+    {
+        $occupe = $donnees[DocumentsVente::CLE_OCCUPE] ?? null;
+        // Un dossier d'avant la question « Le bien est occupé » garde le délai qu'il porte.
+        $anterieur = $occupe === null && array_filter([$donnees['bien.preavis_duree_chiffres'] ?? null, $donnees['bien.liberation_date'] ?? null], filled(...)) !== [];
+
+        return self::bailContinue($donnees) || (! filter_var($occupe, FILTER_VALIDATE_BOOLEAN) && ! $anterieur);
+    }
+
+    /** Le locataire reste : « libre de tout locataire ou occupant » est alors faux. */
+    public static function bailContinue(array $donnees): bool
+    {
+        return filter_var($donnees[DocumentsVente::CLE_OCCUPE] ?? null, FILTER_VALIDATE_BOOLEAN)
+            && ($donnees[DocumentsVente::CLE_ISSUE] ?? null) === DocumentsVente::ISSUES['notification_locataire'];
+    }
+
+    /**
+     * La quittance sans titre foncier attestait le **prix entier** et son solde, quel que soit l'argent
+     * reçu. Elle n'atteste plus que le versement enregistré ; sans lui, des pointillés. Pour un
+     * acompte, les mots sont ceux de la quittance d'acompte de l'étude (avec titre foncier).
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, string>
+     */
+    private static function retouchesQuittance(array $donnees): array
+    {
+        $nature = $donnees['versement.nature_acte'] ?? null;
+
+        return [
+            '/(\$\{bien\.prix_elision\})/u'         => '${versement.elision}',
+            '/(\$\{bien\.prix_vente_lettres\})/u'   => '${versement.montant_lettres}',
+            '/(\$\{bien\.prix_vente_chiffres\})/u'  => '${versement.montant_chiffres}',
+        ] + match ($nature) {
+            'Solde'   => [],
+            'Acompte' => ['/représente (le solde) sur le prix de vente/u' => 'l’acompte', '/vaut (solde du) prix de vente/u' => 'acompte sur le'],
+            default   => ['/représente (le solde) sur le prix de vente/u' => '${versement.nature_acte}', '/vaut (solde du) prix de vente/u' => '${versement.nature_acte} sur le'],
+        };
+    }
+
+    /**
+     * Procès-verbal d'achat : les pourcentages, et pour une société par actions la qualité saisie et
+     * « actions ». Le reste du texte (« les Associés », « la gérance ») est celui de l'étude, qui doit
+     * valider la rédaction : `DocumentsVente` le signale à l'écran.
+     *
+     * @param  array<string, mixed>  $donnees
+     * @return array<string, string>
+     */
+    private static function retouchesProcesVerbal(array $donnees): array
+    {
+        $accords = [
+            '/représentant ([….]+)\s*% du capital/u' => '${acq.pv_associes.parts_pourcentage}',
+            '/soit ([….]+)\s*% des parts/u'          => '${acq.pv_total_pourcentage}',
+        ];
+
+        return $accords + (self::parActions($donnees['acq.forme'] ?? null) ? [
+            '/\}, (Associé-gérant) de la Société, préside/u'  => '${acq.repr_qualite}',
+            '/autorisent (le gérant )\$\{acq\.repr_/u'         => '',
+            '/en qualité de (Gérant) de la société/u'         => '${acq.repr_qualite}',
+            '/(parts sociales)/u'                             => 'actions',
+            '/des (parts) composant le capital/u'             => 'actions',
+        ] : []);
+    }
+
+    /** SA, SAU, SAS, SASU, en sigle ou en toutes lettres : le capital est en actions. */
+    public static function parActions(mixed $forme): bool
+    {
+        $forme = (string) self::texte($forme);
+
+        return ! preg_match('/responsabilit/iu', $forme)
+            && (preg_match('/anonyme|par actions/iu', $forme) || preg_match('/^SA(U|S|SU)?$/iu', preg_replace('/[\s.]/u', '', $forme)));
     }
 
     /**
@@ -687,8 +817,10 @@ final class RedactionVente
 
     /**
      * Le procès-verbal d'une société qui achète : sa date, les associés présents et leurs parts. Le
-     * total ne s'écrit que si toutes les parts sont connues, et les pourcentages du capital jamais :
-     * on ne sait pas s'il manque des associés. Ils restent en pointillés.
+     * total et les pourcentages ne s'écrivent que si toutes les parts sont connues. Les pourcentages se
+     * calculent sur le nombre de parts de la société, ou à défaut sur le total saisi (2026-12-29) : le
+     * champ facultatif sert quand un associé est absent. Un total qui le dépasse est une erreur de
+     * saisie : pointillés.
      *
      * @return array<string, mixed>
      */
@@ -713,7 +845,14 @@ final class RedactionVente
         $parts = array_map(fn (array $a) => VariantesRedaction::nombre($a['parts'] ?? null), $associes);
         $total = in_array(null, $parts, true) ? null : array_sum($parts);
 
+        $capital = VariantesRedaction::nombre($donnees['acq.pv_parts_capital'] ?? null) ?? $total;
+        $pourcentage = fn (float $n): ?string => $total && $capital >= $total
+            ? preg_replace('/,00$/', '', number_format($n * 100 / $capital, 2, ',', '')) : null;
+
         foreach ($associes as $i => $associe) {
+            if ($parts[$i] !== null && ($part = $pourcentage($parts[$i])) !== null) {
+                $associes[$i]['parts_pourcentage'] = $part;
+            }
             if ($parts[$i] !== null) {
                 $associes[$i]['parts_lettres'] = mb_strtolower(NombreEnLettres::convertir($parts[$i], ''), 'UTF-8');
             }
@@ -721,6 +860,7 @@ final class RedactionVente
 
         return $ajouts + ['acq.pv_associes' => $associes]
             + ($total ? ['acq.pv_total_parts' => FormatNombre::milliers($total)] : [])
+            + ($total && $pourcentage($total) !== null ? ['acq.pv_total_pourcentage' => $pourcentage($total)] : [])
             + ['acq.pv_signataires' => implode('                                ', array_filter(array_map(fn (array $a) => self::texte($a['nom'] ?? null), $associes)))];
     }
 

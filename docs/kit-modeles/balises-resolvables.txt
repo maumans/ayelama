@@ -60,6 +60,7 @@ acq.pv_associes.nom
 acq.pv_associes.numero
 acq.pv_associes.parts
 acq.pv_associes.parts_lettres
+acq.pv_associes.parts_pourcentage
 acq.pv_date
 acq.pv_date_court
 acq.pv_date_jma
@@ -71,8 +72,10 @@ acq.pv_heure_lettres
 acq.pv_heures
 acq.pv_jour
 acq.pv_operation
+acq.pv_parts_capital
 acq.pv_signataires
 acq.pv_total_parts
+acq.pv_total_pourcentage
 acq.quartier
 acq.rccm
 acq.rccm_date
@@ -1075,6 +1078,9 @@ bien.liberation_date_court
 bien.liberation_date_jma
 bien.liberation_date_lettres
 bien.liberation_date_texte
+bien.liberation_delai_chiffres
+bien.liberation_delai_formate
+bien.liberation_delai_lettres
 bien.lieu_de
 bien.limite_est
 bien.limite_nord
@@ -3818,6 +3824,7 @@ pp.pv_heure
 pp.pv_heure_formate
 pp.pv_heure_lettres
 pp.pv_operation
+pp.pv_parts_capital
 pp.qualite
 pp.quartier
 pp.rccm
@@ -4303,9 +4310,11 @@ vente.solde_formate
 vente.solde_lettres
 vente.solde_rang
 versement.cheque_numero
+versement.elision
 versement.montant_chiffres
 versement.montant_formate
 versement.montant_lettres
+versement.nature_acte
 versements_suivants
 versements_suivants.echeance
 versements_suivants.montant_chiffres

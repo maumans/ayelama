@@ -54,7 +54,7 @@ class VenteCorrections2Test extends TestCase
         return $plus + [
             'type_personne' => 'Personne physique', 'civilite' => $civilite, 'prenom_nom' => $nom, 'pere_nom' => 'Zz PERE', 'mere_nom' => 'Zz MERE',
             'ne_a' => 'Zzville', 'date_naissance' => '15/03/1985', 'nationalite' => 'Guinéenne', 'situation_matrimoniale' => 'Célibataire',
-            'demeurant_ville' => 'Zzville', 'commune' => 'Zzcommune', 'quartier' => 'Zzquartier', 'pays' => 'Guinée',
+            'circonscription' => 'Commune fictive', 'demeurant_ville' => 'Zzville', 'commune' => 'Zzcommune', 'quartier' => 'Zzquartier', 'pays' => 'Guinée',
             'piece_type' => 'Passeport', 'piece_numero' => 'ZZ0001', 'piece_delivree_le' => '01/02/2022', 'piece_delivree_a' => 'Zzville',
             'piece_autorite' => 'l’autorité fictive', 'piece_expire_le' => '01/02/2032',
         ];
@@ -84,7 +84,7 @@ class VenteCorrections2Test extends TestCase
         'bien.ancien_proprietaire_civilite' => 'Madame', 'bien.ancien_proprietaire_nom' => 'Zz ANCIENNE', 'bien.origine_acte_nature' => 'acte fictif',
         'bien.origine_acte_date' => '01/01/2011', 'bien.origine_depot_notaire' => 'déposé chez Maître Zz', 'bien.origine_bordereau' => '77',
         'bien.autorisation_occuper' => 'attestation fictive', 'bien.autorisation_date' => '05/05/2015', 'bien.plan_auteur' => 'cadastre', 'bien.plan_date' => '10/01/2020',
-        'bien.prix_vente_chiffres' => '900000000', 'bien.preavis_duree_chiffres' => '3', 'bien.liberation_date' => '01/06/2027',
+        'acq.origine_fonds' => 'fonds propres', 'bien.prix_vente_chiffres' => '900000000', 'bien.preavis_duree_chiffres' => '3', 'bien.liberation_date' => '01/06/2027',
         'bien.occupe' => true, 'bien.occupation_issue' => 'Le locataire part', 'bien.occupant_nom' => 'Zz LOCATAIRE', 'bien.occupant_adresse' => 'Zzadresse',
         'bien.preavis_debut' => '01/02/2027', 'bien.preavis_fin' => '01/05/2027', 'vente.date_acte' => '14/01/2027', 'fiscalite.regime' => "Terrain destiné à des maisons exclusivement d'habitation",
         'echeancier' => [
@@ -105,6 +105,21 @@ class VenteCorrections2Test extends TestCase
         $this->aSupprimer[] = $dossier->reference;
 
         return $dossier->fresh();
+    }
+
+    /** Une vente entre un vendeur et un acheteur, réponses à remplacer comprises. */
+    private function vente(string $code, array $plus = [], ?array $acheteur = null): Dossier
+    {
+        return $this->dossier($code, $plus + self::cote('pp', self::identite('M.', 'Zz VENDEUR')) + self::cote('acq', $acheteur ?? self::identite('Mme', 'Zz ACHETEUSE')) + self::BIEN);
+    }
+
+    /** @return array{0: string, 1: array<int, string>} le texte d'un document et ses champs vides */
+    private function document1(Dossier $dossier, string $type): array
+    {
+        app(ActesGeneratorService::class)->produireActes($dossier);
+        $version = $dossier->documents()->where('categorie', $type)->sole()->versionActuelle;
+
+        return [self::texte(Storage::disk('public')->path($version->chemin_fichier)), $version->champs_vides ?? []];
     }
 
     /** @return array<string, string> « catégorie nom » ⇒ texte de l'acte */
@@ -330,6 +345,133 @@ class VenteCorrections2Test extends TestCase
             $this->assertSame(str_repeat('pour l’avoir acquis de Madame Zz ANCIENNE', 2), $jaune($xml['Héritage']), $code);
             // Le texte et le reste de la mise en forme ne bougent pas.
             $this->assertSame(strip_tags($xml['Achat']), strip_tags($xml['Héritage']));
+        }
+    }
+
+    // ── Contrôle du 29 décembre, après-midi ──────────────────────────────────
+
+    public function test_la_liberation_des_lieux_suit_l_occupation_du_bien(): void
+    {
+        $libre = 'libre de tout locataire ou occupant';
+        $perime = ['bien.preavis_duree_chiffres' => '3', 'bien.liberation_date' => '01/06/2027'];
+        foreach ([
+            'libre, réponses périmées' => [['bien.occupe' => false] + $perime, "{$libre}."],
+            'libre, sans rien'  => [['bien.occupe' => null, 'bien.preavis_duree_chiffres' => null, 'bien.liberation_date' => null], "{$libre}."],
+            'dossier antérieur' => [['bien.occupe' => null] + $perime, "{$libre} dans un délai de 3 mois à partir de la signature des présentes, ce qui doit intervenir au plus tard le premier Juin"],
+            'locataire'         => [[], "{$libre} dans un délai de 3 mois à partir de la signature des présentes, ce qui doit intervenir au plus tard le premier Juin"],
+            'vendeur, délai'    => [['bien.occupation_issue' => 'Le vendeur libère les lieux', 'bien.liberation_delai_chiffres' => '4'], "{$libre} dans un délai de 4 mois à partir de la signature des présentes, ce qui doit intervenir au plus tard le premier Juin"],
+            'vendeur, date'     => [['bien.occupation_issue' => 'Le vendeur libère les lieux'], "{$libre}, ce qui doit intervenir au plus tard le premier Juin"],
+            'bail continué'     => [['bien.occupation_issue' => 'Le bail continue'], "{$libre}."],
+        ] as $cas => [$reponses, $attendu]) {
+            $dossier = $this->vente('VTE-IMM', $reponses);
+            [$contrat, $vides] = $this->document1($dossier, 'acte_principal');
+            $this->assertStringContainsStringIgnoringCase($attendu, $contrat, $cas);
+            $this->assertSame([], $vides, $cas);
+            $this->assertSame(! str_ends_with($attendu, '.'), str_contains($contrat, 'Passé ce délai et sans mise à disposition'), $cas);
+            $this->assertSame($cas === 'bail continué', str_contains(implode(' ', DocumentsVente::pourDossier($dossier->fresh())['avertissements']), 'Le bail continue'), $cas);
+        }
+    }
+
+    public function test_l_origine_des_fonds_est_celle_du_questionnaire(): void
+    {
+        foreach (['VTE-IMM', 'VTE-SAN'] as $code) {
+            [$contrat, $vides] = $this->document1($this->vente($code, ['acq.origine_fonds' => 'un prêt fictif']), 'acte_principal');
+            $this->assertStringContainsString('acquisition au moyen d’un prêt fictif.', $contrat);
+            $this->assertNotContains('acq.origine_fonds', $vides);
+
+            [$contrat, $vides] = $this->document1($this->vente($code, ['acq.origine_fonds' => '']), 'acte_principal');
+            $this->assertMatchesRegularExpression('/acquisition au moyen de …+/u', $contrat);
+            $this->assertStringNotContainsString('fonds propres', $contrat);
+            $this->assertContains('acq.origine_fonds', $vides);
+            $this->assertStringContainsString('ce qui est accepté par lui', $contrat);
+            $this->assertStringNotContainsString('acceptée par lui', $contrat);
+        }
+    }
+
+    public function test_le_proces_verbal_calcule_les_parts_et_parle_d_actions(): void
+    {
+        $associes = fn (?string $a, ?string $b, array $plus = []) => $plus + ['acq.pv_associes' => [['nom' => 'Zz ASSOCIE', 'parts' => $a], ['nom' => 'Zz ASSOCIEE', 'parts' => $b]]];
+        $sarl = self::societe('ZZ ACHETANTE', 'M.', 'Gérant');
+
+        [$pv, $vides] = $this->document1($this->vente('VTE-IMM', $associes('60', '40'), $sarl), 'pv_societe');
+        foreach (['soixante (60) parts sociales, représentant 60% du capital', 'représentant 40% du capital', '100 parts sociales, soit 100% des parts composant', 'Associé-gérant de la Société, préside',
+            'autorisent le gérant Monsieur', 'en qualité de Gérant de la société'] as $attendu) {
+            $this->assertStringContainsString($attendu, $pv);
+        }
+        $this->assertSame([], $vides);
+
+        // Un associé absent : la base est le nombre de parts de la société.
+        [$pv] = $this->document1($this->vente('VTE-IMM', $associes('20', '10', ['acq.pv_parts_capital' => '90']), $sarl), 'pv_societe');
+        foreach (['représentant 22,22% du capital', 'représentant 11,11% du capital', 'soit 33,33% des parts'] as $attendu) {
+            $this->assertStringContainsString($attendu, $pv);
+        }
+        // Parts inconnues, ou plus nombreuses que celles de la société : pointillés, et signalés.
+        foreach ([$associes('60', null), $associes('60', '40', ['acq.pv_parts_capital' => '50'])] as $reponses) {
+            [$pv, $vides] = $this->document1($this->vente('VTE-IMM', $reponses, $sarl), 'pv_societe');
+            $this->assertMatchesRegularExpression('/représentant …+% du capital/u', $pv);
+            $this->assertContains('acq.pv_total_pourcentage', $vides);
+        }
+
+        foreach (['SA', 'S.A.', 'Société Anonyme'] as $forme) {
+            $dossier = $this->vente('VTE-IMM', $associes('60', '40'), ['forme' => $forme] + self::societe('ZZ ACHETANTE', 'M.', 'Directeur Général'));
+            [$pv, $vides] = $this->document1($dossier, 'pv_societe');
+            foreach (['soixante (60) actions, représentant 60%', 'Total des actions présentes : 100 actions, soit 100% des actions composant', 'Zz GERANT, Directeur Général de la Société, préside',
+                'autorisent Monsieur', 'agissant en qualité de Directeur Général de la société'] as $attendu) {
+                $this->assertStringContainsString($attendu, $pv, $forme);
+            }
+            $this->assertDoesNotMatchRegularExpression('/parts sociales|[Gg]érant\b/u', str_replace('Zz GERANT', '', $pv), $forme);
+            $this->assertSame([], $vides);
+            $this->assertStringContainsString('Rédaction à valider', implode(' ', DocumentsVente::pourDossier($dossier->fresh())['avertissements']));
+        }
+        $this->assertFalse(\App\Support\RedactionVente::parActions('Société Anonyme à Responsabilité Limitée'));
+    }
+
+    public function test_la_quittance_sans_titre_foncier_n_atteste_que_le_versement(): void
+    {
+        $dossier = $this->vente('VTE-SAN', ['bien.prix_vente_chiffres' => '1150000000', 'echeancier' => [
+            ['nature' => 'Acompte', 'montant_chiffres' => '150000000'], ['nature' => 'Solde', 'montant_chiffres' => '1000000000']]]);
+        $url = "/dossiers/{$dossier->reference}/quittances";
+        $modele = ['modele_acte_id' => DocumentsVente::quittances($dossier)[0]['id']];
+        $derniere = function () use ($dossier): array {
+            $version = $dossier->documents()->where('categorie', 'quittance')->get()->sortBy('id')->last()->versionActuelle;
+
+            return [self::texte(Storage::disk('public')->path($version->chemin_fichier)), $version->champs_vides ?? []];
+        };
+        $verser = fn (string $nature, int $montant) => $dossier->versementsPrix()->create(['nature' => $nature, 'montant' => $montant, 'date_versement' => '2027-03-10', 'moyen' => 'cheque']);
+
+        // Rien d'encaissé : ni montant, ni « solde ».
+        $this->post($url, $modele)->assertSessionHasNoErrors();
+        $this->assertStringContainsString('Aucun versement enregistré', session('success'));
+        [$texte, $vides] = $derniere();
+        $this->assertDoesNotMatchRegularExpression('/1\.150\.000\.000|MILLIARD|solde/iu', $texte);
+        $this->assertMatchesRegularExpression('/reçu le montant de …+ \(…+\) DE FRANCS/u', $texte);
+        foreach (['versement.montant_lettres', 'versement.montant_chiffres', 'versement.nature_acte'] as $champ) {
+            $this->assertContains($champ, $vides);
+        }
+
+        // Un seul versement sans quittance : c'est le sien.
+        $acompte = $verser('Acompte', 150_000_000);
+        $this->post($url, $modele)->assertSessionHasNoErrors();
+        [$texte, $vides] = $derniere();
+        foreach (['reçu le montant de CENT CINQUANTE MILLIONS (150.000.000) DE FRANCS', 'représente l’acompte sur le prix de vente', 'vaut acompte sur le prix de vente'] as $attendu) {
+            $this->assertStringContainsString($attendu, $texte);
+        }
+        $this->assertStringNotContainsStringIgnoringCase('solde', $texte);
+        $this->assertSame([], $vides);
+        $this->assertNotNull($acompte->fresh()->quittance_id);
+
+        // Deux en attente : on demande lequel.
+        $solde = $verser('Solde', 1_000_000_000);
+        $autre = $verser('Acompte', 1);
+        $avant = $dossier->documents()->count();
+        $this->post($url, $modele)->assertSessionHasErrors('versement_id');
+        $this->assertSame($avant, $dossier->documents()->count());
+        $autre->delete();
+
+        $this->post($url, $modele + ['versement_id' => $solde->id])->assertSessionHasNoErrors();
+        [$texte] = $derniere();
+        foreach (['reçu le montant d’UN MILLIARD (1.000.000.000) DE FRANCS', 'représente le solde sur le prix de vente', 'vaut solde du prix de vente'] as $attendu) {
+            $this->assertStringContainsString($attendu, $texte);
         }
     }
 }
