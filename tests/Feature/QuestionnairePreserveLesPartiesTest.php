@@ -73,6 +73,7 @@ class QuestionnairePreserveLesPartiesTest extends TestCase
             'type_acte_id' => $this->typeActe->id,
             'objet'        => 'Constitution SARLU — les pièces doivent survivre',
             'notaire_id'   => $this->notaire->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Amadou et frères'],
             'parties'      => [[
                 'nom'             => 'M. Amadou Bailo DIALLO',

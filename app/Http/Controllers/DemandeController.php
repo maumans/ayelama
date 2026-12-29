@@ -151,13 +151,22 @@ class DemandeController extends Controller
         $validated = $request->validate([
             'objet'         => ['required', 'string', 'min:10', 'max:500'],
             'notaire_id'    => ['required', 'integer', 'exists:users,id'],
-            'reviseur_id'   => ['nullable', 'integer', 'exists:users,id'],
+            // Les deux mêmes exigences qu'à la création directe d'un dossier.
+            'reviseur_id'   => ['required', 'integer', 'exists:users,id', new \App\Rules\UtilisateurPossedeRole(\App\Enums\RoleUtilisateur::Reviseur)],
+            'client_principal_id' => [
+                \Illuminate\Validation\Rule::requiredIf(fn () => StoreDossierRequest::demandeLeClient($demande->type_acte_id)),
+                'nullable', 'integer', 'exists:clients,id',
+            ],
             'formaliste_id' => ['nullable', 'integer', 'exists:users,id'],
             'urgent'        => ['boolean'],
             'notes'         => ['nullable', 'string', 'max:2000'],
             'donnees'       => ['nullable', 'array'],
             ...StoreDossierRequest::partiesRules(),
-        ], StoreDossierRequest::partiesMessages());
+        ], [
+            ...StoreDossierRequest::partiesMessages(),
+            'reviseur_id.required'         => StoreDossierRequest::CERTIFICATEUR_REQUIS,
+            'client_principal_id.required' => "Rattachez la demande à une fiche client : c'est elle qui dit qui est le client de l'étude.",
+        ]);
 
         // Troisième appelant de `partiesRules()`, et le seul qui n'héritait pas du contrôle de
         // cohérence des liens de représentation — celui-ci ne s'exprime pas champ par champ, il
@@ -183,7 +192,8 @@ class DemandeController extends Controller
             'type_acte_id'  => $demande->type_acte_id,
             'objet'         => $validated['objet'],
             'notaire_id'    => $validated['notaire_id'],
-            'reviseur_id'   => $validated['reviseur_id'] ?? null,
+            'reviseur_id'   => $validated['reviseur_id'],
+            'client_principal_id' => $validated['client_principal_id'] ?? null,
             'formaliste_id' => $validated['formaliste_id'] ?? null,
             'urgent'        => $validated['urgent'] ?? false,
             'notes'         => $validated['notes'] ?? null,

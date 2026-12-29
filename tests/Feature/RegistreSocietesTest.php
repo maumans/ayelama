@@ -164,6 +164,7 @@ class RegistreSocietesTest extends TestCase
             'type_acte_id' => $this->typeActe('SOC-SARLU')->id,
             'objet'        => 'Constitution de la SARLU de test pour le registre',
             'notaire_id'   => $notaire->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => [
                 'soc.denomination'     => 'Nouvelle Société SARLU',
                 'soc.capital_chiffres' => 10_000_000,
@@ -189,6 +190,7 @@ class RegistreSocietesTest extends TestCase
             'societe_id'   => $societe->id,
             'objet'        => 'Transfert du siège social de Faya Distribution',
             'notaire_id'   => $notaire->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['modif.types' => ['Transfert du siège social']],
         ])->assertRedirect();
 
@@ -545,6 +547,7 @@ class RegistreSocietesTest extends TestCase
                 'type_acte_id' => $this->typeActe('SOC-MOD')->id,
                 'objet'        => "Transfert du siège social de FANTAS SARL",
                 'notaire_id'   => $notaire->id,
+                'reviseur_id'  => $this->certificateurId(),
                 'donnees'      => [
                     'soc.denomination' => 'FANTAS SARL',
                     'soc.rccm'         => 'GN-CON-12345',
@@ -575,6 +578,7 @@ class RegistreSocietesTest extends TestCase
                 'type_acte_id' => $this->typeActe('SOC-SARLU')->id,
                 'objet'        => 'Constitution de NOUVELLE SARLU',
                 'notaire_id'   => $notaire->id,
+                'reviseur_id'  => $this->certificateurId(),
                 'donnees'      => ['soc.denomination' => 'NOUVELLE SARLU'],
             ])
             ->assertRedirect();
@@ -596,6 +600,7 @@ class RegistreSocietesTest extends TestCase
                 'societe_id'   => $societe->id,
                 'objet'        => 'Transfert du siège social de MICH SARL',
                 'notaire_id'   => $notaire->id,
+                'reviseur_id'  => $this->certificateurId(),
                 'donnees'      => [
                     'soc.denomination' => 'MICH SARL',
                     'soc.rccm'         => 'GN-CON-2020-B-0042',

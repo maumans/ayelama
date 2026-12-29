@@ -62,6 +62,7 @@ class NaturePersonnePartieTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARLU pour vérifier la nature de la partie',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Nature SARLU'],
             'parties'      => [$partie],
         ])->assertRedirect()->assertSessionHasNoErrors();

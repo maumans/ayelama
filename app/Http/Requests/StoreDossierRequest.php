@@ -12,6 +12,17 @@ use Illuminate\Validation\Rule;
 
 class StoreDossierRequest extends FormRequest
 {
+    /** Exigé dès la création, et non plus découvert en quittant l'Initialisation. */
+    public const CERTIFICATEUR_REQUIS = 'Le certificateur est obligatoire.';
+
+    public const CLIENT_REQUIS = "Indiquez qui est le client de l'étude : le vendeur, l'acquéreur ou un tiers.";
+
+    /** Faut-il demander qui est le client de l'étude pour ce type d'acte ? */
+    public static function demandeLeClient(mixed $typeActeId): bool
+    {
+        return \App\Models\TypeActe::whereKey($typeActeId)->first()?->categorie === CategorieActe::Vente;
+    }
+
     public function authorize(): bool
     {
         return $this->user()?->can('create', \App\Models\Dossier::class) ?? false;
@@ -28,14 +39,20 @@ class StoreDossierRequest extends FormRequest
             // Qui commande le dossier, quand ce n'est aucune des parties à l'acte. Donnée du
             // dossier et non de l'acte : pas de rôle, pas de pièces, pas de balise. Sans elle,
             // `clientPrincipalLabel()` continue de deviner d'après les rôles.
-            'client_principal_id' => ['nullable', 'integer', 'exists:clients,id'],
+            //
+            // Obligatoire pour une **vente** (2026-12-29) : l'acte oppose deux parties, et deviner
+            // prenait toujours l'acquéreur. Ailleurs, le repli désigne la bonne personne.
+            'client_principal_id' => [
+                Rule::requiredIf(fn () => self::demandeLeClient($this->input('type_acte_id'))),
+                'nullable', 'integer', 'exists:clients,id',
+            ],
             'objet'         => ['required', 'string', 'min:10', 'max:500'],
             // Plus saisie : l'assiette se déduit du questionnaire (FacturationService::assiette).
             'valeur'        => ['prohibited'],
             'echeance'      => ['nullable', 'date', 'after:today'],
             'urgent'        => ['boolean'],
             'notes'         => ['nullable', 'string', 'max:2000'],
-            'reviseur_id'   => ['nullable', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Reviseur)],
+            'reviseur_id'   => ['required', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Reviseur)],
             'notaire_id'    => ['required', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Notaire)],
             'formaliste_id' => ['nullable', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Formaliste)],
             'donnees'       => ['nullable', 'array'],
@@ -54,6 +71,8 @@ class StoreDossierRequest extends FormRequest
             'objet.required'         => 'L\'objet du dossier est obligatoire.',
             'objet.min'              => 'L\'objet doit contenir au moins 10 caractères.',
             'notaire_id.required'    => 'Le notaire en charge est obligatoire.',
+            'reviseur_id.required'   => self::CERTIFICATEUR_REQUIS,
+            'client_principal_id.required' => self::CLIENT_REQUIS,
             'echeance.after'         => 'L\'échéance doit être une date future.',
             ...self::partiesMessages(),
         ];

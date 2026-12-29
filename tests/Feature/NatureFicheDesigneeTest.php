@@ -53,6 +53,7 @@ class NatureFicheDesigneeTest extends TestCase
             'type_acte_id' => $type->id,
             'objet'        => 'Ouverture de succursale pour essai',
             'notaire_id'   => $notaire->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['suc.denomination' => 'ESSAI'],
             'parties'      => [['nom' => 'KOUMI', 'role' => $role, 'client_id' => $client->id]],
         ]);

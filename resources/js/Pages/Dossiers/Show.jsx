@@ -907,7 +907,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
      * Le modal n'en avait aucune : les champs requis et la cohérence des dates n'étaient contrôlés
      * qu'à la création, et une correction ultérieure pouvait réintroduire une pièce expirant avant
      * sa délivrance. `step: 1` place l'appel sur l'étape « détails », la seule qui concerne le
-     * questionnaire ; `objet` et `notaireId` sont neutralisés — ils appartiennent à la fiche, pas
+     * questionnaire ; `objet`, `notaireId` et `reviseurId` sont neutralisés — ils appartiennent à la fiche, pas
      * au questionnaire, et sont déjà renseignés à ce stade.
      */
     const blocants = blocantsEtape({
@@ -919,6 +919,9 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
         formValues,
         objet: "renseigné sur la fiche",
         notaireId: "renseigné sur la fiche",
+        // Un dossier ancien peut n'avoir pas de certificateur : corriger son questionnaire ne doit
+        // pas l'exiger. Sortir de l'Initialisation, si (DossierStepService).
+        reviseurId: "renseigné sur la fiche",
         optionsGeo,
         estMasque: (field, groupe) =>
             !champsAffichables(groupe).some((f) => f.id === field.id),

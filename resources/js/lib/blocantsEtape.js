@@ -17,6 +17,14 @@ import { incoherenceOrdre, incoherencePassee, incoherencesTriplet } from '@/lib/
 export const OBJET_LONGUEUR_MIN = 10;
 
 /**
+ * Une vente oppose deux parties : deviner le client prenait toujours l'acquéreur.
+ * Miroir de `StoreDossierRequest::demandeLeClient()`, qui tranche.
+ */
+export function clientDuDossierRequis(categorie) {
+    return (categorie?.id ?? categorie) === 'vente';
+}
+
+/**
  * Un champ requis est-il satisfait ?
  *
  * ⚠️ Un tableau vide est *truthy* en JavaScript : sans ce cas, un `checkbox_group` obligatoire dont
@@ -301,7 +309,7 @@ function indicationChampMasque(fieldId, clientRole) {
     };
 }
 
-export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], formValues = {}, objet = '', notaireId = '', estMasque = null, optionsGeo = {} }) {
+export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], formValues = {}, objet = '', notaireId = '', reviseurId = '', clientPrincipal = null, estMasque = null, optionsGeo = {} }) {
     if (step === 0) {
         // L'étape « catégorie » souffrait du même défaut, en moins visible : « Suivant » y était
         // grisé sans rien dire non plus.
@@ -481,6 +489,28 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
             label: 'Notaire en charge',
             raison: 'Choisissez le notaire en charge',
             ancre: 'notaire_id',
+        });
+    }
+
+    // Exigé par le serveur dès la création (StoreDossierRequest) : il ne se découvrait qu'en voulant
+    // quitter l'Initialisation.
+    if (!reviseurId) {
+        blocants.push({
+            cle: 'reviseur_id',
+            section: 'Intervenants',
+            label: 'Certificateur',
+            raison: 'Choisissez le certificateur',
+            ancre: 'reviseur_id',
+        });
+    }
+
+    if (clientDuDossierRequis(categorie) && !clientPrincipal) {
+        blocants.push({
+            cle: 'client_principal_id',
+            section: 'Dossier',
+            label: 'Client du dossier',
+            raison: "Indiquez qui est le client de l'étude : le vendeur, l'acquéreur ou un tiers",
+            ancre: 'client_principal_id',
         });
     }
 

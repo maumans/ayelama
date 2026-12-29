@@ -18,7 +18,7 @@ import { natureDecisionDeduite, valeurAPreremplir } from '@/lib/natureDecision';
 import { capitauxApresModification, appliquerCalculs, CHAMPS_SOURCES_CAPITAL, CHAMPS_SOURCES_VALEUR_NOMINALE, valeurNominaleCalculee, propositionsDeParts, pourcentagesRepartition, partsProjetees } from '@/lib/calculsSociete';
 import { construireFormDataBrouillon, libelleBrouillon, compterPieces, serialiserEtat } from '@/lib/brouillonDossier';
 import { useBrouillonLocal, dateEtHeure } from '@/lib/enregistrementAutomatique';
-import { allerAuBlocant, ancreSection, blocantsEtape, compterParSection, motifsParChamp, OBJET_LONGUEUR_MIN } from '@/lib/blocantsEtape';
+import { allerAuBlocant, ancreSection, blocantsEtape, clientDuDossierRequis, compterParSection, motifsParChamp, OBJET_LONGUEUR_MIN } from '@/lib/blocantsEtape';
 import { ChampQuestionnaire, classesChamp } from '@/Components/Questionnaire/ChampQuestionnaire';
 import { BadgeSection, BlocantsPanel, CompteurBlocants } from '@/Components/Dossiers/BlocantsPanel';
 import { notifyValidationError, toast } from '@/lib/toast';
@@ -1322,13 +1322,14 @@ export default function DossierCreate() {
     const noterOptionsGeo = (id, nb) => setOptionsGeo(p => (p[id] === nb ? p : { ...p, [id]: nb }));
 
     const blocants = blocantsEtape({
-        step, categorie, typeActe, visibleFields, formValues, objet, notaireId, optionsGeo,
+        step, categorie, typeActe, visibleFields, formValues, objet, notaireId, reviseurId, clientPrincipal, optionsGeo,
         // `champsAffichables` retire les champs portés par une fiche liée : ils restent
         // obligatoires mais ne sont plus à l'écran. Le dire, plutôt que de renvoyer vers un
         // champ qui n'existe pas dans le DOM.
         estMasque: (field, groupe) => !champsAffichables(groupe).some(f => f.id === field.id),
     });
     const blocantsParChamp = motifsParChamp(blocants);
+    const clientRequis = clientDuDossierRequis(categorie);
     const blocantsParNomSection = compterParSection(blocants);
 
     /**
@@ -2091,14 +2092,20 @@ export default function DossierCreate() {
                                                     autre, sans qu'aucun écran ne permette de le corriger.
 
                                                     Facultatif, et laissé vide le serveur devine comme avant :
-                                                    les dossiers existants ne changent pas de nom. */}
-                                                <div className="space-y-1.5">
-                                                    <Label>Client du dossier</Label>
+                                                    les dossiers existants ne changent pas de nom. Sauf pour une
+                                                    vente (2026-12-29) : deviner prenait toujours l'acquéreur. */}
+                                                <div id="client_principal_id" className="space-y-1.5 scroll-mt-24">
+                                                    <Label>
+                                                        {clientRequis ? "Qui est le client de l'étude ?" : 'Client du dossier'}
+                                                        {clientRequis && <span className="text-danger"> *</span>}
+                                                    </Label>
                                                     <p className="text-xs text-slate-500">
-                                                        Qui commande cet acte — la personne que l'étude facture et à qui
-                                                        elle écrit. Renseignez-la surtout si elle ne figure dans aucun
-                                                        rôle ci-dessous&nbsp;; sinon, le dossier prendra le nom de la
-                                                        première partie à l'acte.
+                                                        {clientRequis
+                                                            ? "Le vendeur, l'acquéreur ou un tiers : la personne que l'étude facture et à qui elle écrit. Une personne déjà désignée ci-dessous est proposée ici."
+                                                            : <>Qui commande cet acte — la personne que l'étude facture et à qui
+                                                                elle écrit. Renseignez-la surtout si elle ne figure dans aucun
+                                                                rôle ci-dessous&nbsp;; sinon, le dossier prendra le nom de la
+                                                                première partie à l'acte.</>}
                                                     </p>
                                                     <ClientPicker
                                                         nature="les_deux"
@@ -2113,6 +2120,11 @@ export default function DossierCreate() {
                                                         onEditClient={(client) => setEditingClient({ client, group: null })}
                                                         personnesDuDossier={personnesDuDossier}
                                                     />
+                                                    {(errors.client_principal_id || (validationTentee && blocantsParChamp.has('client_principal_id'))) && (
+                                                        <p className="text-xs text-danger">
+                                                            {errors.client_principal_id ?? blocantsParChamp.get('client_principal_id')}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <label htmlFor="urgent" className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer w-fit">
                                                     <Checkbox
@@ -2155,18 +2167,26 @@ export default function DossierCreate() {
                                                 </div>
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div className="space-y-1.5">
-                                                        <Label htmlFor="reviseur_id">Certificateur</Label>
+                                                        <Label htmlFor="reviseur_id">
+                                                            Certificateur <span className="text-danger">*</span>
+                                                        </Label>
                                                         <select
                                                             id="reviseur_id"
                                                             value={reviseurId}
                                                             onChange={e => setReviseurId(e.target.value)}
-                                                            className="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-seal"
+                                                            className={cn(
+                                                                'w-full scroll-mt-24 text-sm rounded-lg border px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-seal',
+                                                                validationTentee && blocantsParChamp.has('reviseur_id')
+                                                                    ? 'border-danger'
+                                                                    : 'border-slate-200',
+                                                            )}
                                                         >
-                                                            <option value="">Aucun</option>
+                                                            <option value="">Choisir un certificateur…</option>
                                                             {(reviseurs ?? []).map(r => (
                                                                 <option key={r.id} value={r.id}>{r.name}</option>
                                                             ))}
                                                         </select>
+                                                        {errors.reviseur_id && <p className="text-xs text-danger">{errors.reviseur_id}</p>}
                                                     </div>
                                                     <div className="space-y-1.5">
                                                         <Label htmlFor="formaliste_id">Formaliste</Label>

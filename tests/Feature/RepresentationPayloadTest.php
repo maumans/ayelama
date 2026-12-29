@@ -64,6 +64,7 @@ class RepresentationPayloadTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARLU avec une personne représentée',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Représentation SARLU'],
             'parties'      => $parties,
         ]);

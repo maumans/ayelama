@@ -68,6 +68,7 @@ class ClientPrincipalDossierTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARLU commandée par un tiers au dossier',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Client Principal SARLU'],
             'parties'      => [[
                 'nom'             => 'Ibrahima DIALLO',
@@ -131,6 +132,7 @@ class ClientPrincipalDossierTest extends TestCase
             'type_acte_id'        => $this->typeActe()->id,
             'objet'               => 'Constitution SARLU avec une fiche client inexistante',
             'notaire_id'          => $this->notaire()->id,
+            'reviseur_id'         => $this->certificateurId(),
             'client_principal_id' => 999999,
             'donnees'             => ['soc.denomination' => 'Fiche Inconnue SARLU'],
         ])->assertSessionHasErrors('client_principal_id');

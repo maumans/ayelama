@@ -72,6 +72,9 @@ export default function DemandeShow() {
             notaire_id: notaireId,
             reviseur_id: reviseurId || undefined,
             formaliste_id: formalisteId || undefined,
+            // Une demande vient de la personne qui sollicite l'étude : la fiche rattachée est celle
+            // du client. Exigée pour une vente, comme à la création.
+            client_principal_id: clientLie?.id,
             urgent,
             notes: notes || undefined,
             ...(clientLie ? {
@@ -232,14 +235,15 @@ export default function DemandeShow() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="reviseur_id">Certificateur</Label>
+                                    <Label htmlFor="reviseur_id">Certificateur <span className="text-danger">*</span></Label>
                                     <select
                                         id="reviseur_id" value={reviseurId} onChange={e => setReviseurId(e.target.value)}
                                         className="w-full text-sm rounded-lg border border-slate-200 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-seal"
                                     >
-                                        <option value="">Aucun</option>
+                                        <option value="">Choisir un certificateur…</option>
                                         {(reviseurs ?? []).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                                     </select>
+                                    {errors.reviseur_id && <p className="text-xs text-danger">{errors.reviseur_id}</p>}
                                 </div>
                                 <div className="space-y-1.5">
                                     <Label htmlFor="formaliste_id">Formaliste</Label>

@@ -86,6 +86,7 @@ class MessageRepresentationLisibleTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARL dont un associé est représenté',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'MI INVESTMENT SARL'],
             'parties'      => $this->partiesSansMotif(),
         ])->assertSessionHasErrors(['parties.0.representation_motif' => $this->messageAttendu()]);
@@ -99,6 +100,7 @@ class MessageRepresentationLisibleTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARL à corriger ensuite',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'MI INVESTMENT SARL'],
             'parties'      => [[
                 'nom'             => 'M. Ibrahim DIALLO',

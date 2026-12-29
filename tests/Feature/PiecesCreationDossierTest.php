@@ -83,6 +83,7 @@ class PiecesCreationDossierTest extends TestCase
             'type_acte_id' => $this->typeActe->id,
             'objet'        => 'Constitution SARLU — pièces à la création',
             'notaire_id'   => $this->notaire->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Pièces SARLU'],
             'parties'      => $parties,
         ])->assertRedirect()->assertSessionHasNoErrors();

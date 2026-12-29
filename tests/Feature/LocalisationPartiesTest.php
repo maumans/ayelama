@@ -81,6 +81,7 @@ class LocalisationPartiesTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARLU pour vérifier la localisation des parties',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Localisation SARLU'],
             'parties'      => [[
                 'nom'             => 'Mamadou BAH',
@@ -109,6 +110,7 @@ class LocalisationPartiesTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution avec un bloc répétable pour la localisation',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Bloc SARL'],
             'parties'      => [[
                 'nom'           => 'Mamadou BAH',
@@ -137,6 +139,7 @@ class LocalisationPartiesTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARLU dont le questionnaire sera modifié ensuite',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Mise à jour SARLU'],
             'parties'      => [[
                 'nom'             => 'Mamadou BAH',
@@ -172,6 +175,7 @@ class LocalisationPartiesTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARLU sans localisation de partie',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => ['soc.denomination' => 'Sans localisation'],
             'parties'      => [['nom' => 'Témoin sans emplacement', 'role' => 'associe_unique']],
         ])->assertRedirect()->assertSessionHasNoErrors();
@@ -196,6 +200,7 @@ class LocalisationPartiesTest extends TestCase
             'type_acte_id' => $this->typeActe()->id,
             'objet'        => 'Constitution SARLU pour vérifier la simulation de projection',
             'notaire_id'   => $this->notaire()->id,
+            'reviseur_id'  => $this->certificateurId(),
             'donnees'      => [
                 'soc.denomination' => 'Simulation SARLU',
                 // Identité saisie à la main, volontairement différente de la fiche : c'est

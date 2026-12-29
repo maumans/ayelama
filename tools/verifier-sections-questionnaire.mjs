@@ -866,7 +866,7 @@ console.log(`L. ${sectionsL} personne(s) de section scalaire — toutes emporten
 // Ce contrôle est le pendant de L : il ne relit pas la règle, il la **mesure**. Pour chaque bloc,
 // une ligne vide doit produire au moins un blocant, et la saisie de l'étude doit faire apparaître
 // « À quel titre ». Un test PHPUnit ne pourrait rien en dire — la règle vit dans le schéma JS.
-const BASE_M = { step: 1, categorie: 'societe', typeActe: { code: 'X' }, objet: 'Un objet de dossier assez long', notaireId: '1' };
+const BASE_M = { step: 1, categorie: 'societe', typeActe: { code: 'X' }, objet: 'Un objet de dossier assez long', notaireId: '1', reviseurId: '1' };
 const muetsM = [];
 let blocsM = 0;
 let requisM = 0;
