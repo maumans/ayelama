@@ -28,6 +28,8 @@ use App\Contracts\OperationDeSociete;
  */
 enum VarianteDissolution: string implements OperationDeSociete
 {
+    use \App\Concerns\LitSaVariante;
+
     case Dissolution        = 'dissolution';
     case ClotureLiquidation = 'cloture_liquidation';
 

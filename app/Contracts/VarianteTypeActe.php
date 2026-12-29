@@ -63,6 +63,17 @@ interface VarianteTypeActe
     public static function depuisDonnees(mixed $valeur): array;
 
     /**
+     * Variantes sélectionnées, depuis **tout** le questionnaire.
+     *
+     * {@see \App\Concerns\LitSaVariante} en donne la forme ordinaire : une clé, une réponse. La
+     * vente croise deux réponses — nature du vendeur et nature de l'acquéreur — et l'écrit
+     * elle-même ({@see \App\Enums\VarianteVente}).
+     *
+     * @return array<int, static>
+     */
+    public static function depuisQuestionnaire(array $donnees): array;
+
+    /**
      * Documents imposés par une **référence écrite** de l'étude — `null` s'il n'en existe pas.
      *
      * La distinction est structurante. `null` ne veut pas dire « aucun document » : il veut

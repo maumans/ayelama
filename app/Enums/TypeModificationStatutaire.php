@@ -26,6 +26,8 @@ use App\Contracts\OperationDeSociete;
  */
 enum TypeModificationStatutaire: string implements OperationDeSociete
 {
+    use \App\Concerns\LitSaVariante;
+
     case DenominationSociale = 'denomination_sociale';
     case FormeJuridique      = 'forme_juridique';
     case GerantStatutaire    = 'gerant_statutaire';

@@ -16,6 +16,8 @@ use App\Contracts\VarianteTypeActe;
  */
 enum VarianteSuccursale: string implements VarianteTypeActe
 {
+    use \App\Concerns\LitSaVariante;
+
     case PvEtude  = 'pv_etude';
     case PvClient = 'pv_client';
 

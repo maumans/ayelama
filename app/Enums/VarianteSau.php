@@ -20,6 +20,8 @@ use App\Contracts\VarianteTypeActe;
  */
 enum VarianteSau: string implements VarianteTypeActe
 {
+    use \App\Concerns\LitSaVariante;
+
     case ConseilAdministration  = 'conseil_administration';
     case AdministrateurGeneral  = 'administrateur_general';
 

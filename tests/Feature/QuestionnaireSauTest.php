@@ -52,6 +52,11 @@ class QuestionnaireSauTest extends TestCase
         $this->assertSame(1, preg_match('/const CHAMPS_VARIANTE = \[(.*?)\]/', $jsx, $m));
 
         foreach ((new \ReflectionClassConstant(VariantesTypeActe::class, 'REGISTRE'))->getValue() as $code => $enum) {
+            // Une vente croise deux réponses : elles passent par CHAMPS_CHOIX_VENTE (VenteLot2Test).
+            if ($enum === \App\Enums\VarianteVente::class) {
+                continue;
+            }
+
             $this->assertNotSame([], array_filter($enum::clesQuestionnaire(), fn ($c) => str_contains($m[1], "'{$c}'")),
                 "Create.jsx : CHAMPS_VARIANTE ne connaît aucun champ de {$code}.");
         }

@@ -7,6 +7,7 @@ use App\Enums\TypeModificationStatutaire;
 use App\Enums\VarianteDissolution;
 use App\Enums\VarianteSau;
 use App\Enums\VarianteSuccursale;
+use App\Enums\VarianteVente;
 use App\Models\Dossier;
 
 /**
@@ -16,8 +17,8 @@ use App\Models\Dossier;
  * type d'acte à l'enum de ses variantes, et l'écran de configuration, le rattachement des gabarits
  * et la génération suivent sans code supplémentaire.
  *
- * Un type absent de cette table n'a pas de variantes — c'est le cas des ventes, des baux, des
- * hypothèques et des créations, sauf la SAU (2026-12-22, son mode d'administration)
+ * Un type absent de cette table n'a pas de variantes — c'est le cas de la vente avec titre foncier,
+ * des baux, des hypothèques et des créations, sauf la SAU (2026-12-22, son mode d'administration)
  * et la succursale (2026-12-24, l'origine de son procès-verbal).
  */
 final class VariantesTypeActe
@@ -28,6 +29,8 @@ final class VariantesTypeActe
         'SOC-DIS' => VarianteDissolution::class,
         'SOC-SAU' => VarianteSau::class,
         'SOC-SUC' => VarianteSuccursale::class,
+        'VTE-SAN' => VarianteVente::class,
+        'VTE-MEU' => VarianteVente::class,
     ];
 
     /** Ce type d'acte se décline-t-il ? */
@@ -105,15 +108,20 @@ final class VariantesTypeActe
         }
 
         $dossier->loadMissing('questionnaire');
-        $donnees = $dossier->questionnaire?->donnees ?? [];
 
-        foreach ($enum::clesQuestionnaire() as $cle) {
-            if (array_key_exists($cle, $donnees) && filled($donnees[$cle])) {
-                return $enum::depuisDonnees($donnees[$cle]);
-            }
-        }
+        return self::depuisQuestionnaire($dossier->typeActe->code, $dossier->questionnaire?->donnees ?? []);
+    }
 
-        return [];
+    /**
+     * Les mêmes, avant que le dossier existe : l'assistant n'a que les réponses.
+     *
+     * @return array<int, VarianteTypeActe>
+     */
+    public static function depuisQuestionnaire(?string $codeTypeActe, array $donnees): array
+    {
+        $enum = self::REGISTRE[$codeTypeActe] ?? null;
+
+        return $enum ? $enum::depuisQuestionnaire($donnees) : [];
     }
 
     /**
