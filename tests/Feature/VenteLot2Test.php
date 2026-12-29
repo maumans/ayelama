@@ -85,12 +85,11 @@ class VenteLot2Test extends TestCase
             'societe_personne'  => ['pp.type_personne' => self::SOCIETE, 'acq.type_personne' => 'Personne physique'],
             'societe_societe'   => ['pp.type_personne' => self::SOCIETE, 'acq.type_personne' => self::SOCIETE],
         ];
-        foreach (['VTE-SAN', 'VTE-MEU'] as $code) {
+        foreach (['VTE-IMM', 'VTE-SAN', 'VTE-MEU'] as $code) {
             foreach ($cas as $attendu => $donnees) {
                 $this->assertSame([$attendu], VariantesTypeActe::valeursDuDossier($this->dossier($code, $donnees)));
             }
         }
-        $this->assertSame([], VariantesTypeActe::valeursDuDossier($this->dossier('VTE-IMM', $cas['societe_societe'])));
     }
 
     public function test_chaque_variante_produit_son_contrat_et_sa_page_de_garde(): void
@@ -203,15 +202,15 @@ class VenteLot2Test extends TestCase
     {
         ModelesVenteSeeder::installer();
         $dossier = $this->dossier('VTE-IMM', [], EtapeDossier::Formalites);
-        $acompte = ModeleActe::where('nom', "Quittance d'acompte")->value('id');
-        $solde   = ModeleActe::where('nom', 'Quittance de solde')->value('id');
+        $acompte = ModeleActe::where('nom', "Quittance d'acompte de vente avec titre foncier — vendeur personne, acheteur personne")->value('id');
+        $solde   = ModeleActe::where('nom', 'Quittance de solde de vente avec titre foncier — vendeur personne, acheteur personne')->value('id');
         $this->actingAs($this->admin);
 
         foreach ([$acompte, $acompte, $solde] as $modele) {
             $this->post("/dossiers/{$dossier->reference}/quittances", ['modele_acte_id' => $modele])
                 ->assertSessionHasNoErrors()->assertSessionHas('success');
         }
-        $this->assertSame(["Quittance d'acompte n° 1", "Quittance d'acompte n° 2", 'Quittance de solde n° 3'], $this->noms($dossier));
+        $this->assertSame(["Quittance d'acompte de vente avec titre foncier — vendeur personne, acheteur personne n° 1", "Quittance d'acompte de vente avec titre foncier — vendeur personne, acheteur personne n° 2", 'Quittance de solde de vente avec titre foncier — vendeur personne, acheteur personne n° 3'], $this->noms($dossier));
         // Produites après la signature, elles portent aussitôt leur numéro de l'étude.
         $this->assertSame(3, $dossier->documents()->whereNotNull('numero_etude')->distinct()->count('numero_etude'));
 
@@ -286,7 +285,7 @@ class VenteLot2Test extends TestCase
         $migration = require database_path('migrations/2026_12_29_110000_ouvrir_la_vente_de_meubles_et_installer_les_modeles.php');
         $migration->up();
         $etat = fn () => ModeleActe::orderBy('id')->pluck('est_actif', 'id')->all();
-        ModeleActe::where('nom', 'Lettre de préavis')->update(['est_actif' => false]);
+        ModeleActe::where('nom', 'Lettre de préavis au locataire')->update(['est_actif' => false]);
         $avant = $etat();
 
         $migration->down();

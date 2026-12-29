@@ -95,6 +95,34 @@ final class DocumentsVente
         };
     }
 
+    /** Les types que le module connaît : un seul document de chaque par vente. */
+    private static function typesConnus(): array
+    {
+        return ['acte_principal', 'page_garde', ...self::FACULTATIFS];
+    }
+
+    /** Un document de ce type est-il déjà au dossier, produit par un modèle (même remplacé depuis) ? */
+    public static function dejaAuDossier(Dossier $dossier, string $type): bool
+    {
+        if (! in_array($type, self::typesConnus(), true)) {
+            return false;
+        }
+        $duType = $dossier->documents->where('categorie', $type);
+
+        // `modele_acte_id` n'existe pas sur les plus anciens : leur nom est alors celui du modèle.
+        return $duType->contains(fn ($d) => $d->modele_acte_id !== null)
+            || ($duType->isNotEmpty() && ModeleActe::pourTypeActe($dossier->type_acte_id)
+                ->where('type_document', $type)->whereIn('nom', $duType->pluck('nom'))->exists());
+    }
+
+    /** Un acompte ne se refait pas avec le modèle du solde. */
+    public static function memeQuittance(string $a, string $b): bool
+    {
+        $nature = fn (string $nom) => preg_match('/solde|acompte/iu', $nom, $m) ? mb_strtolower($m[0]) : null;
+
+        return $nature($a) === $nature($b) || $nature($a) === null || $nature($b) === null;
+    }
+
     public static function estRetenu(string $type, array $donnees, EtapeDossier $etape, ?array $choix = null): bool
     {
         if ($type === self::QUITTANCE) {
@@ -163,7 +191,16 @@ final class DocumentsVente
             $actifs  = $duType->where('est_actif', true);
             [$preselectionne, $regle] = self::preselection($type, $donnees, $dossier->etape);
             $coche   = self::estRetenu($type, $donnees, $dossier->etape, $dossier->documents_choisis);
-            $present = $actifs->isNotEmpty() && $actifs->every(fn (ModeleActe $m) => in_array($m->nom, $presents, true));
+            // Un modèle inactif d'un type inconnu du module (essai, annexe mise de côté) ne se propose
+            // pas d'office : rien ne dit que l'étude le veut dans cette vente.
+            if ($actifs->isEmpty() && ! in_array($type, self::typesConnus(), true)) {
+                [$preselectionne, $regle] = [false, 'Modèle inactif : à cocher au besoin'];
+                $coche = (bool) ($dossier->documents_choisis[$type] ?? false);
+            }
+            // Sans modèle en service, un document déposé à la main avec ce type fait l'affaire.
+            $present = $actifs->isNotEmpty()
+                ? $actifs->every(fn (ModeleActe $m) => in_array($m->nom, $presents, true)) || self::dejaAuDossier($dossier, $type)
+                : $dossier->documents->contains('categorie', $type);
 
             // Ni modèle ni besoin : la ligne n'apprendrait rien. Le bordereau est propre au titre foncier.
             if ($duType->isEmpty() && (! $coche || ($type === 'bordereau' && $dossier->typeActe->code !== 'VTE-IMM'))) {
@@ -171,6 +208,7 @@ final class DocumentsVente
             }
 
             $documents[] = [
+                'a_deposer'      => $coche && ! $present && $actifs->isEmpty(),
                 'type'           => $type,
                 'label'          => $type === 'acte_principal' ? 'Contrat de vente' : (ModeleActe::TYPES_DOCUMENT[$type] ?? $type),
                 'coche'          => $coche,
@@ -200,7 +238,6 @@ final class DocumentsVente
     private static function avertissements(string $codeTypeActe, array $donnees): array
     {
         $vendeur   = VarianteVente::estSociete($donnees[VarianteVente::CLE_VENDEUR] ?? null);
-        $acquereur = VarianteVente::estSociete($donnees[VarianteVente::CLE_ACQUEREUR] ?? null);
 
         $origine = $donnees['bien.origine_mode'] ?? null;
         $regime  = $donnees['fiscalite.regime'] ?? null;
@@ -225,16 +262,14 @@ final class DocumentsVente
             $clause && in_array($regime, self::FAVEURS, true) && $regime !== $clause
                 ? "Le cas de faveur choisi n'est pas celui que décrit la clause du contrat (article 534) : elle n'est pas écrite dans l'acte, l'étude doit fournir le texte."
                 : null,
-            $codeTypeActe === 'VTE-IMM' && ! empty($donnees['echeancier']) && collect($donnees['echeancier'])->where('nature', 'Acompte')->count() !== 1
-                ? 'Le contrat avec titre foncier prévoit un acompte et un solde : votre échéancier est différent, complétez le prix dans l’acte.'
+            $codeTypeActe === 'VTE-IMM' && ! empty($donnees['echeancier'])
+                && (collect($donnees['echeancier'])->where('nature', 'Acompte')->isEmpty() || collect($donnees['echeancier'])->where('nature', 'Solde')->count() > 1)
+                ? 'Le contrat avec titre foncier prévoit un ou plusieurs acomptes, puis un solde : votre échéancier est différent, complétez le prix dans l’acte.'
                 : null,
             $codeTypeActe === 'VTE-SAN' && collect($donnees['echeancier'] ?? [])->contains(fn ($v) => ($v['nature'] ?? null) === 'Acompte')
                 ? 'Un acompte est prévu, mais le contrat sans titre foncier dit que le prix entier est déjà payé : relisez-le.'
                 : null,
             $vendeur ? "Le vendeur est une société : l'étude n'a pas fourni de modèle pour le procès-verbal qui autorise la vente. Déposez-le vous-même." : null,
-            $codeTypeActe === 'VTE-IMM' && ($vendeur || $acquereur)
-                ? "Les modèles de vente avec titre foncier ne prévoient que des personnes : relisez la présentation de la société dans l'acte."
-                : null,
         ]));
     }
 

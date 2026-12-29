@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\VarianteVente;
 use App\Models\ModeleActe;
+use App\Models\ModeleActeRattachement;
 use App\Models\TypeActe;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -21,26 +22,45 @@ class ModelesVenteSeeder extends Seeder
     private const SOURCE = 'Documents reçus/Modèles vente 2026-12-28';
 
     /**
-     * Avec titre foncier : le site porte déjà les dix modèles, sous des noms que l'on ne connaît pas.
-     * D'où le motif, qui les reconnaît au lieu de les installer en double.
-     *
-     * fichier => [type de document, nom, motif de reconnaissance]
+     * Avec titre foncier, version du 2026-12-29 : les pointillés de l'étude sont devenus des champs,
+     * et une société a sa présentation (celle des modèles sans titre foncier).
      */
-    private const AVEC_TITRE = [
-        'imm-contrat'                => ['acte_principal', 'Contrat de vente avec titre foncier', null],
-        'imm-page-garde'             => ['page_garde', 'Page de garde de vente avec titre foncier', null],
-        'imm-bordereau'              => ['bordereau', 'Bordereau analytique', null],
-        'imm-procuration'            => ['procuration', 'Procuration pour vendre', '/procuration/iu'],
-        'imm-quittance-acompte'      => ['quittance', "Quittance d'acompte", '/quittance.*acompte/iu'],
-        'imm-quittance-solde'        => ['quittance', 'Quittance de solde', '/quittance.*solde/iu'],
-        'imm-preavis'                => ['preavis', 'Lettre de préavis', '/pr[ée]avis/iu'],
-        'imm-notification-locataire' => ['notification_locataire', 'Notification au locataire', '/notification/iu'],
-        'imm-engagement-liberation'  => ['engagement_liberation', 'Engagement de libérer les lieux', '/engagement/iu'],
-        'imm-pv-achat'               => ['pv_societe', "Procès-verbal autorisant l'achat", '/proc[èe]s|\bpv\b/iu'],
+    private const SOURCE_TITRE = 'Documents reçus/Modèles vente avec titre foncier 2026-12-29';
+
+    /** Un dossier à part : les fichiers du 2026-12-28 portent les mêmes noms et restent en place. */
+    private const DEST_TITRE = 'modeles/vente/titre-foncier';
+
+    /**
+     * Ceux des modèles avec titre foncier qui ne varient pas avec chaque couple vendeur-acheteur.
+     *
+     * fichier => [type de document, nom, variantes servies (`null` = toutes)]
+     */
+    private const TITRE_COMMUNS = [
+        'imm-procuration'            => ['procuration', "Procuration pour vendre l'immeuble", null],
+        'imm-preavis'                => ['preavis', 'Lettre de préavis au locataire', null],
+        'imm-notification-locataire' => ['notification_locataire', 'Notification du changement de propriétaire', null],
+        'imm-pv-achat'               => ['pv_societe', "Procès-verbal autorisant l'achat de l'immeuble", null],
+        'imm-engagement-liberation-personne' => ['engagement_liberation', 'Engagement de libérer les lieux — vendeur personne', ['personne_personne', 'personne_societe']],
+        'imm-engagement-liberation-societe'  => ['engagement_liberation', 'Engagement de libérer les lieux — vendeur société', ['societe_personne', 'societe_societe']],
+    ];
+
+    /**
+     * Le site porte déjà des modèles avec titre foncier, sous des noms que l'on ne connaît pas : c'est
+     * ainsi qu'on les reconnaît, pour préciser leur type puis les remplacer. Les autres types
+     * (contrat, page de garde, bordereau) se reconnaissent à leur type.
+     */
+    private const RECONNAITRE = [
+        'procuration'            => '/procuration/iu',
+        'quittance'              => '/quittance/iu',
+        'preavis'                => '/pr[ée]avis/iu',
+        'notification_locataire' => '/notification/iu',
+        'engagement_liberation'  => '/engagement/iu',
+        'pv_societe'             => '/proc[èe]s|\bpv\b/iu',
     ];
 
     /** préfixe de fichier => [type d'acte, complément du nom, documents] */
     private const PAR_VARIANTE = [
+        'imm' => ['VTE-IMM', 'avec titre foncier', ['contrat', 'page-garde', 'bordereau', 'quittance-acompte', 'quittance-solde']],
         'san' => ['VTE-SAN', 'sans titre foncier', ['contrat', 'page-garde', 'quittance']],
         'meu' => ['VTE-MEU', 'de biens meubles', ['contrat', 'page-garde']],
     ];
@@ -49,11 +69,90 @@ class ModelesVenteSeeder extends Seeder
         'contrat'    => ['acte_principal', 'Contrat de vente'],
         'page-garde' => ['page_garde', 'Page de garde de vente'],
         'quittance'  => ['quittance', 'Quittance de vente'],
+        'bordereau'  => ['bordereau', 'Bordereau analytique de vente'],
+        'quittance-acompte' => ['quittance', "Quittance d'acompte de vente"],
+        'quittance-solde'   => ['quittance', 'Quittance de solde de vente'],
     ];
 
     public function run(): void
     {
         self::installer();
+        self::remplacerAvecTitre();
+    }
+
+    /**
+     * Met en service les modèles avec titre foncier du 2026-12-29, à la place de ceux qui servaient.
+     *
+     * Demandé par l'étude : les anciens laissaient en pointillés fixes des données pourtant saisies,
+     * ne prévoyaient que des personnes, et sept d'entre eux étaient inactifs. Ils sont **éteints**,
+     * jamais supprimés ni écrasés ; un modèle partagé avec un autre type d'acte ne perd que son
+     * rattachement à cette vente.
+     *
+     * @return array{eteints: array<int, int>, detaches: array<int, array{modele_acte_id: int, type_acte_id: int, variante: ?string}>, installes: array<int, int>}
+     */
+    public static function remplacerAvecTitre(): array
+    {
+        $fait = ['eteints' => [], 'detaches' => [], 'installes' => []];
+        if (! $imm = TypeActe::where('code', 'VTE-IMM')->value('id')) {
+            return $fait;
+        }
+
+        $nouveaux = array_values(array_filter(self::modeles(), fn (array $m) => $m['code'] === 'VTE-IMM'));
+        $types = array_unique(array_column($nouveaux, 'type'));
+        $anciens = ModeleActe::whereHas('rattachements', fn ($q) => $q->where('type_acte_id', $imm))->with('rattachements')
+            ->whereIn('type_document', $types)->whereNotIn('chemin_fichier', array_column($nouveaux, 'dest'))->get();
+
+        foreach ($nouveaux as $m) {
+            $modele = ModeleActe::where('chemin_fichier', $m['dest'])->first();
+            if (! $modele) {
+                $modele = self::creer($m, $imm, true);
+                $fait['installes'][] = $modele->id;
+            } elseif (! $modele->est_actif) {
+                $modele->update(['est_actif' => true]);
+                $fait['installes'][] = $modele->id;
+            }
+        }
+
+        foreach ($anciens as $ancien) {
+            if ($ancien->rattachements->contains(fn (ModeleActeRattachement $r) => $r->type_acte_id !== $imm)) {
+                foreach ($ancien->rattachements->where('type_acte_id', $imm) as $r) {
+                    $fait['detaches'][] = $r->only(['modele_acte_id', 'type_acte_id', 'variante']);
+                    $r->delete();
+                }
+            } elseif ($ancien->est_actif) {
+                $ancien->update(['est_actif' => false]);
+                $fait['eteints'][] = $ancien->id;
+            }
+        }
+
+        return $fait;
+    }
+
+    private static function creer(array $m, int $typeActeId, bool $actif): ModeleActe
+    {
+        $source = base_path("{$m['source']}/{$m['fichier']}");
+        if (! is_file($source)) {
+            throw new \RuntimeException("Modèle de vente introuvable : {$source}");
+        }
+        if (! Storage::disk('local')->exists($m['dest'])) {
+            Storage::disk('local')->put($m['dest'], file_get_contents($source));
+        }
+
+        $modele = ModeleActe::firstOrCreate(['nom' => $m['nom']], [
+            'type_document'   => $m['type'],
+            'chemin_fichier'  => $m['dest'],
+            'version'         => '1.0',
+            'est_actif'       => $actif,
+            'applicable_tous' => false,
+        ]);
+        if ($modele->wasRecentlyCreated) {
+            $modele->definirRoles([$m['type']]);
+        }
+        foreach ($m['variantes'] as $variante) {
+            $modele->rattachements()->firstOrCreate(['type_acte_id' => $typeActeId, 'variante' => $variante]);
+        }
+
+        return $modele;
     }
 
     /** @return array<int, string> modèles dont le type a été précisé : id => ancien type */
@@ -74,12 +173,17 @@ class ModelesVenteSeeder extends Seeder
                 continue; // déjà installé
             }
 
-            if ($m['motif'] && $present = $duType->first(fn (ModeleActe $x) => preg_match($m['motif'], $x->nom) === 1)) {
+            $reconnus = $m['motif'] === null ? collect() : $duType->filter(
+                fn (ModeleActe $x) => ! in_array($x->chemin_fichier, self::destinations(), true) && preg_match($m['motif'], $x->nom) === 1,
+            );
+            foreach ($reconnus as $present) {
                 if ($present->type_document !== $m['type']) {
                     $precises[$present->id] = $present->type_document;
                     $present->update(['type_document' => $m['type']]);
                     $present->definirRoles([$m['type']]);
                 }
+            }
+            if ($reconnus->isNotEmpty()) {
                 continue;
             }
 
@@ -92,25 +196,7 @@ class ModelesVenteSeeder extends Seeder
                 continue;
             }
 
-            $source = base_path(self::SOURCE . "/{$m['fichier']}");
-            if (! is_file($source)) {
-                throw new \RuntimeException("Modèle de vente introuvable : {$source}");
-            }
-            if (! Storage::disk('local')->exists($m['dest'])) {
-                Storage::disk('local')->put($m['dest'], file_get_contents($source));
-            }
-
-            $modele = ModeleActe::firstOrCreate(['nom' => $m['nom']], [
-                'type_document'   => $m['type'],
-                'chemin_fichier'  => $m['dest'],
-                'version'         => '1.0',
-                'est_actif'       => ! $dejaServi,
-                'applicable_tous' => false,
-            ]);
-            if ($modele->wasRecentlyCreated) {
-                $modele->definirRoles([$m['type']]);
-            }
-            $modele->rattachements()->firstOrCreate(['type_acte_id' => $typeActeId, 'variante' => $m['variante']]);
+            self::creer($m, $typeActeId, ! $dejaServi);
         }
 
         return $precises;
@@ -122,13 +208,13 @@ class ModelesVenteSeeder extends Seeder
         return array_column(self::modeles(), 'dest');
     }
 
-    /** @return array<int, array{code: string, type: string, nom: string, fichier: string, dest: string, variante: ?string, motif: ?string}> */
+    /** @return array<int, array{code: string, type: string, nom: string, source: string, fichier: string, dest: string, variantes: array<int, ?string>, motif: ?string}> */
     public static function modeles(): array
     {
         $modeles = [];
 
-        foreach (self::AVEC_TITRE as $fichier => [$type, $nom, $motif]) {
-            $modeles[] = self::ligne('VTE-IMM', $type, $nom, $fichier, null, $motif);
+        foreach (self::TITRE_COMMUNS as $fichier => [$type, $nom, $variantes]) {
+            $modeles[] = self::ligne('VTE-IMM', $type, $nom, $fichier, $variantes ?? [null]);
         }
 
         foreach (self::PAR_VARIANTE as $prefixe => [$code, $complement, $documents]) {
@@ -140,8 +226,7 @@ class ModelesVenteSeeder extends Seeder
                         $type,
                         "{$nom} {$complement} — " . mb_strtolower($variante->label()),
                         "{$prefixe}-{$document}-" . str_replace('_', '-', $variante->value),
-                        $variante->value,
-                        null,
+                        [$variante->value],
                     );
                 }
             }
@@ -150,11 +235,15 @@ class ModelesVenteSeeder extends Seeder
         return $modeles;
     }
 
-    private static function ligne(string $code, string $type, string $nom, string $fichier, ?string $variante, ?string $motif): array
+    private static function ligne(string $code, string $type, string $nom, string $fichier, array $variantes): array
     {
+        $titre = $code === 'VTE-IMM';
+
         return [
-            'code' => $code, 'type' => $type, 'nom' => $nom, 'variante' => $variante, 'motif' => $motif,
-            'fichier' => "{$fichier}.docx", 'dest' => "modeles/vente/{$fichier}.docx",
+            'code' => $code, 'type' => $type, 'nom' => $nom, 'variantes' => $variantes,
+            'motif' => $titre ? (self::RECONNAITRE[$type] ?? null) : null,
+            'source' => $titre ? self::SOURCE_TITRE : self::SOURCE,
+            'fichier' => "{$fichier}.docx", 'dest' => ($titre ? self::DEST_TITRE : 'modeles/vente') . "/{$fichier}.docx",
         ];
     }
 }

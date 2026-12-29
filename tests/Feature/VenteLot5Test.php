@@ -142,13 +142,13 @@ class VenteLot5Test extends TestCase
 
     public function test_la_quittance_reprend_son_versement_et_le_suit(): void
     {
-        $modele  = $this->modele("Quittance d'acompte", 'LE ${date_acte_lettres} [${versement.montant_chiffres}] (${versement.montant_lettres}) CHEQUE ${versement.cheque_numero}');
+        $modele  = $this->modele("Quittance d'acompte de vente avec titre foncier — vendeur personne, acheteur personne", 'LE ${date_acte_lettres} [${versement.montant_chiffres}] (${versement.montant_lettres}) CHEQUE ${versement.cheque_numero}');
         $dossier = $this->dossier('VTE-IMM', EtapeDossier::Edition);
         $this->verser($dossier);
         $versement = $dossier->versementsPrix()->sole();
         $url       = "/dossiers/{$dossier->reference}/quittances";
 
-        $this->assertSame(["Quittance d'acompte"], array_column(SuiviPrixVente::pourEcran($dossier->fresh())['versements'][0]['modeles'], 'nom'));
+        $this->assertSame(["Quittance d'acompte de vente avec titre foncier — vendeur personne, acheteur personne"], array_column(SuiviPrixVente::pourEcran($dossier->fresh())['versements'][0]['modeles'], 'nom'));
         $this->post($url, ['modele_acte_id' => $modele->id, 'versement_id' => $versement->id])->assertSessionHasNoErrors();
         $this->post($url, ['modele_acte_id' => $modele->id, 'versement_id' => $versement->id])->assertSessionHasErrors('versement_id');
 

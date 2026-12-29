@@ -298,7 +298,9 @@ for (const partie of ['pp', 'acq', 'co_vendeurs', 'co_acquereurs']) {
 }
 for (const b of ['pp.autres', 'acq.autres', 'bien.prix_elision', 'bien.usage_de', 'bien.articles_phrase',
                  'acq.pv_an', 'acq.pv_jour', 'acq.pv_heures', 'acq.pv_total_parts', 'acq.pv_signataires', 'acq.pv_associes.parts_lettres']) balises.add(b);
-for (const b of ['vente.acompte_chiffres', 'vente.solde_chiffres', 'versement.montant_chiffres']) ajouter(b, 'number');
+for (const b of ['vente.acompte_chiffres', 'vente.solde_chiffres', 'versement.montant_chiffres', 'versements_suivants.montant_chiffres']) ajouter(b, 'number');
+ajouter('vente.solde_date', 'date');
+for (const b of ['versements_suivants', 'versements_suivants.rang', 'versements_suivants.echeance', 'vente.acompte_echeance', 'vente.solde_rang', 'vente.solde_echeance']) balises.add(b);
 // Lot 5 — miroir de App\Support\RedactionVente::suivi() : ces valeurs viennent du dossier.
 for (const b of ['versement.cheque_numero', 'bien.bordereau_numero', 'bien.registre_numero', 'bien.registre_date_court']) balises.add(b);
 

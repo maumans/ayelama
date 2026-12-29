@@ -60,13 +60,16 @@ class ActesGeneratorService
 
         // Le vendeur ou l'acheteur a changé de nature : l'acte change de modèle, et prend son nom.
         // Sans quoi l'ancien resterait au dossier, et le nouveau s'y ajouterait.
-        if ($modele && DocumentsVente::concerne($dossier->typeActe?->code)) {
+        // De même quand l'étude a remplacé le modèle (titre foncier, 2026-12-29) : l'ancien est éteint,
+        // et sans ce passage le document ne se referait plus jamais, sans un mot.
+        $ancien = DocumentsVente::concerne($dossier->typeActe?->code) ? $modele ?? $this->modeleRemplace($dossier, $document) : null;
+        if ($ancien) {
             $variantes = $this->variantesDuDossier($dossier);
-            if (! $this->sertUneVariante($modele, $dossier->typeActe, $variantes)) {
-                $ancien = $modele;
+            if (! $modele || ! $this->sertUneVariante($modele, $dossier->typeActe, $variantes)) {
                 $modele = ModeleActe::pourTypeActe($dossier->type_acte_id)->with('rattachements')
                     ->where('type_document', $ancien->type_document)->where('est_actif', true)->orderBy('id')->get()
-                    ->first(fn (ModeleActe $m) => $this->sertUneVariante($m, $dossier->typeActe, $variantes));
+                    ->first(fn (ModeleActe $m) => $this->sertUneVariante($m, $dossier->typeActe, $variantes)
+                        && DocumentsVente::memeQuittance($m->nom, $ancien->nom));
 
                 if (! $modele) {
                     JournalActivite::enregistrer(
@@ -168,6 +171,11 @@ class ActesGeneratorService
             if (in_array($acte['nom'], $dejaPresents, true)) {
                 continue;
             }
+            // Une vente n'a qu'un document de chaque type : produit par un modèle remplacé depuis, il
+            // est au dossier sous l'ancien nom, et le nouveau ferait double emploi.
+            if (DocumentsVente::concerne($dossier->typeActe?->code) && DocumentsVente::dejaAuDossier($dossier, $acte['type_document'])) {
+                continue;
+            }
 
             $this->creerActe($dossier, $acte['nom'], $acte['type_document'], $acte['gabarit'], $acte['modele_acte_id']);
             $crees++;
@@ -239,6 +247,13 @@ class ActesGeneratorService
             ?? ($document->modele_acte_id && $document->categorie === DocumentsVente::QUITTANCE
                 ? $actifs()->whereKey($document->modele_acte_id)->first()
                 : null);
+    }
+
+    /** Le modèle dont un document est issu quand il n'est plus en service. */
+    private function modeleRemplace(Dossier $dossier, DocumentFichier $document): ?ModeleActe
+    {
+        return ($document->modele_acte_id ? ModeleActe::find($document->modele_acte_id) : null)
+            ?? ModeleActe::pourTypeActe($dossier->type_acte_id)->where('nom', $document->nom)->first();
     }
 
     /**

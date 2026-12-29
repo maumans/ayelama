@@ -311,6 +311,13 @@ final class RedactionVente
         }
         $ajouts['comparution'] = self::comparution($l, $representant);
 
+        // Une société citée sans être présentée (préavis, notification, procès-verbal) : un seul modèle
+        // sert les deux natures, et son « Monsieur X » devient « LA SOCIETE X ».
+        if (self::estSociete($l) && ($denomination = self::texte($l['denomination'] ?? null)) !== null) {
+            $ajouts = ['civilite_longue' => 'LA SOCIETE', 'prenom_nom' => $denomination, 'denomme' => 'dénommée',
+                'lequel' => 'Laquelle', 'lequel_capitales' => 'LAQUELLE'] + $ajouts;
+        }
+
         return $ajouts;
     }
 
@@ -567,12 +574,13 @@ final class RedactionVente
     }
 
     /**
-     * L'acompte et le solde du contrat, et le montant d'une quittance, lus dans l'échéancier.
+     * Chaque versement du contrat, et le montant d'une quittance, lus dans l'échéancier.
      *
-     * Le contrat n'a qu'une ligne pour l'acompte : plusieurs acomptes ne s'y additionnent pas, ils
-     * laissent des pointillés (`DocumentsVente` le signale).
+     * Le contrat avec titre foncier écrit le premier acompte, celui dont il donne quittance, répète
+     * une ligne pour chacun des suivants, puis le solde. Un échéancier sans acompte laisse des
+     * pointillés (`DocumentsVente` le signale).
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     private static function montants(array $donnees, ?float $prix, ?string $nomActe): array
     {
@@ -582,22 +590,59 @@ final class RedactionVente
 
             return count($trouves) === 1 ? VariantesRedaction::nombre($trouves[0]['montant_chiffres'] ?? null) : null;
         };
+        $acomptes = array_values(array_filter($versements, fn (array $v) => ($v['nature'] ?? null) === 'Acompte'));
+        $soldes = array_values(array_filter($versements, fn (array $v) => ($v['nature'] ?? null) === 'Solde'));
+        $montant = fn (array $v) => VariantesRedaction::nombre($v['montant_chiffres'] ?? null);
         $acompte = $unique('Acompte');
-        $solde = $unique('Solde') ?? ($acompte !== null && $prix !== null && count($versements) === 1 ? $prix - $acompte : null);
+        $verses = array_map($montant, $acomptes);
+        $solde = $unique('Solde')
+            ?? ($soldes === [] && $verses !== [] && $prix !== null && ! in_array(null, $verses, true) ? $prix - array_sum($verses) : null);
         $quittance = match (true) {
             (bool) preg_match('/solde/iu', (string) $nomActe)   => $solde,
             (bool) preg_match('/acompte/iu', (string) $nomActe) => $acompte,
             default                                             => null,
         };
 
-        return array_map(
+        $suivants = [];
+        foreach (array_slice($acomptes, 1) as $i => $versement) {
+            $m = $montant($versement);
+            $suivants[] = ['rang' => (string) ($i + 2), 'echeance' => self::echeance($versement) ?? self::P]
+                + ($m === null ? [] : ['montant_chiffres' => (string) round($m)]);
+        }
+
+        // « à la signature des présentes » et « à la libération effective du bien » sont les mots de
+        // l'étude : ils restent tant que l'échéancier ne dit pas autre chose.
+        $premier = $acomptes[0] ?? [];
+        $limite = self::texte($premier['date_limite'] ?? null);
+        $textes = [
+            'versements_suivants'    => $suivants,
+            'vente.acompte_echeance' => self::echeance(['condition' => self::texte($premier['condition'] ?? null) ?? 'à la signature des présentes',
+                'date_limite' => $limite === self::texte($donnees[self::CLE_DATE] ?? null) ? null : $limite]),
+            'vente.solde_rang'       => (string) (max(1, count($acomptes)) + 1),
+            'vente.solde_echeance'   => self::texte($soldes[0]['condition'] ?? null) ?? 'à la libération effective du bien',
+            'vente.solde_date'       => self::texte($soldes[0]['date_limite'] ?? null) ?? self::texte($donnees['bien.liberation_date'] ?? null),
+        ];
+
+        return array_filter($textes, fn (mixed $t) => $t !== null) + array_map(
             fn (float $m) => (string) round($m),
             array_filter([
-                'vente.acompte_chiffres'     => $acompte,
+                'vente.acompte_chiffres'     => $verses[0] ?? null,
                 'vente.solde_chiffres'       => $solde,
                 'versement.montant_chiffres' => $quittance,
             ], fn (?float $m) => $m !== null && $m > 0),
         );
+    }
+
+    /** « à la livraison, au plus tard le trois mars … ». `null` si l'échéancier ne dit rien. */
+    private static function echeance(array $versement): ?string
+    {
+        $date = self::texte($versement['date_limite'] ?? null);
+        $morceaux = array_filter([
+            self::texte($versement['condition'] ?? null),
+            $date === null ? null : 'au plus tard le ' . (VariantesRedaction::dateRedigee($date) ?? $date),
+        ]);
+
+        return $morceaux === [] ? null : implode(', ', $morceaux);
     }
 
     /**

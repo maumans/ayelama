@@ -5,7 +5,8 @@ namespace App\Enums;
 use App\Contracts\VarianteTypeActe;
 
 /**
- * Qui vend, qui achète — variante des ventes sans titre foncier et de biens meubles (module Vente).
+ * Qui vend, qui achète — variante des ventes d'immeuble, avec ou sans titre foncier, et de biens
+ * meubles (module Vente ; le titre foncier depuis le 2026-12-29).
  *
  * L'étude a fourni quatre rédactions du même acte : la comparution d'une société n'est pas celle
  * d'une personne. La variante se déduit de **deux** réponses, d'où `depuisQuestionnaire()`.

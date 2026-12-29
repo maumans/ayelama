@@ -297,7 +297,9 @@ class VenteLot4Test extends TestCase
             foreach ($this->produire($dossier) as $type => $xml) {
                 $modele = $this->modele($type, $dossier);
                 $acte = Storage::disk('public')->path($dossier->documents()->where('categorie', $type)->first()->versionActuelle->chemin_fichier);
-                $this->assertSame(self::ossature(self::partie($modele, 'word/document.xml')), self::ossature($xml), "{$code} {$type}");
+                // Un seul acompte : la ligne des suivants, avec ses deux marqueurs, s'en va entière.
+                $attendu = preg_replace('#<w:p[ >](?:(?!</w:p>).)*versements_suivants(?:(?!</w:p>).)*</w:p>#s', '', self::partie($modele, 'word/document.xml'));
+                $this->assertSame(self::ossature($attendu), self::ossature($xml), "{$code} {$type}");
                 foreach (['word/styles.xml', 'word/numbering.xml', 'word/header1.xml', 'word/footer1.xml', 'word/header2.xml', 'word/footer2.xml'] as $partie) {
                     $this->assertSame(self::partie($modele, $partie), self::partie($acte, $partie), "{$code} {$type} {$partie}");
                 }
@@ -350,16 +352,8 @@ class VenteLot4Test extends TestCase
         $this->assertTrue(JournalActivite::where('action', 'like', '%relisez-le%ET LEURS ACCESSOIRES%')->exists());
     }
 
-    /** Les nouvelles versions des modèles avec titre foncier, à valider par l'étude avant chargement. */
-    public function test_les_modeles_a_valider_avec_titre_foncier_se_remplissent(): void
+    public function test_les_modeles_avec_titre_foncier_se_remplissent(): void
     {
-        $source = base_path('Documents reçus/Modèles vente 2026-12-28/a-valider');
-        foreach (ModeleActe::where('chemin_fichier', 'like', '%imm-%')->get() as $modele) {
-            $fichier = $source . '/' . basename($modele->chemin_fichier);
-            if (file_exists($fichier)) {
-                Storage::disk('local')->put($modele->chemin_fichier, file_get_contents($fichier));
-            }
-        }
         $titre = [
             'bien.titre_foncier_numero' => '0001', 'bien.titre_foncier_date' => '03/04/2010', 'bien.titre_foncier_volume' => '5', 'bien.titre_foncier_folio' => '9',
             'bien.livre_foncier_ville' => 'Zzville', 'bien.pcp' => 'PCP-0', 'bien.origine_acte_nature' => 'acte fictif', 'bien.origine_acte_date' => '01/01/2011',
