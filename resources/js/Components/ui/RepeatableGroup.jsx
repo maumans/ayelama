@@ -9,7 +9,7 @@ import { NumberField } from '@/Components/ui/number-field';
 import { PhoneField } from '@/Components/ui/phone-field';
 import { ClientRoleSection } from '@/Components/ui/client-role-section';
 import { ModalNouveauClient } from '@/Components/ModalNouveauClient';
-import { mapClientToRepeatableItem, estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
+import { mapClientToRepeatableItem, estChampIdentite, identiteMasquee, personneDuChamp, representantLibreDeLigne } from '@/lib/clientFields';
 import { manquantsPourFiche, interditsPourRepresentant, natureAttendue, amorceDeFiche } from '@/lib/partiesPayload';
 import { normaliserHeure } from '@/lib/heures';
 import { completerLigne } from '@/lib/articlesVente';
@@ -232,6 +232,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
         const fichesLiees = {
             partie: item.client ?? null,
             representant: item.representant_client ?? null,
+            representantLibre: representantLibreDeLigne(item),
         };
 
         return visibles.filter(f => !identiteMasquee(f.id, fichesLiees));
@@ -289,7 +290,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
         const mapped = mapClientToRepeatableItem(client, fields.map(f => f.id), 'repr_', { remplacement });
         onChange(value.map((item, i) =>
             i === idx
-                ? { ...item, ...mapped, representant_client: client, representant_client_id: client.id }
+                ? { ...item, ...mapped, representant_client: client, representant_client_id: client.id, __saisieLibreRepr: false }
                 : item
         ));
     };
@@ -300,7 +301,17 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
         onChange(value.map((item, i) => {
             if (i !== idx) return item;
             const { representant_client, representant_client_id, ...reste } = item;
-            return reste;
+            return { ...reste, __saisieLibreRepr: false };
+        }));
+    };
+
+    /** « Saisir sans fiche client » pour le représentant de cette ligne — miroir des sections. */
+    const toggleSaisieLibreRepresentant = (idx, actif) => {
+        if (value[idx]?.representant_client) onPersonneChangee?.(idx, 'representant');
+        onChange(value.map((item, i) => {
+            if (i !== idx) return item;
+            const { representant_client, representant_client_id, ...reste } = item;
+            return { ...reste, __saisieLibreRepr: actif };
         }));
     };
 
@@ -593,6 +604,8 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                                             // en la cherchant au répertoire : voir ClientPicker.
                                             interdits={interditsPourRepresentant(item.client)}
                                             champsManquants={champsManquants(item, 'representant')}
+                                            saisieLibre={representantLibreDeLigne(item)}
+                                            onToggleSaisieLibre={(v) => toggleSaisieLibreRepresentant(idx, v)}
                                             readOnly={readOnly}
                                         />
                                         {/* Ses pièces, choisies dès maintenant. Aucun écran ne les

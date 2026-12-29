@@ -120,7 +120,10 @@ export function personneDuChamp(fieldId) {
  *    vérité ; rouvrir la saisie à côté recréerait la double vérité que la refonte supprime.
  *
  * 2. **Le champ appartient au sous-espace d'un représentant** (`repr_*`) — et alors il est masqué
- *    *toujours*, fiche ou pas. ⚠️ C'est la correction du 2026-12-10. Un mandataire ne se tape
+ *    fiche ou pas, **sauf si l'étude a choisi « Saisir sans fiche client »**
+ *    (`representantLibre`, 2026-12-29) : le bouton existait et n'ouvrait aucun champ, si bien
+ *    qu'un gérant sans fiche n'avait ni naissance ni pièce à l'acte (VTE-2026-0012).
+ *    ⚠️ Le masquage lui-même est la correction du 2026-12-10. Un mandataire ne se tape
  *    pas : il se **désigne**, par le sélecteur de fiche placé au bas de la section (« Reprenez une
  *    personne déjà dans ce dossier, cherchez sa fiche dans le répertoire, ou créez-la »).
  *    Jusqu'ici les seize champs d'identité du représentant s'affichaient en saisie libre tant
@@ -135,15 +138,33 @@ export function personneDuChamp(fieldId) {
  * particulière.
  *
  * @param {string} fieldId
- * @param {{partie?: ?object, representant?: ?object}} fiches fiches liées, par personne
+ * @param {{partie?: ?object, representant?: ?object, representantLibre?: boolean}} fiches
+ *        fiches liées, par personne, et le choix de saisir le représentant sans fiche
  */
 export function identiteMasquee(fieldId, fiches = {}) {
     if (!estChampIdentite(fieldId)) return false;
 
-    // Le sous-espace d'un représentant : jamais en saisie, quel que soit l'état du rattachement.
-    if (decomposer(fieldId).sousPrefixe !== '') return true;
+    // Un représentant se désigne : sans fiche, ses champs ne s'ouvrent que sur choix explicite.
+    if (decomposer(fieldId).sousPrefixe !== '') return !!fiches.representant || !fiches.representantLibre;
 
     return !!fiches[personneDuChamp(fieldId)];
+}
+
+/**
+ * Le représentant d'une ligne de bloc est-il saisi sans fiche ?
+ *
+ * Le choix est porté par la ligne (`__saisieLibreRepr`). Une ligne enregistrée avant lui se
+ * reconnaît à son représentant déjà au dossier, nommé, et sans fiche : la rouvrir sans montrer
+ * cette saisie laisserait croire qu'elle est perdue.
+ */
+export function representantLibreDeLigne(item) {
+    if (item?.representant_client) return false;
+
+    // Enregistré en FormData, le choix revient en texte : « 0 » serait vrai.
+    const choix = item?.__saisieLibreRepr;
+    if (choix !== undefined && choix !== null) return choix === true || String(choix) === '1';
+
+    return !!(item?.representant_partie_id && item?.repr_prenom_nom);
 }
 
 /**

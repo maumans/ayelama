@@ -1048,6 +1048,7 @@ export default function DossierCreate() {
         const fichesLiees = {
             partie: clientLinks[group.clientRole] ?? null,
             representant: clientLinks[roleRepresentant(group.clientRole)] ?? null,
+            representantLibre: !!saisieLibreRoles[roleRepresentant(group.clientRole)],
         };
 
         return group.fields.filter(f =>

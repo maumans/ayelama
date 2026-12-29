@@ -266,6 +266,25 @@ export function initialClientLinks(fields, parties) {
     return links;
 }
 
+/**
+ * Les représentants de section enregistrés **sans fiche** : leur saisie doit se rouvrir visible.
+ *
+ * Sans cela, la fenêtre montrait un représentant à désigner alors que son identité est au dossier,
+ * et corriger une lettre de son nom était impossible (2026-12-29).
+ */
+export function saisieLibreInitiale(fields, valeurs, liens) {
+    const libres = {};
+    for (const group of groupFieldsBySection(fields)) {
+        if (!group.clientRole) continue;
+        const role = roleRepresentant(group.clientRole);
+        const prefixe = group.fields[0].id.split('.')[0];
+        if (!liens[role] && valeurs?.[`${prefixe}.est_represente`] && valeurs?.[`${prefixe}.repr_prenom_nom`]) {
+            libres[role] = true;
+        }
+    }
+    return libres;
+}
+
 // Attache un `partie_id` à chaque item d'un bloc répétable en le faisant correspondre par
 // position aux `Partie` existantes du même rôle — rend explicite côté client la même
 // correspondance que le backend applique déjà (DossierController::updateQuestionnaire()),

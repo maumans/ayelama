@@ -11,7 +11,7 @@
 
 import { groupFieldsBySection, roleRepresentant } from '@/lib/partiesPayload';
 import { CONTRAINTES_DATES, EFFECTIFS, PAIRES_DATES, PLAFONDS, PLANCHERS, SOMMES, getVisibleFields, roleGeo } from '@/data/questionnaires';
-import { estChampIdentite, identiteMasquee, personneDuChamp } from '@/lib/clientFields';
+import { estChampIdentite, identiteMasquee, personneDuChamp, representantLibreDeLigne } from '@/lib/clientFields';
 import { incoherenceOrdre, incoherencePassee, incoherencesTriplet } from '@/lib/coherenceDates';
 
 export const OBJET_LONGUEUR_MIN = 10;
@@ -403,6 +403,7 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                     const fiches = {
                         partie: item?.client ?? null,
                         representant: item?.representant_client ?? null,
+                        representantLibre: representantLibreDeLigne(item),
                     };
 
                     for (const sous of getVisibleFields(field.fields ?? [], item ?? {})) {

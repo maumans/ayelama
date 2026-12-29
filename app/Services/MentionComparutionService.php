@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\FormeTitreRepresentation;
 use App\Enums\MotifRepresentation;
+use App\Models\Client;
 use App\Models\Partie;
 
 /**
@@ -31,7 +32,11 @@ class MentionComparutionService
     /** Ce qu'on écrit quand la personne comparaît elle-même. */
     private const PRESENCE = 'A ce, présent';
 
-    public function pour(Partie $partie): string
+    /**
+     * @param  ?Client  $identite  le représentant tel qu'il s'écrit : sa fiche, complétée par la saisie
+     *                             (`ClientProjectionService`). Sans elle, la fiche seule.
+     */
+    public function pour(Partie $partie, ?Client $identite = null): string
     {
         $motif = $partie->representation_motif;
 
@@ -42,7 +47,7 @@ class MentionComparutionService
         $intro = sprintf(
             'ici représenté%s par %s',
             $this->accord($partie),
-            $this->identiteRepresentant($partie->representant),
+            $this->identiteRepresentant($partie->representant, $identite ?? $partie->representant->client),
         );
 
         // `match` exhaustif, sans `default` : ajouter un motif à l'enum doit faire échouer
@@ -79,9 +84,8 @@ class MentionComparutionService
     }
 
     /** Nom, domicile et pièce d'identité du représentant, tels que l'acte les énonce. */
-    private function identiteRepresentant(Partie $representant): string
+    private function identiteRepresentant(Partie $representant, ?Client $client): string
     {
-        $client   = $representant->client;
         $civilite = $client?->civilite;
         $titre    = match ($civilite) {
             'Mme'   => 'Madame',
@@ -98,7 +102,9 @@ class MentionComparutionService
 
         if (filled($representant->cni)) {
             $piece = filled($client?->piece_type) ? $client->piece_type : 'pièce d\'identité';
-            $morceaux[] = "titulaire de la {$piece} n° {$representant->cni}";
+            // « titulaire de la Passeport » : le type de pièce s'accorde.
+            $article = preg_match('/^(passeport|permis|récépissé)/iu', $piece) ? 'du' : 'de la';
+            $morceaux[] = "titulaire {$article} {$piece} n° {$representant->cni}";
         }
 
         return implode(', ', $morceaux);

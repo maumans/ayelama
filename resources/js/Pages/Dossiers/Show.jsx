@@ -112,6 +112,7 @@ import {
 import {
     groupFieldsBySection,
     initialClientLinks,
+    saisieLibreInitiale,
     attachPartieIds,
     buildPartiesPayload,
     getManagedClientRoles,
@@ -560,7 +561,13 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                 ),
             );
             setClientLinks(initialClientLinks(fields, dossier.parties));
-            setSaisieLibreRoles({});
+            setSaisieLibreRoles(
+                saisieLibreInitiale(
+                    fields,
+                    dossier.questionnaire,
+                    initialClientLinks(fields, dossier.parties),
+                ),
+            );
             setStagedPieces({});
             setPreviewKey(null);
         }
@@ -698,6 +705,15 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
         });
     };
 
+    /** Reprendre un brouillon, sans refermer la saisie d'un représentant qu'il portait. */
+    const reprendreSaisie = (valeurs) => {
+        setFormValues(valeurs);
+        setSaisieLibreRoles((prev) => ({
+            ...prev,
+            ...saisieLibreInitiale(fields, valeurs, clientLinks),
+        }));
+    };
+
     const toggleSaisieLibre = (role, actif) => {
         setSaisieLibreRoles((prev) => ({ ...prev, [role]: actif }));
         if (actif) unlinkClientFromSection(role);
@@ -715,6 +731,8 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
             partie: clientLinks[group.clientRole] ?? null,
             representant:
                 clientLinks[roleRepresentant(group.clientRole)] ?? null,
+            representantLibre:
+                !!saisieLibreRoles[roleRepresentant(group.clientRole)],
         };
 
         return group.fields.filter(
@@ -902,7 +920,7 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                     variant="outline"
                                     size="sm"
                                     onClick={() =>
-                                        setFormValues(reprendreBrouillon() ?? {})
+                                        reprendreSaisie(reprendreBrouillon() ?? {})
                                     }
                                 >
                                     Reprendre

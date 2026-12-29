@@ -976,7 +976,8 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
 //
 // Le CLAUDE.md portait déjà la règle (« le sous-espace `repr_*` doit rester masqué en saisie,
 // sinon il est tapé puis écrasé »), mais le code ne masquait qu'**une fois la fiche liée**,
-// c'est-à-dire après le mal. `identiteMasquee()` masque désormais ce sous-espace en permanence.
+// c'est-à-dire après le mal. `identiteMasquee()` masque désormais ce sous-espace, sauf quand
+// l'étude choisit « Saisir sans fiche client » (2026-12-29) — vérifié aussi, dans les deux sens.
 //
 // Le contrôle exécute la vraie fonction sur le vrai schéma, et vérifie les deux bords :
 // aucun champ d'identité du représentant ne doit rester saisissable, et les champs du **titre**
@@ -990,6 +991,7 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
     const sansFiche = { partie: null, representant: null };
     const saisissables = [];
     const titresPerdus = [];
+    const inaccessibles = [];
     let blocsN = 0;
     let identitesN = 0;
 
@@ -1015,6 +1017,12 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
                 if (estChampIdentite(sous.id)) {
                     identitesN++;
                     if (!masque) saisissables.push(`  ${nom} → ${portee}${sous.id} (« ${sous.label} »)`);
+                    if (identiteMasquee(sous.id, { ...sansFiche, representantLibre: true })) {
+                        inaccessibles.push(`  ${nom} → ${portee}${sous.id} (« ${sous.label} »)`);
+                    }
+                    if (!identiteMasquee(sous.id, { representant: { id: 1 }, representantLibre: true })) {
+                        saisissables.push(`  ${nom} → ${portee}${sous.id} malgré une fiche désignée`);
+                    }
                 } else if (masque) {
                     titresPerdus.push(`  ${nom} → ${portee}${sous.id} (« ${sous.label} », motif ${motif})`);
                 }
@@ -1051,6 +1059,14 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
             `${[...new Set(saisissables)].join('\n')}\n\n` +
             `Ils seront tapés à la main puis écrasés par la fiche désignée dans le sélecteur de la\n` +
             `section. Un représentant se désigne : voir identiteMasquee() dans lib/clientFields.js.`,
+        );
+        process.exit(1);
+    }
+
+    if (inaccessibles.length > 0) {
+        console.error(
+            `\n${inaccessibles.length} champ(s) du représentant restent masqués en « Saisir sans fiche client » :\n\n` +
+            `${[...new Set(inaccessibles)].join('\n')}`,
         );
         process.exit(1);
     }

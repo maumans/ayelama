@@ -141,7 +141,7 @@ class ClientProjectionService
             // Sous-espace du représentant + phrase de comparution. Le séparateur suit la forme
             // de l'hôte : pointé dans une section scalaire (`pp.repr_nom`), plat dans un item
             // de bloc (`repr_nom`) — c'est la convention déjà en vigueur pour le reste.
-            $valeurs += $this->valeursRepresentation($partie);
+            $valeurs += $this->valeursRepresentation($partie, $this->emplacement($donnees, $partie));
 
             if ($valeurs === []) {
                 continue;
@@ -351,9 +351,8 @@ class ClientProjectionService
      *
      * Exposée parce que deux choses en dépendent et ne doivent pas en tenir de copie :
      * l'effacement ci-dessous, qui doit être exhaustif par construction, et le test de parité
-     * qui vérifie que **tous** ces suffixes sont masqués en saisie côté JavaScript. Un champ
-     * du sous-espace resté saisissable serait tapé à la main puis écrasé à la sauvegarde
-     * suivante — la double vérité que la projection existe justement pour supprimer.
+     * qui vérifie que ces suffixes sont masqués en saisie côté JavaScript dès qu'une fiche
+     * est désignée. Sans fiche, ils se saisissent, et la projection garde la saisie.
      *
      * @return array<int, string>
      */
@@ -373,37 +372,43 @@ class ClientProjectionService
      * Ce que la représentation d'une partie ajoute à son emplacement.
      *
      * ⚠️ **Cette méthode efface**, là où le reste du service ne fait que compléter (« les
-     * valeurs vides sont omises : la projection complète, elle n'efface pas »). L'exception est
-     * délibérée et son critère est général : *la projection peut effacer exactement ce qu'elle
-     * seule écrit*. Personne ne saisit jamais `repr_*` ni `comparution` — ils sont masqués en
-     * saisie — donc les réinitialiser ne peut détruire aucune frappe humaine. Sans cela,
-     * retirer une représentation laisserait l'acte imprimer un mandataire révoqué : le pire
-     * défaut possible sur un acte authentique.
+     * valeurs vides sont omises : la projection complète, elle n'efface pas ») : retirer une
+     * représentation laisserait sinon l'acte imprimer un mandataire révoqué, le pire défaut
+     * possible sur un acte authentique.
      *
+     * ⚠️ **Mais elle ne perd plus une saisie** (2026-12-29). Ce commentaire affirmait que
+     * « personne ne saisit jamais `repr_*` », et la table rase s'appuyait dessus. C'était faux
+     * pour un représentant sans fiche : sa civilité, sa naissance, sa nationalité et sa pièce
+     * disparaissaient à l'enregistrement, et l'acte sortait en pointillés (VTE-2026-0012).
+     * L'identité écrite est donc celle de la fiche, complétée par la saisie là où la fiche est
+     * vide ({@see identiteDuRepresentant()}). Les formes dérivées (nom, adresse, n° de pièce) sont
+     * recalculées sur cette identité, jamais relues : elles ne peuvent pas survivre à leur source.
+     *
+     * @param  array<string, mixed>  $saisie  ce que porte déjà l'emplacement, clés à plat
      * @return array<string, string>
      */
-    private function valeursRepresentation(Partie $partie): array
+    private function valeursRepresentation(Partie $partie, array $saisie = []): array
     {
         // Table rase : toutes les clés du sous-espace, vides. Ce qui suit les repeuple.
         $valeurs = array_fill_keys(self::suffixesRepresentation(), '');
 
-        $valeurs['comparution'] = $this->mentions->pour($partie);
-
         $representant = $partie->representant;
         if (! $partie->estRepresentee() || $representant === null) {
+            $valeurs['comparution'] = $this->mentions->pour($partie);
+
             return $valeurs;
         }
 
-        if ($representant->client) {
-            foreach ($this->valeursPour($representant->client) as $suffixe => $valeur) {
-                $valeurs[self::PREFIXE_REPRESENTANT . $suffixe] = $valeur;
-            }
-        } else {
-            // Représentant saisi sans fiche : l'acte doit quand même le nommer.
-            $valeurs['repr_prenom_nom'] = (string) $representant->nom;
-            $valeurs['repr_nom']        = (string) $representant->nom;
-            $valeurs['repr_adresse']    = (string) $representant->adresse;
-            $valeurs['repr_cni']        = (string) $representant->cni;
+        $identite = $this->identiteDuRepresentant($representant, $saisie);
+        $valeurs['comparution'] = $this->mentions->pour($partie, $identite);
+
+        foreach ($this->valeursPour($identite) as $suffixe => $valeur) {
+            $valeurs[self::PREFIXE_REPRESENTANT . $suffixe] = $valeur;
+        }
+
+        if ($representant->client === null) {
+            // Dossiers antérieurs et demandes client : l'adresse n'y est connue qu'en une ligne.
+            $valeurs['repr_adresse'] = $valeurs['repr_adresse'] ?: (string) $representant->adresse;
         }
 
         $valeurs['repr_motif']            = $partie->representation_motif?->label() ?? '';
@@ -416,5 +421,77 @@ class ClientProjectionService
         $valeurs['repr_titre_reference']  = (string) $partie->representation_titre_reference;
 
         return $valeurs;
+    }
+
+    /**
+     * Ce que l'étude peut saisir de l'identité d'un représentant — les champs que déclare
+     * `blocRepresentation()` (questionnaires.js), sans les formes dérivées.
+     */
+    private const IDENTITE_SAISIE = [
+        'civilite', 'prenom_nom', 'ne_a', 'date_naissance', 'nationalite',
+        'demeurant_ville', 'commune', 'quartier', 'pays',
+        'piece_type', 'piece_numero', 'piece_delivree_le', 'piece_delivree_a', 'piece_expire_le',
+        'telephone', 'email',
+    ];
+
+    /** Celles qui valent aussi quand le représentant est une société. */
+    private const IDENTITE_SAISIE_COMMUNE = ['demeurant_ville', 'commune', 'quartier', 'pays', 'telephone', 'email'];
+
+    private const DATES_IDENTITE = ['date_naissance', 'piece_delivree_le', 'piece_expire_le'];
+
+    /**
+     * La fiche du représentant, complétée par la saisie là où elle est vide ; sans fiche, la saisie
+     * seule. Une fiche **en mémoire**, jamais enregistrée : elle fait passer la saisie par la même
+     * projection que les fiches, accords et formes dérivées comprises.
+     *
+     * @param  array<string, mixed>  $saisie
+     */
+    private function identiteDuRepresentant(Partie $representant, array $saisie): Client
+    {
+        $fiche    = $representant->client;
+        $identite = $fiche ? $fiche->replicate() : new Client(['type' => 'physique', 'prenom_nom' => $representant->nom]);
+
+        foreach ($identite->estPersonnePhysique() ? self::IDENTITE_SAISIE : self::IDENTITE_SAISIE_COMMUNE as $attribut) {
+            $valeur = $saisie[self::PREFIXE_REPRESENTANT . $attribut] ?? null;
+            if (filled($identite->{$attribut}) || ! is_scalar($valeur) || blank($valeur)) {
+                continue;
+            }
+            if (in_array($attribut, self::DATES_IDENTITE, true)) {
+                // `donnees` porte du JJ/MM/AAAA, la colonne castée lirait le mois d'abord.
+                try {
+                    $valeur = \Illuminate\Support\Carbon::createFromFormat('d/m/Y', \App\Support\DatesDonnees::francaise(trim((string) $valeur)))->startOfDay();
+                } catch (\Throwable) {
+                    continue;
+                }
+            }
+            $identite->{$attribut} = $valeur;
+        }
+
+        if ($identite->estPersonnePhysique() && blank($identite->piece_numero)) {
+            $identite->piece_numero = $representant->cni;
+        }
+
+        return $identite;
+    }
+
+    /**
+     * Les données déjà portées par l'emplacement d'une partie, clés à plat dans les deux formes.
+     *
+     * @return array<string, mixed>
+     */
+    private function emplacement(array $donnees, Partie $partie): array
+    {
+        if ($partie->donnees_bloc !== null) {
+            $ligne = $donnees[$partie->donnees_bloc][$partie->donnees_index ?? 0] ?? [];
+
+            return is_array($ligne) ? $ligne : [];
+        }
+
+        $prefixe = $partie->donnees_prefixe . '.';
+
+        return collect($donnees)
+            ->filter(fn ($v, $cle) => str_starts_with((string) $cle, $prefixe))
+            ->mapWithKeys(fn ($v, $cle) => [substr((string) $cle, strlen($prefixe)) => $v])
+            ->all();
     }
 }
