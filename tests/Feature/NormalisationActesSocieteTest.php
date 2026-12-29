@@ -240,6 +240,8 @@ class NormalisationActesSocieteTest extends TestCase
                 Bareme::where('type_acte_id', $typeActe->id)
                     ->where('libelle', $libelle)
                     ->where('actif', true)
+                    // Proposée sans être comptée (étude, 2026-12-29) : elle n'est pas facturée d'office.
+                    ->where('facultatif', false)
                     ->exists(),
                 "{$code} facture « {$libelle} », que la note de frais de l'étude ne porte pas.",
             );

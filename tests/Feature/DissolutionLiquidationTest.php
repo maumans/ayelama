@@ -252,17 +252,18 @@ class DissolutionLiquidationTest extends TestCase
         // déclinés : 54 des 69 modèles du projet sont inactifs, répartis sur 22 des 24 types.
         // L'étendre à tous aurait fait afficher sept actes manquants sur une SA, noyant le
         // signal sous le bruit.
-        $vente  = $this->typeActe('VTE-IMM');
+        // Un bail : la vente avec titre foncier, prise ici jusqu'au 2026-12-29, a ses variantes.
+        $bail   = $this->typeActe('BAI-HAB');
         $modele = ModeleActe::create([
-            'nom'            => 'Vente immobilière (marque-place)',
+            'nom'            => 'Bail (marque-place)',
             'type_document'  => 'acte_principal',
-            'chemin_fichier' => 'modeles/vente/vente.docx',
+            'chemin_fichier' => 'modeles/bail/bail.docx',
             'version'        => '1.0',
             'est_actif'      => false,
         ]);
-        $modele->rattachements()->create(['type_acte_id' => $vente->id, 'variante' => null]);
+        $modele->rattachements()->create(['type_acte_id' => $bail->id, 'variante' => null]);
 
-        $this->assertSame([], app(ActesGeneratorService::class)->actesPrevus($vente, []));
+        $this->assertSame([], app(ActesGeneratorService::class)->actesPrevus($bail, []));
     }
 
     // ═══ Le cycle de vie de la fiche ═════════════════════════════════════

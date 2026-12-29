@@ -103,7 +103,7 @@ class ConfigurationActesTest extends TestCase
     public function test_un_type_dacte_sans_variante_ne_se_decline_pas(): void
     {
         $this->assertFalse(VariantesTypeActe::existePour('SOC-SARLU'));
-        $this->assertSame([], VariantesTypeActe::pour('VTE-IMM'));
+        $this->assertSame([], VariantesTypeActe::pour('BAI-HAB'));
     }
 
     /**
