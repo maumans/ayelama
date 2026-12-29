@@ -42,6 +42,11 @@ final class GrilleVente
         'debours'        => ['Autre', 'Débours', ['montant_fixe' => 2_000_000]],
     ];
 
+    /** Les lignes que la grille remplace, ou qui ne concernent pas une vente d'immeuble. */
+    private const REMPLACEES = ['Timbres fiscaux & rôles', 'Enregistrement APIP'];
+
+    private const MOTIF_CORRECTION = "Désactivé le 2026-12-29 : doublon des timbres et rôles à la page, ou démarche étrangère à une vente d'immeuble.";
+
     private const MEUBLES = ['honoraires', 'enregistrement', 'timbres', 'roles'];
 
     /** @return Collection<int, string> id => code */
@@ -123,6 +128,53 @@ final class GrilleVente
             $sansCle('Frais de mutation Conservation Foncière')?->update(['cle' => 'mutation', 'facultatif' => true, 'ordre' => 9]);
         }
         $sansCle('Taxe sur plus-value immobilière')?->update(['cle' => 'plus_value', 'ordre' => 10]);
+    }
+
+    /**
+     * Retire de la note ce que la grille a remplacé (corrections du 2026-12-29).
+     *
+     * `poser()` a ajouté « Timbres Fiscaux » et « Rôles » à la page **à côté** de l'ancien forfait
+     * « Timbres fiscaux & rôles », resté actif sur le site : le client payait les deux. L'APIP
+     * n'intervient pas dans une vente d'immeuble, ni sur la note ni comme démarche. Et sans titre
+     * foncier il n'y a rien à muter d'office : la ligne reste proposée (à confirmer par l'étude).
+     *
+     * Éteint, jamais supprimé ; aucune facture ni formalité déjà créée n'est touchée.
+     *
+     * @return array<int, array<string, mixed>> l'état d'avant, par barème, pour revenir en arrière
+     */
+    public static function corriger(): array
+    {
+        $avant = [];
+        $changer = function (?Bareme $bareme, array $valeurs) use (&$avant) {
+            if (! $bareme) {
+                return;
+            }
+            $bareme->fill($valeurs);
+            if ($bareme->isDirty()) {
+                $avant[$bareme->id] = array_intersect_key($bareme->getRawOriginal(), $valeurs);
+                $bareme->save();
+            }
+        };
+
+        foreach (self::typesActes() as $typeActeId => $code) {
+            $duType = fn () => Bareme::where('type_acte_id', $typeActeId);
+            foreach (['timbres', 'roles'] as $cle) {
+                $changer($duType()->where('cle', $cle)->first(), ['par_page' => true, 'quantite_defaut' => 0]);
+            }
+            if ($code === 'VTE-MEU') {
+                continue;
+            }
+            foreach ($duType()->whereNull('cle')->whereIn('libelle', self::REMPLACEES)->where('actif', true)->get() as $bareme) {
+                $changer($bareme, ['actif' => false, 'source' => self::MOTIF_CORRECTION]);
+            }
+            if ($code === 'VTE-SAN') {
+                $changer($duType()->where('libelle', 'Frais de mutation Conservation Foncière')->first(), [
+                    'cle' => 'mutation', 'facultatif' => true, 'actif' => true, 'genere_formalite' => false, 'ordre' => 9,
+                ]);
+            }
+        }
+
+        return $avant;
     }
 
     private static function descriptionDroits(): string

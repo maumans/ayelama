@@ -156,7 +156,7 @@ class Facture extends Model
     /**
      * Pose le nombre de pages et l'applique aux lignes comptées à la page.
      *
-     * Règle de l'étude (2026-11-20) : pages des **statuts et de la DNSV**, sans les pages de
+     * Règle de l'étude (2026-11-20) : pages des **statuts et de la DNSV** — d'une vente, de l'acte —, sans les pages de
      * garde — × 2 000 GNF de timbres et × 5 000 GNF de rôles. Une seule donnée pour les deux
      * lignes, qu'on tapait jusque-là deux fois.
      */
@@ -250,8 +250,11 @@ class Facture extends Model
         // Timbres et rôles à 0 page partiraient à 0 GNF chez le client, sans que rien ne le dise.
         if ($this->comptePages() && ! ($this->nb_pages > 0)) {
             throw ValidationException::withMessages([
-                'facture' => ["Indiquez le nombre de pages dans l'en-tête de la facture (pour une constitution : "
-                    . 'statuts et DNSV, sans les pages de garde) — les timbres fiscaux et les rôles en dépendent.'],
+                'facture' => ["Indiquez le nombre de pages dans l'en-tête de la facture ("
+                    . (\App\Support\DocumentsVente::concerne($this->dossier?->typeActe?->code)
+                        ? "pour une vente : l'acte, sans la page de garde"
+                        : 'pour une constitution : statuts et DNSV, sans les pages de garde')
+                    . ') — les timbres fiscaux et les rôles en dépendent.'],
             ]);
         }
 

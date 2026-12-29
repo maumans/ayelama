@@ -217,7 +217,7 @@ class VenteLot6Test extends TestCase
     public function test_la_mutation_fonciere_ne_se_compte_que_si_on_l_ajoute(): void
     {
         $facture = $this->facture('VTE-IMM');
-        $mutation = Bareme::where('cle', 'mutation')->sole();
+        $mutation = Bareme::where('type_acte_id', $facture->dossier->type_acte_id)->where('cle', 'mutation')->sole();
         $this->assertFalse($facture->lignes->contains('bareme_id', $mutation->id));
         $this->get("/dossiers/{$facture->dossier->reference}")->assertInertia(fn ($p) => $p
             ->where('dossier.factureVente.facultatives.0.id', $mutation->id)->where('dossier.factureVente.plusValue.taux', 15));

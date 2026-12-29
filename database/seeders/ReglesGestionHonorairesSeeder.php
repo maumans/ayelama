@@ -307,6 +307,7 @@ class ReglesGestionHonorairesSeeder extends Seeder
 
         // 4 ter. Les trois ventes : la note de l'étude, avec ses deux taux d'enregistrement.
         \App\Support\GrilleVente::poser();
+        \App\Support\GrilleVente::corriger();
 
         // 5. Tout tarif actif que ce seeder n'a pas sourcé reste facturable, mais le dit.
         $this->marquerLeReste();

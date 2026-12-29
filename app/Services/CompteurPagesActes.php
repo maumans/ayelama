@@ -68,6 +68,13 @@ class CompteurPagesActes
     ];
 
     /**
+     * Pour une vente : les pages de l'acte lui-même, sans la page de garde (étude, 2026-12-29).
+     * Séparé de la liste ci-dessus, car `acte_principal` désigne aussi un bail ou une procuration,
+     * dont l'étude n'a rien dit.
+     */
+    public const CATEGORIES_TIMBREES_VENTE = ['acte_principal'];
+
+    /**
      * Le nombre de pages des actes timbrés d'un dossier, et le détail qui l'explique.
      *
      * @return null|array{total: int, detail: array<string, int>}
@@ -134,7 +141,7 @@ class CompteurPagesActes
     {
         $note = $dossier->factures()->principales()->latest('id')->first();
 
-        // Pas de note, ou pas encore de statuts ni de DNSV : rien à compter, rien à dire.
+        // Pas de note, ou pas encore d'acte timbré (statuts, DNSV, acte de vente) : rien à compter, rien à dire.
         if (! $note || $this->actesTimbres($dossier)->isEmpty()) {
             return null;
         }
@@ -203,7 +210,9 @@ class CompteurPagesActes
     private function actesTimbres(Dossier $dossier)
     {
         return $dossier->documents()
-            ->whereIn('categorie', self::CATEGORIES_TIMBREES)
+            ->whereIn('categorie', \App\Support\DocumentsVente::concerne($dossier->typeActe?->code)
+                ? self::CATEGORIES_TIMBREES_VENTE
+                : self::CATEGORIES_TIMBREES)
             ->get()
             ->filter(fn (DocumentFichier $d) => $d->versionActuelle?->chemin_fichier);
     }
