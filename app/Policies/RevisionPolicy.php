@@ -21,6 +21,14 @@ class RevisionPolicy
             || $dossier?->notaire_id === $user->id;
     }
 
+    /**
+     * Certifier est l'affaire du **certificateur désigné**, et de lui seul (2026-12-29, module Vente).
+     *
+     * L'administrateur et le notaire du dossier le pouvaient aussi, si bien qu'un acte se certifiait
+     * sans que la personne désignée l'ait lu. Certificateur absent : on en désigne un autre sur le
+     * dossier (« Modifier »), geste visible, plutôt que de certifier à sa place. Même règle dans
+     * {@see DossierPolicy::reviser()}.
+     */
     public function update(User $user, Revision $revision): bool
     {
         if (!$user->actif) return false;
@@ -29,9 +37,7 @@ class RevisionPolicy
 
         $dossier = $revision->dossier;
 
-        return $user->hasRole(RoleUtilisateur::Administrateur)
-            || $dossier?->reviseur_id === $user->id
-            || $dossier?->notaire_id === $user->id;
+        return $dossier->reviseur_id === $user->id;
     }
 
     /**

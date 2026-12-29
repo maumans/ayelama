@@ -210,6 +210,15 @@ class RevisionController extends Controller
             ]);
         }
 
+        // Un verdict « conforme » sur un acte sans fichier certifie un document que personne n'a lu.
+        if ($sansFichier = $revision->actesSansFichier()) {
+            throw ValidationException::withMessages([
+                'revision' => ['Certification impossible : aucun fichier valable pour '
+                    . implode(', ', array_map(fn ($nom) => "« {$nom} »", $sansFichier))
+                    . '. Marquez-les « à corriger » et renvoyez le dossier : le rédacteur les déposera.'],
+            ]);
+        }
+
         $revision->valider(auth()->user());
         $this->stepService->avancer($dossier, auth()->user());
 

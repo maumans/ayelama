@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Enums\EtapeDossier;
 use App\Enums\RoleUtilisateur;
 use App\Enums\StatutRevision;
+use App\Models\DocumentVersion;
 use App\Models\Dossier;
 use App\Models\Revision;
 use App\Models\RevisionPoint;
 use App\Models\TypeActe;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -35,6 +37,7 @@ class CertificationValidationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Storage::fake('public');
         $this->notaire = User::factory()->create();
         $this->notaire->syncRoles([RoleUtilisateur::Administrateur]);
     }
@@ -74,6 +77,9 @@ class CertificationValidationTest extends TestCase
 
         for ($i = 1; $i <= $nbActes; $i++) {
             $acte = $dossier->documents()->create(['nom' => "Acte {$i}", 'categorie' => 'acte_principal']);
+            Storage::disk('public')->put("documents/acte-{$acte->id}.docx", 'contenu');
+            $acte->versions()->create(['numero' => 1, 'chemin_fichier' => "documents/acte-{$acte->id}.docx", 'source' => 'genere']);
+            $acte->update(['version_actuelle_id' => $acte->versions()->value('id')]);
 
             if ($i <= $evalues) {
                 RevisionPoint::create([
@@ -196,6 +202,50 @@ class CertificationValidationTest extends TestCase
                 'points' => [(string) $acte->id => ['etat' => 'ok']],
             ])
             ->assertSessionMissing('success');
+    }
+
+    /** Aucun fichier, fichier disparu du disque, document vierge : trois façons de n'avoir rien à lire. */
+    public function test_un_acte_sans_fichier_valable_empeche_la_certification(): void
+    {
+        $sabotages = [
+            fn ($acte) => $acte->update(['version_actuelle_id' => null]),
+            fn ($acte) => Storage::disk('public')->delete($acte->versionActuelle->chemin_fichier),
+            fn ($acte) => $acte->versionActuelle->update(['source' => DocumentVersion::SOURCE_VIERGE]),
+        ];
+
+        foreach ($sabotages as $saboter) {
+            $dossier = $this->dossierEnCertification(nbActes: 2, evalues: 2);
+            $saboter($dossier->documents()->where('nom', 'Acte 2')->first());
+
+            $this->actingAs($this->notaire)
+                ->post("/dossiers/{$dossier->reference}/revision/valider")
+                ->assertSessionHasErrors('revision');
+
+            $message = session('errors')->get('revision')[0];
+            $this->assertStringContainsString('« Acte 2 »', $message);
+            $this->assertStringNotContainsString('« Acte 1 »', $message);
+            $this->assertSame(EtapeDossier::Revision, $dossier->fresh()->etape);
+        }
+    }
+
+    /** Ni l'administrateur ni le notaire du dossier ne certifient à la place de la personne désignée. */
+    public function test_seul_le_certificateur_designe_certifie(): void
+    {
+        $dossier       = $this->dossierEnCertification(nbActes: 1, evalues: 1);
+        $certificateur = User::factory()->create();
+        $certificateur->syncRoles([RoleUtilisateur::Reviseur]);
+        $dossier->update(['reviseur_id' => $certificateur->id]);
+
+        // `$this->notaire` est administrateur **et** notaire du dossier.
+        foreach (['put' => 'revision', 'post' => 'revision/valider'] as $verbe => $chemin) {
+            $this->actingAs($this->notaire)->{$verbe}("/dossiers/{$dossier->reference}/{$chemin}", [])->assertForbidden();
+        }
+        $this->actingAs($this->notaire)->post("/dossiers/{$dossier->reference}/revision/renvoyer")->assertForbidden();
+
+        $this->actingAs($certificateur->fresh())
+            ->post("/dossiers/{$dossier->reference}/revision/valider")
+            ->assertSessionHasNoErrors();
+        $this->assertSame(EtapeDossier::Signature, $dossier->fresh()->etape);
     }
 
     public function test_un_redacteur_ne_peut_pas_valider(): void

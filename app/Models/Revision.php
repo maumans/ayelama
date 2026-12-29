@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatutRevision;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Revision extends Model
 {
@@ -59,6 +60,26 @@ class Revision extends Model
         $this->loadMissing('dossier.documents');
 
         return $this->dossier->documents->where('categorie', '!=', 'accord_client');
+    }
+
+    /**
+     * Actes qu'on ne peut pas certifier faute de document : aucune version, fichier disparu du
+     * disque, ou document vierge produit à la place d'un modèle absent.
+     *
+     * Le disque est interrogé, et pas seulement la base : c'est le fichier que le certificateur lit.
+     *
+     * @return array<int, string> noms des actes
+     */
+    public function actesSansFichier(): array
+    {
+        $documents = $this->documentsACertifier();
+        $documents->loadMissing('versionActuelle');
+
+        return $documents->reject(fn (DocumentFichier $d) => $d->versionActuelle
+            && $d->versionActuelle->source !== DocumentVersion::SOURCE_VIERGE
+            && filled($d->versionActuelle->chemin_fichier)
+            && Storage::disk('public')->exists($d->versionActuelle->chemin_fichier))
+            ->pluck('nom')->values()->all();
     }
 
     private function pointsValides()

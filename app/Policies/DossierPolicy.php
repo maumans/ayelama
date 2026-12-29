@@ -163,14 +163,13 @@ class DossierPolicy
         return $this->update($user, $dossier);
     }
 
+    /** Le certificateur désigné, et lui seul — voir {@see RevisionPolicy::update()}. */
     public function reviser(User $user, Dossier $dossier): bool
     {
         if (!$user->actif || $this->estFige($dossier)) return false;
         if ($dossier->etape !== EtapeDossier::Revision) return false;
 
-        return $user->hasRole(RoleUtilisateur::Administrateur)
-            || $dossier->reviseur_id === $user->id
-            || $dossier->notaire_id === $user->id;
+        return $dossier->reviseur_id === $user->id;
     }
 
     /**
