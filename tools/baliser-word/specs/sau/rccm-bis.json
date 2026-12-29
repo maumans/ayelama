@@ -1,0 +1,10 @@
+[
+ {"supprimerLigne": "Monsieur Jean Jacques LESCURE", "motif": "une ligne de tableau par administrateur : la première suffit, le moteur la clone"},
+ {"supprimerLigne": "Madame Kristel Nathalie ISBLED"},
+ {"supprimerLigne": "Monsieur Guillaume Christian René LEVRARD"},
+ {"supprimerLigne": "KABRAN"},
+ {"r": "Monsieur Adjé KACOU, Ingénieur, demeurant au quartier Donka, Cité Ministérielle, Commune de Dixinn, né à TIASSALE (Côte d’Ivoire), le 27 Août 1967, de nationalité Ivoirienne", "p": "${administrateurs.civilite_longue} ${administrateurs.prenom_nom}${administrateurs.profession_mention}, ${administrateurs.domicile}, né${administrateurs.accord} à ${administrateurs.ne_a}, le ${administrateurs.date_naissance_court}, de nationalité ${administrateurs.nationalite}", "n": 1},
+ {"paragraphe": "ADMINISTRATEUR ET PRESIDENT DU", "texte": "${administrateurs.fonction_cumulee}"},
+ {"paragraphe": "(PCA)", "texte": "${administrateurs.fonction_sigle_parentheses}"},
+ {"r": "Le ...................... 2024", "p": "Le ...................... ${acte.annee}", "n": 1}
+]

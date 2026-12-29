@@ -1,0 +1,6 @@
+[
+ {"r": "Conakry, le … Novembre 2024", "p": "Conakry, le ${date_acte_court}", "n": 1},
+ {"r": "Maître Ayelama BAH", "p": "${office.notaire}", "n": 2},
+ {"r": "CENT QUARANTE TROIS MILLIONS (143.000.000) FRANCS", "p": "${soc.capital_libere_lettres} (${soc.capital_libere_chiffres}) FRANCS", "n": 1},
+ {"r": "la libération totale du Capital Social de la Société TOTALENERGIE MINING SERVICE GUINEE SAU", "p": "la libération ${soc.liberation_qualificatif} du Capital Social de la Société ${soc.denomination} SAU", "n": 1, "motif": "« totale », ou « partielle » : le questionnaire admet une libération du quart"}
+]

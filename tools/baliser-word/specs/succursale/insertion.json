@@ -1,0 +1,104 @@
+[
+ {
+  "p": "Nongo, Immeuble",
+  "r": [
+   [
+    "Nongo, Immeuble VistaBank, 3ème étage",
+    "${office.adresse}"
+   ]
+  ]
+ },
+ {
+  "p": "OURA GROUP",
+  "r": [
+   [
+    "OURA GROUP",
+    "${mere.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "Aux termes",
+  "r": [
+   [
+    "……………….. 2025",
+    "${pv.date_texte}"
+   ],
+   [
+    "portant décisions",
+    "portant ${pv.decisions}"
+   ],
+   [
+    "OURA GROUP",
+    "${mere.denomination}"
+   ],
+   [
+    "Société Anonyme Unipersonnelle",
+    "${mere.forme_redigee}"
+   ],
+   [
+    "144.100.821 FCFA",
+    "${mere.capital_redige}"
+   ],
+   [
+    "Bamako, Quartier Hamdallaye ACI 2000 (République de Guinée)",
+    "${mere.siege_redige}"
+   ],
+   [
+    "RCCM/MA-BKO.2019.7956 EN DATE DU 06/11/2023",
+    "${mere.rccm}${mere.rccm_date_mention}"
+   ],
+   [
+    "L'Actionnaire Unique  a pris les résolutions",
+    "${pv.auteur_minuscule} ${pv.a_pris} les ${pv.decisions}"
+   ]
+  ]
+ },
+ {
+  "p": "Ouvrir",
+  "r": [
+   [
+    "Société OURA GROUP,",
+    "Société ${mere.nom_complet},"
+   ],
+   [
+    "sera, fixé provisoirement à l'étude de Maître Ayelama BAH, Notaire, titulaire de la charge n° 21, avec résidence à Ratoma, (R. Guinée), Nongo, 3ème Etage, Immeuble Vista Bank, Commune de Ratoma  sous",
+    "sera ${soc.siege_succursale}, sous"
+   ],
+   [
+    "OURA GROUP GUINEE SAU",
+    "${soc.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "Nommer",
+  "r": [
+   [
+    "Monsieur Mahamadou dit Kafougouna SAMAKE",
+    "${ger.civilite_longue} ${ger.prenom_nom}"
+   ],
+   [
+    "Réprésentants legal ",
+    "Représentant légal"
+   ],
+   [
+    "OURA GROUP GUINEE",
+    "${soc.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "REGISTRE DU COMMERCE",
+  "r": [
+   [
+    "Régistre",
+    "Registre"
+   ],
+   [
+    "TCC.2025.B",
+    "TCC.${acte.annee}.B"
+   ]
+  ]
+ }
+]

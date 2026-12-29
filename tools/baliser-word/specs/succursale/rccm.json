@@ -1,0 +1,126 @@
+[
+ {
+  "cases": [
+   3,
+   4,
+   11
+  ]
+ },
+ {
+  "p": "DENOMINATION",
+  "r": [
+   [
+    "OURA GROUP GUUINEE",
+    "${soc.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "ADRESSE DU SIEGE",
+  "r": [
+   [
+    "BAMAKO, QUARTIER HAMDALLAYE ACI 2000, AVENUE DU MALI  (REPUBLIQUE DU MALI)",
+    "${mere.siege} (${mere.pays})"
+   ]
+  ]
+ },
+ {
+  "p": "ADRESSE DE L'ETABLISSEMENT",
+  "r": [
+   [
+    "ALMAMYA, COMMUNE DE KALOUM, CONAKRY (REPUBLIQUE DE GUINEE), BP.E4106",
+    "${soc.siege_succursale_rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "N° R.C.C.M. DU SIEGE",
+  "r": [
+   [
+    "RCCM/MA-BKO/2019.B.7956",
+    "${mere.rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "ACTIVITES",
+  "r": [
+   [
+    "Services Logistiques et de Transport ; Activités d'Import-Export et de trading ; Services de négoce de produits pétroliers ; services de prestation en génie civil et bâtiment ; Services de sécurité et de sûreté ; services de courtage en assurances",
+    "${soc.objet_social_ligne}"
+   ]
+  ]
+ },
+ {
+  "p": "Date de début",
+  "r": [
+   [
+    "13 Juin 2025",
+    "${soc.date_debut_activite_rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "Adresse : ALMAMYA",
+  "r": [
+   [
+    "ALMAMYA, COMMUNE DE KALOUM, CONAKRY (REPUBLIQUE DE GUINEE), BP.E4106",
+    "${soc.siege_succursale_rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "NIARE",
+  "r": [
+   [
+    "NIARE",
+    "${ger.nom_famille}"
+   ]
+  ]
+ },
+ {
+  "p": "Mamadou Lamine",
+  "r": [
+   [
+    "Mamadou Lamine",
+    "${ger.prenoms}"
+   ]
+  ]
+ },
+ {
+  "p": "Né à Conakry",
+  "r": [
+   [
+    "Né à Conakry (Guinée) le 27 Août 1961",
+    "${ger.ne} à ${ger.ne_a}, le ${ger.date_naissance_court}"
+   ]
+  ]
+ },
+ {
+  "p": "Nongo Tady",
+  "r": [
+   [
+    "Nongo Tady, Commune de Lambanyi Conakry (République de Guinée)",
+    "${ger.domicile_rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "LE SOUSSIGNE",
+  "r": [
+   [
+    "Maître Ayelama BAH",
+    "${office.notaire}"
+   ]
+  ]
+ },
+ {
+  "p": "Le …",
+  "r": [
+   [
+    "……………2025",
+    "……………${acte.annee}"
+   ]
+  ]
+ }
+]

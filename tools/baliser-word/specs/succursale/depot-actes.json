@@ -1,0 +1,274 @@
+[
+ {
+  "p": "OURA GROUP",
+  "r": [
+   [
+    "OURA GROUP",
+    "${mere.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "SOCIÉTÉ ANONYME UNIPERSONNELLE",
+  "r": [
+   [
+    "SOCIÉTÉ ANONYME UNIPERSONNELLE",
+    "${mere.forme_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "CAPITAL SOCIAL",
+  "r": [
+   [
+    "144.100.821 DE FRANCS CFA",
+    "${mere.capital_en_tete}"
+   ]
+  ]
+ },
+ {
+  "p": "RCCM/MA-BKO",
+  "r": [
+   [
+    "RCCM/MA-BKO/2019.B.7956",
+    "${mere.rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "SIÈGE SOCIAL",
+  "r": [
+   [
+    "BAMAKO, QUARTIER HAMDALLAYE ACI 2000, AVENUE DU MALI (REPUBLIQUE DE GUINEE)",
+    "${mere.siege} (${mere.pays})"
+   ]
+  ]
+ },
+ {
+  "p": "L'AN DEUX",
+  "r": [
+   [
+    "DEUX MILLE VINGT-CINQ",
+    "${annee_lettres}"
+   ]
+  ]
+ },
+ {
+  "p": "LE TREIZE",
+  "r": [
+   [
+    "TREIZE JUIN",
+    "${date_acte_lettres}"
+   ]
+  ]
+ },
+ {
+  "p": "Maître Ayelama BAH, Notaire",
+  "r": [
+   [
+    "Maître Ayelama BAH",
+    "${office.notaire}"
+   ],
+   [
+    "Nongo, 3ème Etage, Immeuble FiBANK",
+    "${office.adresse}"
+   ]
+  ]
+ },
+ {
+  "p": "A reçu",
+  "r": [
+   [
+    "DES DECISIONS DE L'ACTIONNAIRE UNIQUE",
+    "DES ${pv.decisions_capitales} ${pv.de_auteur_capitales}"
+   ],
+   [
+    "OURA GROUP SAU",
+    "${mere.nom_complet}"
+   ]
+  ]
+ },
+ {
+  "p": "Monsieur Mamadou Lamine",
+  "n": 1,
+  "r": [
+   [
+    "Monsieur Mamadou Lamine NIARE demeurant à Conakry (Guinée), quartier Nongo Tady, Commune de Ratoma",
+    "${ger.civilite_longue} ${ger.prenom_nom} ${ger.domicile_comparution}"
+   ]
+  ]
+ },
+ {
+  "p": "Né à Conakry",
+  "n": 1,
+  "r": [
+   [
+    "Né à Conakry (Guinée), le vingt-sept Août mille neuf-cent soixante-un",
+    "${ger.ne} à ${ger.ne_a}, le ${ger.date_naissance_texte}"
+   ]
+  ]
+ },
+ {
+  "p": "De nationalité Guinéenne",
+  "n": 1,
+  "r": [
+   [
+    "Guinéenne, titulaire de la Carte d'identité CEDEAO numéro 2127082390000374, délivrée le trente-un Octobre deux mille vingt-quatre à Conakry, et expirant le trente-un Octobre deux mille vingt-neuf",
+    "${ger.nationalite}, titulaire ${ger.piece_titre} numéro ${ger.piece_numero}, délivré${ger.piece_accord} le ${ger.piece_delivree_le_texte} à ${ger.piece_delivree_a}, et expirant le ${ger.piece_expire_le_texte}"
+   ]
+  ]
+ },
+ {
+  "p": "A ce présent",
+  "r": [
+   [
+    "présent",
+    "présent${ger.accord}"
+   ]
+  ]
+ },
+ {
+  "p": "Agissant",
+  "r": [
+   [
+    "OURA GROUP",
+    "${mere.denomination}"
+   ],
+   [
+    "Société Anonyme Unipersonnelle",
+    "${mere.forme_redigee}"
+   ],
+   [
+    "144.100.821 FCFA",
+    "${mere.capital_redige}"
+   ],
+   [
+    "Bamako, Quartier Hamdallaye ACI 2000, Avenue du Mali immatriculée",
+    "${mere.siege_redige}, immatriculée"
+   ],
+   [
+    "RCCM/MA-BKO/2019.B.7956",
+    "${mere.rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "Ci-après",
+  "r": [
+   [
+    "dénommé",
+    "dénommé${ger.accord}"
+   ]
+  ]
+ },
+ {
+  "p": "Aux termes",
+  "r": [
+   [
+    "douze Juin deux mille vingt-cinq",
+    "${pv.date_texte}"
+   ],
+   [
+    "des décisions, l'actionnaire unique",
+    "des ${pv.decisions}, ${pv.auteur_minuscule}"
+   ],
+   [
+    "OURA GROUP SAU",
+    "${mere.nom_complet}"
+   ],
+   [
+    "pris a les décisions",
+    "${pv.a_pris} les ${pv.decisions}"
+   ]
+  ]
+ },
+ {
+  "p": "▫ Ouvrir",
+  "r": [
+   [
+    "OURA GROUP SAU,",
+    "${mere.nom_complet},"
+   ],
+   [
+    "sera, à Almamya, Commune de Kaloum, Conakry (République de Guinée), BP.E4106 sous",
+    "sera ${soc.siege_succursale}, sous"
+   ],
+   [
+    "OURA GROUP GUINEE",
+    "${soc.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "▫ Nommer",
+  "r": [
+   [
+    "Monsieur Monsieur Mamadou Lamine NIARE",
+    "${ger.civilite_longue} ${ger.prenom_nom}"
+   ],
+   [
+    "Réprésentant",
+    "Représentant"
+   ],
+   [
+    "OURA GROUP SAU",
+    "${soc.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "(01) copie",
+  "r": [
+   [
+    "DES DECISIONS DE L'ACTIONNAIRE UNIQUE EN DATE DU 12 JUIN 2025",
+    "DES ${pv.decisions_capitales} ${pv.de_auteur_capitales} EN DATE DU ${pv.date_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "Ledit acte",
+  "r": [
+   [
+    "DEUX (02)",
+    "${pv.pages_texte}"
+   ]
+  ]
+ },
+ {
+  "p": "Ledit Requérant",
+  "r": [
+   [
+    "de la personne qui y est nommée",
+    "${pv.signataires}"
+   ]
+  ]
+ },
+ {
+  "p": "Tous les frais",
+  "r": [
+   [
+    "OURA GROUP SAU",
+    "${mere.nom_complet}"
+   ]
+  ]
+ },
+ {
+  "p": "DONT ACTE",
+  "r": [
+   [
+    "TROIS (03)",
+    "${acte.nb_pages_lettres} (${acte.nb_pages})"
+   ]
+  ]
+ },
+ {
+  "p": "Maître Ayelama BAH",
+  "n": 2,
+  "r": [
+   [
+    "Maître Ayelama BAH",
+    "${office.notaire}"
+   ]
+  ]
+ }
+]

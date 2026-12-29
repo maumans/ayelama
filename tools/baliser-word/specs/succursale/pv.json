@@ -1,0 +1,322 @@
+[
+ {
+  "p": "OURA GROUP",
+  "r": [
+   [
+    "OURA GROUP",
+    "${mere.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "SOCIÉTÉ ANONYME UNIPERSONNELLE",
+  "r": [
+   [
+    "SOCIÉTÉ ANONYME UNIPERSONNELLE",
+    "${mere.forme_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "CAPITAL SOCIAL",
+  "r": [
+   [
+    "144.100.821 DE FRANCS CFA",
+    "${mere.capital_en_tete}"
+   ]
+  ]
+ },
+ {
+  "p": "RCCM/MA-BKO",
+  "r": [
+   [
+    "RCCM/MA-BKO/2019.B.7956",
+    "${mere.rccm}"
+   ]
+  ]
+ },
+ {
+  "p": "SIÈGE SOCIAL",
+  "r": [
+   [
+    "BAMAKO, QUARTIER HAMDALLAYE ACI 2000, AVENUE DU MALI.",
+    "${mere.siege} (${mere.pays})."
+   ]
+  ]
+ },
+ {
+  "p": "PROCES-VERBALDES",
+  "r": [
+   [
+    "PROCES-VERBALDES DECISIONS",
+    "PROCES-VERBAL DES ${pv.decisions_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "DE L'ACTIONNAIRE UNIQUE",
+  "r": [
+   [
+    "DE L'ACTIONNAIRE UNIQUE",
+    "${pv.de_auteur_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "L'AN DEUX",
+  "r": [
+   [
+    "DEUX MILLE VINGT-CINQ",
+    "${pv.annee_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "LE …",
+  "r": [
+   [
+    "…….JUIN",
+    "${pv.jour_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "A DOUZE",
+  "r": [
+   [
+    "DOUZE HEURES",
+    "${pv.heure_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "Monsieur Mahamadou",
+  "copie_apres": "De nationalité Malienne",
+  "bloc": "mere_associes_morales",
+  "r": [
+   [
+    "Monsieur Mahamadou dit Kafougouna SAMAKE, Ingénieur financier, demeurant à Bamako, quartier Samaya Cité BMS villa N°8",
+    "La société ${mere_associes_morales.nom}, ${mere_associes_morales.forme}, ayant son siège social ${mere_associes_morales.siege_redige}, immatriculée au ${mere_associes_morales.registre_texte} sous le numéro ${mere_associes_morales.rccm}, représentée par ${mere_associes_morales.representant}"
+   ]
+  ]
+ },
+ {
+  "p": "Monsieur Mahamadou",
+  "r": [
+   [
+    "Monsieur Mahamadou dit Kafougouna SAMAKE, Ingénieur financier, demeurant à Bamako, quartier Samaya Cité BMS villa N°8",
+    "${mere_associes_physiques.civilite_longue} ${mere_associes_physiques.prenom_nom}${mere_associes_physiques.profession_mention}, ${mere_associes_physiques.domicile_comparution}"
+   ]
+  ]
+ },
+ {
+  "p": "Né à Bamako",
+  "r": [
+   [
+    "Né à Bamako (Mali), le seize Juin  mille neuf cent quatre-vingt-deux",
+    "${mere_associes_physiques.ne} à ${mere_associes_physiques.ne_a}, le ${mere_associes_physiques.date_naissance_texte}"
+   ]
+  ]
+ },
+ {
+  "p": "De nationalité Malienne",
+  "r": [
+   [
+    "Malienne, titulaire du passeport numéro AA0567160, délivré le neuf Juin deux mille vingt-un par la DPF de Bamako, et expirant le neuf Juin deux mille vingt-un",
+    "${mere_associes_physiques.nationalite}, titulaire ${mere_associes_physiques.piece_titre} numéro ${mere_associes_physiques.piece_numero}, délivré${mere_associes_physiques.piece_accord} le ${mere_associes_physiques.piece_delivree_le_texte} à ${mere_associes_physiques.piece_delivree_a}, et expirant le ${mere_associes_physiques.piece_expire_le_texte}"
+   ]
+  ]
+ },
+ {
+  "p": "Monsieur Mahamadou",
+  "jusqua": "De nationalité Malienne",
+  "bloc": "mere_associes_physiques"
+ },
+ {
+  "p": "Actionnaire Unique de",
+  "r": [
+   [
+    "Actionnaire Unique de",
+    "${pv.auteur} de"
+   ],
+   [
+    "OURA GROUP SAU, Société à Anonyme Unipersonnelle,",
+    "${mere.nom_complet}, ${mere.forme_redigee},"
+   ],
+   [
+    "BAMAKO, quartier Hamdallaye ACI 2000, Avenue Du Mali,",
+    "${mere.siege_redige},"
+   ],
+   [
+    "RCCM/MA-BKO/2019.B.7956",
+    "${mere.rccm}"
+   ],
+   [
+    "a pris les décisions",
+    "${pv.a_pris} les ${pv.decisions}"
+   ]
+  ]
+ },
+ {
+  "p": "PREMIERE DECISION",
+  "r": [
+   [
+    "DECISION",
+    "${pv.decision_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "L'actionnaire unique décide d'ouvrir",
+  "r": [
+   [
+    "L'actionnaire unique décide",
+    "${pv.auteur_sujet} ${pv.decide}"
+   ]
+  ]
+ },
+ {
+  "p": "-Dénomination",
+  "r": [
+   [
+    "OURA GROUP GUINEE",
+    "${soc.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "-Siège Sociale",
+  "r": [
+   [
+    "Sociale",
+    "Social"
+   ],
+   [
+    "fixé provisoirement à l'étude de Maître Ayelama BAH, Notaire, titulaire de la charge n° 21, avec résidence à Ratoma, (R. Guinée), Nongo, 3ème Etage, Immeuble Vista Bank, Commune de Ratoma",
+    "${soc.siege_succursale}"
+   ]
+  ]
+ },
+ {
+  "p": "Services de logistique",
+  "r": [
+   [
+    "Services de logistique et de transport",
+    "${soc.activites.libelle}"
+   ]
+  ],
+  "bloc": "soc.activites"
+ },
+ {
+  "p": "Activités d'import",
+  "supprimer": true
+ },
+ {
+  "p": "Services de négoce",
+  "supprimer": true
+ },
+ {
+  "p": "Services de prestation",
+  "supprimer": true
+ },
+ {
+  "p": "Services de sécurité",
+  "supprimer": true
+ },
+ {
+  "p": "Services de courtage",
+  "supprimer": true
+ },
+ {
+  "p": "Services financiers",
+  "supprimer": true
+ },
+ {
+  "p": "DEUXIEME DECISION",
+  "r": [
+   [
+    "DECISION",
+    "${pv.decision_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "L'actionnaire unique décide nommer",
+  "r": [
+   [
+    "L'actionnaire unique décide nommer",
+    "${pv.auteur_sujet} ${pv.decide} de nommer"
+   ],
+   [
+    "OURA GROUP SA",
+    "${soc.denomination}"
+   ]
+  ]
+ },
+ {
+  "p": "Monsieur Mamadou Lamine",
+  "n": 1,
+  "r": [
+   [
+    "Monsieur Mamadou Lamine NIARE demeurant à Conakry (Guinée), quartier Nongo Tady, Commune de Ratoma",
+    "${ger.civilite_longue} ${ger.prenom_nom} ${ger.domicile_comparution}"
+   ]
+  ]
+ },
+ {
+  "p": "Né à Conakry",
+  "n": 1,
+  "r": [
+   [
+    "Né à Conakry (Guinée), le vingt-sept Août mille neuf-cent soixante-un",
+    "${ger.ne} à ${ger.ne_a}, le ${ger.date_naissance_texte}"
+   ]
+  ]
+ },
+ {
+  "p": "De nationalité Guinéenne",
+  "n": 1,
+  "r": [
+   [
+    "Guinéenne, titulaire de la Carte d'identité CEDEAO numéro 2127082390000374, délivrée le trente-un Octobre deux mille vingt-quatre à Conakry, et expirant le trente-un Octobre deux mille vingt-neuf",
+    "${ger.nationalite}, titulaire ${ger.piece_titre} numéro ${ger.piece_numero}, délivré${ger.piece_accord} le ${ger.piece_delivree_le_texte} à ${ger.piece_delivree_a}, et expirant le ${ger.piece_expire_le_texte}"
+   ]
+  ]
+ },
+ {
+  "p": "TROISIEME DECISION",
+  "r": [
+   [
+    "DECISION",
+    "${pv.decision_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "L'actionnaire unique, donne",
+  "r": [
+   [
+    "L'actionnaire unique, donne",
+    "${pv.auteur_sujet} ${pv.donne}"
+   ]
+  ]
+ },
+ {
+  "p": "De tout ce que",
+  "r": [
+   [
+    "l'actionnaire Unique",
+    "${pv.auteur_minuscule}"
+   ]
+  ]
+ },
+ {
+  "p": "L'actionnaire Unique",
+  "r": [
+   [
+    "L'actionnaire Unique",
+    "${pv.auteur_sujet}"
+   ]
+  ]
+ }
+]

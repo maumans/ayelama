@@ -1,0 +1,20 @@
+[
+ {
+  "p": "ACTE DE DEPOT",
+  "r": [
+   [
+    "DES DECISIONS DE L'ACTIONNAIRE UNIQUE",
+    "DES ${pv.decisions_capitales} ${pv.de_auteur_capitales}"
+   ]
+  ]
+ },
+ {
+  "p": "DE LA SOCIETE",
+  "r": [
+   [
+    "OURA GROUP",
+    "${mere.denomination}"
+   ]
+  ]
+ }
+]
