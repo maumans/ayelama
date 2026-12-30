@@ -110,7 +110,7 @@ class ModelesFinauxSauTest extends TestCase
 
         $bulletin = $t['bulletin'];
         $this->assertStringContainsString('gérée par Monsieur Alpha SYLLA (PCA) et Monsieur Benoît CAMARA (DG)', $bulletin);
-        $this->assertStringContainsString('Je soussigné Monsieur Paul REPRESENTANT, agissant au nom et pour le compte de la société dénommée Société SOCIETE MERE', $bulletin);
+        $this->assertStringContainsString('Je soussigné Monsieur Paul REPRESENTANT, agissant au nom et pour le compte de la société dénommée SOCIETE MERE', $bulletin);
         $this->assertStringContainsString('ayant son siège social à Kipé, Commune de Ratoma, Conakry, République de Guinée, immatriculée au Registre de Commerce et du Crédit Mobilier sous numéro RCCM/GN.TCC.2020.B.00001', $bulletin);
         $this->assertStringNotContainsString('demandée par moi-même', $bulletin, 'Le bulletin de la personne physique ne sort pas.');
         $this->assertSame(1, substr_count($bulletin, 'Après avoir pris connaissance'));

@@ -148,6 +148,105 @@ class CreationSaSauTest extends TestCase
         $this->assertArrayNotHasKey('soc_administrateurs', $this->anomalies('SOC-SAU', $membres(0) + ['soc.mode_administration' => 'Administrateur Général']));
     }
 
+    // ── Lot 3 : les tournures ───────────────────────────────────────────────
+
+    private const SA = 'Documents reçus/Modèles finaux 2026-12/SA/';
+
+    private const SAU = 'Documents reçus/Modèles finaux 2026-12/SAU/';
+
+    public function test_linsertion_dune_sa_parle_de_ses_actionnaires(): void
+    {
+        $texte = $this->produire('SOC-SA', base_path(self::SA . 'insertion-sa.docx'), ['soc.denomination' => 'BAOBAB']);
+
+        $this->assertStringContainsString('Les actionnaires ont nommé, pour une durée de deux', $texte);
+        $this->assertStringNotContainsString('actionnaire unique', $texte);
+        $this->assertStringNotContainsString('*-', $texte);
+    }
+
+    public function test_le_pv_du_conseil_saccorde_a_chacun(): void
+    {
+        $produire = fn (string $pca, string $dg, array $seance) => $this->produire('SOC-SA', base_path(self::SA . 'pv-ca-sa.docx'), [
+            'soc.denomination' => 'BAOBAB',
+            'actionnaires'     => [['nom' => 'KORA', 'type_personne' => 'Personne morale']],
+            'administrateurs'  => [['fonction' => "Président du Conseil d'Administration", 'civilite' => $pca, 'prenom_nom' => 'Alpha SYLLA']],
+            'dirigeants'       => [['fonction' => 'Directeur Général', 'civilite' => $dg, 'prenom_nom' => 'Claude CAMARA']],
+        ] + $seance);
+
+        $t = $produire('M.', 'Mme', ['soc.ca_president' => 'SYLLA Alpha', 'soc.ca_secretaire' => 'Madame Awa BAH']);
+        $this->assertStringContainsString('Le président constate que', $t);
+        $this->assertStringContainsString('Madame Awa BAH, est désignée secrétaire', $t);
+        $this->assertStringContainsString('d’une part qu’il n’exerce', $t);
+        $this->assertStringContainsString('d’autre part, qu’il ne cumule', $t);
+        $this->assertMatchesRegularExpression('/en sa qualité du Président.*? est investi des/u', $t);
+        $this->assertMatchesRegularExpression('/en sa qualité de Directeur Général est investie des/u', $t);
+        $this->assertMatchesRegularExpression('/en qualité de Président Conseil d’Administration, le Conseil d’Administration le mandate/u', $t);
+        $this->assertMatchesRegularExpression('/en qualité de Directeur Général, le Conseil d’Administration la mandate/u', $t);
+
+        $t = $produire('Mme', 'M.', ['soc.ca_president' => 'Madame Alpha SYLLA']);
+        $this->assertStringContainsString('La présidente constate que', $t);
+        $this->assertStringContainsString('d’une part qu’elle n’exerce', $t);
+        $this->assertStringContainsString('d’autre part, qu’elle ne cumule', $t);
+        $this->assertMatchesRegularExpression('/en qualité de Directeur Général, le Conseil d’Administration le mandate/u', $t);
+    }
+
+    public function test_le_sigle_saisi_figure_aux_statuts_de_chaque_forme(): void
+    {
+        foreach (['SA' => '2026-12/SA', 'SAS' => '2026-12/SAS', 'SASU' => '2026-12/SASU', 'SARL' => '2026-11/SARL', 'SARLU' => '2026-11/SARLU'] as $forme => $dossier) {
+            $modele = base_path("Documents reçus/Modèles finaux {$dossier}/statuts-" . strtolower($forme) . '.docx');
+
+            $avec = $this->produire("SOC-{$forme}", $modele, ['soc.denomination' => 'BAOBAB', 'soc.sigle' => 'BB']);
+            $this->assertStringContainsString('BAOBAB en abrégé « BB ».', $avec, $forme);
+            $this->assertStringNotContainsString('en abrégé « BB »', $this->produire("SOC-{$forme}", $modele, ['soc.denomination' => 'BAOBAB']), $forme);
+        }
+    }
+
+    public function test_lacte_de_depot_dune_sau_saccorde_au_requerant(): void
+    {
+        $modele = base_path(self::SAU . 'depot-actes-sau.docx');
+
+        $homme = $this->produire('SOC-SAU', $modele, ['requerant.civilite' => 'M.', 'requerant.prenom_nom' => 'Alpha SYLLA']);
+        $this->assertStringContainsString('En outre, ledit requérant requiert, par les présentes', $homme);
+        $this->assertStringContainsString('LEQUEL requérant', $homme);
+
+        $femme = $this->produire('SOC-SAU', $modele, ['requerant.civilite' => 'Mme', 'requerant.prenom_nom' => 'Awa BAH']);
+        $this->assertStringContainsString('En outre, ladite requérante requiert, par les présentes', $femme);
+        $this->assertStringContainsString('LAQUELLE requérante', $femme);
+        $this->assertStringContainsString('LADITE requérante', $femme);
+        $this->assertDoesNotMatchRegularExpression('/\b(ledit|lequel) requérant\b/iu', $femme);
+    }
+
+    public function test_lacte_de_depot_dune_succursale_saccorde_au_requerant(): void
+    {
+        $modele = base_path('Documents reçus/Modèles succursale 2026-12-24/depot-actes-succursale.docx');
+
+        $femme = $this->produire('SOC-SUC', $modele, ['ger.civilite' => 'Mme', 'ger.prenom_nom' => 'Awa BAH']);
+        $this->assertStringContainsString('LAQUELLE Requérante', $femme);
+        $this->assertDoesNotMatchRegularExpression('/\b(ledit|lequel|le)\s+requérant\b/u', $femme);
+        $this->assertStringContainsString('LEQUEL Requérant', $this->produire('SOC-SUC', $modele, ['ger.civilite' => 'M.', 'ger.prenom_nom' => 'Alpha BAH']));
+    }
+
+    public function test_le_bulletin_dune_societe_ne_reclame_pas_le_domicile_de_son_representant(): void
+    {
+        $dossier = $this->dossier('SOC-SAU', ['actionnaires' => [[
+            'nom' => 'KORA', 'type_personne' => 'Personne morale', 'repr_civilite' => 'M.', 'repr_prenom_nom' => 'Paul SYLLA',
+        ]]]);
+        Storage::disk('local')->put('modeles/essai.docx', file_get_contents(base_path(self::SAU . 'bulletin-sau.docx')));
+        $service = app(ActesGeneratorService::class);
+        $service->genererDocument($dossier, 'essai.docx', 'essai');
+
+        $vides = json_encode((fn () => $this->champsVides)->call($service), JSON_UNESCAPED_UNICODE);
+        $this->assertStringNotContainsString('comparant', $vides);
+    }
+
+    public function test_le_bulletin_dune_societe_actionnaire_ne_se_repete_pas(): void
+    {
+        $texte = $this->produire('SOC-SAU', base_path(self::SAU . 'bulletin-sau.docx'), [
+            'actionnaires' => [['nom' => 'KORA', 'type_personne' => 'Personne morale']],
+        ]);
+
+        $this->assertStringContainsString('de la société dénommée KORA,', $texte);
+    }
+
     // ── Outils ──────────────────────────────────────────────────────────────
 
     private function anomalies(string $code, array $donnees): array

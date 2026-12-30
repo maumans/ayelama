@@ -1496,7 +1496,7 @@ class ActesGeneratorService
         }
 
         if ($tp instanceof \App\Support\GabaritWord && $dossier->typeActe?->categorie === \App\Enums\CategorieActe::Societe) {
-            \App\Support\RetouchesSociete::preparer($tp, $donnees);
+            \App\Support\RetouchesSociete::preparer($tp, $donnees, $dossier->typeActe->code, $this->typeEnCours);
         }
 
         // Le siège chez l'office porte le « 3ème » de l'étude, « ème » en exposant (comme

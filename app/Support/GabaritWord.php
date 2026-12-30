@@ -32,6 +32,12 @@ class GabaritWord extends TemplateProcessor
     /** @var array<string, true> */
     private array $pointillees = [];
 
+    /** @var array<string, list<list<string>>> Pour chaque balise, les blocs qui entourent chacune de ses occurrences. */
+    private array $blocsAutour = [];
+
+    /** @var array<string, true> Les blocs retirés de l'acte. */
+    private array $blocsRetires = [];
+
     private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
     /**
@@ -56,6 +62,7 @@ class GabaritWord extends TemplateProcessor
 
         $this->retirerDonneesCachees();
         $this->balises = array_flip($this->getVariables());
+        $this->releverBlocs();
     }
 
     /**
@@ -78,13 +85,52 @@ class GabaritWord extends TemplateProcessor
     /** @return array<int, string> */
     public function balisesBlanches(): array
     {
-        return array_keys($this->blanches);
+        return $this->encorePresentes($this->blanches);
     }
 
     /** @return array<int, string> */
     public function balisesPointillees(): array
     {
-        return array_keys($this->pointillees);
+        return $this->encorePresentes($this->pointillees);
+    }
+
+    /**
+     * Sans les balises dont tous les passages ont été retirés : le bulletin d'une société réclamait le
+     * domicile de l'actionnaire **personne**, dont le paragraphe n'est plus dans l'acte (2026-12-29).
+     * Les balises racine sont remplies avant que les blocs ne partent : le tri ne peut se faire qu'après.
+     *
+     * @param  array<string, true>  $balises
+     * @return array<int, string>
+     */
+    private function encorePresentes(array $balises): array
+    {
+        return array_values(array_filter(array_keys($balises), function (string $balise): bool {
+            foreach ($this->blocsAutour[preg_replace('/#\d+$/', '', $balise)] ?? [[]] as $autour) {
+                if (array_intersect($autour, array_keys($this->blocsRetires)) === []) {
+                    return true;
+                }
+            }
+
+            return false;
+        }));
+    }
+
+    private function releverBlocs(): void
+    {
+        foreach ([$this->tempDocumentMainPart, ...$this->tempDocumentHeaders, ...$this->tempDocumentFooters] as $xml) {
+            preg_match_all('/\$\{([^}]+)\}/', strip_tags($xml), $trouvees);
+            $fermes  = array_flip(array_filter($trouvees[1], fn (string $b) => $b[0] === '/'));
+            $ouverts = [];
+            foreach ($trouvees[1] as $balise) {
+                if ($balise[0] === '/') {
+                    $ouverts = array_values(array_diff($ouverts, [substr($balise, 1)]));
+                } elseif (isset($fermes['/' . $balise])) {
+                    $ouverts[] = $balise;
+                } else {
+                    $this->blocsAutour[$balise][] = $ouverts;
+                }
+            }
+        }
     }
 
     /**
@@ -144,6 +190,10 @@ class GabaritWord extends TemplateProcessor
             $bloc = parent::cloneBlock($blockname, $clones, $replace, $indexVariables, $variableReplacements);
             if (preg_last_error() !== PREG_NO_ERROR) {
                 throw new \RuntimeException("Bloc « {$blockname} » : le gabarit n'a pas pu être lu (" . preg_last_error_msg() . ').');
+            }
+
+            if ($clones === 0) {
+                $this->blocsRetires[$blockname] = true;
             }
 
             return $bloc;
