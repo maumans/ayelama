@@ -2910,6 +2910,7 @@ registre) et `modif.*` l'état **après**. Les statuts mis à jour doivent porte
 | 240 | **Les phrases figées des modèles de société se corrigent au remplissage** (`RetouchesSociete`) : montant libéré de l'attestation, sigle, accords du conseil et du requérant, insertion de la SA. Même parti que la décision 236. | Les fichiers de l'étude et leur mise en forme restent intacts. |
 | 241 | **Un champ vide n'est signalé que si son passage est encore dans l'acte** (`GabaritWord::encorePresentes()`). | Le bulletin d'une société réclamait le domicile de l'actionnaire personne, dont le paragraphe avait été retiré. |
 | 242 | **L'acte de dépôt compte dans les timbres et les rôles, et un tarif à la page peut s'appliquer à tous les types d'acte** (Paramètres → Barèmes). Des tarifs différents sont signalés ; l'application ne choisit pas. | Une succursale n'a que son acte de dépôt : ses timbres restaient à 0. Le timbre valait 2 000 ici et 3 000 là. |
+| 243 | **Un enregistrement après expiration de la session répond 401 sans rediriger** (`bootstrap/app.php`) ; la page reste en place et une fenêtre propose de se reconnecter dans un autre onglet (`lib/sessionExpiree.js`). | Le 302 vers `/login` gardait la méthode : `PATCH /login`, page 405. En POST, l'écran de connexion remplaçait la saisie. |
 
 ---
 
