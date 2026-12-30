@@ -1495,6 +1495,10 @@ class ActesGeneratorService
             }
         }
 
+        if ($tp instanceof \App\Support\GabaritWord && $dossier->typeActe?->categorie === \App\Enums\CategorieActe::Societe) {
+            \App\Support\RetouchesSociete::preparer($tp, $donnees);
+        }
+
         // Le siège chez l'office porte le « 3ème » de l'étude, « ème » en exposant (comme
         // `office.adresse`) : posé avant le parcours, qui n'écrirait que le texte à plat.
         if ($tp instanceof \App\Support\GabaritWord) {

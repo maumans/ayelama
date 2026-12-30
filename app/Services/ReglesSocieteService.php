@@ -70,6 +70,8 @@ class ReglesSocieteService
         return array_merge(
             $this->verifierDenominationUnique($dossier),
             $this->verifierCapitalMinimum($dossier, $forme),
+            $this->verifierTitres($dossier),
+            $this->verifierAdministrateurs($dossier, $forme),
             $this->verifierNombreAssocies($dossier, $forme),
             $this->verifierCommissaireAuxComptes($dossier, $forme),
             $this->verifierCapaciteJuridique($dossier, $forme),
@@ -214,6 +216,62 @@ class ReglesSocieteService
             $forme->value,
             number_format($minimum, 0, ',', ' '),
             number_format($capital, 0, ',', ' '),
+        )]];
+    }
+
+    /**
+     * Capital = titres × valeur nominale. L'écran calcule la valeur nominale, mais une saisie reprise ou
+     * convertie peut la porter fausse : SOC-2026-0024 annonçait 2 000 actions de 100 000 pour un capital
+     * de 100 000 000. Toutes les formes : les statuts écrivent les trois chiffres dans la même phrase.
+     */
+    private function verifierTitres(Dossier $dossier): array
+    {
+        $lire    = fn (string $cle) => \App\Support\VariantesRedaction::nombre($this->donnee($dossier, $cle)) ?? 0.0;
+        $actions = $lire('soc.nombre_actions');
+        $titres  = $actions ?: $lire('soc.nombre_parts');
+        $capital = $lire('soc.capital_chiffres');
+        $valeur  = $lire('soc.valeur_nominale_chiffres');
+
+        if ($titres <= 0 || $capital <= 0 || $valeur <= 0 || abs($titres * $valeur - $capital) < 0.5) {
+            return [];
+        }
+
+        $format = fn (float $n) => number_format($n, 0, ',', ' ');
+
+        return ['soc_titres' => [sprintf(
+            '%s %s de %s GNF font %s GNF, et non le capital saisi de %s GNF : corrigez le capital, le nombre ou la valeur nominale.',
+            $format($titres),
+            $actions ? 'actions' : 'parts',
+            $format($valeur),
+            $format($titres * $valeur),
+            $format($capital),
+        )]];
+    }
+
+    /**
+     * « composé de trois membres au moins et douze au plus » : les statuts SA de l'étude, et son
+     * questionnaire pour la SA comme pour la SAU avec conseil. La borne ne vivait que dans le formulaire
+     * de création. Un questionnaire sans cette carte n'est pas jugé.
+     */
+    private function verifierAdministrateurs(Dossier $dossier, FormeSociete $forme): array
+    {
+        $conseil = $forme === FormeSociete::SA
+            || ($forme === FormeSociete::SAU && $this->donnee($dossier, 'soc.mode_administration') === "Conseil d'Administration");
+        $lignes = $this->donnee($dossier, 'administrateurs');
+
+        if (! $conseil || ! is_array($lignes)) {
+            return [];
+        }
+
+        $nombre = count(array_filter($lignes, fn ($l) => is_array($l) && filled($l['prenom_nom'] ?? null)));
+        if ($nombre >= 3 && $nombre <= 12) {
+            return [];
+        }
+
+        return ['soc_administrateurs' => [sprintf(
+            "Le conseil d'administration compte trois membres au moins et douze au plus (%d saisi%s).",
+            $nombre,
+            $nombre > 1 ? 's' : '',
         )]];
     }
 

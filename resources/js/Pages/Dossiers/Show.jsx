@@ -4330,6 +4330,8 @@ const CIBLES_BLOCANTS = {
     },
     soc_capital: { tab: "informations", action: "Corriger le questionnaire" },
     soc_associes: { tab: "informations", action: "Corriger le questionnaire" },
+    soc_titres: { tab: "informations", action: "Corriger le questionnaire" },
+    soc_administrateurs: { tab: "informations", action: "Corriger le questionnaire" },
     soc_commissaire: {
         tab: "informations",
         action: "Corriger le questionnaire",
