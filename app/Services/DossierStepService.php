@@ -230,6 +230,7 @@ class DossierStepService
 
         $dejaGenerees = $dossier->courriers->where('type', 'transmission')->pluck('objet')->all();
         $generatorService = app(ActesGeneratorService::class);
+        $generees = 0;
 
         foreach ($modeles as $modele) {
             if (in_array($modele->nom, $dejaGenerees, true)) {
@@ -237,10 +238,13 @@ class DossierStepService
             }
 
             $chemin = $generatorService->genererDocument($dossier, $modele->chemin_fichier, Str::slug($modele->nom));
+            // Sans modèle, pas de courrier : l'onglet Expédition affiche « Modèle à téléverser ».
+            if ($chemin === null) {
+                continue;
+            }
+            $generees++;
 
-            $annee     = now()->year;
-            $count     = Courrier::whereYear('created_at', $annee)->count() + 1;
-            $reference = 'COU-' . $annee . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+            $reference = Courrier::prochaineReference($dossier);
 
             Courrier::create([
                 'reference'      => $reference,
@@ -254,7 +258,9 @@ class DossierStepService
             ]);
         }
 
-        JournalActivite::enregistrer($dossier, 'Lettres de transmission générées automatiquement', 'expedition', [], $user);
+        if ($generees > 0) {
+            JournalActivite::enregistrer($dossier, 'Lettres de transmission générées automatiquement', 'expedition', [], $user);
+        }
     }
 
     private function refuserSiNonAbouti(Dossier $dossier): void

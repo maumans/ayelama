@@ -51,6 +51,7 @@ class StoreDossierRequest extends FormRequest
             'valeur'        => ['prohibited'],
             'echeance'      => ['nullable', 'date', 'after:today'],
             'urgent'        => ['boolean'],
+            'est_test'      => ['boolean'],
             'notes'         => ['nullable', 'string', 'max:2000'],
             'reviseur_id'   => ['required', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Reviseur)],
             'notaire_id'    => ['required', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Notaire)],

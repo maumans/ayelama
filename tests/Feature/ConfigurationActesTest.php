@@ -58,7 +58,11 @@ class ConfigurationActesTest extends TestCase
     private function modele(string $code, string $typeDocument, ?string $variante = null, array $roles = []): ModeleActe
     {
         $chemin = 'modeles/' . $typeDocument . '-' . fake()->unique()->numerify('###') . '.docx';
-        Storage::disk('local')->put($chemin, 'gabarit');
+        // Un vrai fichier Word : un modèle illisible ne produit plus aucun acte (2026-12-30).
+        Storage::disk('local')->makeDirectory(dirname($chemin));
+        $word = new \PhpOffice\PhpWord\PhpWord();
+        $word->addSection()->addText('Acte fictif');
+        \PhpOffice\PhpWord\IOFactory::createWriter($word, 'Word2007')->save(Storage::disk('local')->path($chemin));
 
         $modele = ModeleActe::create([
             'nom'            => 'Gabarit ' . $typeDocument . ' ' . fake()->unique()->numerify('##'),
@@ -465,7 +469,9 @@ class ConfigurationActesTest extends TestCase
     {
         $modele  = $this->modele('SOC-SARLU', 'acte_principal');
         $dossier = $this->dossier('SOC-SARLU');
-        $dossier->documents()->create(['nom' => $modele->nom, 'categorie' => 'acte_principal', 'statut' => 'a_editer']);
+        // Présent, donc avec son fichier : un acte sans fichier attend son modèle (2026-12-30).
+        $acte = $dossier->documents()->create(['nom' => $modele->nom, 'categorie' => 'acte_principal', 'statut' => 'a_editer']);
+        $acte->update(['version_actuelle_id' => $acte->versions()->create(['numero' => 1, 'chemin_fichier' => 'documents/fictif.docx', 'source' => 'genere'])->id]);
 
         $reponse = $this->actingAs($this->utilisateur())
             ->get("/dossiers/{$dossier->reference}")

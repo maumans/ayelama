@@ -18,6 +18,8 @@ use Tests\TestCase;
  *
  * ## ⚠️ Le défaut que ce test empêche de revenir
  *
+ * (Depuis le 2026-12-30, plus aucun document de remplacement ne sort : seule la trace reste.)
+ *
  * Quand le fichier d'un modèle manquait sur le disque, le générateur produisait un document de
  * remplacement **sans la moindre trace** : nommé comme l'acte, rangé avec les actes, et ne
  * contenant qu'une ligne en italique suivie des valeurs du questionnaire. Rien, nulle part, ne
@@ -68,14 +70,22 @@ class ModeleIntrouvableBruyantTest extends TestCase
         parent::tearDown();
     }
 
-    /** Fichier absent : le document sort quand même, et le journal dit pourquoi et quoi faire. */
+    /** Rien n'a été écrit pour ce dossier : ni acte, ni document de remplacement. */
+    private function assertRienNEstProduit(?string $chemin): void
+    {
+        $this->assertNull($chemin);
+        $dossier = storage_path('app/public/documents/' . $this->dossier->reference);
+        $this->assertSame([], is_dir($dossier) ? File::files($dossier) : []);
+    }
+
+    /** Fichier absent : aucun document (2026-12-30), et le journal dit pourquoi et quoi faire. */
     public function test_un_modele_introuvable_laisse_une_trace(): void
     {
         $chemin = app(ActesGeneratorService::class)
             ->genererDocument($this->dossier, 'societe/statuts-fantome.docx', 'statuts');
 
-        // La série ne doit pas s'interrompre : l'entrée en Édition produit tous les actes.
-        $this->assertFileExists(storage_path('app/public/' . $chemin));
+        // Sans lever : la série ne doit pas s'interrompre, l'entrée en Édition produit tous les actes.
+        $this->assertRienNEstProduit($chemin);
 
         $trace = JournalActivite::where('dossier_id', $this->dossier->id)
             ->where('type', 'generation')
@@ -84,8 +94,7 @@ class ModeleIntrouvableBruyantTest extends TestCase
 
         $this->assertNotNull(
             $trace,
-            "Aucune trace au journal : l'étude recevra un document vierge nommé comme un acte, "
-            . 'sans rien pour le lui dire.',
+            "Aucune trace au journal : l'acte manque, et rien ne dit pourquoi.",
         );
 
         $this->assertStringContainsString('introuvable', $trace->action);
@@ -110,7 +119,7 @@ class ModeleIntrouvableBruyantTest extends TestCase
         $chemin = app(ActesGeneratorService::class)
             ->genererDocument($this->dossier, 'societe/statuts-casse.docx', 'statuts');
 
-        $this->assertFileExists(storage_path('app/public/' . $chemin));
+        $this->assertRienNEstProduit($chemin);
 
         $trace = JournalActivite::where('dossier_id', $this->dossier->id)
             ->where('type', 'generation')

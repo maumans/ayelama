@@ -7,6 +7,7 @@ import { notifyValidationError } from '@/lib/toast';
 const ETATS = {
     present: 'Au dossier',
     a_produire: 'À produire',
+    modele_absent: 'Modèle à téléverser',
     inactif: 'Modèle inactif : non généré',
     sans_modele: 'Aucun modèle : non généré',
 };
@@ -64,7 +65,7 @@ export default function DocumentsVente({ dossier, reference, can }) {
                                 </span>
                             </span>
                             {(d.coche || d.etat === 'present') && (
-                                <span className={`shrink-0 text-xs ${d.etat === 'inactif' || d.etat === 'sans_modele' ? 'text-warning-text' : 'text-slate-500'}`}>
+                                <span className={`shrink-0 text-xs ${['inactif', 'sans_modele', 'modele_absent'].includes(d.etat) ? 'text-warning-text' : 'text-slate-500'}`}>
                                     {ETATS[d.etat]}
                                 </span>
                             )}
@@ -101,11 +102,11 @@ export default function DocumentsVente({ dossier, reference, can }) {
                                 size="sm"
                                 variant="outline"
                                 className="h-auto min-h-8 gap-1 whitespace-normal py-1 text-left"
-                                disabled={envoi}
+                                disabled={envoi || q.modele_absent}
                                 onClick={() => envoyer('post', `/dossiers/${reference}/quittances`, { modele_acte_id: q.id })}
                             >
                                 <FilePlus className="h-3.5 w-3.5 shrink-0" />
-                                {q.nom}
+                                {q.nom}{q.modele_absent && ' — Modèle à téléverser'}
                             </Button>
                         ))}
                     </div>

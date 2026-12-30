@@ -29,7 +29,7 @@ class DocumentFichier extends Model
 
     protected $fillable = [
         'documentable_type', 'documentable_id', 'nom', 'categorie', 'statut', 'modele_acte_id',
-        'est_requis', 'est_fourni', 'version_actuelle_id',
+        'est_requis', 'est_fourni', 'au_depot', 'version_actuelle_id',
         'edite_par_id', 'edite_at', 'created_by_id',
         'est_signe_cachete', 'signe_cachete_at', 'signe_cachete_par_id',
         // Accord client (R23) : papier ou écran, qui a signé, et sur quel contenu.
@@ -43,6 +43,7 @@ class DocumentFichier extends Model
         return [
             'est_requis'        => 'boolean',
             'est_fourni'        => 'boolean',
+            'au_depot'          => 'boolean', // pièce de formalité demandée au dépôt, et non au retour
             'edite_at'          => 'datetime',
             'est_signe_cachete' => 'boolean',
             'numero_etude_appose' => 'boolean',
@@ -58,6 +59,17 @@ class DocumentFichier extends Model
     public function articlesEnAttente(): array
     {
         return $this->articles_repris_at ? [] : ($this->articles_a_reprendre ?? []);
+    }
+
+    /**
+     * Acte de l'application resté sans fichier faute de modèle — ou portant encore l'ancien document de
+     * remplacement ({@see DocumentVersion::SOURCE_VIERGE}).
+     */
+    public function attendSonModele(): bool
+    {
+        return $this->versionActuelle
+            ? $this->versionActuelle->source === DocumentVersion::SOURCE_VIERGE
+            : $this->documentable_type === Dossier::class && $this->categorie !== 'accord_client';
     }
 
     public function documentable()

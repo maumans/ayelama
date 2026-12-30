@@ -23,6 +23,19 @@ class Courrier extends Model
         ];
     }
 
+    /**
+     * Prochain numéro « COU-2026-0001 », ou « TEST-COU-2026-0001 » pour un dossier de test. Le plus
+     * grand numéro et non le nombre de courriers : en supprimer un redonnait un numéro déjà pris.
+     */
+    public static function prochaineReference(?Dossier $dossier = null): string
+    {
+        $debut = ($dossier?->est_test ? 'TEST-' : '') . 'COU-' . now()->year . '-';
+        $rang  = 1 + (int) self::where('reference', 'like', "{$debut}%")->pluck('reference')
+            ->map(fn (string $r) => (int) substr($r, strlen($debut)))->max();
+
+        return sprintf('%s%04d', $debut, $rang);
+    }
+
     public function dossier()
     {
         return $this->belongsTo(Dossier::class);

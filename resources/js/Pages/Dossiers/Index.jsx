@@ -382,6 +382,11 @@ export default function DossiersIndex() {
                                                                 En retard
                                                             </span>
                                                         )}
+                                                        {d.est_test && (
+                                                            <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                                                                Test
+                                                            </span>
+                                                        )}
                                                         {d.urgent && (
                                                             <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-warning-bg text-warning-text border border-amber-200">
                                                                 <Zap className="h-2.5 w-2.5" />

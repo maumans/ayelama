@@ -6,6 +6,7 @@ use App\Models\DocumentFichier;
 use App\Models\DocumentVersion;
 use App\Models\Dossier;
 use App\Models\ModeleActe;
+use App\Support\CheminModele;
 use App\Support\DocumentsVente;
 use App\Support\VariantesTypeActe;
 use App\Support\VocabulaireSociete;
@@ -54,15 +55,18 @@ class ActesRequisService
                 continue;
             }
 
-            $productible = $candidats->isEmpty() && $this->generateur->peutProduire($dossier, $prevu);
+            // Un acte resté sans fichier se produit dès que son modèle est chargé.
+            $productible = ($candidats->isEmpty() || ($candidats->every(fn (DocumentFichier $d) => $d->attendSonModele())
+                    && CheminModele::existe($prevu['modele']?->chemin_fichier)))
+                && $this->generateur->peutProduire($dossier, $prevu);
 
             $absents[] = [
                 'nom'           => $prevu['nom'],
                 'libelle'       => VocabulaireSociete::selonForme($prevu['nom'], $forme),
                 'type_document' => $prevu['type_document'],
                 'raison'        => match (true) {
-                    $candidats->isNotEmpty() => "Le document est vierge ou n'a pas de fichier : déposez l'acte.",
                     $productible             => "Pas encore produit : utilisez « Produire les actes manquants ».",
+                    $candidats->isNotEmpty() => "Modèle à téléverser. D'ici là, déposez l'acte établi à la main.",
                     default                  => $this->raison($dossier, $prevu['type_document'], $prevu['nom']),
                 },
                 'productible'   => $productible,
@@ -144,7 +148,7 @@ class ActesRequisService
         }
 
         $chemin = (string) $modele->chemin_fichier;
-        $existe = $chemin !== '' && Storage::disk('local')->exists(str_starts_with($chemin, 'modeles/') ? $chemin : 'modeles/' . $chemin);
+        $existe = CheminModele::existe($chemin);
 
         return $existe
             ? "Le modèle existe mais n'est pas activé : il doit être relu par l'étude. D'ici là, déposez l'acte établi à la main."

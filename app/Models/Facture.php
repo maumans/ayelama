@@ -267,7 +267,7 @@ class Facture extends Model
             $facture->update([
                 'statut'      => StatutFacture::Emise,
                 'emise_at'    => now(),
-                'note_numero' => self::genererNumero(verrouiller: true),
+                'note_numero' => self::genererNumero(verrouiller: true, test: (bool) $facture->dossier?->est_test),
                 'note_date'   => now(),
                 'expediteur'  => filled($facture->expediteur) ? $facture->expediteur : $expediteur,
             ]);
@@ -460,9 +460,18 @@ class Facture extends Model
      * la dernière par id peut porter un numéro plus petit qu'une autre, et l'ancienne lecture aurait
      * redonné un numéro déjà attribué.
      */
-    public static function genererNumero(bool $verrouiller = false): string
+    public static function genererNumero(bool $verrouiller = false, bool $test = false): string
     {
         $annee = date('y'); // "26"
+
+        // Dossier de test : suite à part, que la règle ci-dessous ignore déjà.
+        if ($test) {
+            $rang = 1 + (int) self::where('note_numero', 'like', "TEST-%/MAB/{$annee}")
+                ->when($verrouiller, fn ($q) => $q->lockForUpdate())->pluck('note_numero')
+                ->map(fn (string $n) => (int) substr($n, 5))->max();
+
+            return sprintf('TEST-%03d/MAB/%s', $rang, $annee);
+        }
 
         $numeros = self::where('note_numero', 'like', "%/MAB/{$annee}")
             ->when($verrouiller, fn ($q) => $q->lockForUpdate())

@@ -252,8 +252,7 @@ class NormalisationActesSocieteTest extends TestCase
     {
         $this->seed(\Database\Seeders\ModeleActeSeeder::class);
 
-        // Un gabarit actif sans fichier produit un document vierge, et le dossier avance comme
-        // si de rien n'était. Mesuré : zéro aujourd'hui, et ce test est là pour que cela dure.
+        // Un gabarit actif sans fichier ne produit aucun acte. Mesuré : zéro aujourd'hui, et ce test est là pour que cela dure.
         $orphelins = ModeleActe::where('est_actif', true)->get()->filter(function (ModeleActe $m) {
             if (! $m->chemin_fichier) {
                 return true;
@@ -269,7 +268,7 @@ class NormalisationActesSocieteTest extends TestCase
         $this->assertSame(
             [],
             $orphelins->pluck('nom')->all(),
-            'Un gabarit actif dont le fichier manque produit un document vierge sans rien dire.',
+            'Un gabarit actif dont le fichier manque ne produit aucun acte.',
         );
     }
 

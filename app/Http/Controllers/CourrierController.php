@@ -118,9 +118,7 @@ class CourrierController extends Controller
             $this->authorize('view', Dossier::findOrFail($data['dossier_id']));
         }
 
-        $annee    = now()->year;
-        $count    = Courrier::whereYear('created_at', $annee)->count() + 1;
-        $reference = 'COU-' . $annee . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+        $reference = Courrier::prochaineReference(Dossier::find($data['dossier_id'] ?? null));
 
         Courrier::create(array_merge($data, [
             'reference'    => $reference,
@@ -235,10 +233,11 @@ class CourrierController extends Controller
         $dossier->load('questionnaire');
 
         $chemin = $generatorService->genererDocument($dossier, $modele->chemin_fichier, Str::slug($modele->nom));
+        if ($chemin === null) {
+            return back()->with('error', "Modèle à téléverser : « {$modele->nom} » n'a pas été généré. Chargez son modèle Word dans « Modèles d'actes ».");
+        }
 
-        $annee     = now()->year;
-        $count     = Courrier::whereYear('created_at', $annee)->count() + 1;
-        $reference = 'COU-' . $annee . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+        $reference = Courrier::prochaineReference($dossier);
 
         Courrier::create([
             'reference'      => $reference,

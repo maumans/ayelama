@@ -478,7 +478,11 @@ class ActesModificationTest extends TestCase
         // Le passage au pivot ne doit rien changer pour les dossiers existants.
         Storage::fake('local');
         $modele = $this->modele('SOC-SARLU', 'acte_principal');
-        Storage::disk('local')->put($modele->chemin_fichier, 'x');
+        // Un vrai fichier Word : un modèle illisible ne produit plus aucun acte (2026-12-30).
+        Storage::disk('local')->makeDirectory(dirname($modele->chemin_fichier));
+        $word = new \PhpOffice\PhpWord\PhpWord();
+        $word->addSection()->addText('Acte fictif');
+        \PhpOffice\PhpWord\IOFactory::createWriter($word, 'Word2007')->save(Storage::disk('local')->path($modele->chemin_fichier));
 
         $dossier = $this->dossier('SOC-SARLU', ['soc.denomination' => 'Faya SARLU']);
 

@@ -131,6 +131,7 @@ class Revision extends Model
             $q->where('etat', 'a_corriger')->orWhere('perime', true);
         })->delete();
         $this->update([
+            'reviseur_id' => $this->dossier->reviseur_id,
             'statut'     => StatutRevision::EnAttente,
             'commentaire' => null,
             'valide_at'  => null,
@@ -138,9 +139,21 @@ class Revision extends Model
         ]);
     }
 
+    /**
+     * Suit le certificateur désigné sur le dossier, tant que la certification n'est pas validée. Ensuite
+     * elle nomme celui qui a certifié, et n'en change plus.
+     */
+    public function suivreLeDossier(Dossier $dossier): void
+    {
+        if ($this->statut !== StatutRevision::Valide) {
+            $this->update(['reviseur_id' => $dossier->reviseur_id]);
+        }
+    }
+
     public function valider(User $reviseur): void
     {
         $this->update([
+            'reviseur_id' => $reviseur->id,
             'statut'     => StatutRevision::Valide,
             'valide_at'  => now(),
         ]);
@@ -149,6 +162,7 @@ class Revision extends Model
     public function renvoyer(User $reviseur, ?string $commentaire = null): void
     {
         $this->update([
+            'reviseur_id' => $reviseur->id,
             'statut'      => StatutRevision::Renvoye,
             'commentaire' => $commentaire,
             'renvoye_at'  => now(),

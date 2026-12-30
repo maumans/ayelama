@@ -452,6 +452,7 @@ export default function DossierCreate() {
     const [actesPrevus, setActesPrevus] = useState(null);
     const [objet, setObjet] = useState('');
     const [urgent, setUrgent] = useState(false);
+    const [estTest, setEstTest] = useState(false);
     const [notes, setNotes] = useState('');
     // Pré-sélectionnés depuis Paramètres > Assignations (notaire/réviseur/formaliste par
     // défaut) — modifiable au cas par cas, voir décision correspondante dans le devbook.
@@ -1154,7 +1155,7 @@ export default function DossierCreate() {
             const form = construireFormDataBrouillon({
                 etat: {
                     step, categorie, sousGroupe, typeActe, formValues, clientLinks,
-                    clientsImportes, saisieLibreRoles, objet, urgent, notes, clientPrincipal,
+                    clientsImportes, saisieLibreRoles, objet, urgent, estTest, notes, clientPrincipal,
                     notaireId, reviseurId, formalisteId, piecesBrouillon,
                     // Sans elle, reprendre un brouillon de modification perdait la société
                     // choisie : les champs `soc.*` restaient remplis mais `societe_id` était
@@ -1205,7 +1206,7 @@ export default function DossierCreate() {
      */
     const etatCourant = serialiserEtat({
         step, categorie, sousGroupe, typeActe, formValues, clientLinks, clientsImportes,
-        saisieLibreRoles, objet, urgent, notes, clientPrincipal,
+        saisieLibreRoles, objet, urgent, estTest, notes, clientPrincipal,
         notaireId, reviseurId, formalisteId, piecesBrouillon, societeLink,
     });
 
@@ -1246,6 +1247,7 @@ export default function DossierCreate() {
         setSocieteLink(e.societeLink ?? null);
         setObjet(e.objet ?? '');
         setUrgent(!!e.urgent);
+        setEstTest(!!e.estTest);
         setNotes(e.notes ?? '');
         setNotaireId(e.notaireId ?? '');
         setReviseurId(e.reviseurId ?? '');
@@ -1394,6 +1396,7 @@ export default function DossierCreate() {
             client_principal_id: clientPrincipal?.id || undefined,
             objet: objet,
             urgent: urgent,
+            est_test: estTest,
             notes: notes || undefined,
             notaire_id: notaireId,
             reviseur_id: reviseurId || undefined,
@@ -2146,6 +2149,20 @@ export default function DossierCreate() {
                                                     <span className="flex items-center gap-1.5">
                                                         <Zap className="h-3.5 w-3.5 text-warning-text" />
                                                         Dossier urgent
+                                                    </span>
+                                                </label>
+                                                <label htmlFor="est_test" className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer w-fit">
+                                                    <Checkbox
+                                                        id="est_test"
+                                                        className="mt-0.5"
+                                                        checked={estTest}
+                                                        onCheckedChange={(checked) => setEstTest(checked === true)}
+                                                    />
+                                                    <span>
+                                                        Dossier de test
+                                                        <span className="block text-xs text-slate-500">
+                                                            Il ne prend aucun numéro de l'étude : dossier, actes, factures et courriers portent « TEST ».
+                                                        </span>
                                                     </span>
                                                 </label>
                                             </div>

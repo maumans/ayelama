@@ -461,7 +461,7 @@ class DossierController extends Controller
         }
 
         $dossier = DB::transaction(function () use ($data, $typeActe, $brouillon, $generatorService, $facturationService, $formaliteGenerationService) {
-            $reference = $this->genererReference($typeActe);
+            $reference = $this->genererReference($typeActe, (bool) ($data['est_test'] ?? false));
 
             $dossier = Dossier::create([
                 'reference'     => $reference,
@@ -477,6 +477,7 @@ class DossierController extends Controller
                 'valeur'        => $data['valeur'] ?? null,
                 'echeance'      => $data['echeance'] ?? null,
                 'urgent'        => $data['urgent'] ?? false,
+                'est_test'      => $data['est_test'] ?? false,
                 'notes'         => $data['notes'] ?? null,
                 'pieces_vente_exigees' => DocumentsVente::concerne($typeActe->code),
             ]);
@@ -788,10 +789,13 @@ class DossierController extends Controller
         }
 
         $dossier->loadMissing('documents', 'questionnaire', 'typeActe');
-        $presents = $dossier->documents->pluck('nom')->all();
+        // Un acte resté sans fichier redevient « à produire » dès que son modèle est chargé.
+        $attendent = $dossier->documents->filter->attendSonModele()->pluck('nom')->all();
+        $presents  = $dossier->documents->pluck('nom')->diff($attendent)->all();
 
         return collect($generateur->actesPrevusPour($dossier))
             ->filter(fn (array $a) => $a['a_gabarit'] && ($types === null || in_array($a['type_document'], $types, true)) && ! in_array($a['nom'], $presents, true))
+            ->reject(fn (array $a) => in_array($a['nom'], $attendent, true) && ! \App\Support\CheminModele::existe($a['modele']?->chemin_fichier))
             ->map(fn (array $a) => ['nom' => $a['nom'], 'type_document' => $a['type_document']])
             ->values()
             ->all();
@@ -1039,8 +1043,19 @@ class DossierController extends Controller
         }
 
         $assignationsAvant = $dossier->only(array_keys(self::ROLES_ASSIGNABLES));
+        $testAvant = $dossier->est_test;
 
         $dossier->update($data);
+
+        if ($testAvant !== $dossier->est_test) {
+            JournalActivite::enregistrer($dossier, $dossier->est_test ? 'Dossier marqué « test »' : 'Dossier redevenu réel', 'modification', []);
+        }
+        // La certification en cours gardait l'ancien nom (2026-12-30).
+        if ($dossier->reviseur_id !== $assignationsAvant['reviseur_id']) {
+            $dossier->revision?->suivreLeDossier($dossier);
+            $nom = fn (?int $id) => User::find($id)?->name ?? 'personne';
+            JournalActivite::enregistrer($dossier, "Certificateur changé : {$nom($assignationsAvant['reviseur_id'])} → {$nom($dossier->reviseur_id)}", 'modification', []);
+        }
 
         JournalActivite::enregistrer($dossier, 'Informations du dossier mises à jour', 'modification', []);
 
@@ -1201,6 +1216,13 @@ class DossierController extends Controller
             : 'Questionnaire mis à jour.';
 
         JournalActivite::enregistrer($dossier, $message, 'modification', []);
+
+        // Leur modèle a disparu : le fichier en place est gardé, mais il ne suit plus le questionnaire.
+        $figes = $dossier->documents->filter(fn ($d) => ! $d->est_signe_cachete && $d->modele_acte_id && ! $d->attendSonModele())
+            ->filter(fn ($d) => ! \App\Support\CheminModele::existe(\App\Models\ModeleActe::find($d->modele_acte_id)?->chemin_fichier))->pluck('nom');
+        if ($figes->isNotEmpty()) {
+            return back()->with('success', $message)->with('error', "Modèle à téléverser : {$figes->implode(', ')} — acte non mis à jour, l'ancienne version est gardée.");
+        }
 
         return $this->signalerActesVierges(back()->with('success', $message), $dossier);
     }
@@ -1487,18 +1509,15 @@ class DossierController extends Controller
     }
 
     /**
-     * Dit à l'écran qu'un acte n'en est pas un — **uniquement en Édition**, où il peut être corrigé.
-     *
-     * Le remplacement par un document vierge n'était écrit que dans l'historique : l'étude trouvait un
-     * fichier au nom de l'acte et ne découvrait son contenu qu'en l'ouvrant.
+     * Dit à l'écran quels actes attendent leur modèle — **uniquement en Édition**, où cela se corrige.
      */
     private function signalerActesVierges(\Illuminate\Http\RedirectResponse $reponse, Dossier $dossier): \Illuminate\Http\RedirectResponse
     {
         $vierges = $dossier->etape === EtapeDossier::Edition ? $dossier->actesVierges() : [];
 
         return $vierges === [] ? $reponse : $reponse->with('error',
-            'Modèle absent ou illisible pour ' . implode(', ', array_map(fn ($nom) => "« {$nom} »", $vierges))
-            . " : un document vierge a été créé à la place. Déposez l'acte corrigé, ou chargez le modèle dans « Modèles d'actes ».");
+            'Modèle à téléverser pour ' . implode(', ', array_map(fn ($nom) => "« {$nom} »", $vierges))
+            . " : aucun fichier n'a été produit. Chargez le modèle dans « Modèles d'actes », ou déposez l'acte établi à la main.");
     }
 
     /**
@@ -1530,7 +1549,9 @@ class DossierController extends Controller
         }
 
         if ($resultat['crees'] === 0) {
-            return back()->with('success', 'Tous les actes attendus sont déjà présents au dossier.');
+            return $dossier->actesVierges() === []
+                ? back()->with('success', 'Tous les actes attendus sont déjà présents au dossier.')
+                : $this->signalerActesVierges(back(), $dossier);
         }
 
         JournalActivite::enregistrer(
@@ -1623,11 +1644,14 @@ class DossierController extends Controller
         // Après la signature, les actes sont déjà numérotés : la quittance l'est aussitôt. Sans
         // initiales, pas de numéro possible — autant le dire avant de la créer.
         $aNumeroter = $dossier->etape->ordre() >= EtapeDossier::Formalites->ordre();
-        if ($aNumeroter && auth()->user()->initialesSaisies() === null) {
+        if ($aNumeroter && ! $dossier->est_test && auth()->user()->initialesSaisies() === null) {
             return back()->with('error', 'Vos initiales manquent : la quittance ne peut pas être numérotée. Un administrateur les saisit dans Paramètres > Utilisateurs.');
         }
 
         $quittance = $generateur->produireQuittance($dossier, $modele, $versement);
+        if (! $quittance) {
+            return back()->with('error', "Modèle à téléverser : « {$modele->nom} » n'a pas été produite. Chargez son modèle Word dans « Modèles d'actes ».");
+        }
         if ($aNumeroter) {
             $numerotation->attribuer($dossier, auth()->user());
             $numerotation->apposer($dossier, auth()->user());
@@ -1638,9 +1662,10 @@ class DossierController extends Controller
             . ($versement ? '' : ' Aucun versement enregistré : complétez les pointillés, ou enregistrez-le dans « Prix de vente » et produisez-la de là.')), $dossier);
     }
 
-    private function genererReference(TypeActe $typeActe): string
+    private function genererReference(TypeActe $typeActe, bool $test = false): string
     {
-        $prefixe = $typeActe->prefixe_reference;
+        // Un dossier de test a sa propre suite, « TEST-VTE-2026-0001 ».
+        $prefixe = ($test ? 'TEST-' : '') . $typeActe->prefixe_reference;
         $annee   = date('Y');
         $last    = Dossier::where('reference', 'like', "{$prefixe}-{$annee}-%")
             ->orderByDesc('reference')
@@ -1677,6 +1702,7 @@ class DossierController extends Controller
             'assiette'   => app(\App\Services\FacturationService::class)->assiette($d),
             'echeance'   => $d->echeance?->toDateString(),
             'urgent'     => $d->urgent,
+            'est_test'   => $d->est_test,
             'notes'      => $d->notes,
             'date_signature_client'  => $d->date_signature_client?->toDateString(),
             'date_signature_notaire' => $d->date_signature_notaire?->toDateString(),
@@ -1712,8 +1738,8 @@ class DossierController extends Controller
             'chemin_fichier' => $doc->versionActuelle?->chemin_fichier,
             'has_file'       => (bool) $doc->versionActuelle,
             'version'        => $doc->versionActuelle?->numero,
-            // Document vierge produit faute de modèle : ce n'est pas l'acte, et l'écran le dit.
-            'est_vierge'     => $doc->versionActuelle?->source === \App\Models\DocumentVersion::SOURCE_VIERGE,
+            // Pas d'acte, faute de modèle : l'écran affiche « Modèle à téléverser ».
+            'est_vierge'     => $doc->attendSonModele(),
             'champs_vides'   => $doc->est_signe_cachete ? [] : ($doc->versionActuelle?->champs_vides ?? []),
             // Statuts mis à jour : ce que l'étude doit reprendre à la main, tant qu'elle ne l'a pas confirmé.
             'articles_a_reprendre' => $doc->articlesEnAttente(),
@@ -1778,6 +1804,7 @@ class DossierController extends Controller
                 'id'         => $d->revision->id,
                 'statut'     => $d->revision->statut?->value,
                 'commentaire' => $d->revision->commentaire,
+                'valide_at'  => $d->revision->valide_at?->format('d/m/Y à H:i'),
                 'reviseur'   => $d->revision->reviseur ? ['name' => $d->revision->reviseur->name] : null,
                 'points'     => $d->revision->points->map(fn ($p) => [
                     'point_id'    => $p->point_id,
@@ -1897,7 +1924,7 @@ class DossierController extends Controller
             ->actif()
             ->get()
             ->filter(fn (ModeleCourrier $m) => $m->applicablePour($d->typeActe))
-            ->map(fn (ModeleCourrier $m) => ['id' => $m->id, 'nom' => $m->nom])
+            ->map(fn (ModeleCourrier $m) => ['id' => $m->id, 'nom' => $m->nom, 'modele_absent' => ! \App\Support\CheminModele::existe($m->chemin_fichier)])
             ->values();
     }
 }

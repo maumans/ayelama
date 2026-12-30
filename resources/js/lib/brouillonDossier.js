@@ -40,6 +40,7 @@ export function serialiserEtat(etat) {
         societeLink: etat.societeLink ?? null,
         objet: etat.objet,
         urgent: etat.urgent,
+        estTest: etat.estTest,
         notes: etat.notes,
         notaireId: etat.notaireId,
         reviseurId: etat.reviseurId,

@@ -95,7 +95,7 @@ class ParametresController extends Controller
             'securite'          => $this->securiteSettings(),
             'defauts'           => Setting::defaultAssignees(),
             'comptesBancaires'  => $this->comptesBancaires(),
-            'ventes'            => \App\Support\AlertesVente::delais(),
+            'ventes'            => \App\Support\AlertesVente::delais() + \App\Support\TextesQuittance::reglages(),
         ]);
     }
 
@@ -148,6 +148,9 @@ class ParametresController extends Controller
             'string', 'max:5', 'regex:/^[A-Z][A-Z0-9]{1,4}$/',
             Rule::unique('users', 'initiales')->ignore($user?->id),
             function (string $attribut, mixed $valeur, \Closure $refuser) use ($user) {
+                if ($valeur === 'TEST') {
+                    $refuser('« TEST » est réservé aux dossiers de test.');
+                }
                 $pris = \App\Models\DocumentFichier::where('numero_etude', 'like', $valeur . '/%')
                     ->when($user, fn ($q) => $q->where('numero_etude_user_id', '!=', $user->id))
                     ->exists();
@@ -807,6 +810,7 @@ class ParametresController extends Controller
             'donnees_au_retour'   => $b->donnees_au_retour ?? [],
             'delai_heures'        => $b->delai_heures,
             'pieces_requises'     => $b->pieces_requises ?? [],
+            'pieces_au_depot'     => $b->pieces_au_depot ?? [],
         ];
     }
 
@@ -896,6 +900,8 @@ class ParametresController extends Controller
             'delai_heures'      => ['nullable', 'integer', 'min:1'],
             'pieces_requises'   => ['nullable', 'array'],
             'pieces_requises.*' => ['string', 'max:200'],
+            'pieces_au_depot'   => ['nullable', 'array'],
+            'pieces_au_depot.*' => ['string', 'max:200'],
             'donnees_au_retour'   => ['nullable', 'array'],
             'donnees_au_retour.*' => [Rule::enum(\App\Enums\DonneeAuRetour::class)],
         ]);
@@ -947,6 +953,8 @@ class ParametresController extends Controller
             'delai_heures'      => ['sometimes', 'nullable', 'integer', 'min:1'],
             'pieces_requises'   => ['sometimes', 'nullable', 'array'],
             'pieces_requises.*' => ['string', 'max:200'],
+            'pieces_au_depot'   => ['sometimes', 'nullable', 'array'],
+            'pieces_au_depot.*' => ['string', 'max:200'],
             'donnees_au_retour'   => ['sometimes', 'nullable', 'array'],
             'donnees_au_retour.*' => [Rule::enum(\App\Enums\DonneeAuRetour::class)],
             'partout'             => ['sometimes', 'boolean'],
@@ -1208,12 +1216,14 @@ class ParametresController extends Controller
     /** Délais des rappels d'une vente ({@see \App\Support\AlertesVente}). */
     public function updateVentes(Request $request)
     {
+        $textes = array_keys(\App\Support\TextesQuittance::reglages());
         Setting::setMany($request->validate([
             'vente_enregistrement_jours' => ['required', 'integer', 'min:1', 'max:365'],
             'vente_alerte_avant_jours'   => ['required', 'integer', 'min:0', 'max:90'],
-        ]));
+        ] + array_fill_keys($textes, ['sometimes', 'nullable', 'string', 'max:1000', 'not_regex:/[${}\r\n]/']),
+            array_fill_keys(array_map(fn (string $c) => "{$c}.not_regex", $textes), 'Ce texte tient sur une ligne, sans « $ » ni accolades.')));
 
-        return back()->with('success', 'Délais des ventes mis à jour.');
+        return back()->with('success', 'Réglages des ventes mis à jour.');
     }
 
     // ── Comptes bancaires de l'étude ──────────────────────────────────────
@@ -1280,7 +1290,7 @@ class ParametresController extends Controller
             'securite'  => $this->securiteSettings(),
             'defauts'   => Setting::defaultAssignees(),
             'comptesBancaires' => $this->comptesBancaires(),
-            'ventes'    => \App\Support\AlertesVente::delais(),
+            'ventes'    => \App\Support\AlertesVente::delais() + \App\Support\TextesQuittance::reglages(),
         ], $extra);
     }
 }

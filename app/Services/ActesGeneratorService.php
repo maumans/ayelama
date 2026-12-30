@@ -12,26 +12,17 @@ use App\Models\ModeleActe;
 use App\Models\Partie;
 use App\Models\RevisionPoint;
 use App\Models\TypeActe;
+use App\Support\CheminModele;
 use App\Support\DocumentsVente;
 use App\Support\VariantesTypeActe;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PhpOffice\PhpWord\TemplateProcessor;
-use PhpOffice\PhpWord\PhpWord;
-use PhpOffice\PhpWord\IOFactory;
 
 class ActesGeneratorService
 {
     /** @var array<int, string> Champs vides du dernier acte produit, à retenir avec sa version. */
     private array $champsVides = [];
-
-    /**
-     * Le dernier document produit remplace-t-il un modèle absent ou illisible ?
-     *
-     * Retenu sur la version (`source = vierge`) : c'est ce qui permet de l'annoncer à l'écran et d'en
-     * refuser la certification. Il n'était que journalisé, donc découvert à l'ouverture du fichier.
-     */
-    private bool $vierge = false;
 
     /** Type et nom de l'acte en cours : une vente ne date pas sa procuration comme son contrat. */
     private ?string $typeEnCours = null;
@@ -124,7 +115,12 @@ class ActesGeneratorService
         $this->versementEnCours = \App\Models\VersementPrix::where('quittance_id', $document->id)->first();
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($document->nom), $referenceActe);
 
-        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
+        // Modèle absent ou illisible : la version en place, s'il y en a une, reste. L'historique le dit.
+        if ($chemin === null) {
+            return false;
+        }
+
+        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere', 'champs_vides' => $this->champsVides]);
         $document->update([
             'statut' => 'a_editer',
             // Le fichier est refait : la confirmation donnée sur le précédent ne vaut plus.
@@ -166,8 +162,6 @@ class ActesGeneratorService
     public function produireActes(Dossier $dossier, ?array $types = null): array
     {
         $dossier->loadMissing('documents', 'questionnaire', 'typeActe');
-        $dejaPresents = $dossier->documents->pluck('nom')->all();
-
         $aProduire = array_filter(
             $this->actesAProduire($dossier),
             fn (array $acte) => $types === null || in_array($acte['type_document'], $types, true),
@@ -175,17 +169,23 @@ class ActesGeneratorService
         $crees     = 0;
 
         foreach ($aProduire as $acte) {
-            if (in_array($acte['nom'], $dejaPresents, true)) {
-                continue;
-            }
             // Une vente n'a qu'un document de chaque type : produit par un modèle remplacé depuis, il
             // est au dossier sous l'ancien nom, et le nouveau ferait double emploi.
-            if (DocumentsVente::concerne($dossier->typeActe?->code) && DocumentsVente::dejaAuDossier($dossier, $acte['type_document'])) {
+            $present = $dossier->documents->firstWhere('nom', $acte['nom'])
+                ?? (DocumentsVente::concerne($dossier->typeActe?->code) && DocumentsVente::dejaAuDossier($dossier, $acte['type_document'])
+                    ? $dossier->documents->firstWhere('categorie', $acte['type_document']) : null);
+
+            if ($present) {
+                // Il attendait son modèle : chargé depuis, l'acte se produit à sa place.
+                if ($present->attendSonModele() && ! $present->est_signe_cachete && $this->regenererDocument($present)) {
+                    $crees++;
+                }
                 continue;
             }
 
-            $this->creerActe($dossier, $acte['nom'], $acte['type_document'], $acte['gabarit'], $acte['modele_acte_id']);
-            $crees++;
+            if ($this->creerActe($dossier, $acte['nom'], $acte['type_document'], $acte['gabarit'], $acte['modele_acte_id'])?->version_actuelle_id) {
+                $crees++;
+            }
         }
 
         return ['crees' => $crees, 'attendus' => count($aProduire)];
@@ -194,8 +194,10 @@ class ActesGeneratorService
     /**
      * Une quittance de plus : il y en a une par versement, là où les autres actes n'existent qu'une
      * fois. Le rang dans le nom les distingue, et `modele_acte_id` permet de la refaire.
+     *
+     * `null` si son modèle est absent ou illisible : rien n'est alors ajouté au dossier.
      */
-    public function produireQuittance(Dossier $dossier, ModeleActe $modele, ?\App\Models\VersementPrix $versement = null): DocumentFichier
+    public function produireQuittance(Dossier $dossier, ModeleActe $modele, ?\App\Models\VersementPrix $versement = null): ?DocumentFichier
     {
         $dossier->loadMissing('questionnaire', 'typeActe');
         // Le plus grand rang et non le nombre : une quittance supprimée ne doit pas faire doublon.
@@ -210,12 +212,18 @@ class ActesGeneratorService
             $modele->id,
             $versement,
         );
-        $versement?->update(['quittance_id' => $quittance->id]);
+        if ($quittance) {
+            $versement?->update(['quittance_id' => $quittance->id]);
+        }
 
         return $quittance;
     }
 
-    private function creerActe(Dossier $dossier, string $nom, string $type, array $gabarit, ?int $modeleId, ?\App\Models\VersementPrix $versement = null): DocumentFichier
+    /**
+     * L'acte entre au dossier même sans modèle, mais **sans fichier** : l'écran écrit « Modèle à
+     * téléverser » et l'étude peut y déposer le sien. Une quittance, elle, ne s'annonce pas à vide.
+     */
+    private function creerActe(Dossier $dossier, string $nom, string $type, array $gabarit, ?int $modeleId, ?\App\Models\VersementPrix $versement = null): ?DocumentFichier
     {
         $numeroActe = DocumentFichier::where('documentable_type', Dossier::class)
             ->where('documentable_id', $dossier->id)
@@ -228,6 +236,9 @@ class ActesGeneratorService
         [$this->typeEnCours, $this->nomEnCours] = [$type, $nom];
         $this->versementEnCours = $versement;
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($nom), $referenceActe);
+        if ($chemin === null && $type === DocumentsVente::QUITTANCE) {
+            return null;
+        }
 
         $document = $dossier->documents()->create([
             'nom'            => $nom,
@@ -238,7 +249,9 @@ class ActesGeneratorService
             'modele_acte_id' => $modeleId,
             'articles_a_reprendre' => $this->articlesAReprendre,
         ]);
-        $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
+        if ($chemin !== null) {
+            $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => 'genere', 'champs_vides' => $this->champsVides]);
+        }
 
         return $document;
     }
@@ -985,7 +998,8 @@ class ActesGeneratorService
         return $morceaux === [] ? $derniere : implode(', ', $morceaux) . ' et ' . $derniere;
     }
 
-    public function genererDocument(Dossier $dossier, string $templatePath, string $outputName): string
+    /** @return ?string `null` si le modèle est absent ou illisible : aucun fichier n'est écrit. */
+    public function genererDocument(Dossier $dossier, string $templatePath, string $outputName): ?string
     {
         return $this->genererDepuisGabarit($dossier, ['relatif' => $templatePath, 'herite' => false], $outputName);
     }
@@ -994,12 +1008,15 @@ class ActesGeneratorService
      * Produit un document depuis un gabarit, qu'il vienne de la bibliothèque de modèles
      * (`relatif`, disque `local`) ou d'un fichier déposé au registre (`absolu`).
      *
+     * ⚠️ Sans modèle lisible, **rien n'est produit** (2026-12-30). Un document de remplacement sortait,
+     * nommé comme l'acte ou la lettre, avec toutes les réponses du questionnaire en clair.
+     *
      * @param array{absolu?: string, relatif?: string, herite: bool} $gabarit
+     * @return ?string chemin sur le disque « public », `null` si le modèle est absent ou illisible
      */
-    private function genererDepuisGabarit(Dossier $dossier, array $gabarit, string $outputName, ?string $referenceActe = null): string
+    private function genererDepuisGabarit(Dossier $dossier, array $gabarit, string $outputName, ?string $referenceActe = null): ?string
     {
         $this->champsVides = [];
-        $this->vierge = false;
         $this->articlesAReprendre = null;
 
         // Convention unifiée avec les documents téléversés manuellement (voir DocumentFichier /
@@ -1019,48 +1036,20 @@ class ActesGeneratorService
             $templateAbsPath = $gabarit['absolu'];
         } else {
             // Le disque 'local' (racine storage/app/private) est la source des modèles uploadés.
-            // On normalise le chemin : si chemin_fichier = 'statuts.docx' → 'modeles/statuts.docx'
-            //                          si chemin_fichier = 'modeles/soc/x.docx' → déjà préfixé
-            $relatif         = $gabarit['relatif'] ?? '';
-            $storagePath     = str_starts_with($relatif, 'modeles/') ? $relatif : 'modeles/' . $relatif;
-            $templateAbsPath = Storage::disk('local')->path($storagePath);
+            $templateAbsPath = Storage::disk('local')->path(CheminModele::relatif($gabarit['relatif'] ?? ''));
         }
 
         if (!file_exists($templateAbsPath)) {
-            /*
-             * ⚠️ **Un modèle absent ne doit pas s'oublier** — journalisé le 2026-12-10.
-             *
-             * Ce repli produisait un document de remplacement **sans un mot** : nommé comme
-             * l'acte, rangé avec les actes, et ne contenant qu'une ligne en italique suivie des
-             * valeurs du questionnaire. L'étude n'avait aucun moyen de distinguer un acte d'un
-             * faux acte avant de l'ouvrir.
-             *
-             * L'asymétrie trahissait l'oubli : le repli voisin — gabarit illisible, quelques
-             * lignes plus bas — journalise soigneusement depuis toujours. Les deux causes
-             * diffèrent (fichier absent / fichier impossible à lire), la conséquence est la même,
-             * et c'est la conséquence que l'étude subit.
-             *
-             * Mesuré le 2026-12-10 : **30 des 67 modèles** enregistrés n'avaient pas leur fichier
-             * sur le disque de cette installation. Générer une SA y produisait six documents de
-             * remplacement, en silence.
-             *
-             * On journalise plutôt que de lever : l'entrée en Édition produit **tous** les actes
-             * du dossier, et interrompre la série pour un modèle manquant priverait l'étude des
-             * autres — même raison que pour le repli voisin.
-             */
+            // Journalisé plutôt que levé : l'entrée en Édition produit **tous** les actes du dossier, et
+            // interrompre la série pour un modèle manquant priverait l'étude des autres.
             JournalActivite::enregistrer(
                 $dossier,
-                "Document « {$outputName} » : modèle introuvable sur le disque ("
-                . basename($templateAbsPath) . '), document vierge produit à la place. '
-                . "Téléversez le modèle dans « Modèles d'actes », puis régénérez cet acte.",
+                Str::limit("Document « {$outputName} » non produit, modèle à téléverser : introuvable sur le disque (" . basename($templateAbsPath) . ')', 240),
                 'generation',
                 ['gabarit_herite' => $gabarit['herite'], 'modele_attendu' => basename($templateAbsPath)],
             );
 
-            $this->vierge = true;
-            $this->creerDocumentPlaceholder($dossier, $outputAbsolutePath, $outputName);
-
-            return $outputPath;
+            return null;
         }
 
         try {
@@ -1072,17 +1061,15 @@ class ActesGeneratorService
             // Un gabarit hérité vient de l'extérieur : fichier corrompu, .docx protégé, structure
             // OOXML inattendue. Il ne doit jamais interrompre l'entrée en Édition, qui produit
             // aussi tous les autres actes du dossier.
+            @unlink($outputAbsolutePath);
             JournalActivite::enregistrer(
                 $dossier,
-                "Document « {$outputName} » : gabarit illisible, document vierge produit à la place ({$e->getMessage()})",
+                Str::limit("Document « {$outputName} » non produit, modèle à téléverser : gabarit illisible ({$e->getMessage()})", 240),
                 'generation',
                 ['gabarit_herite' => $gabarit['herite']],
             );
 
-            $this->vierge = true;
-            $this->creerDocumentPlaceholder($dossier, $outputAbsolutePath, $outputName);
-
-            return $outputPath;
+            return null;
         }
 
         if (! empty($gabarit['temporaire'])) {
@@ -2109,33 +2096,5 @@ class ActesGeneratorService
                 // Variable dans un bloc répétable déjà cloné — on ignore.
             }
         }
-    }
-
-    // ── Placeholder (aucun modèle uploadé) ──────────────────────────────────
-
-    private function creerDocumentPlaceholder(Dossier $dossier, string $outputAbsPath, string $outputName): void
-    {
-        $phpWord  = new PhpWord();
-        $section  = $phpWord->addSection();
-        $donnees  = $dossier->questionnaire?->donnees ?? [];
-
-        $section->addText(
-            'DOSSIER : ' . $dossier->reference,
-            ['bold' => true, 'size' => 14]
-        );
-        $section->addText('Objet : ' . ($dossier->objet ?? ''));
-        $section->addText('Document : ' . $outputName);
-        $section->addTextBreak();
-        $section->addText('⚠ Aucun modèle .docx associé — document généré automatiquement.', ['italic' => true]);
-        $section->addTextBreak();
-
-        foreach ($donnees as $cle => $valeur) {
-            if (!is_array($valeur) && $valeur !== null && $valeur !== '') {
-                $section->addText($cle . ' : ' . $valeur);
-            }
-        }
-
-        $writer = IOFactory::createWriter($phpWord, 'Word2007');
-        $writer->save($outputAbsPath);
     }
 }

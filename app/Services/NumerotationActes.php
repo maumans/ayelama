@@ -68,6 +68,10 @@ class NumerotationActes
      */
     public function anomalies(Dossier $dossier): array
     {
+        if ($dossier->est_test) {
+            return []; // « TEST/2026/0001 » ne porte les initiales de personne.
+        }
+
         $noms = $this->actes($dossier)
             ->whereNull('numero_etude')
             ->map(fn (DocumentFichier $acte) => $this->auteur($acte, $dossier))
@@ -87,7 +91,7 @@ class NumerotationActes
 
         foreach ($this->actes($dossier)->whereNull('numero_etude') as $acte) {
             $auteur = $this->auteur($acte, $dossier);
-            if ($auteur && $numero = $this->attribuerUn($acte, $auteur)) {
+            if ($auteur && $numero = $dossier->est_test ? $this->attribuerUnDeTest($acte) : $this->attribuerUn($acte, $auteur)) {
                 $attribues[$acte->nom] = $numero;
             }
         }
@@ -133,6 +137,27 @@ class NumerotationActes
             ])->save();
 
             return $numero;
+        }, 3);
+    }
+
+    /**
+     * Dossier de test : une suite à part, « TEST/2026/0001 », sans toucher à `compteurs_actes`. Aucun
+     * auteur n'est retenu : l'écran des utilisateurs compte les actes de chacun d'après lui.
+     */
+    private function attribuerUnDeTest(DocumentFichier $acte): ?string
+    {
+        return DB::transaction(function () use ($acte) {
+            $verrouille = DocumentFichier::lockForUpdate()->find($acte->id);
+            if (! $verrouille || $verrouille->numero_etude !== null) {
+                return null;
+            }
+
+            $debut = 'TEST/' . now()->year . '/';
+            $rang  = 1 + (int) DocumentFichier::where('numero_etude', 'like', "{$debut}%")->lockForUpdate()->pluck('numero_etude')
+                ->map(fn (string $n) => (int) substr($n, strlen($debut)))->max();
+            $verrouille->forceFill(['numero_etude' => sprintf('%s%04d', $debut, $rang)])->save();
+
+            return $verrouille->numero_etude;
         }, 3);
     }
 

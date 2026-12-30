@@ -46,6 +46,13 @@ class UpdateDossierRequest extends FormRequest
             'client_principal_id' => ['sometimes', 'nullable', 'integer', 'exists:clients,id'],
             'echeance'        => ['sometimes', 'nullable', 'date'],
             'urgent'          => ['sometimes', 'boolean'],
+            // Marquer un essai reste possible à toute étape ; redevenir réel, non, une fois numéroté.
+            'est_test'        => ['sometimes', 'boolean', function ($attribut, $valeur, $refus) {
+                $dossier = $this->route('dossier');
+                if ($dossier->est_test && ! filter_var($valeur, FILTER_VALIDATE_BOOLEAN) && $dossier->estNumerote()) {
+                    $refus('Ce dossier de test a déjà reçu des numéros « TEST » : il ne peut plus devenir un dossier réel.');
+                }
+            }],
             'notes'           => ['sometimes', 'nullable', 'string', 'max:2000'],
             'notaire_id'      => ['sometimes', 'nullable', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Notaire)],
             'reviseur_id'     => ['sometimes', 'nullable', 'integer', 'exists:users,id', new UtilisateurPossedeRole(RoleUtilisateur::Reviseur)],

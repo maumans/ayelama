@@ -241,6 +241,7 @@ function ModalEditDossier({
         objet: dossier.objet ?? "",
         echeance: dossier.echeance ?? "",
         urgent: dossier.urgent ?? false,
+        est_test: dossier.est_test ?? false,
         notes: dossier.notes ?? "",
         notaire_id: dossier.notaire?.id ?? "",
         reviseur_id: dossier.reviseur?.id ?? "",
@@ -254,6 +255,7 @@ function ModalEditDossier({
                 objet: dossier.objet ?? "",
                 echeance: dossier.echeance ?? "",
                 urgent: dossier.urgent ?? false,
+                est_test: dossier.est_test ?? false,
                 notes: dossier.notes ?? "",
                 notaire_id: dossier.notaire?.id ?? "",
                 reviseur_id: dossier.reviseur?.id ?? "",
@@ -278,6 +280,7 @@ function ModalEditDossier({
                 client_principal_id: clientPrincipal?.id ?? null,
                 echeance: form.echeance || null,
                 urgent: form.urgent,
+                est_test: form.est_test,
                 notes: form.notes || null,
                 notaire_id: form.notaire_id || null,
                 reviseur_id: form.reviseur_id || null,
@@ -380,6 +383,26 @@ function ModalEditDossier({
                             }
                         />
                         Dossier urgent
+                    </label>
+                    <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                        <Checkbox
+                            className="mt-0.5"
+                            checked={form.est_test}
+                            onCheckedChange={(checked) =>
+                                setForm((p) => ({
+                                    ...p,
+                                    est_test: checked === true,
+                                }))
+                            }
+                        />
+                        <span>
+                            Dossier de test
+                            <span className="block text-xs text-slate-500">
+                                Ses prochains actes, factures et courriers
+                                portent « TEST » et ne prennent aucun numéro de
+                                l'étude. Les numéros déjà donnés restent.
+                            </span>
+                        </span>
                     </label>
                     {canReassigner && (
                         <>
@@ -2811,7 +2834,7 @@ function ActeAbsent({ acte, reference }) {
     const deposer = (fichier) => {
         if (!fichier) return;
         setEnvoi(true);
-        // Un document vierge existe déjà au dossier : on lui donne son fichier au lieu d'en ajouter un.
+        // L'acte est déjà au dossier, sans fichier : on lui donne son fichier au lieu d'en ajouter un.
         router.post(
             acte.document_id
                 ? `/documents/${acte.document_id}/corriger`
@@ -2974,6 +2997,7 @@ function DocumentsTab({
     avancing,
     onSubmitRevision,
     onEditQuest,
+    onDepotFoncier,
 }) {
     // Aperçu déplié sous la ligne du document, et non dans le panneau de pied de page.
     const apercu = useApercuEnLigne();
@@ -3151,6 +3175,7 @@ function DocumentsTab({
                     dossier={dossier}
                     reference={reference}
                     onCompleter={can?.modifierQuestionnaire ? onEditQuest : null}
+                    onDepot={onDepotFoncier}
                     className="mx-5 mb-4"
                 />
                 {/* Actes que la configuration prévoit et qui manquent au dossier. Corriger un
@@ -3308,17 +3333,18 @@ function DocumentsTab({
                                                             {doc.est_vierge && (
                                                                 <Badge
                                                                     variant="danger"
-                                                                    title="Le modèle de cet acte est absent ou illisible. Déposez l'acte corrigé, ou chargez le modèle dans « Modèles d'actes »."
+                                                                    title="Le modèle de cet acte est absent ou illisible : aucun fichier n'a été produit. Chargez le modèle dans « Modèles d'actes », ou déposez l'acte établi à la main."
                                                                 >
                                                                     <AlertTriangle className="h-3 w-3" />
-                                                                    Document vierge,
-                                                                    modèle absent
+                                                                    Modèle à
+                                                                    téléverser
                                                                 </Badge>
                                                             )}
                                                             <ChampsVides
                                                                 champs={doc.champs_vides}
                                                                 typeActeCode={dossier.typeActe?.code}
                                                                 onCompleter={can?.modifierQuestionnaire ? onEditQuest : null}
+                                                                onDepot={onDepotFoncier}
                                                             />
                                                             <ArticlesAReprendre doc={doc} />
                                                             {aCorreiger && (
@@ -4031,6 +4057,11 @@ function ExpeditionTab({ dossier, reference, can }) {
                                                 <span className="text-sm font-medium text-slate-800 truncate">
                                                     {m.nom}
                                                 </span>
+                                                {!genere && m.modele_absent && (
+                                                    <Badge variant="warning" className="text-[10px]">
+                                                        Modèle à téléverser
+                                                    </Badge>
+                                                )}
                                                 {genere && (
                                                     <Badge
                                                         variant={
@@ -4119,7 +4150,7 @@ function ExpeditionTab({ dossier, reference, can }) {
                                                 (retour R10, 2026-11-16), et le serveur refuse une seconde
                                                 génération du même modèle. Pour refaire un courrier, on le
                                                 supprime depuis l'écran Courriers. */}
-                                            {peutGerer && !genere && (
+                                            {peutGerer && !genere && !m.modele_absent && (
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
@@ -6170,6 +6201,11 @@ export default function DossierShow() {
                                                         En retard
                                                     </Badge>
                                                 )}
+                                                {dossier.est_test && (
+                                                    <Badge variant="secondary">
+                                                        Test
+                                                    </Badge>
+                                                )}
                                                 {dossier.urgent && (
                                                     <Badge
                                                         variant="warning"
@@ -6786,6 +6822,12 @@ export default function DossierShow() {
                                         onEditQuest={() =>
                                             setEditQuestOpen(true)
                                         }
+                                        onDepotFoncier={
+                                            can?.gererFormalites &&
+                                            ETAPE_ORDER.indexOf(etape) >= ETAPE_ORDER.indexOf("formalites")
+                                                ? () => allerAuBlocage({ tab: "formalites", ancre: "depot-foncier" })
+                                                : null
+                                        }
                                     />
                                 </TabsContent>
 
@@ -6890,12 +6932,20 @@ export default function DossierShow() {
                                                     {dossier.revision
                                                         ?.reviseur && (
                                                         <p className="text-sm text-slate-500 mt-0.5">
-                                                            Certificateur :{" "}
+                                                            {revisionStatut ===
+                                                            "valide"
+                                                                ? "Certifié par"
+                                                                : "Certificateur :"}{" "}
                                                             {
                                                                 dossier.revision
                                                                     .reviseur
                                                                     .name
                                                             }
+                                                            {revisionStatut ===
+                                                                "valide" &&
+                                                                dossier.revision
+                                                                    .valide_at &&
+                                                                ` le ${dossier.revision.valide_at}`}
                                                         </p>
                                                     )}
                                                 </div>

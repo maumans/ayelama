@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dossier;
+use App\Models\JournalActivite;
 use App\Models\Revision;
 use App\Models\RevisionPoint;
 use App\Services\DossierStepService;
@@ -226,6 +227,7 @@ class RevisionController extends Controller
         }
 
         $revision->valider(auth()->user());
+        JournalActivite::enregistrer($dossier, 'Actes certifiés par ' . auth()->user()->name, 'etape', ['revision_id' => $revision->id], auth()->user());
         $this->stepService->avancer($dossier, auth()->user());
 
         return redirect()->route('dossiers.show', $dossier->reference)

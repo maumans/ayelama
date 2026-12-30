@@ -164,7 +164,7 @@ final class DocumentsVente
     public static function quittances(Dossier $dossier, ?\Illuminate\Support\Collection $modeles = null): array
     {
         return ($modeles ?? self::modeles($dossier))->get(self::QUITTANCE, collect())->where('est_actif', true)
-            ->map(fn (ModeleActe $m) => ['id' => $m->id, 'nom' => $m->nom])->values()->all();
+            ->map(fn (ModeleActe $m) => ['id' => $m->id, 'nom' => $m->nom, 'modele_absent' => ! CheminModele::existe($m->chemin_fichier)])->values()->all();
     }
 
     /**
@@ -181,7 +181,8 @@ final class DocumentsVente
 
         $donnees  = $dossier->questionnaire?->donnees ?? [];
         $modeles  = self::modeles($dossier);
-        $presents = $dossier->documents->pluck('nom')->all();
+        // Un acte resté sans fichier attend son modèle : il n'est pas « présent ».
+        $presents = $dossier->documents->reject->attendSonModele()->pluck('nom')->all();
         $types    = collect(['acte_principal', 'page_garde', ...self::FACULTATIFS, ...$modeles->keys()])
             ->unique()->reject(self::QUITTANCE);
 
@@ -199,7 +200,8 @@ final class DocumentsVente
             }
             // Sans modèle en service, un document déposé à la main avec ce type fait l'affaire.
             $present = $actifs->isNotEmpty()
-                ? $actifs->every(fn (ModeleActe $m) => in_array($m->nom, $presents, true)) || self::dejaAuDossier($dossier, $type)
+                ? $actifs->every(fn (ModeleActe $m) => in_array($m->nom, $presents, true)) || (self::dejaAuDossier($dossier, $type)
+                    && $dossier->documents->where('categorie', $type)->reject->attendSonModele()->isNotEmpty())
                 : $dossier->documents->contains('categorie', $type);
 
             // Ni modèle ni besoin : la ligne n'apprendrait rien. Le bordereau est propre au titre foncier.
@@ -217,6 +219,7 @@ final class DocumentsVente
                 'regle'          => $regle,
                 'etat'           => match (true) {
                     $present              => 'present',
+                    $actifs->isNotEmpty() && ! $actifs->contains(fn (ModeleActe $m) => CheminModele::existe($m->chemin_fichier)) => 'modele_absent',
                     $actifs->isNotEmpty() => 'a_produire',
                     $duType->isNotEmpty() => 'inactif',
                     default               => 'sans_modele',

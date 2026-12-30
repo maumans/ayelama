@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DocumentVersion extends Model
 {
-    /** Document produit à la place d'un modèle absent ou illisible : ce n'est pas un acte. */
+    /** Ancien document de remplacement, faute de modèle : on n'en produit plus depuis le 2026-12-30. */
     public const SOURCE_VIERGE = 'vierge';
 
     protected $fillable = [

@@ -17,7 +17,7 @@ class Dossier extends Model
         'reference', 'type_acte_id', 'societe_id', 'client_principal_id',
         'etape', 'redacteur_id', 'reviseur_id',
         'notaire_id', 'formaliste_id',
-        'objet', 'valeur', 'echeance', 'urgent', 'notes',
+        'objet', 'valeur', 'echeance', 'urgent', 'notes', 'est_test',
         'etape_changed_at',
         'date_signature_client', 'date_signature_notaire',
         'non_abouti_at', 'non_abouti_motif', 'non_abouti_precision', 'non_abouti_par_id',
@@ -55,6 +55,7 @@ class Dossier extends Model
             'etape_changed_at' => 'datetime',
             'valeur'           => 'integer',
             'urgent'           => 'boolean',
+            'est_test'         => 'boolean',
             'date_signature_client'  => 'date',
             'date_signature_notaire' => 'date',
             'non_abouti_at'    => 'datetime',
@@ -154,15 +155,25 @@ class Dossier extends Model
     }
 
     /**
-     * Noms des actes remplacés par un document vierge, faute de modèle lisible.
+     * Noms des actes sans fichier, faute de modèle lisible : « Modèle à téléverser ».
      *
      * @return array<int, string>
      */
     public function actesVierges(): array
     {
         return $this->documents()->with('versionActuelle')->get()
-            ->filter(fn (DocumentFichier $d) => $d->versionActuelle?->source === DocumentVersion::SOURCE_VIERGE)
+            ->filter(fn (DocumentFichier $d) => $d->attendSonModele())
             ->pluck('nom')->values()->all();
+    }
+
+    /**
+     * Des numéros ont-ils déjà été donnés à ce dossier (actes, factures) ? Un dossier de test ne peut
+     * alors plus redevenir réel : ses actes portent « TEST/… ».
+     */
+    public function estNumerote(): bool
+    {
+        return $this->documents()->whereNotNull('numero_etude')->exists()
+            || $this->factures()->whereNotNull('note_numero')->exists();
     }
 
     public function revision()

@@ -33,13 +33,7 @@ class ModeleActeController extends Controller
      */
     private function fichierExiste(?string $cheminFichier): bool
     {
-        if (!$cheminFichier) {
-            return false;
-        }
-
-        $storagePath = str_starts_with($cheminFichier, 'modeles/') ? $cheminFichier : 'modeles/' . $cheminFichier;
-
-        return Storage::disk('local')->exists($storagePath);
+        return \App\Support\CheminModele::existe($cheminFichier);
     }
 
     public function index(Request $request, \App\Services\ActesGeneratorService $generateur)
