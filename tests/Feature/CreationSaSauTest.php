@@ -249,6 +249,7 @@ class CreationSaSauTest extends TestCase
 
         $femme = $this->produire('SOC-SUC', $modele, ['ger.civilite' => 'Mme', 'ger.prenom_nom' => 'Awa BAH']);
         $this->assertStringContainsString('LAQUELLE Requérante', $femme);
+        $this->assertStringContainsString('En outre, ladite comparante', $femme);
         $this->assertDoesNotMatchRegularExpression('/\b(ledit|lequel|le)\s+requérant\b/u', $femme);
         $this->assertStringContainsString('LEQUEL Requérant', $this->produire('SOC-SUC', $modele, ['ger.civilite' => 'M.', 'ger.prenom_nom' => 'Alpha BAH']));
     }

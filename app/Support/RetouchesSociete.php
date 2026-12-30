@@ -143,6 +143,7 @@ final class RetouchesSociete
             foreach ([
                 'LEQUEL requérant' => 'LAQUELLE requérante', 'LEQUEL Requérant' => 'LAQUELLE Requérante', 'lequel Requérant' => 'laquelle Requérante',
                 'LEDIT requérant'  => 'LADITE requérante', 'ledit requérant' => 'ladite requérante', 'Ledit Requérant' => 'Ladite Requérante',
+                'ledit comparant'  => 'ladite comparante',
             ] as $avant => $apres) {
                 $motifs["/\b({$avant})\b(?!e)/u"] = $apres;
             }

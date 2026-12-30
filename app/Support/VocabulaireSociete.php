@@ -7,7 +7,7 @@ namespace App\Support;
  * parts et des associés (2026-12-30).
  *
  * Miroir de `resources/js/lib/vocabulaireSociete.js`, où se trouve l'explication ;
- * `VocabulaireSocieteTest` compare les listes.
+ * `ModificationSaSauSuccursaleTest` compare les listes.
  */
 final class VocabulaireSociete
 {

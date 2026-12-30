@@ -3,7 +3,7 @@
 //
 // Le questionnaire de modification garde **une** liste d'options, dont la valeur enregistrée ne change
 // pas (« Cession de parts sociales ») : `showIf`, les règles et les anciens dossiers la lisent. Seul ce
-// qui s'affiche est adapté. Miroir de `App\Support\VocabulaireSociete` — VocabulaireSocieteTest compare.
+// qui s'affiche est adapté. Miroir de `App\Support\VocabulaireSociete` — ModificationSaSauSuccursaleTest compare.
 
 export const FORMES_PAR_ACTIONS = ['SA', 'SAU', 'SAS', 'SASU'];
 export const FORMES_A_ACTIONNAIRES = ['SA', 'SAU'];
