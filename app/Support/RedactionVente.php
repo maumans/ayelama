@@ -58,12 +58,12 @@ final class RedactionVente
                 }
             }
             $autres = self::lignes($donnees, $bloc);
-            foreach (self::partie($principale) as $cle => $valeur) {
+            foreach (RedactionSuccession::anneeSeule($principale) + self::partie($principale) as $cle => $valeur) {
                 $ajouts["{$prefixe}.{$cle}"] = $valeur;
             }
             // La procuration n'est donnée que par une personne : elle reste au singulier.
             if ($autres !== [] && $typeDocument !== 'procuration') {
-                $ajouts[$bloc] = array_map(fn (array $l) => self::partie($l) + $l, $autres);
+                $ajouts[$bloc] = array_map(fn (array $l) => RedactionSuccession::anneeSeule($l) + self::partie($l) + $l, $autres);
                 $ajouts = array_merge($ajouts, self::pluriel($prefixe, [$principale, ...$autres]));
                 $ajouts["{$prefixe}.autres"] = self::enumerer(array_map(self::nom(...), $autres));
             }
@@ -78,6 +78,14 @@ final class RedactionVente
         }
         if (($articles = self::articles($donnees)) !== null) {
             $ajouts['bien.articles_phrase'] = $articles;
+        }
+
+        if (SuccessionVente::vendeurEstUneSuccession($donnees)) {
+            $ajouts = array_merge($ajouts, RedactionSuccession::ajouts($donnees));
+            // Les acquéreurs suivent le dernier vendeur, chacun à son rang.
+            foreach ($ajouts[self::BLOCS['acq']] ?? [] as $i => $ligne) {
+                $ajouts[self::BLOCS['acq']][$i]['rang'] = (string) ((int) $ajouts['acq.rang'] + $i + 1);
+            }
         }
 
         return $ajouts + self::montants($donnees, $prix, $nomActe) + self::procesVerbal($donnees);
@@ -102,6 +110,8 @@ final class RedactionVente
         return match ($typeDocument) {
             DocumentsVente::QUITTANCE => $versement?->date_versement,
             'procuration'             => $lire('pp.repr_titre_date'),
+            // Le conseil de famille précède la vente : ses actes portent sa date, jamais celle du contrat.
+            'pv_conseil_famille', 'feuille_presence' => $lire('pvf.date'),
             default                   => $dossier->derniereSignature() ?? $lire(self::CLE_DATE),
         };
     }
@@ -190,10 +200,11 @@ final class RedactionVente
         }
         $gabarit->accorder($feminins);
         $gabarit->accorder(self::accordsSinguliers($donnees));
+        $gabarit->accorder(RedactionSuccession::retouches($donnees));
 
         // Le texte de l'étude ne connaît que l'achat. En attendant sa rédaction pour un héritage ou une
         // donation, il reste, surligné : l'avertissement à l'écran ne suit pas l'acte imprimé.
-        if ($contrat && filled($donnees['bien.origine_mode'] ?? null) && $donnees['bien.origine_mode'] !== DocumentsVente::ORIGINE_ACHAT) {
+        if ($contrat && ! SuccessionVente::vendeurEstUneSuccession($donnees) && filled($donnees['bien.origine_mode'] ?? null) && $donnees['bien.origine_mode'] !== DocumentsVente::ORIGINE_ACHAT) {
             $gabarit->surligner('/pour l.avoir acquis de \$\{[^}]+\}(?: \$\{[^}]+\})?/u');
         }
 
@@ -489,6 +500,18 @@ final class RedactionVente
         }
 
         return $ajouts;
+    }
+
+    /** Une personne et ses mentions, pour un acte qui la présente hors des deux côtés ci-dessus. */
+    public static function identite(array $l): array
+    {
+        return self::partie($l) + $l;
+    }
+
+    /** « Monsieur Zz NOM » ; vide si rien n'est saisi. */
+    public static function nomComplet(array $l): string
+    {
+        return self::texte($l['prenom_nom'] ?? null) === null ? '' : self::nom($l);
     }
 
     /** @return array<string, string> */

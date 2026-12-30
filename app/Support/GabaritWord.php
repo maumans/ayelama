@@ -71,7 +71,7 @@ class GabaritWord extends TemplateProcessor
      */
     public function setValue($search, $replace, $limit = self::MAXIMUM_REPLACEMENTS_DEFAULT): void
     {
-        if (is_string($search) && is_scalar($replace) && isset($this->balises[preg_replace('/#\d+$/', '', $search)])) {
+        if (is_string($search) && is_scalar($replace) && isset($this->balises[preg_replace('/(#\d+)+$/', '', $search)])) {
             if (str_contains((string) $replace, RedactionSau::POINTILLES)) {
                 $this->pointillees[$search] = true;
             } elseif (trim((string) $replace) === '') {
@@ -105,7 +105,7 @@ class GabaritWord extends TemplateProcessor
     private function encorePresentes(array $balises): array
     {
         return array_values(array_filter(array_keys($balises), function (string $balise): bool {
-            foreach ($this->blocsAutour[preg_replace('/#\d+$/', '', $balise)] ?? [[]] as $autour) {
+            foreach ($this->blocsAutour[preg_replace('/(#\d+)+$/', '', $balise)] ?? [[]] as $autour) {
                 if (array_intersect($autour, array_keys($this->blocsRetires)) === []) {
                     return true;
                 }

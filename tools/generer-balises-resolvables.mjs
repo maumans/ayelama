@@ -306,6 +306,24 @@ for (const b of ['versements_suivants', 'versements_suivants.rang', 'versements_
 // Lot 5 — miroir de App\Support\RedactionVente::suivi() : ces valeurs viennent du dossier.
 for (const b of ['versement.cheque_numero', 'versement.banque', 'versement.beneficiaire', 'versement.nature_acte', 'versement.elision', 'bien.bordereau_numero', 'bien.registre_numero', 'bien.registre_date_court']) balises.add(b);
 
+// Vente par des héritiers — miroir de App\Support\RedactionSuccession::ajouts().
+const PERSONNE = ['rang', 'nom_complet', 'mandataire', 'signataire', 'lien', 'representation_phrase', 'naissance_texte', 'piece_phrase',
+                  'ne', 'denomme', 'domicilie', 'lequel', 'lequel_capitales', 'civilite_longue', 'fils', 'piece_type_du', 'piece_delivre', 'regime_phrase', 'comparution', 'adresse'];
+const heritier = (QUESTIONNAIRES.vente_immeuble ?? []).find((c) => c.id === 'succ.heritiers')?.fields ?? [];
+if (heritier.length === 0) throw new Error('succ.heritiers introuvable : les balises des héritiers manqueraient à la liste.');
+for (const bloc of ['heritiers', 'branches.membres', 'adm']) {
+    if (bloc !== 'adm') balises.add(bloc);
+    for (const s of PERSONNE) if (bloc !== 'adm' || s !== 'rang') balises.add(`${bloc}.${s}`);
+    for (const f of heritier) ajouter(`${bloc}.${f.id}`, f.type);
+}
+const branche = QUESTIONNAIRES.vente_immeuble.find((c) => c.id === 'succ.branches').fields;
+for (const f of branche) ajouter(`branches.${f.id}`, f.type);
+for (const b of ['branches', 'branches.rang', 'branches.feu', 'branches.designation', 'branches.nb_membres',
+                 'presence', 'presence.rang', 'presence.nom', 'presence.mandataire',
+                 'signatures_heritiers', 'signatures_heritiers.rang', 'signatures_heritiers.nom', 'signatures_heritiers.heritier',
+                 'succ.designation', 'succ.defunt_feu', 'succ.defunt_civilite_longue', 'succ.nb_heritiers', 'succ.nb_heritiers_lettres',
+                 'acq.rang', 'co_acquereurs.rang']) balises.add(b);
+
 // La forme en toutes lettres — FormeSociete::libelleLong(), posée par
 // ActesGeneratorService::deriverPersonnesParDefaut() d'après le type d'acte ou `soc.forme`.
 balises.add('soc.forme_libelle');

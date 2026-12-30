@@ -12,6 +12,9 @@ const CHAMP_SAISI = {
     denomme: 'civilite', domicilie: 'civilite', fils: 'civilite', lequel_capitales: 'civilite', comparution: 'civilite',
     piece_type_du: 'piece_type', piece_delivre: 'piece_type', usage_de: 'usage', prix_elision: 'prix_vente_chiffres',
     regime_phrase: 'situation_matrimoniale',
+    // Vente par des héritiers : ce que `RedactionSuccession` compose d'une ligne.
+    nom_complet: 'prenom_nom', naissance_texte: 'date_naissance', piece_phrase: 'piece_numero', representation_phrase: 'repr_prenom_nom', feu: 'civilite',
+    defunt_civilite_longue: 'defunt_civilite', defunt_feu: 'defunt_civilite',
     pv_an: 'pv_date', pv_jour: 'pv_date', pv_heures: 'pv_heure', pv_total_parts: 'pv_associes', pv_total_pourcentage: 'pv_associes', parts_pourcentage: 'parts', pv_signataires: 'pv_associes',
     actionnaire_accord: 'civilite', nom_famille: 'prenom_nom', prenoms: 'prenom_nom', designation: 'prenom_nom',
 };
@@ -35,6 +38,7 @@ const LIBELLES = {
     duree_reduite: "Durée réduite (date d'immatriculation à saisir)", date_expiration: "Date d'expiration (date d'immatriculation à saisir)",
     representant: 'Représentant légal',
     // Ventes : ce que l'acte écrit, ramené à ce qui se saisit.
+    signataire: 'Signataire (désigner le représentant)', mandataire: 'Mandataire',
     regime_phrase: 'Situation et régime matrimonial', articles_phrase: 'Articles vendus',
     acompte_chiffres: "Montant de l'acompte (échéancier)", solde_chiffres: 'Montant du solde (échéancier)', montant_chiffres: 'Montant du versement', nature_acte: 'Nature du versement (acompte ou solde)',
     mode_paiement: 'Texte du moyen de paiement (Paramètres > Ventes)',
@@ -45,12 +49,15 @@ const BLOCS_DERIVES = {
     actionnaires_morales: 'actionnaires', actionnaires_physiques: 'actionnaires', comparant: 'actionnaires',
     mere_associes_morales: 'mere_associes', mere_associes_physiques: 'mere_associes',
     administrateur_general: 'administrateurs_generaux',
+    heritiers: 'succ.heritiers', branches: 'succ.branches', 'branches.membres': 'succ.heritiers', presence: 'succ.heritiers', signatures_heritiers: 'succ.heritiers', adm: 'succ.heritiers',
 };
 
 const GROUPES = {
     organes: 'Dirigeants', president: 'Président', directeurs_generaux: 'Directeurs généraux', dg: 'Directeur général',
     pp: 'Comparant', acq: 'Acquéreur', ger: 'Gérant / dirigeant', soc: 'Société', depot: 'Actes déposés', seance: 'Séances', mere: 'Société mère', pv: 'Procès-verbal', dissolution: 'Dissolution', 'soc.activites': 'Société', associes: 'Associés',
     comparant: "Personne qui comparaît pour l'actionnaire",
+    adm: 'Administrateur de la succession', heritiers: 'Héritiers', branches: 'Branches de la succession', 'branches.membres': 'Héritiers des branches',
+    presence: 'Feuille de présence', signatures_heritiers: 'Signatures des héritiers', succ: 'Succession', pvf: 'Conseil de famille', prix: 'Paiement du prix',
 };
 
 /** Date de l'acte d'une vente : des balises sans préfixe, que le reste prendrait pour un bloc vide. */

@@ -135,7 +135,7 @@ final class ControlesSuccession
     }
 
     /** L'année seule est jugée au 31 décembre : on ne tient pas pour majeur quelqu'un qui ne l'est peut-être pas. */
-    private static function age(array $heritier, Carbon $le): ?int
+    public static function age(array $heritier, Carbon $le): ?int
     {
         $naissance = SuiviPrixVente::date($heritier['date_naissance'] ?? null);
         $annee     = $heritier['annee_naissance'] ?? null;

@@ -43,13 +43,13 @@ final class ChampsVides
 
         return array_values(array_unique(array_filter(
             [...$residuelles, ...array_filter($blanches, fn (string $b) => isset($saisis[self::champ($b)]))],
-            fn (string $b) => ! preg_match($vente ? self::NORMAUX_VENTE : self::NORMAUX, preg_replace('/#\d+$/', '', $b)),
+            fn (string $b) => ! preg_match($vente ? self::NORMAUX_VENTE : self::NORMAUX, preg_replace('/(#\d+)+$/', '', $b)),
         )));
     }
 
     private static function champ(string $balise): string
     {
-        $sansRang = preg_replace('/#\d+$/', '', $balise);
+        $sansRang = preg_replace('/(#\d+)+$/', '', $balise);
 
         return str_contains($sansRang, '.') ? substr($sansRang, strrpos($sansRang, '.') + 1) : $sansRang;
     }

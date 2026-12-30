@@ -84,6 +84,13 @@ class ActesGeneratorService
 
                 $document->nom = str_replace($ancien->nom, $modele->nom, $document->nom);
                 $document->modele_acte_id = $modele->id;
+                // Des héritiers vendent à présent, et leur modèle manque : l'acte écrit pour l'ancien
+                // vendeur ne peut pas rester sous ce nom. Sa version reste à l'historique.
+                if (SuccessionVente::vendeurEstUneSuccession($dossier->questionnaire?->donnees ?? []) && ! $document->est_signe_cachete
+                    && ! \App\Support\CheminModele::existe($modele->chemin_fichier)) {
+                    $document->version_actuelle_id = null;
+                    $document->unsetRelation('versionActuelle');
+                }
                 $document->save();
             }
         }
@@ -1685,7 +1692,7 @@ class ActesGeneratorService
 
         // Dériver pp.adresse / ger.adresse / … à partir des champs séparés si le questionnaire
         // utilise la forme décomposée (quartier + commune + demeurant_ville + pays).
-        foreach (['pp', 'ger', 'acq', 'loc', 'liquidateur'] as $pfx) {
+        foreach (['pp', 'ger', 'acq', 'loc', 'liquidateur', 'adm'] as $pfx) {
             $q = $donnees["{$pfx}.quartier"]        ?? null;
             $c = $donnees["{$pfx}.commune"]         ?? null;
             $v = $donnees["{$pfx}.demeurant_ville"] ?? null;
@@ -1929,9 +1936,16 @@ class ActesGeneratorService
      * inséré entre le nom du bloc et le champ (voir TemplateProcessor::indexClonedVariables
      * dans PhpWord, qui fait `preg_replace('/\$\{([^:]*?)(:.*?)?\}/', '${\1#N\2}', ...)`).
      * D'où la clé "{$bloc}.{$champ}#{$index}" ci-dessous, et surtout pas "{$bloc}#{$index}.{$champ}".
+     *
+     * `$suffixe` : un bloc **dans** un bloc (2026-12-30, les membres d'une branche d'héritiers). Le
+     * premier clonage a renommé ses marqueurs `${branches.membres#1}` et ses balises
+     * `${branches.membres.nom#1}` ; le sien ajoute son rang à la suite, `${branches.membres.nom#1#2}`.
      */
-    private function remplirBlocRepetable(TemplateProcessor $tp, string $bloc, array $items, array $allDonnees): void
+    private function remplirBlocRepetable(TemplateProcessor $tp, string $bloc, array $items, array $allDonnees, string $suffixe = ''): void
     {
+        $marqueur = $bloc . $suffixe;
+        $duBloc   = fn (string $v) => str_starts_with($v, "{$bloc}.") && ($suffixe === '' || str_ends_with($v, $suffixe));
+
         // ⚠️ Un bloc **vide** se retire — zéro copie, par les mêmes deux mécanismes que plus bas.
         // Il était laissé tel quel : ses marqueurs `${bloc}` … `${/bloc}` et ses balises sortaient
         // en clair dans l'acte, alors que le kit (`docs/kit-modeles/05`) promettait « un bloc vide
@@ -1940,14 +1954,14 @@ class ActesGeneratorService
         // employé : son motif gourmand (`<w:p.*>`) peut emporter tout ce qui précède le bloc.
         if (empty($items)) {
             $variables = $tp->getVariables();
-            if (in_array($bloc, $variables, true)) {
-                for ($passe = 0; $passe < 20 && in_array($bloc, $tp->getVariables(), true); $passe++) {
-                    $tp->cloneBlock($bloc, 0, true, true);
+            if (in_array($marqueur, $variables, true)) {
+                for ($passe = 0; $passe < 20 && in_array($marqueur, $tp->getVariables(), true); $passe++) {
+                    $tp->cloneBlock($marqueur, 0, true, true);
                 }
 
                 return;
             }
-            foreach (array_filter($variables, fn ($v) => str_starts_with($v, "{$bloc}.")) as $ancre) {
+            foreach (array_filter($variables, $duBloc) as $ancre) {
                 if ($this->dansUneLigne($tp, $ancre)) {
                     $tp->cloneRow($ancre, 0);
                 }
@@ -1967,20 +1981,20 @@ class ActesGeneratorService
 
         // Vente à plusieurs : les paragraphes sont déjà recopiés et leurs balises numérotées
         // (`GabaritWord::repeterComparution()`), il ne reste qu'à les remplir.
-        if (preg_grep('/^' . preg_quote($bloc, '/') . '\..+#\d+$/', $variables)) {
+        if (preg_grep('/^' . preg_quote($bloc, '/') . '\..+' . $suffixe . '#\d+$/', $variables)) {
             // Rien à cloner.
-        } elseif (in_array($bloc, $variables, true)) {
+        } elseif (in_array($marqueur, $variables, true)) {
             // ⚠️ `cloneBlock()` ne traite qu'**une** occurrence du bloc — la dernière, son motif
             // commençant par un `.*` gourmand. Les statuts de SARL énumèrent pourtant les associés
             // trois fois (comparution, apports, répartition des parts) : sans cette boucle, les
             // deux premières listes sortaient vides, sans erreur. Chaque passe numérote ses
             // variables `#1…#n` comme la précédente, si bien qu'un seul `setValue` les remplit
             // toutes. La borne protège d'un motif que PhpWord ne saurait pas reconnaître.
-            for ($passe = 0; $passe < 20 && in_array($bloc, $tp->getVariables(), true); $passe++) {
-                $tp->cloneBlock($bloc, count($items), true, true);
+            for ($passe = 0; $passe < 20 && in_array($marqueur, $tp->getVariables(), true); $passe++) {
+                $tp->cloneBlock($marqueur, count($items), true, true);
             }
         } else {
-            $ancres = array_filter($variables, fn ($v) => str_starts_with($v, "{$bloc}."));
+            $ancres = array_filter($variables, $duBloc);
             $ligneClonee = false;
             foreach ($ancres as $ancre) {
                 if (! $this->dansUneLigne($tp, $ancre)) {
@@ -2000,11 +2014,22 @@ class ActesGeneratorService
             }
         }
 
+        // Une date qu'une personne n'a pas s'ôte de **sa** ligne, avant le remplissage.
+        if ($tp instanceof \App\Support\GabaritWord) {
+            $accords = [];
+            foreach ($items as $i => $item) {
+                $accords += \App\Support\RedactionSuccession::accordsIdentite($bloc, $suffixe . '#' . ($i + 1), $item['accords_modele'] ?? []);
+            }
+            $tp->accorder($accords);
+        }
+
         foreach ($items as $i => $item) {
             if (!is_array($item)) {
                 continue;
             }
-            $index = $i + 1; // PhpWord utilise #1, #2, …
+            // PhpWord utilise #1, #2, … ; un bloc imbriqué porte d'abord le rang de celui qui le contient.
+            $index = ltrim($suffixe, '#') . ($suffixe === '' ? '' : '#') . ($i + 1);
+            unset($item['accords_modele']);
 
             // Même dérivation que remplirQuestionnaire() pour les champs préfixés :
             // reconstitue "adresse" à partir de quartier/commune/demeurant_ville si le
@@ -2041,6 +2066,11 @@ class ActesGeneratorService
                     // Liste de libellés → énumération lisible ; objet (la fiche client) → rien à
                     // écrire, ses champs sont déjà projetés individuellement.
                     if (!array_is_list($valeur)) {
+                        continue;
+                    }
+                    // Un bloc dans le bloc : ses lignes, ou ses marqueurs à retirer s'il est vide.
+                    if (is_array($valeur[0] ?? null) || ($valeur === [] && in_array("{$bloc}.{$champ}#{$index}", $tp->getVariables(), true))) {
+                        $this->remplirBlocRepetable($tp, "{$bloc}.{$champ}", $valeur, $allDonnees, "#{$index}");
                         continue;
                     }
                     $valeur = implode(', ', array_filter($valeur, 'is_scalar'));
