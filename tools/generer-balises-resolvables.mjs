@@ -319,6 +319,7 @@ for (const bloc of ['heritiers', 'branches.membres', 'adm']) {
 const branche = QUESTIONNAIRES.vente_immeuble.find((c) => c.id === 'succ.branches').fields;
 for (const f of branche) ajouter(`branches.${f.id}`, f.type);
 for (const b of ['branches', 'branches.rang', 'branches.feu', 'branches.designation', 'branches.nb_membres',
+                 'annexes', 'annexes.rang', 'annexes.libelle',
                  'presence', 'presence.rang', 'presence.nom', 'presence.mandataire',
                  'signatures_heritiers', 'signatures_heritiers.rang', 'signatures_heritiers.nom', 'signatures_heritiers.heritier',
                  'succ.designation', 'succ.defunt_feu', 'succ.defunt_civilite_longue', 'succ.nb_heritiers', 'succ.nb_heritiers_lettres',

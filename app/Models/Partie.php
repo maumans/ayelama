@@ -6,6 +6,7 @@ use App\Enums\FormeTitreRepresentation;
 use App\Enums\MotifRepresentation;
 use App\Enums\VarianteSuccursale;
 use App\Support\LibellesQuestionnaires;
+use App\Support\SuccessionVente;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -188,6 +189,27 @@ class Partie extends Model
     ];
 
     /**
+     * Pièces qu'**une seule** ligne d'un bloc apporte pour les autres (vente par des héritiers,
+     * 2026-12-30). Le bien et le jugement ne sont à personne en particulier : les réclamer à chaque
+     * héritier ferait déposer treize fois le même document. `designe` : la ligne cochée, à défaut la
+     * première ; `memes` : la première de celles qui partagent ce champ.
+     *
+     * Servi au frontend (`parLigne`) et rejoué par `piecesRequises.js`.
+     */
+    private const PIECES_PAR_LIGNE = [
+        'VTE-IMM' => ['heritier' => [
+            ['designe' => 'administrateur', 'jeu' => 'succession'],
+            ['designe' => 'administrateur', 'jeu' => 'bien_titre_foncier'],
+            ['memes' => 'branche', 'sauf' => SuccessionVente::DIRECT, 'jeu' => 'succession_branche'],
+        ]],
+        'VTE-SAN' => ['heritier' => [
+            ['designe' => 'administrateur', 'jeu' => 'succession'],
+            ['designe' => 'administrateur', 'jeu' => 'bien_sans_titre'],
+            ['memes' => 'branche', 'sauf' => SuccessionVente::DIRECT, 'jeu' => 'succession_branche'],
+        ]],
+    ];
+
+    /**
      * Pièces requises par rôle (+ type de personne pour un associé) — reflète le
      * questionnaire papier officiel (constitution SARL/SARLU). Toutes les catégories
      * listées ici doivent rester exclues du tableau générique `pieces` exposé au
@@ -256,6 +278,14 @@ class Partie extends Model
             'acte_acquisition' => "Acte d'acquisition du vendeur",
             'plan_masse'       => 'Plan de masse',
         ] + self::PIECES_IMMEUBLE_FACULTATIVES,
+        // ── Vente par des héritiers (2026-12-30) ─────────────────────────────
+        'succession' => [
+            'jugement_heredite'  => "Jugement d'hérédité",
+            'pv_conseil_famille' => 'Procès-verbal de conseil de famille',
+        ],
+        'succession_branche' => [
+            'jugement_branche' => "Jugement d'hérédité de la branche",
+        ],
         'bien_meubles' => [
             'justificatif_achat' => "Justificatif d'achat des meubles (facultatif)",
         ],
@@ -281,7 +311,7 @@ class Partie extends Model
      * tutelle, à l'inverse, est un attribut durable de la personne : elle reste reprenable,
      * avec sa date, comme le mécanisme le prévoit déjà.
      */
-    private const PIECES_NON_REPRENABLES = ['procuration'];
+    private const PIECES_NON_REPRENABLES = ['procuration', 'pv_conseil_famille'];
 
     /**
      * Rôle → jeu de pièces. Table de correspondance plutôt qu'une cascade de `in_array`,
@@ -415,16 +445,20 @@ class Partie extends Model
      */
     public static function piecesSelonQuestionnaire(): array
     {
+        // Un terrain nu n'a pas de permis ; un bien libre n'a pas de bail. `sauf` : la règle
+        // s'applique tant que la réponse n'est **pas** celle-là.
+        $duBien = [
+            ['champ' => 'bien.bati', 'valeur' => 'Non bâti', 'retire' => ['permis_construire', 'certificat_conformite']],
+            ['champ' => 'bien.occupe', 'valeur' => true, 'retire' => ['bail'], 'sauf' => true],
+        ];
+
         return [
             'societe_mere' => [
                 ['champ' => VarianteSuccursale::CLE, 'valeur' => VarianteSuccursale::PvEtude->label(), 'retire' => ['pv_ag']],
             ],
-            // Un terrain nu n'a pas de permis ; un bien libre n'a pas de bail. `sauf` : la règle
-            // s'applique tant que la réponse n'est **pas** celle-là.
-            'vendeur' => [
-                ['champ' => 'bien.bati', 'valeur' => 'Non bâti', 'retire' => ['permis_construire', 'certificat_conformite']],
-                ['champ' => 'bien.occupe', 'valeur' => true, 'retire' => ['bail'], 'sauf' => true],
-            ],
+            'vendeur' => $duBien,
+            // Le procès-verbal que l'étude rédige est un acte du dossier, pas une pièce à fournir.
+            'heritier' => [...$duBien, ['champ' => SuccessionVente::CLE_PV, 'valeur' => SuccessionVente::PV_FOURNI, 'retire' => ['pv_conseil_famille'], 'sauf' => true]],
         ];
     }
 
@@ -507,6 +541,7 @@ class Partie extends Model
             $regles['parRole']       = array_diff_key($regles['parRole'], $sansVentes);
             $regles['moraleParRole'] = array_diff_key($regles['moraleParRole'], $sansVentes);
             $regles['parTypeActe']   = [];
+            $regles['parLigne']      = [];
         }
 
         return $regles;
@@ -536,6 +571,7 @@ class Partie extends Model
             'roleRepresentant' => MotifRepresentation::ROLE,
             'selonQuestionnaire' => self::piecesSelonQuestionnaire(),
             'parTypeActe'        => self::PIECES_PAR_TYPE_ACTE,
+            'parLigne'           => self::PIECES_PAR_LIGNE,
         ];
     }
 
@@ -628,7 +664,7 @@ class Partie extends Model
             // aujourd'hui l'arrêterait en cours de route. Le titre de son représentant, lui, reste dû.
             $jeuDuBien = self::PIECES_PAR_TYPE_ACTE[$this->dossier->typeActe?->code][$this->role] ?? null;
             $requis = $this->dossier->pieces_vente_exigees
-                ? $requis + ($jeuDuBien ? self::PIECES_REQUISES[$jeuDuBien] : [])
+                ? $requis + ($jeuDuBien ? self::PIECES_REQUISES[$jeuDuBien] : []) + $this->piecesDeLaLigne()
                 : [];
         }
 
@@ -659,6 +695,50 @@ class Partie extends Model
         return $jeuDuTitre
             ? array_merge($requis, self::PIECES_REQUISES[$jeuDuTitre] ?? [])
             : $requis;
+    }
+
+    /**
+     * Ce que cette ligne apporte pour les autres, voir PIECES_PAR_LIGNE.
+     *
+     * Une pièce **déjà déposée** reste chez qui la porte : changer d'administrateur ou réordonner les
+     * héritiers ferait sinon redemander à l'un le jugement que l'autre a fourni.
+     *
+     * @return array<string, string>
+     */
+    private function piecesDeLaLigne(): array
+    {
+        $regles = self::PIECES_PAR_LIGNE[$this->dossier->typeActe?->code][$this->role] ?? [];
+        if ($regles === []) {
+            return [];
+        }
+        $lignes = array_filter((array) ($this->dossier->questionnaire?->donnees[$this->donnees_bloc] ?? []),
+            fn ($l) => is_array($l) && SuccessionVente::cleNom($l['prenom_nom'] ?? null) !== '');
+        $freres = $this->dossier->parties->where('role', $this->role);
+        $pieces = [];
+
+        foreach ($regles as $regle) {
+            $groupe = array_keys($lignes);
+            if (isset($regle['memes'])) {
+                $valeur = SuccessionVente::cleNom($lignes[$this->donnees_index][$regle['memes']] ?? null);
+                if (in_array($valeur, ['', SuccessionVente::cleNom($regle['sauf'])], true)) {
+                    continue;
+                }
+                $groupe = array_keys(array_filter($lignes, fn (array $l) => SuccessionVente::cleNom($l[$regle['memes']] ?? null) === $valeur));
+            }
+            $designes = isset($regle['designe'])
+                ? array_keys(array_filter($lignes, fn (array $l) => filter_var($l[$regle['designe']] ?? false, FILTER_VALIDATE_BOOLEAN))) : [];
+            $attendu  = $designes[0] ?? $groupe[0] ?? null;
+
+            foreach (self::PIECES_REQUISES[$regle['jeu']] as $categorie => $libelle) {
+                $porteur = $freres->first(fn (Partie $p) => in_array($p->donnees_index, $groupe, true)
+                    && $p->pieces->contains(fn (DocumentFichier $d) => $d->categorie === $categorie && $d->est_fourni));
+                if ($porteur ? $porteur->is($this) : $attendu === $this->donnees_index) {
+                    $pieces[$categorie] = $libelle;
+                }
+            }
+        }
+
+        return $pieces;
     }
 
     /**

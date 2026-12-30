@@ -57,7 +57,7 @@ const GROUPES = {
     pp: 'Comparant', acq: 'Acquéreur', ger: 'Gérant / dirigeant', soc: 'Société', depot: 'Actes déposés', seance: 'Séances', mere: 'Société mère', pv: 'Procès-verbal', dissolution: 'Dissolution', 'soc.activites': 'Société', associes: 'Associés',
     comparant: "Personne qui comparaît pour l'actionnaire",
     adm: 'Administrateur de la succession', heritiers: 'Héritiers', branches: 'Branches de la succession', 'branches.membres': 'Héritiers des branches',
-    presence: 'Feuille de présence', signatures_heritiers: 'Signatures des héritiers', succ: 'Succession', pvf: 'Conseil de famille', prix: 'Paiement du prix',
+    presence: 'Feuille de présence', signatures_heritiers: 'Signatures des héritiers', succ: 'Succession', pvf: 'Conseil de famille', prix: 'Paiement du prix', annexes: 'Annexes du contrat',
 };
 
 /** Date de l'acte d'une vente : des balises sans préfixe, que le reste prendrait pour un bloc vide. */

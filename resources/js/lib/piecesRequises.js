@@ -33,6 +33,22 @@ export function typePersonneCanonique(valeur) {
     return valeur === 'Personne morale' || valeur === 'morale' ? 'morale' : 'physique';
 }
 
+const cle = (v) => String(v ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * La ligne `rang` apporte-t-elle ce jeu pour les autres ? `designe` : la ligne cochée, à défaut la
+ * première ; `memes` : la première de celles qui partagent ce champ. Règle servie (`parLigne`,
+ * `Partie::PIECES_PAR_LIGNE`) ; le serveur laisse en plus une pièce déposée à qui la porte.
+ */
+function apportePourLesAutres({ designe, memes, sauf }, lignes, rang) {
+    const nommees = lignes.map((l, i) => [l ?? {}, i]).filter(([l]) => cle(l.prenom_nom) !== '');
+    if (memes) {
+        const valeur = cle(lignes[rang]?.[memes]);
+        return valeur !== '' && valeur !== cle(sauf) && nommees.find(([l]) => cle(l[memes]) === valeur)?.[1] === rang;
+    }
+    return (nommees.find(([l]) => l[designe] === true) ?? nommees[0])?.[1] === rang;
+}
+
 /**
  * Les pièces exigées d'une personne, d'après les règles servies par le serveur.
  *
@@ -54,10 +70,13 @@ export function typePersonneCanonique(valeur) {
  * `typeActe` : le code du type d'acte, quand il ajoute des pièces au rôle — le titre foncier du bien
  * vendu (module Vente, lot 3). Règle servie, `Partie::PIECES_PAR_TYPE_ACTE`.
  *
- * @param {{role?: string, typePersonne?: string, motif?: string, donnees?: object, typeActe?: string}} personne
+ * `lignes` et `rang` : le bloc où figure la personne, quand une seule ligne apporte une pièce pour
+ * toutes — le jugement d'hérédité (vente par des héritiers).
+ *
+ * @param {{role?: string, typePersonne?: string, motif?: string, donnees?: object, typeActe?: string, lignes?: object[], rang?: number}} personne
  * @returns {Record<string, string>} catégorie → libellé
  */
-export function piecesRequisesPour(regles, { role, typePersonne, motif, donnees, typeActe } = {}) {
+export function piecesRequisesPour(regles, { role, typePersonne, motif, donnees, typeActe, lignes = [], rang } = {}) {
     if (!regles || !role) return {};
 
     const jeu = (typePersonneCanonique(typePersonne) === 'morale'
@@ -69,6 +88,10 @@ export function piecesRequisesPour(regles, { role, typePersonne, motif, donnees,
         ...(jeu ? (regles.jeux?.[jeu] ?? {}) : {}),
         ...(jeuDuBien ? (regles.jeux?.[jeuDuBien] ?? {}) : {}),
     };
+
+    for (const regle of regles.parLigne?.[typeActe]?.[role] ?? []) {
+        if (apportePourLesAutres(regle, lignes, rang)) Object.assign(pieces, regles.jeux?.[regle.jeu]);
+    }
 
     for (const { champ, valeur, retire, sauf } of regles.selonQuestionnaire?.[role] ?? []) {
         // `sauf` : la règle s'applique tant que la réponse n'est **pas** celle-là.

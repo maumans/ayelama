@@ -83,6 +83,29 @@ final class SuccessionVente
         return array_filter(self::heritiers($donnees), fn (array $h) => filter_var($h['administrateur'] ?? false, FILTER_VALIDATE_BOOLEAN));
     }
 
+    /**
+     * Les annexes du contrat propres à la succession : chaque jugement, puis le procès-verbal. Leur
+     * désignation reprend ce qui a été saisi, sans phrase : c'est le modèle qui rédige.
+     *
+     * @return array<int, array{rang: string, libelle: string}>
+     */
+    public static function annexes(array $donnees): array
+    {
+        $jugement = fn (string $quoi, array $l) => $quoi
+            . (filled($l['jugement_numero'] ?? null) ? " n° {$l['jugement_numero']}" : '')
+            . (filled($l['jugement_tribunal'] ?? null) ? ", {$l['jugement_tribunal']}" : '')
+            . (filled($l['jugement_date'] ?? null) ? ", {$l['jugement_date']}" : '');
+
+        $libelles = [$jugement("Jugement d'hérédité", collect($donnees)->filter(fn ($v, $k) => str_starts_with((string) $k, 'succ.jugement_'))
+            ->mapWithKeys(fn ($v, $k) => [substr($k, 5) => $v])->all())];
+        foreach (self::branches($donnees) as $branche) {
+            $libelles[] = $jugement("Jugement d'hérédité de la branche de " . self::feu($branche['civilite'] ?? null) . " {$branche['nom']}", $branche);
+        }
+        $libelles[] = 'Procès-verbal de conseil de famille' . (filled($donnees['pvf.date'] ?? null) ? ", {$donnees['pvf.date']}" : '');
+
+        return array_map(fn (string $l, int $i) => ['rang' => (string) ($i + 1), 'libelle' => $l], $libelles, array_keys($libelles));
+    }
+
     /** L'administrateur, ou `null` tant qu'il n'y en a pas exactement un. */
     public static function administrateur(array $donnees): ?array
     {

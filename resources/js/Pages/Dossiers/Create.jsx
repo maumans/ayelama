@@ -1509,6 +1509,8 @@ export default function DossierCreate() {
                                                                             rendreRepeatable={(f) => (
                                                                                 <RepeatableGroup
                                                                                     fieldDef={f}
+                                                                                    typeActe={typeActe?.code}
+                                                                                    donnees={formValues}
                                                                                     motifs={validationTentee ? blocantsParChamp : null}
                                                                                     value={formValues[f.id] ?? []}
                                                                                     onChange={val => setFormValues(prev => ({ ...prev, [f.id]: val }))}

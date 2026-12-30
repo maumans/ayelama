@@ -1014,6 +1014,9 @@ ag.resolutions
 ag.secretaire_seance
 ag.type
 annee_lettres
+annexes
+annexes.libelle
+annexes.rang
 articles
 articles.designation
 articles.numero

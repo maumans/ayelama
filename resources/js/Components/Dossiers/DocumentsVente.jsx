@@ -92,6 +92,15 @@ export default function DocumentsVente({ dossier, reference, can }) {
                 ))}
             </ul>
 
+            {vente.annexes?.length > 0 && (
+                <div className="mt-3 border-t border-slate-100 pt-3">
+                    <p className="text-xs text-slate-500">Annexes du contrat</p>
+                    <ul className="mt-1 list-disc pl-5 text-sm text-slate-700">
+                        {vente.annexes.map((libelle) => <li key={libelle}>{libelle}</li>)}
+                    </ul>
+                </div>
+            )}
+
             {can?.produireQuittance && vente.quittances.length > 0 && (
                 <div className="mt-3 border-t border-slate-100 pt-3">
                     <p className="text-xs text-slate-500">Quittances : une par versement. Enregistrez d'abord le versement dans « Prix de vente », sinon elle garde des pointillés.</p>

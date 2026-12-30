@@ -27,6 +27,7 @@ import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
  *                  active le sélecteur de client par item)
  *   value        — tableau des items actuels (ex. [{nom:'...', parts_chiffres:'100'}, ...])
  *   onChange     — callback(newArray) appelé à chaque modification
+ *   typeActe, donnees — le type d'acte et les réponses, dont dépendent certaines pièces d'une ligne
  *   readOnly     — si true, affiche sans contrôles d'édition
  *   partiesById  — map id → Partie (avec piecesChecklist), pour afficher la checklist de
  *                  pièces requises sous l'item déjà rattaché à une Partie réelle (item.partie_id
@@ -94,7 +95,7 @@ function filtrerAuxChamps(valeurs, fieldIds, item, remplacement) {
     return retenu;
 }
 
-export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = false, motifs = null, personnesDuDossier = [], onClientCreated, partiesById = {}, piecesRequises = {}, stagedPieces = {}, onStagedPieceChange, piecesBrouillon = {}, onRetirerPieceBrouillon, stagedPiecesRepr = {}, onStagedPieceReprChange, piecesBrouillonRepr = {}, onRetirerPieceBrouillonRepr, onLigneRetiree, onPersonneChangee, reprisePour, optionsDynamiques = {}, valeursRegistre = null }) {
+export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = false, motifs = null, personnesDuDossier = [], onClientCreated, partiesById = {}, piecesRequises = {}, stagedPieces = {}, onStagedPieceChange, piecesBrouillon = {}, onRetirerPieceBrouillon, stagedPiecesRepr = {}, onStagedPieceReprChange, piecesBrouillonRepr = {}, onRetirerPieceBrouillonRepr, onLigneRetiree, onPersonneChangee, reprisePour, optionsDynamiques = {}, valeursRegistre = null, typeActe, donnees }) {
     const { fields = [], min = 1, max = 10, label, clientRole } = fieldDef;
 
     /**
@@ -682,6 +683,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                             // d'Initialisation et jamais demandé ici avant le 2026-11-16 (R06).
                             const piecesRequisesSection = piecesRequisesPour(piecesRequises, {
                                 role: clientRole,
+                                typeActe, donnees, lignes: value, rang: idx,
                                 // Même source que `buildPartiesPayload()` : le serveur exigera le
                                 // jeu de la nature transmise, pas celui d'une autre lecture.
                                 typePersonne: item.type_personne,

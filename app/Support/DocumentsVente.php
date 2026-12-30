@@ -233,6 +233,7 @@ final class DocumentsVente
         return [
             'documents'      => $documents,
             'quittances'     => self::quittances($dossier, $modeles),
+            'annexes'        => SuccessionVente::concerne($dossier->typeActe->code, $donnees) ? array_column(SuccessionVente::annexes($donnees), 'libelle') : [],
             'avertissements' => [
                 ...self::avertissements($dossier->typeActe->code, $donnees),
                 ...self::piecesEnAlerte($dossier),

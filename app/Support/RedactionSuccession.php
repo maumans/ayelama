@@ -62,6 +62,7 @@ final class RedactionSuccession
             'signatures_heritiers' => array_map(fn (array $h, int $i) => [
                 'rang' => (string) ($i + 1), 'nom' => $h['signataire'], 'heritier' => $h['nom_complet'],
             ], $tous, array_keys($tous)),
+            'annexes'                  => SuccessionVente::annexes($donnees),
             'succ.designation'         => SuccessionVente::designation($donnees) ?? self::P,
             'succ.defunt_feu'          => SuccessionVente::feu($donnees['succ.defunt_civilite'] ?? null),
             'succ.nb_heritiers'        => (string) count($tous),
