@@ -22,7 +22,7 @@ class Dossier extends Model
         'date_signature_client', 'date_signature_notaire',
         'non_abouti_at', 'non_abouti_motif', 'non_abouti_precision', 'non_abouti_par_id',
         'documents_choisis',
-        'pieces_vente_exigees',
+        'pieces_vente_exigees', 'mineurs_autorises',
         'bordereau_numero', 'registre_numero', 'registre_date', 'liberation_constatee_le',
     ];
 
@@ -60,6 +60,7 @@ class Dossier extends Model
             'date_signature_notaire' => 'date',
             'non_abouti_at'    => 'datetime',
             'documents_choisis' => 'array',
+            'mineurs_autorises' => 'array',
             'pieces_vente_exigees' => 'boolean',
             'registre_date'    => 'date',
             'liberation_constatee_le' => 'date',

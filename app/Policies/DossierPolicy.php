@@ -266,6 +266,16 @@ class DossierPolicy
     }
 
     /**
+     * Passer outre le blocage d'un héritier mineur : le notaire du dossier, et lui seul — pas même
+     * l'administrateur. C'est sa responsabilité qu'il engage, son nom reste au journal.
+     */
+    public function autoriserMineurs(User $user, Dossier $dossier): bool
+    {
+        return $user->actif && ! $this->estFige($dossier) && $dossier->notaire_id === $user->id
+            && in_array($dossier->etape, [EtapeDossier::Initialisation, EtapeDossier::Edition, EtapeDossier::Revision], true);
+    }
+
+    /**
      * Modifier le questionnaire, la liste des parties et l'accord signé du client —
      * **Initialisation seule** (étape réintroduite le 2026-08-04).
      *

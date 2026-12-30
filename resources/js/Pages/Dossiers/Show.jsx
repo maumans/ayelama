@@ -83,6 +83,7 @@ import {
     motifsParChamp,
 } from "@/lib/blocantsEtape";
 import { BlocantsPanel } from "@/Components/Dossiers/BlocantsPanel";
+import { HeritiersMineurs } from "@/Components/Dossiers/HeritiersMineurs";
 import { AlertesVente, DepotFoncierCard, PrixVenteTab } from "@/Components/Dossiers/SuiviVente";
 import { LignesFacultatives, PlusValueIndicative } from "@/Components/Facturation/FactureVente";
 import { RepeatableGroup } from "@/Components/ui/RepeatableGroup";
@@ -4446,6 +4447,8 @@ function ExpeditionTab({ dossier, reference, can }) {
 const CIBLES_BLOCANTS = {
     // Vente (module Vente, lot 5).
     prix_vente: { tab: "prix", action: "Voir le prix" },
+    succession: { tab: "informations", action: "Corriger le questionnaire" },
+    heritier_mineur: { tab: "informations", action: "Compléter le représentant" },
     liberation: { tab: "prix", action: "Constater la libération" },
     // Règles de société — la correction passe par le questionnaire ou la fiche société.
     soc_denomination: {
@@ -6663,6 +6666,10 @@ export default function DossierShow() {
                         </motion.div>
 
                         <AlertesVente alertes={dossier.alertesVente} />
+                        <HeritiersMineurs
+                            reference={dossier.reference}
+                            suivi={dossier.heritiersMineurs}
+                        />
 
                         {/* Onglets */}
                         <motion.div

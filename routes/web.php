@@ -71,6 +71,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Dates de signature : action à part, restreinte à l'étape Signature. Ces champs
     // étaient dans UpdateDossierRequest, donc modifiables et effaçables à toute étape.
+    Route::post('/dossiers/{dossier:reference}/heritiers-mineurs/autoriser', [DossierController::class, 'autoriserMineurs'])->name('dossiers.mineurs.autoriser');
     Route::patch('/dossiers/{dossier:reference}/signatures', [DossierController::class, 'enregistrerSignatures'])->name('dossiers.signatures');
 
     // Clôture : vérification pièce par pièce de l'inventaire du dossier. Remplace la

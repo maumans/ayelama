@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { HeritiersMineurs } from '@/Components/Dossiers/HeritiersMineurs';
 import { STATUT_META } from '@/data/revisionStatuts';
 
 // Libellés servis par le serveur (`typeDocLabel`) — voir HasTypeDocumentLabel. Seules les
@@ -41,7 +42,7 @@ function buildInitialEtats(documents, savedPoints) {
 }
 
 export default function Revision() {
-    const { dossier, documents, revision, can, blocages = [] } = usePage().props;
+    const { dossier, documents, revision, can, blocages = [], heritiersMineurs } = usePage().props;
 
     const [etats, setEtats] = useState(() => buildInitialEtats(documents, revision?.points));
     const [showRenvoyerDialog, setShowRenvoyerDialog] = useState(false);
@@ -173,6 +174,8 @@ export default function Revision() {
                         </div>
                     </div>
                 )}
+
+                <HeritiersMineurs reference={dossier.reference} suivi={heritiersMineurs} />
 
                 {/* En-tête */}
                 <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>

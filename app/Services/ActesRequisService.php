@@ -7,6 +7,7 @@ use App\Models\DocumentVersion;
 use App\Models\Dossier;
 use App\Models\ModeleActe;
 use App\Support\CheminModele;
+use App\Support\ControlesSuccession;
 use App\Support\DocumentsVente;
 use App\Support\VariantesTypeActe;
 use App\Support\VocabulaireSociete;
@@ -102,7 +103,7 @@ class ActesRequisService
             }
         }
 
-        return $blocages;
+        return [...$blocages, ...ControlesSuccession::blocages($dossier)];
     }
 
     /**

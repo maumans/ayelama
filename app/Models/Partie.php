@@ -512,6 +512,12 @@ class Partie extends Model
         return $regles;
     }
 
+    /** @return array<string, string> les pièces d'un jeu, catégorie ⇒ libellé */
+    public static function jeuDePieces(string $jeu): array
+    {
+        return self::PIECES_REQUISES[$jeu] ?? [];
+    }
+
     private static function reglesCompletes(): array
     {
         return [

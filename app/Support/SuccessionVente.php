@@ -36,6 +36,9 @@ final class SuccessionVente
     public const PV_ETUDE  = "Établi par l'étude";
     public const PV_FOURNI = 'Fourni par la famille';
 
+    /** Valeur de `bien.origine_mode` dans une vente ordinaire. */
+    public const ORIGINE_HERITAGE = 'Héritage';
+
     public static function concerne(?string $codeTypeActe, array $donnees): bool
     {
         return in_array($codeTypeActe, self::TYPES_ACTES, true) && self::vendeurEstUneSuccession($donnees);
@@ -66,6 +69,12 @@ final class SuccessionVente
         $lignes = $donnees[$bloc] ?? null;
 
         return array_filter(is_array($lignes) ? $lignes : [], fn ($l) => is_array($l) && self::cleNom($l[$nom] ?? null) !== '');
+    }
+
+    /** Sans branche nommée, on est héritier direct. */
+    public static function estDirect(array $heritier): bool
+    {
+        return in_array(self::cleNom($heritier['branche'] ?? null), ['', self::cleNom(self::DIRECT)], true);
     }
 
     /** @return array<int, array<string, mixed>> un seul élément dans une succession correcte */

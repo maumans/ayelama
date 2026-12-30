@@ -242,6 +242,8 @@ final class DocumentsVente
     {
         $vendeur   = VarianteVente::estSociete($donnees[VarianteVente::CLE_VENDEUR] ?? null);
 
+        $succession = SuccessionVente::concerne($codeTypeActe, $donnees);
+
         $origine = $donnees['bien.origine_mode'] ?? null;
         $regime  = $donnees['fiscalite.regime'] ?? null;
         $clause  = self::FAVEUR_DU_CONTRAT[$codeTypeActe] ?? null;
@@ -250,7 +252,7 @@ final class DocumentsVente
             RedactionVente::natureMelangee($donnees)
                 ? "Une personne et une société sont du même côté : l'acte cite les deux, mais ne présente en détail que celles de la même nature que la première. Ajoutez l'autre présentation."
                 : null,
-            RedactionVente::plusieurs($donnees, 'pp') || RedactionVente::plusieurs($donnees, 'acq')
+            ! $succession && RedactionVente::plusieurs($donnees, 'pp') || RedactionVente::plusieurs($donnees, 'acq')
                 ? "Plusieurs vendeurs ou acquéreurs : la suite des textes reste écrite pour « LE VENDEUR » et « L'ACQUEREUR ». Relisez les accords."
                 : null,
             $codeTypeActe === 'VTE-IMM' && RedactionVente::plusieurs($donnees, 'acq')
@@ -259,7 +261,8 @@ final class DocumentsVente
             self::estVrai($donnees[self::CLE_PROCURATION] ?? null) && ! self::estVrai($donnees['pp.est_represente'] ?? null)
                 ? "Le modèle de procuration ne sert qu'au premier vendeur : il ne convient pas à une autre partie représentée."
                 : null,
-            filled($origine) && $origine !== self::ORIGINE_ACHAT
+            // Des héritiers ont leur propre modèle : le texte « acheté par le vendeur » n'y est pas.
+            ! $succession && filled($origine) && $origine !== self::ORIGINE_ACHAT
                 ? "Le vendeur n'a pas acheté le bien ({$origine}) : le texte sur l'origine de propriété ne convient pas, l'étude doit fournir la rédaction."
                 : null,
             $clause && in_array($regime, self::FAVEURS, true) && $regime !== $clause

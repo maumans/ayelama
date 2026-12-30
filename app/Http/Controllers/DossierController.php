@@ -982,6 +982,7 @@ class DossierController extends Controller
                 'documentsVente' => DocumentsVente::pourDossier($dossier, $this->typesProductibles($dossier)),
                 'suiviPrix'      => \App\Support\SuiviPrixVente::pourEcran($dossier),
                 'signataires'    => SignaturesVente::pourEcran($dossier),
+                'heritiersMineurs' => \App\Support\ControlesSuccession::pourEcran($dossier),
                 'alertesVente'   => \App\Support\AlertesVente::pour($dossier),
                 'factureVente'   => \App\Support\FacturationVente::pourEcran($dossier),
                 'depotFoncier'   => $dossier->typeActe?->code === 'VTE-IMM' ? [
@@ -1285,6 +1286,27 @@ class DossierController extends Controller
      * `inline` : le lecteur PDF natif du navigateur fournit à la fois impression et
      * téléchargement, sans UI supplémentaire à construire.
      */
+    /** Le notaire passe outre le blocage des héritiers mineurs. Un mineur ajouté ensuite rebloque. */
+    public function autoriserMineurs(Request $request, Dossier $dossier)
+    {
+        $this->authorize('autoriserMineurs', $dossier);
+        $data = $request->validate(['motif' => ['required', 'string', 'min:5', 'max:1000']], [
+            'motif.*' => 'Indiquez le motif de votre décision.',
+        ]);
+
+        $noms = array_column(\App\Support\ControlesSuccession::mineurs($dossier), 'nom');
+        abort_if($noms === [], 422, 'Aucun héritier mineur dans ce dossier.');
+
+        $dossier->update(['mineurs_autorises' => [
+            'motif' => $data['motif'], 'par' => auth()->user()->name, 'par_id' => auth()->id(), 'le' => now()->toDateString(),
+            'noms' => $noms, 'personnes' => array_map(\App\Support\SuccessionVente::cleNom(...), $noms),
+        ]]);
+        JournalActivite::enregistrer($dossier, 'Blocage levé pour héritier mineur (' . implode(', ', $noms) . ") : {$data['motif']}", 'modification',
+            ['motif' => $data['motif'], 'personnes' => $noms]);
+
+        return back()->with('success', 'Blocage levé, votre motif est conservé au journal.');
+    }
+
     public function telechargerFicheRecueil(Dossier $dossier, \App\Services\FicheRecueilPdfService $ficheService)
     {
         $this->authorize('view', $dossier);
@@ -1342,6 +1364,14 @@ class DossierController extends Controller
         unset($data['signataires']);
         if ($signataires->isNotEmpty() && array_key_exists('date_signature_client', $data)) {
             $parPartie += $signataires->mapWithKeys(fn ($p) => [$p->id => $data['date_signature_client']])->all();
+        }
+
+        // Même borne que le questionnaire (`CONTRAINTES`), sur la date qui fera foi.
+        $donnees = $dossier->questionnaire?->donnees ?? [];
+        $pv      = \App\Support\SuccessionVente::concerne($dossier->typeActe?->code, $donnees)
+            ? \App\Support\SuiviPrixVente::date($donnees['pvf.date'] ?? null) : null;
+        if ($pv && collect($parPartie)->merge(array_values($data))->filter()->contains(fn ($d) => \Carbon\Carbon::parse($d)->lt($pv))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['signataires' => "Une signature ne peut pas précéder le procès-verbal du conseil de famille ({$pv->format('d/m/Y')})."]);
         }
 
         $dossier->update($data);

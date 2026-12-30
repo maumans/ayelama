@@ -125,6 +125,7 @@ class RevisionController extends Controller
                 ])->values(),
             // Ce que le serveur refusera : dit avant que la grille soit remplie, pas après.
             'blocages' => array_column(app(\App\Services\ActesRequisService::class)->blocages($dossier), 'texte'),
+            'heritiersMineurs' => \App\Support\ControlesSuccession::pourEcran($dossier),
             'revision' => $dossier->revision ? [
                 'id'           => $dossier->revision->id,
                 'statut'       => $dossier->revision->statut?->value,
