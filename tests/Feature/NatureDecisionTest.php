@@ -65,12 +65,16 @@ class NatureDecisionTest extends TestCase
         // réapparaîtrait en silence sur toutes les SARLU.
         $source = file_get_contents(resource_path('js/data/questionnaires.js'));
         $this->assertSame(1, preg_match(
-            "/id: 'ag\.quorum_atteint'.*?showIf: \{ field: 'ag\.type', equals: \"(.*?)\", not: true \}/s",
+            "/id: 'ag\.quorum_atteint'.*?showIf: \{ all: \[(.*?)\] \}/s",
             $source,
             $m,
-        ), 'Le quorum doit être masqué pour une décision de l\'associé unique.');
+        ), 'Le quorum doit être masqué quand une seule personne décide.');
+        preg_match_all("/field: 'ag\.type', equals: (['\"])(.*?)\\1, not: true/", $m[1], $masques);
 
-        $this->assertSame(TypeAssemblee::LIBELLE_ASSOCIE_UNIQUE, $m[1]);
+        $this->assertSame(
+            [TypeAssemblee::LIBELLE_ASSOCIE_UNIQUE, TypeAssemblee::LIBELLE_ACTIONNAIRE_UNIQUE, TypeAssemblee::SocieteMere->label()],
+            $masques[2],
+        );
     }
 
     public function test_le_resolveur_js_ne_porte_aucun_libelle_en_dur(): void

@@ -122,6 +122,8 @@ class RevisionController extends Controller
                     'url_preview'   => route('documents.preview', $doc),
                     'has_file'      => (bool) $doc->versionActuelle,
                 ])->values(),
+            // Ce que le serveur refusera : dit avant que la grille soit remplie, pas après.
+            'blocages' => array_column(app(\App\Services\ActesRequisService::class)->blocages($dossier), 'texte'),
             'revision' => $dossier->revision ? [
                 'id'           => $dossier->revision->id,
                 'statut'       => $dossier->revision->statut?->value,
@@ -217,6 +219,10 @@ class RevisionController extends Controller
                     . implode(', ', array_map(fn ($nom) => "« {$nom} »", $sansFichier))
                     . '. Marquez-les « à corriger » et renvoyez le dossier : le rédacteur les déposera.'],
             ]);
+        }
+
+        if ($blocages = app(\App\Services\ActesRequisService::class)->blocages($dossier)) {
+            throw ValidationException::withMessages(['revision' => array_column($blocages, 'texte')]);
         }
 
         $revision->valider(auth()->user());

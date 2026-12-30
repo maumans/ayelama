@@ -18,12 +18,15 @@ import { cn } from '@/lib/utils';
  * questionnaire (`Dossiers/Show.jsx`) — un type de champ géré d'un seul côté rendrait la
  * valeur non modifiable après la création du dossier.
  *
+ * `masquees` retire des options de l'affichage et `libelle` change ce qui se lit, jamais la valeur
+ * enregistrée : une SA lit « Cession d'actions », le dossier garde « Cession de parts sociales ».
+ *
  * `exclusions` — `{ [libellé]: { [libellé exclu]: 'motif' } }` — rend certaines options
  * mutuellement exclusives. Le composant reste **générique** : il ne connaît aucune notion de
  * société, et la logique d'exclusion elle-même vit dans `@/lib/exclusionsChoix` (fonctions pures,
  * vérifiables sans rendu).
  */
-export function ChoixMultiple({ field, valeurs, onChange, idPrefix = '', exclusions = {} }) {
+export function ChoixMultiple({ field, valeurs, onChange, idPrefix = '', exclusions = {}, masquees = [], libelle = (o) => o }) {
     const selection = Array.isArray(valeurs) ? valeurs : [];
 
     const basculer = (option) => {
@@ -38,7 +41,7 @@ export function ChoixMultiple({ field, valeurs, onChange, idPrefix = '', exclusi
     return (
         <div className="space-y-2">
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {(field.options ?? []).map(option => {
+                {(field.options ?? []).filter(o => !masquees.includes(o)).map(option => {
                     const actif = selection.includes(option);
                     const motif = motifBlocage(option, selection, exclusions);
                     const bloque = motif !== null;
@@ -63,7 +66,7 @@ export function ChoixMultiple({ field, valeurs, onChange, idPrefix = '', exclusi
                                 disabled={bloque}
                                 onCheckedChange={() => basculer(option)}
                             />
-                            <span className="leading-snug">{option}</span>
+                            <span className="leading-snug">{libelle(option)}</span>
                         </label>
                     );
                 })}
@@ -73,7 +76,7 @@ export function ChoixMultiple({ field, valeurs, onChange, idPrefix = '', exclusi
                 <p key={paire.join('|')} className="flex items-start gap-1.5 text-xs text-danger-text">
                     <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
                     <span>
-                        <strong>« {paire[0]} » et « {paire[1]} » ne peuvent pas être décidées ensemble.</strong>{' '}
+                        <strong>« {libelle(paire[0])} » et « {libelle(paire[1])} » ne peuvent pas être décidées ensemble.</strong>{' '}
                         {motif} Décochez l'une des deux.
                     </span>
                 </p>

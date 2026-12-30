@@ -9,7 +9,7 @@ import { PhoneField } from '@/components/ui/phone-field';
 import { DateField } from '@/components/ui/date-field';
 import { frDateToISO, isoDateToFR, isoDateSeule } from '@/lib/dates';
 import { NumberField } from '@/components/ui/number-field';
-import { FORMES_SOCIETE } from '@/data/questionnaires';
+import { FORMES_REGISTRE } from '@/data/questionnaires';
 import { desaccordValeurNominale } from '@/lib/calculsSociete';
 import { toast } from '@/lib/toast';
 
@@ -211,7 +211,7 @@ export function ModalNouvelleSociete({ open, onClose, onSaved, initialValues, so
                                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-seal"
                                 >
                                     <option value="">— Choisir —</option>
-                                    {FORMES_SOCIETE.map(o => <option key={o} value={o}>{o}</option>)}
+                                    {FORMES_REGISTRE.map(o => <option key={o} value={o}>{o}</option>)}
                                 </select>
                                 {erreur('forme')}
                             </div>

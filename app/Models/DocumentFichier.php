@@ -34,6 +34,8 @@ class DocumentFichier extends Model
         'est_signe_cachete', 'signe_cachete_at', 'signe_cachete_par_id',
         // Accord client (R23) : papier ou écran, qui a signé, et sur quel contenu.
         'mode_signature', 'signataire', 'empreinte_questionnaire',
+        // Statuts mis à jour : les articles à reprendre à la main (App\Support\StatutsMisAJour).
+        'articles_a_reprendre', 'articles_repris_at', 'articles_repris_par_id',
     ];
 
     protected function casts(): array
@@ -45,9 +47,17 @@ class DocumentFichier extends Model
             'est_signe_cachete' => 'boolean',
             'numero_etude_appose' => 'boolean',
             'signe_cachete_at'  => 'datetime',
+            'articles_a_reprendre' => 'array',
+            'articles_repris_at'   => 'datetime',
             // Détaché d'un propriétaire disparu (décision #188, App\Support\DocumentsOrphelins).
             'detache_le'        => 'datetime',
         ];
+    }
+
+    /** Articles que l'étude n'a pas encore confirmé avoir repris. @return array<int, array> */
+    public function articlesEnAttente(): array
+    {
+        return $this->articles_repris_at ? [] : ($this->articles_a_reprendre ?? []);
     }
 
     public function documentable()

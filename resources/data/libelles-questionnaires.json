@@ -8842,6 +8842,10 @@
       "label": "Valeur nominale d'une part (GNF)"
      },
      {
+      "id": "mere.denomination",
+      "label": "Société mère actuelle"
+     },
+     {
       "id": "soc.siege_ville",
       "label": "Ville du siège actuel"
      },
@@ -9749,6 +9753,68 @@
      {
       "id": "gerant_entrant.pouvoirs",
       "label": "Pouvoirs conférés"
+     }
+    ]
+   },
+   {
+    "section": "Commissaire aux comptes",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.commissaire_fonction",
+      "label": "Fonction"
+     },
+     {
+      "id": "modif.commissaire_sortant",
+      "label": "Commissaire sortant"
+     },
+     {
+      "id": "modif.commissaire_entrant",
+      "label": "Nouveau commissaire aux comptes"
+     },
+     {
+      "id": "modif.commissaire_adresse",
+      "label": "Adresse du nouveau commissaire"
+     }
+    ]
+   },
+   {
+    "section": "Nouvelle société mère",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.mere_denomination",
+      "label": "Nouvelle société mère"
+     },
+     {
+      "id": "modif.mere_forme",
+      "label": "Forme juridique"
+     },
+     {
+      "id": "modif.mere_siege",
+      "label": "Siège social"
+     },
+     {
+      "id": "modif.mere_registre",
+      "label": "Numéro d'immatriculation"
+     },
+     {
+      "id": "modif.mere_representant",
+      "label": "Représentant légal"
+     }
+    ]
+   },
+   {
+    "section": "Fermeture de la succursale",
+    "role": null,
+    "champs": [
+     {
+      "id": "modif.fermeture_date",
+      "label": "Date de fermeture"
+     },
+     {
+      "id": "modif.fermeture_motif",
+      "label": "Motif de la fermeture"
      }
     ]
    },

@@ -11,6 +11,7 @@ use App\Services\EtatSocieteService;
 use App\Services\SocieteMutationService;
 use App\Support\Normalisation;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 /**
@@ -383,11 +384,12 @@ class SocieteController extends Controller
         return $request;
     }
 
-    private function regles(): array
+    private function regles(?Societe $societe = null): array
     {
         return [
             'denomination'             => ['required', 'string', 'max:200'],
-            'forme'                    => ['nullable', 'string', 'max:50'],
+            // Une forme inconnue déjà au registre peut être réenregistrée telle quelle, pas saisie.
+            'forme'                    => ['nullable', 'string', 'max:50', Rule::in([...Societe::formesAdmises(), ...array_filter([$societe?->forme])])],
             'sigle'                    => ['nullable', 'string', 'max:50'],
             'rccm_numero'              => ['nullable', 'string', 'max:100'],
             'nif'                      => ['nullable', 'string', 'max:100'],
@@ -463,7 +465,7 @@ class SocieteController extends Controller
     {
         $this->authorize('update', $societe);
 
-        $societe->update($this->normaliserDates($request)->validate($this->regles(), $this->messagesValidation()));
+        $societe->update($this->normaliserDates($request)->validate($this->regles($societe), $this->messagesValidation()));
 
         return response()->json($this->presenter($societe->fresh()));
     }
@@ -484,6 +486,7 @@ class SocieteController extends Controller
             // Dirigeant en exercice, calculé : préremplit `soc.gerant_actuel` au rattachement plutôt
             // que de le laisser saisir alors qu'il est connu du registre.
             'gerant_actuel'    => $societe->gerantActuel(),
+            'societe_mere'     => $societe->societeMere(),
             // Cycle de vie de la fiche. `statut_label` et `statut_explication` accompagnent la
             // valeur pour que le sélecteur affiche son badge sans redéclarer l'enum en JavaScript.
             'statut'             => $societe->statut->value,

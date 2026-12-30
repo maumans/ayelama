@@ -35,6 +35,7 @@ const copier = (relatif, transformer = (t) => t) => {
 };
 
 copier('resources/js/lib/dates.js');
+copier('resources/js/lib/vocabulaireSociete.js');
 const urlChampsClient = copier('resources/js/lib/clientFields.js');
 const urlQuestionnaires = copier('resources/js/data/questionnaires.js', (t) => t.replace(
     /^import \{ anneePremierExercice \} from '@\/lib\/dates';$/m,

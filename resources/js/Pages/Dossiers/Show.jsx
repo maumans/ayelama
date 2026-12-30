@@ -93,6 +93,7 @@ import { ClientRoleSection } from "@/Components/ui/client-role-section";
 import { ClientPicker } from "@/Components/ui/client-picker";
 import { ChoixMultiple } from "@/Components/ui/choix-multiple";
 import { tableExclusionsModification } from "@/lib/exclusionsChoix";
+import { optionsMasquees, selonForme } from "@/lib/vocabulaireSociete";
 import { PiecesConstitutivesCard } from "@/Components/Societes/PiecesConstitutivesCard";
 import {
     AccordClientCard,
@@ -516,9 +517,9 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
     );
     // Modifications statutaires mutuellement exclusives — mêmes exclusions qu'à la création : un
     // garde-fou posé d'un seul côté laisserait la combinaison interdite ressaisissable ici.
-    const exclusionsModification = tableExclusionsModification(
-        usePage().props.typesModification,
-    );
+    const typesModification = usePage().props.typesModification;
+    const exclusionsModification =
+        tableExclusionsModification(typesModification);
     // Lu ici, une fois : il était lu par `usePage()` **dans le JSX** du rendu des sections, donc
     // un hook appelé seulement quand une section de rôle se rend — même défaut que celui corrigé
     // dans Create.jsx le 2026-11-16 (ordre des hooks variable d'un rendu à l'autre).
@@ -1172,6 +1173,22 @@ function ModalEditQuestionnaire({ open, onClose, dossier, societe }) {
                                                                 idPrefix="qedit-"
                                                                 exclusions={
                                                                     exclusionsModification
+                                                                }
+                                                                masquees={
+                                                                    f.id === "modif.types"
+                                                                        ? optionsMasquees(
+                                                                              typesModification,
+                                                                              formValues["soc.forme"],
+                                                                              formValues[f.id],
+                                                                          )
+                                                                        : []
+                                                                }
+                                                                libelle={(o) =>
+                                                                    selonForme(
+                                                                        o,
+                                                                        formValues["soc.forme"],
+                                                                        [],
+                                                                    )
                                                                 }
                                                             />
                                                         )}
@@ -2786,6 +2803,106 @@ function BoutonVersionCorrigee({ doc }) {
     );
 }
 
+/** Un acte que l'application ne sait pas produire : pourquoi, et de quoi déposer celui de l'étude. */
+function ActeAbsent({ acte, reference }) {
+    const inputRef = useRef(null);
+    const [envoi, setEnvoi] = useState(false);
+
+    const deposer = (fichier) => {
+        if (!fichier) return;
+        setEnvoi(true);
+        // Un document vierge existe déjà au dossier : on lui donne son fichier au lieu d'en ajouter un.
+        router.post(
+            acte.document_id
+                ? `/documents/${acte.document_id}/corriger`
+                : `/dossiers/${reference}/documents`,
+            acte.document_id
+                ? { fichier }
+                : { nom: acte.nom, categorie: acte.type_document, fichier },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: notifyValidationError,
+                onFinish: () => {
+                    setEnvoi(false);
+                    if (inputRef.current) inputRef.current.value = "";
+                },
+            },
+        );
+    };
+
+    return (
+        <li className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+                <p className="text-sm font-medium text-danger-text">{acte.libelle}</p>
+                <p className="text-xs text-slate-600">{acte.raison}</p>
+            </div>
+            <input
+                ref={inputRef}
+                type="file"
+                accept=".doc,.docx,.odt,.pdf"
+                className="hidden"
+                aria-label={`Déposer ${acte.libelle}`}
+                onChange={(e) => deposer(e.target.files?.[0])}
+            />
+            <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                disabled={envoi}
+                onClick={() => inputRef.current?.click()}
+            >
+                <Upload className="h-3.5 w-3.5" />
+                {envoi ? "Envoi…" : "Déposer l'acte"}
+            </Button>
+        </li>
+    );
+}
+
+/** Articles des statuts que l'application ne sait pas réécrire : la liste, et la confirmation. */
+function ArticlesAReprendre({ doc }) {
+    const [envoi, setEnvoi] = useState(false);
+    if (!doc.articles_a_reprendre?.length) return null;
+
+    return (
+        <div className="mt-2 rounded-md border border-red-200 bg-danger-bg p-3">
+            <p className="text-xs font-medium text-danger-text">
+                À compléter à la main avant la certification
+            </p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-slate-700">
+                {doc.articles_a_reprendre.map((a) => (
+                    <li key={`${a.article}-${a.modification}`}>
+                        <span className="font-medium">{a.article}</span> — {a.modification}
+                        {a.valeur ? ` : ${a.valeur}` : ""}
+                    </li>
+                ))}
+            </ul>
+            {doc.peut_corriger && (
+                <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-2"
+                    disabled={envoi}
+                    onClick={() => {
+                        setEnvoi(true);
+                        router.post(
+                            `/documents/${doc.id}/confirmer-articles`,
+                            {},
+                            {
+                                preserveScroll: true,
+                                onError: notifyValidationError,
+                                onFinish: () => setEnvoi(false),
+                            },
+                        );
+                    }}
+                >
+                    J'ai déposé la version corrigée
+                </Button>
+            )}
+        </div>
+    );
+}
+
 function UploadSigneButton({ doc }) {
     const inputRef = useRef(null);
     const [uploading, setUploading] = useState(false);
@@ -3090,6 +3207,20 @@ function DocumentsTab({
                         </Button>
                     </div>
                 )}
+                {/* Ce que l'application ne sait pas produire : sans cet encart, un procès-verbal sans
+                    modèle manquait au dossier sans que rien ne le dise (2026-12-30). */}
+                {(dossier.actesAbsents?.length ?? 0) > 0 && (
+                    <div className="mx-5 mt-1 mb-4 rounded-lg border border-red-200 bg-danger-bg p-4">
+                        <p className="text-sm font-medium text-danger-text">
+                            Actes requis absents du dossier
+                        </p>
+                        <ul className="mt-3 space-y-3">
+                            {dossier.actesAbsents.map((a) => (
+                                <ActeAbsent key={a.nom} acte={a} reference={reference} />
+                            ))}
+                        </ul>
+                    </div>
+                )}
                 {!dossier.documents?.length ? (
                     <div className="px-5 py-10 text-center">
                         <FileText className="h-10 w-10 text-slate-200 mx-auto mb-3" />
@@ -3189,6 +3320,7 @@ function DocumentsTab({
                                                                 typeActeCode={dossier.typeActe?.code}
                                                                 onCompleter={can?.modifierQuestionnaire ? onEditQuest : null}
                                                             />
+                                                            <ArticlesAReprendre doc={doc} />
                                                             {aCorreiger && (
                                                                 <Badge
                                                                     variant="danger"
@@ -4227,6 +4359,12 @@ const CIBLES_BLOCANTS = {
         action: "Compléter les parties",
     },
     modif_gerant: { tab: "informations", action: "Corriger le questionnaire" },
+    modif_forme: { tab: "informations", action: "Corriger le questionnaire" },
+    modif_commissaire: { tab: "informations", action: "Corriger le questionnaire" },
+    modif_societe_mere: { tab: "informations", action: "Corriger le questionnaire" },
+    modif_fermeture: { tab: "informations", action: "Corriger le questionnaire" },
+    actes_requis: { tab: "documents", action: "Voir les actes" },
+    statuts_a_reprendre: { tab: "documents", action: "Voir les actes" },
     // Dissolution-liquidation.
     dissolution_phase: { tab: "informations", action: "Choisir la phase" },
     dissolution_cycle_vie: { tab: "informations", action: "Voir le registre" },
@@ -4397,6 +4535,10 @@ function getStepBlockers(dossier) {
                 }[revision?.statut] ??
                 "La certification doit être validée avant de passer aux signatures";
             return [
+                ...(dossier.blocantsMetier ?? []).map((a) => ({
+                    ...(CIBLES_BLOCANTS[a.cle] ?? {}),
+                    ...a,
+                })),
                 { texte, tab: "revision", action: "Ouvrir la certification" },
             ];
         }

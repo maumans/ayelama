@@ -99,6 +99,36 @@ class Societe extends Model
      */
     private const COLONNES_DATE = ['date_constitution'];
 
+    /**
+     * Une succursale a sa fiche et se modifie, mais **n'est pas une forme de société** : la ranger dans
+     * {@see FormeSociete} lui ferait hériter d'un capital minimum et de la grille des constitutions
+     * (décision #202). Miroir de `FORME_SUCCURSALE` (`resources/js/lib/vocabulaireSociete.js`).
+     */
+    public const FORME_SUCCURSALE = 'Succursale';
+
+    /** @return array<int, string> Ce que le registre et une modification acceptent comme forme. */
+    public static function formesAdmises(): array
+    {
+        return [...array_column(FormeSociete::cases(), 'value'), self::FORME_SUCCURSALE];
+    }
+
+    public function estSuccursale(): bool
+    {
+        return trim((string) $this->forme) === self::FORME_SUCCURSALE;
+    }
+
+    /** La société mère d'une succursale : la dernière modification portée au registre, sinon l'ouverture. */
+    public function societeMere(): ?string
+    {
+        if (! $this->estSuccursale()) {
+            return null;
+        }
+
+        $nom = $this->direction['societe_mere'] ?? $this->dossier?->questionnaire?->donnees['mere.denomination'] ?? null;
+
+        return filled($nom) ? trim((string) $nom) : null;
+    }
+
     protected function casts(): array
     {
         return [
@@ -338,6 +368,10 @@ class Societe extends Model
             $donnees['soc.gerant_actuel'] = $gerant;
         }
 
+        if ($mere = $this->societeMere()) {
+            $donnees['mere.denomination'] = $mere;
+        }
+
         return $donnees;
     }
 
@@ -498,7 +532,8 @@ class Societe extends Model
                 'id'             => $piece?->id,
                 'categorie'      => $slug,
                 'label'          => $definition['label'],
-                'requis'         => $definition['requis'],
+                // Une succursale n'a pas de statuts : les exiger bloquerait toute modification.
+                'requis'         => $definition['requis'] && ! ($slug === 'statuts' && $this->estSuccursale()),
                 'est_fourni'     => (bool) $piece?->est_fourni,
                 'aUnFichier'     => (bool) $piece?->versionActuelle,
                 'chemin_fichier' => $piece?->versionActuelle?->chemin_fichier,
@@ -578,7 +613,10 @@ class Societe extends Model
      * Un fichier retouché (`upload`, `signe_cachete`…) est en revanche copié tel quel : c'est le
      * texte du clerc, et lui seul.
      *
-     * @return array{absolu: string, origine: string, reproduire?: DocumentFichier}|null
+     * `depuis` dit ce que ce texte contient déjà : toute modification plus récente reste à y porter
+     * ({@see modificationsApres()}).
+     *
+     * @return array{absolu: string, origine: string, reproduire?: DocumentFichier, depuis?: mixed}|null
      */
     public function gabaritStatutsEnVigueur(): ?array
     {
@@ -587,7 +625,7 @@ class Societe extends Model
         $depose = $this->statutsEnVigueur();
 
         if ($this->estDocx($depose) && $chemin = $this->cheminExploitable($depose)) {
-            return ['absolu' => $chemin, 'origine' => 'les statuts déposés au registre'];
+            return ['absolu' => $chemin, 'origine' => 'les statuts déposés au registre', 'depuis' => $depose->versionActuelle->created_at];
         }
 
         // 2. Statuts mis à jour de la dernière modification effective.
@@ -607,6 +645,7 @@ class Societe extends Model
             return [
                 'absolu'  => $this->cheminExploitable($modification),
                 'origine' => 'les statuts mis à jour du dossier ' . $modification->documentable->reference,
+                'depuis'  => $modification->documentable,
             ];
         }
 
@@ -634,6 +673,27 @@ class Societe extends Model
         }
 
         return null;
+    }
+
+    /**
+     * Les modifications déjà effectives que des statuts pris à ce point ne contiennent pas.
+     *
+     * @param  Dossier|\Carbon\CarbonInterface|null $depuis `null` : les statuts de constitution
+     * @return array<int, Dossier>
+     */
+    public function modificationsApres(mixed $depuis, Dossier $enCours): array
+    {
+        return Dossier::where('societe_id', $this->id)
+            ->whereKeyNot($enCours->id)
+            ->whereHas('typeActe', fn ($q) => $q->where('code', 'SOC-MOD'))
+            ->whereIn('etape', [EtapeDossier::Expedition->value, EtapeDossier::Cloture->value])
+            ->when($depuis instanceof Dossier, fn ($q) => $q->where('id', '>', $depuis->id))
+            ->when($depuis instanceof \DateTimeInterface, fn ($q) => $q->where('created_at', '>', $depuis))
+            ->with('questionnaire', 'typeActe')
+            ->orderBy('id')
+            ->get()
+            ->reject(fn (Dossier $d) => $d->estNonAbouti())
+            ->all();
     }
 
     /** Version courante produite par l'application et jamais remplacée par un fichier du clerc. */

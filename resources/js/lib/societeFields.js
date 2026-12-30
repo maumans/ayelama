@@ -108,6 +108,9 @@ export function mapSocieteToQuestionnaire(societe) {
         valeurs['gerant_sortant.prenom_nom'] = societe.gerant_actuel;
     }
 
+    // Succursale : calculée elle aussi (`Societe::societeMere()`), donc préremplie et modifiable.
+    if (societe.societe_mere) valeurs['mere.denomination'] = societe.societe_mere;
+
     return valeurs;
 }
 

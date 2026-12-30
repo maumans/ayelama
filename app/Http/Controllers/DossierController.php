@@ -330,6 +330,39 @@ class DossierController extends Controller
     }
 
     /**
+     * Refuse une forme juridique hors liste sur un dossier qui porte sur une société existante.
+     *
+     * Le serveur prenait n'importe quel texte (SOC-2026-0023, 2026-12-30), et rien de ce qui dépend de
+     * la forme ne s'appliquait plus, en silence. La valeur déjà au registre ou au dossier passe : un
+     * ancien dossier doit pouvoir se réenregistrer.
+     *
+     * @param  array<string, mixed> $donnees
+     */
+    private function refuserFormeInconnue(array $donnees, ?TypeActe $typeActe, ?int $societeId, ?Dossier $dossier = null): void
+    {
+        if (! in_array($typeActe?->code, ['SOC-MOD', 'SOC-DIS'], true)) {
+            return;
+        }
+
+        $avant = $dossier?->questionnaire?->donnees ?? [];
+
+        foreach (['soc.forme', 'modif.forme_nouvelle'] as $cle) {
+            $forme  = $donnees[$cle] ?? null;
+            $admises = [
+                ...($cle === 'soc.forme' ? Societe::formesAdmises() : array_column(FormeSociete::cases(), 'value')),
+                $avant[$cle] ?? null,
+                $cle === 'soc.forme' ? Societe::find($societeId)?->forme : null,
+            ];
+
+            if (filled($forme) && ! in_array($forme, $admises, true)) {
+                $message = 'Forme juridique inconnue. Choisissez-la dans la liste : ' . implode(', ', Societe::formesAdmises()) . '.';
+
+                throw \Illuminate\Validation\ValidationException::withMessages(["donnees.{$cle}" => [$message], $cle => [$message]]);
+            }
+        }
+    }
+
+    /**
      * Refuse une dénomination sociale si une société portant ce nom a déjà dépassé
      * l'étape de formalités (officiellement créée / immatriculée au RCCM ou à l'API).
      *
@@ -416,6 +449,7 @@ class DossierController extends Controller
 
         $this->refuserDatesIncoherentes($data['donnees'] ?? []);
         $this->refuserDenominationDejaCreee($data['donnees'] ?? [], $typeActe);
+        $this->refuserFormeInconnue($data['donnees'] ?? [], $typeActe, $data['societe_id'] ?? null);
 
         // Brouillon dont ce dossier est l'aboutissement : il détient les pièces déjà
         // téléversées pendant la saisie. Chargé hors transaction, supprimé après
@@ -819,14 +853,18 @@ class DossierController extends Controller
             return;
         }
 
+        // L'ouverture d'une succursale crée aussi sa fiche : sans forme ni origine (avant le 2026-12-30),
+        // la modifier ensuite réclamait des statuts qu'elle n'a pas.
+        $ouverture = $typeActe->code === 'SOC-SUC';
+
         // `dossier_id` n'est posé que par une **constitution** : c'est le dossier qui a créé la
         // société. Une modification ou une dissolution sur une société hors registre crée bien sa
         // fiche — sans quoi la saisie ne servirait qu'une fois et le dossier suivant la
         // redemanderait — mais sans s'en déclarer l'origine. C'est aussi ce qui fait que son
         // dossier constitutif reste exigé (`Societe::exigePiecesConstitutives()`).
         $societe = Societe::create([
-            ...Societe::depuisQuestionnaire($donnees, $forme?->value),
-            'dossier_id' => $forme ? $dossier->id : null,
+            ...Societe::depuisQuestionnaire($donnees, $forme?->value ?? ($ouverture ? Societe::FORME_SUCCURSALE : null)),
+            'dossier_id' => $forme || $ouverture ? $dossier->id : null,
         ]);
         $dossier->update(['societe_id' => $societe->id]);
     }
@@ -902,6 +940,10 @@ class DossierController extends Controller
                 // correction ne doit pas modifier en silence les dossiers d'autres clercs — mais
                 // l'écart doit se voir, sinon un acte manquant reste invisible.
                 'actesManquants' => $this->actesManquants($dossier, $generateur),
+                'actesAbsents' => $this->typesProductibles($dossier) === [] ? [] : array_values(array_filter(
+                    app(\App\Services\ActesRequisService::class)->absents($dossier),
+                    fn (array $a) => ! $a['productible'],
+                )),
                 'documentsVente' => DocumentsVente::pourDossier($dossier, $this->typesProductibles($dossier)),
                 'suiviPrix'      => \App\Support\SuiviPrixVente::pourEcran($dossier),
                 'signataires'    => SignaturesVente::pourEcran($dossier),
@@ -1047,6 +1089,7 @@ class DossierController extends Controller
         // ne le sont pas.
         $this->refuserDatesIncoherentes($validated['donnees']);
         $this->refuserDenominationDejaCreee($validated['donnees'], $dossier->typeActe, $dossier->id);
+        $this->refuserFormeInconnue($validated['donnees'], $dossier->typeActe, $dossier->societe_id, $dossier);
 
         // ⚠️ `$projection` **doit** être capturé : il est appelé plus bas dans cette closure
         // (`reprojeter`). Son absence faisait échouer tout enregistrement du questionnaire par une
@@ -1671,6 +1714,8 @@ class DossierController extends Controller
             // Document vierge produit faute de modèle : ce n'est pas l'acte, et l'écran le dit.
             'est_vierge'     => $doc->versionActuelle?->source === \App\Models\DocumentVersion::SOURCE_VIERGE,
             'champs_vides'   => $doc->est_signe_cachete ? [] : ($doc->versionActuelle?->champs_vides ?? []),
+            // Statuts mis à jour : ce que l'étude doit reprendre à la main, tant qu'elle ne l'a pas confirmé.
+            'articles_a_reprendre' => $doc->articlesEnAttente(),
             // Le numéro de l'étude (décision #198), et s'il est imprimé sur le fichier.
             'numero_etude'        => $doc->numero_etude,
             'numero_etude_appose' => (bool) $doc->numero_etude_appose,

@@ -14,6 +14,7 @@ import { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, rol
 import { piecesRequisesPour, piecesDuRepresentant } from '@/lib/piecesRequises';
 import { apresRetraitLigne, sansLigne, sansGroupe, transformerGroupes, groupeRepresentant } from '@/lib/piecesStagees';
 import { useReprenables } from '@/lib/useReprenables';
+import { optionsMasquees, selonForme } from '@/lib/vocabulaireSociete';
 import { natureDecisionDeduite, valeurAPreremplir } from '@/lib/natureDecision';
 import { capitauxApresModification, appliquerCalculs, CHAMPS_SOURCES_CAPITAL, CHAMPS_SOURCES_VALEUR_NOMINALE, valeurNominaleCalculee, propositionsDeParts, pourcentagesRepartition, partsProjetees } from '@/lib/calculsSociete';
 import { construireFormDataBrouillon, libelleBrouillon, compterPieces, serialiserEtat } from '@/lib/brouillonDossier';
@@ -233,8 +234,8 @@ function GroupHeader({ icon: Icon, iconColor, iconBg, children, badge = null }) 
  * Toutes les données viennent de l'enum via la prop `typesModification` : rien n'est
  * redéclaré en JavaScript.
  */
-function ConsequencesModification({ typesModification, selection, valeurPartsCedees }) {
-    const choisis = (typesModification ?? []).filter(t => selection.includes(t.label));
+function ConsequencesModification({ typesModification, selection, valeurPartsCedees, forme }) {
+    const choisis = (typesModification ?? []).filter(t => (selection ?? []).includes(t.label));
 
     if (choisis.length === 0) {
         return (
@@ -292,18 +293,18 @@ function ConsequencesModification({ typesModification, selection, valeurPartsCed
                         ? 'Statuts à mettre à jour et enregistrement au RCCM.'
                         : rccm > 0
                             ? 'RCCM seulement — les statuts ne sont pas modifiés.'
-                            : "Ni les statuts ni le RCCM — seul un procès-verbal est produit."}
+                            : "Ni les statuts ni le RCCM — seul un procès-verbal est attendu."}
                 </p>
             </div>
 
             <div>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                    Actes qui seront produits
+                    Actes attendus au dossier
                 </p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                     {Object.entries(documents).map(([slug, label]) => (
                         <span key={slug} className="rounded-full border border-seal/30 bg-white px-2.5 py-0.5 text-xs text-slate-700">
-                            {label}
+                            {selonForme(label, forme)}
                         </span>
                     ))}
                 </div>
@@ -316,7 +317,7 @@ function ConsequencesModification({ typesModification, selection, valeurPartsCed
                 <ul className="mt-1 space-y-0.5">
                     {droits.map(([label, montant]) => (
                         <li key={label} className="flex items-baseline justify-between gap-3 text-xs text-slate-600">
-                            <span>{label}</span>
+                            <span>{selonForme(label, forme)}</span>
                             <span className="font-ref shrink-0 text-slate-700">
                                 {montant === null
                                     ? 'valeur des parts à renseigner'
@@ -1496,6 +1497,8 @@ export default function DossierCreate() {
                                                                                     valeurs={formValues[f.id] ?? []}
                                                                                     onChange={val => setFormValues(prev => ({ ...prev, [f.id]: val }))}
                                                                                     exclusions={exclusionsModification}
+                                                                                    masquees={f.id === 'modif.types' ? optionsMasquees(typesModification, formValues['soc.forme'], formValues[f.id]) : []}
+                                                                                    libelle={(o) => selonForme(o, formValues['soc.forme'], [])}
                                                                                 />
                                                                             )}
                                                                             optionsDynamiques={listesDynamiques}
@@ -1685,6 +1688,7 @@ export default function DossierCreate() {
                                                                     typesModification={typesModification}
                                                                     selection={formValues[f.id] ?? []}
                                                                     valeurPartsCedees={formValues['modif.valeur_parts_cedees']}
+                                                                    forme={formValues['soc.forme']}
                                                                 />
                                                             </div>
                                                         ))}
@@ -2376,6 +2380,7 @@ export default function DossierCreate() {
                                             typesModification={typesModification}
                                             selection={formValues['modif.types']}
                                             valeurPartsCedees={formValues['modif.valeur_parts_cedees']}
+                                            forme={formValues['soc.forme']}
                                         />
                                     </RecapCard>
                                 )}

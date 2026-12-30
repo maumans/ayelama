@@ -52,6 +52,23 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
      */
     case DecisionGestion     = 'decision_gestion';
 
+    // Dirigeants des sociétés anonymes (SA, SAU), ajoutés le 2026-12-30 : ces sociétés n'ont pas de
+    // gérant, et leur questionnaire n'offrait que lui.
+    case PresidentConseil      = 'president_conseil';
+    case Administrateur        = 'administrateur';
+    case DirecteurGeneral      = 'directeur_general';
+    case AdministrateurGeneral = 'administrateur_general';
+    case CommissaireComptes    = 'commissaire_comptes';
+
+    // Succursale (2026-12-30) : elle n'a ni statuts, ni capital, ni associés. C'est la société mère
+    // qui décide, et sa décision est déposée au rang des minutes.
+    case SuccRepresentant = 'succ_representant';
+    case SuccSiege        = 'succ_siege';
+    case SuccDenomination = 'succ_denomination';
+    case SuccActivites    = 'succ_activites';
+    case SuccSocieteMere  = 'succ_societe_mere';
+    case SuccFermeture    = 'succ_fermeture';
+
     /**
      * Ordre de rédaction des actes d'un dossier de modification.
      *
@@ -60,6 +77,8 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
      * l'étude les rédige, donc celui dans lequel ils doivent apparaître au dossier.
      */
     private const ORDRE_DOCUMENTS = [
+        'decision_societe_mere',
+        'depot_actes',
         'acte_cession',
         'pv_modification',
         'dnsv',
@@ -99,6 +118,17 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             self::CapitalCession      => 'CESSION_PARTS',
             self::ObjetSocial         => 'MOD_OBJET',
             self::DecisionGestion     => 'DECISION_GESTION',
+            self::PresidentConseil      => 'CHG_PCA',
+            self::Administrateur        => 'CHG_ADMINISTRATEUR',
+            self::DirecteurGeneral      => 'CHG_DG',
+            self::AdministrateurGeneral => 'CHG_ADMIN_GENERAL',
+            self::CommissaireComptes    => 'CHG_CAC',
+            self::SuccRepresentant      => 'SUC_REPRESENTANT',
+            self::SuccSiege             => 'SUC_SIEGE',
+            self::SuccDenomination      => 'SUC_DENOMINATION',
+            self::SuccActivites         => 'SUC_ACTIVITES',
+            self::SuccSocieteMere       => 'SUC_SOCIETE_MERE',
+            self::SuccFermeture         => 'SUC_FERMETURE',
         };
     }
 
@@ -109,7 +139,20 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
     {
         return match($this) {
             self::GerantNonStatutaire,
-            self::DecisionGestion     => TypeAssemblee::Ago,
+            self::DecisionGestion,
+            self::Administrateur,
+            self::CommissaireComptes  => TypeAssemblee::Ago,
+            // Les statuts de SA remis par l'étude font nommer l'un et l'autre par le conseil.
+            self::PresidentConseil,
+            self::DirecteurGeneral    => TypeAssemblee::ConseilAdministration,
+            self::SuccRepresentant,
+            self::SuccSiege,
+            self::SuccDenomination,
+            self::SuccActivites,
+            self::SuccSocieteMere,
+            self::SuccFermeture       => TypeAssemblee::SocieteMere,
+            // Nommé à l'article 15 des statuts d'une SAU : le changer, c'est les modifier.
+            self::AdministrateurGeneral,
             self::DenominationSociale,
             self::FormeJuridique,
             self::GerantStatutaire,
@@ -135,6 +178,17 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             self::CapitalDiminution   => 'Diminution de capital',
             self::CapitalCession      => 'Cession de parts sociales',
             self::ObjetSocial         => "Modification de l'objet social",
+            self::PresidentConseil      => "Changement de président du conseil d'administration",
+            self::Administrateur        => "Changement d'administrateur",
+            self::DirecteurGeneral      => 'Changement de directeur général',
+            self::AdministrateurGeneral => "Changement d'administrateur général",
+            self::CommissaireComptes    => 'Changement de commissaire aux comptes',
+            self::SuccRepresentant      => 'Succursale — changement de représentant légal',
+            self::SuccSiege             => 'Succursale — transfert du siège',
+            self::SuccDenomination      => 'Succursale — changement de dénomination',
+            self::SuccActivites         => 'Succursale — modification des activités',
+            self::SuccSocieteMere       => 'Succursale — changement de la société mère',
+            self::SuccFermeture         => 'Succursale — fermeture',
         };
     }
 
@@ -148,6 +202,20 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             // Le seul cas qui ne touche pas les statuts : un gérant non statutaire n'y est
             // pas nommé, seul le RCCM enregistre le changement.
             self::GerantNonStatutaire => false,
+            // Les statuts de SA de l'étude ne nomment ni les administrateurs, ni la direction, ni le
+            // commissaire : ils sont nommés par procès-verbal. À confirmer (regleValidee()).
+            self::PresidentConseil,
+            self::Administrateur,
+            self::DirecteurGeneral,
+            self::CommissaireComptes  => false,
+            // Une succursale n'a pas de statuts propres.
+            self::SuccRepresentant,
+            self::SuccSiege,
+            self::SuccDenomination,
+            self::SuccActivites,
+            self::SuccSocieteMere,
+            self::SuccFermeture       => false,
+            self::AdministrateurGeneral,
             self::DenominationSociale,
             self::FormeJuridique,
             self::GerantStatutaire,
@@ -168,6 +236,17 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             // « Oui » : « Ni les statuts ni le RCCM ne changent ». L'addendum la marquait à
             // confirmer (question Q2) ; elle ne l'est plus. Reste réglable au catalogue.
             self::DecisionGestion     => false,
+            self::PresidentConseil,
+            self::Administrateur,
+            self::DirecteurGeneral,
+            self::AdministrateurGeneral,
+            self::CommissaireComptes,
+            self::SuccRepresentant,
+            self::SuccSiege,
+            self::SuccDenomination,
+            self::SuccActivites,
+            self::SuccSocieteMere,
+            self::SuccFermeture,
             self::DenominationSociale,
             self::FormeJuridique,
             self::GerantStatutaire,
@@ -193,6 +272,18 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
     {
         return match($this) {
             self::DecisionGestion     => false,
+            // Aucun document de l'étude ne prévoit de publication pour une succursale existante.
+            self::SuccRepresentant,
+            self::SuccSiege,
+            self::SuccDenomination,
+            self::SuccActivites,
+            self::SuccSocieteMere,
+            self::SuccFermeture => false,
+            self::PresidentConseil,
+            self::Administrateur,
+            self::DirecteurGeneral,
+            self::AdministrateurGeneral,
+            self::CommissaireComptes,
             self::DenominationSociale,
             self::FormeJuridique,
             self::GerantStatutaire,
@@ -239,7 +330,19 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             // absente du § 5 de l'addendum, est donc bien une opération de l'étude : c'est ce
             // qui a justifié de l'activer au catalogue. Elle n'est pas pour autant validée.
             self::CapitalDiminution,
-            self::CapitalCession      => false,
+            self::CapitalCession,
+            // Ajoutées le 2026-12-30, absentes du tableau de validation.
+            self::PresidentConseil,
+            self::Administrateur,
+            self::DirecteurGeneral,
+            self::AdministrateurGeneral,
+            self::CommissaireComptes,
+            self::SuccRepresentant,
+            self::SuccSiege,
+            self::SuccDenomination,
+            self::SuccActivites,
+            self::SuccSocieteMere,
+            self::SuccFermeture => false,
             // ── Validées par le tableau signé du 2026-10-28 ──────────────────────
             //
             // Ligne 1 (dénomination, siège, objet), ligne 4 (gérant statutaire), ligne 8
@@ -299,7 +402,23 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
         return match($this) {
             // Le document ne mentionne pas de statuts pour un gérant non statutaire —
             // cohérent avec impacteStatuts() : seul le PV est produit.
-            self::GerantNonStatutaire => [...$pv, ...$rccm],
+            self::GerantNonStatutaire,
+            self::PresidentConseil,
+            self::Administrateur,
+            self::DirecteurGeneral,
+            self::CommissaireComptes  => [...$pv, ...$rccm],
+            // Demande de l'étude (2026-12-30) : la décision de la société mère, son dépôt et la
+            // déclaration au RCCM — « pas de statuts mis à jour ».
+            self::SuccRepresentant,
+            self::SuccSiege,
+            self::SuccDenomination,
+            self::SuccActivites,
+            self::SuccSocieteMere,
+            self::SuccFermeture       => [
+                'decision_societe_mere' => 'Décision de la société mère',
+                'depot_actes'           => 'Acte de dépôt',
+                ...$rccm,
+            ],
             // Ni statuts, ni déclaration RCCM : le procès-verbal **est** l'acte. C'est la
             // seule opération du catalogue dont l'effet se borne au document produit.
             self::DecisionGestion     => $pv,
@@ -311,6 +430,7 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             // Une diminution de capital modifie les statuts et passe au RCCM, mais ne
             // donne lieu à aucune DNSV : rien n'est souscrit ni versé.
             self::CapitalDiminution,
+            self::AdministrateurGeneral,
             self::ObjetSocial         => [...$pv, ...$statuts, ...$rccm],
 
             self::CapitalAugmentation => [
@@ -402,8 +522,23 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             // gérant est nommé aux statuts ou il ne l'est pas. Les cocher ensemble faisait
             // produire des statuts mis à jour (impacteStatuts() étant une union) que le cas non
             // statutaire ne justifie pas.
-            self::GerantStatutaire    => [self::GerantNonStatutaire],
-            self::GerantNonStatutaire => [self::GerantStatutaire],
+            // Même bloc unique pour tous les dirigeants (2026-12-30) : deux changements de personnes
+            // se saisissent en deux dossiers, sinon l'un des deux n'aurait nulle part où s'écrire.
+            self::GerantStatutaire,
+            self::GerantNonStatutaire,
+            self::PresidentConseil,
+            self::Administrateur,
+            self::DirecteurGeneral,
+            self::AdministrateurGeneral,
+            self::CommissaireComptes  => array_values(array_filter(self::dirigeants(), fn (self $t) => $t !== $this)),
+
+            // Une succursale fermée ne change plus rien d'autre.
+            self::SuccFermeture       => [self::SuccRepresentant, self::SuccSiege, self::SuccDenomination, self::SuccActivites, self::SuccSocieteMere],
+            self::SuccRepresentant,
+            self::SuccSiege,
+            self::SuccDenomination,
+            self::SuccActivites,
+            self::SuccSocieteMere     => [self::SuccFermeture],
 
             self::DecisionGestion,
             self::DenominationSociale,
@@ -427,6 +562,10 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
         return match(true) {
             in_array($this, [self::CapitalAugmentation, self::CapitalDiminution], true)
                 => "Un même capital ne peut pas être augmenté et réduit par la même assemblée : il n'aurait pas de montant final.",
+            $this === self::SuccFermeture || $autre === self::SuccFermeture
+                => 'Une succursale que l\'on ferme ne peut pas être modifiée par la même décision.',
+            ! in_array($this, [self::GerantStatutaire, self::GerantNonStatutaire], true) || ! in_array($autre, [self::GerantStatutaire, self::GerantNonStatutaire], true)
+                => 'Le questionnaire ne décrit qu\'une personne sortante et une entrante : ouvrez un dossier par changement.',
             default
                 => "Un gérant est nommé aux statuts ou il ne l'est pas : cette qualification décide si les statuts doivent être mis à jour.",
         };
@@ -484,6 +623,97 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             self::CapitalDiminution   => 'modif_capital_diminution',
             self::CapitalCession      => 'modif_cession',
             self::ObjetSocial         => 'modif_objet',
+            self::PresidentConseil,
+            self::Administrateur,
+            self::DirecteurGeneral,
+            self::AdministrateurGeneral,
+            self::CommissaireComptes,
+            self::SuccRepresentant    => 'modif_gerant',
+            self::SuccSiege           => 'modif_siege',
+            self::SuccDenomination    => 'modif_denomination',
+            self::SuccActivites       => 'modif_objet',
+            self::SuccSocieteMere     => 'modif_societe_mere',
+            self::SuccFermeture       => 'modif_fermeture',
+        };
+    }
+
+    /**
+     * Les changements de dirigeant, qui partagent un seul bloc de saisie.
+     *
+     * @return array<int, self>
+     */
+    public static function dirigeants(): array
+    {
+        return [
+            self::GerantStatutaire, self::GerantNonStatutaire, self::PresidentConseil, self::Administrateur,
+            self::DirecteurGeneral, self::AdministrateurGeneral, self::CommissaireComptes,
+        ];
+    }
+
+    /** Les changements dont la personne entrante dirige la société, et figure donc comme telle au registre. */
+    public static function dirigeantsEnFonction(): array
+    {
+        // Ni l'administrateur, ni le commissaire : le registre ne tient que les dirigeants, et les y
+        // inscrire ferait croire qu'ils engagent la société.
+        return [
+            self::GerantStatutaire, self::GerantNonStatutaire, self::PresidentConseil,
+            self::DirecteurGeneral, self::AdministrateurGeneral, self::SuccRepresentant,
+        ];
+    }
+
+    /**
+     * Les formes à qui cette modification est proposée : une SA n'a pas de gérant, une SARL pas de
+     * conseil. N'empêche rien — {@see \App\Services\ReglesSocieteService} refuse le seul mélange qui
+     * fausse les actes, société et succursale.
+     *
+     * @return array<int, string>
+     */
+    public function formes(): array
+    {
+        $anonymes = [FormeSociete::SA->value, FormeSociete::SAU->value];
+
+        return match ($this) {
+            self::GerantStatutaire, self::GerantNonStatutaire
+                => array_values(array_diff(array_column(FormeSociete::cases(), 'value'), $anonymes)),
+            self::PresidentConseil, self::Administrateur, self::DirecteurGeneral,
+            self::AdministrateurGeneral, self::CommissaireComptes => $anonymes,
+            self::SuccRepresentant, self::SuccSiege, self::SuccDenomination, self::SuccActivites,
+            self::SuccSocieteMere, self::SuccFermeture => [\App\Models\Societe::FORME_SUCCURSALE],
+            self::DenominationSociale, self::FormeJuridique, self::SiegeSocial, self::CapitalAugmentation,
+            self::CapitalDiminution, self::CapitalCession, self::ObjetSocial, self::DecisionGestion
+                => array_column(FormeSociete::cases(), 'value'),
+        };
+    }
+
+    public function concerneSuccursale(): bool
+    {
+        return str_starts_with($this->value, 'succ_');
+    }
+
+    /**
+     * Ce qui change dans les statuts, dit à qui doit les reprendre à la main : le nom de l'article et
+     * les mots qui le font reconnaître dans le fichier. `null` : les statuts ne bougent pas.
+     *
+     * @return array<int, array{article: string, motif: string}>
+     */
+    public function articlesTouches(): array
+    {
+        return match ($this) {
+            self::DenominationSociale   => [['article' => 'Dénomination sociale', 'motif' => 'DENOMINATION']],
+            self::FormeJuridique        => [['article' => 'Forme', 'motif' => 'FORME(?! DES| ET)']],
+            self::GerantStatutaire      => [['article' => 'Gérance', 'motif' => 'GERANCE|GERANT']],
+            self::AdministrateurGeneral => [['article' => 'Administrateur général', 'motif' => 'ADMINISTRATEUR GENERAL(?! ADJOINT)']],
+            self::SiegeSocial           => [['article' => 'Siège social', 'motif' => 'SIEGE']],
+            self::CapitalAugmentation,
+            self::CapitalDiminution     => [
+                ['article' => 'Apports', 'motif' => 'APPORTS'],
+                ['article' => 'Capital social', 'motif' => 'CAPITAL SOCIAL'],
+            ],
+            self::CapitalCession        => [['article' => 'Répartition du capital', 'motif' => 'CAPITAL SOCIAL|REPARTITION DES (PARTS|ACTIONS)']],
+            self::ObjetSocial           => [['article' => 'Objet social', 'motif' => 'OBJET']],
+            self::DecisionGestion, self::GerantNonStatutaire, self::PresidentConseil, self::Administrateur,
+            self::DirecteurGeneral, self::CommissaireComptes, self::SuccRepresentant, self::SuccSiege,
+            self::SuccDenomination, self::SuccActivites, self::SuccSocieteMere, self::SuccFermeture => [],
         };
     }
 
@@ -498,6 +728,7 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             'documentsRequis'   => $this->documentsRequis(),
             'exigeValeurParts'  => $this->exigeValeurPartsCedees(),
             'bloc'              => $this->blocQuestionnaire(),
+            'formes'            => $this->formes(),
             // Transportés par `toutes()`, déjà exposé à l'assistant via la prop
             // `typesModification` : le frontend grise les cases exclues sans nouvelle route, et
             // sans redéclarer la règle en JavaScript.

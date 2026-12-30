@@ -64,6 +64,7 @@ const copier = (relatif, transformer = (t) => t) => {
 };
 
 copier('resources/js/lib/dates.js');
+copier('resources/js/lib/vocabulaireSociete.js');
 copier('resources/js/lib/piecesRequises.js');
 // Importé par partiesPayload.js depuis le 2026-11-16 (groupe des pièces du représentant d'une
 // ligne de bloc) : sans copie, l'import échoue et l'outil s'arrête avant le premier contrôle.

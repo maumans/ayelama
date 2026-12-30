@@ -6,7 +6,7 @@
 // Règle arbitrée par l'étude : forme unipersonnelle → décision de l'associé unique ; sinon AGE
 // dès qu'une opération l'exige, AGO sinon.
 
-const ORDRE = ['AGE', 'AGO'];
+const ORDRE = ['MERE', 'AGE', 'AGO', 'CA'];
 
 /**
  * @param {{libelles: object, formesAssocieUnique: string[], assembleeParType: object}} regles
@@ -16,6 +16,12 @@ const ORDRE = ['AGE', 'AGO'];
  */
 export function natureDecisionDeduite(regles, forme, typesChoisis = []) {
     if (!regles) return null;
+
+    // Une SAU a aussi un conseil : ce qu'il décide seul n'est pas une décision de l'actionnaire.
+    const conseil = (typesChoisis ?? []).length > 0 && typesChoisis.every(t => regles.assembleeParType?.[t] === 'CA');
+    if (forme && !conseil && regles.formesActionnaireUnique?.includes(forme)) {
+        return regles.libelles?.actionnaire_unique ?? null;
+    }
 
     if (forme && regles.formesAssocieUnique?.includes(forme)) {
         return regles.libelles?.associe_unique ?? null;

@@ -87,13 +87,16 @@ class EtatSocieteService
 
         foreach ($operations as $operation) {
             $etat = match ($operation) {
+                TypeModificationStatutaire::SuccDenomination,
                 TypeModificationStatutaire::DenominationSociale => [
                     ...$etat,
                     'denomination' => $donnees['modif.denomination_nouvelle'] ?? $etat['denomination'],
                     'sigle'        => $donnees['modif.sigle_nouveau'] ?? $etat['sigle'],
                 ],
                 TypeModificationStatutaire::FormeJuridique      => [...$etat, 'forme' => $donnees['modif.forme_nouvelle'] ?? $etat['forme']],
+                TypeModificationStatutaire::SuccActivites,
                 TypeModificationStatutaire::ObjetSocial         => [...$etat, 'objet_social' => $donnees['modif.objet_nouveau'] ?? $etat['objet_social']],
+                TypeModificationStatutaire::SuccSiege,
                 TypeModificationStatutaire::SiegeSocial         => [...$etat, 'siege' => $this->siegeProjete($donnees, $etat['siege'])],
 
                 TypeModificationStatutaire::CapitalAugmentation => [
@@ -114,9 +117,19 @@ class EtatSocieteService
                 // Décision de gestion en AGO : n'affecte pas l'état signalétique de la société.
                 TypeModificationStatutaire::DecisionGestion => $etat,
 
+                // Sans effet sur l'état affiché : ni dirigeant, ni caractéristique de la fiche.
+                TypeModificationStatutaire::Administrateur,
+                TypeModificationStatutaire::CommissaireComptes,
+                TypeModificationStatutaire::SuccSocieteMere,
+                TypeModificationStatutaire::SuccFermeture => $etat,
+
                 // La gérance ne change pas la répartition du capital.
                 TypeModificationStatutaire::GerantStatutaire,
-                TypeModificationStatutaire::GerantNonStatutaire => [
+                TypeModificationStatutaire::GerantNonStatutaire,
+                TypeModificationStatutaire::PresidentConseil,
+                TypeModificationStatutaire::DirecteurGeneral,
+                TypeModificationStatutaire::AdministrateurGeneral,
+                TypeModificationStatutaire::SuccRepresentant => [
                     ...$etat,
                     'gerants' => $this->gerantsProjetes($etat['gerants'], $donnees, $operation),
                 ],
@@ -343,7 +356,7 @@ class EtatSocieteService
             $gerants[] = [
                 'nom'        => $entrant,
                 'client_id'  => null,
-                'statutaire' => $operation === TypeModificationStatutaire::GerantStatutaire,
+                'statutaire' => in_array($operation, [TypeModificationStatutaire::GerantStatutaire, TypeModificationStatutaire::AdministrateurGeneral], true),
             ];
         }
 

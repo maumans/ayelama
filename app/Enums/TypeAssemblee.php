@@ -19,6 +19,8 @@ enum TypeAssemblee: string
     case Ago       = 'AGO';
     case Age       = 'AGE';
     case AgCloture = 'AG_CLOTURE';
+    case ConseilAdministration = 'CA';
+    case SocieteMere = 'MERE';
 
     public function label(): string
     {
@@ -26,6 +28,8 @@ enum TypeAssemblee: string
             self::Ago       => 'Assemblée générale ordinaire',
             self::Age       => 'Assemblée générale extraordinaire',
             self::AgCloture => 'Assemblée de clôture de liquidation',
+            self::ConseilAdministration => "Décision du conseil d'administration",
+            self::SocieteMere => 'Décision de la société mère',
         };
     }
 
@@ -35,6 +39,8 @@ enum TypeAssemblee: string
             self::Ago       => 'AGO',
             self::Age       => 'AGE',
             self::AgCloture => 'AG de clôture',
+            self::ConseilAdministration => 'CA',
+            self::SocieteMere => 'Société mère',
         };
     }
 
@@ -50,7 +56,7 @@ enum TypeAssemblee: string
      */
     public static function laPlusExigeante(array $assemblees): ?self
     {
-        foreach ([self::AgCloture, self::Age, self::Ago] as $candidate) {
+        foreach ([self::AgCloture, self::SocieteMere, self::Age, self::Ago, self::ConseilAdministration] as $candidate) {
             if (in_array($candidate, $assemblees, true)) {
                 return $candidate;
             }
@@ -64,6 +70,9 @@ enum TypeAssemblee: string
      * d'assemblée, l'associé unique décide seul. Option de `ag.type` dans questionnaires.js.
      */
     public const LIBELLE_ASSOCIE_UNIQUE = "Décision de l'associé unique";
+
+    /** Une SAU n'a pas d'associé mais un actionnaire. */
+    public const LIBELLE_ACTIONNAIRE_UNIQUE = "Décision de l'actionnaire unique";
 
     /**
      * Nature de la décision qu'un PV de modification devrait porter (retour R05, 2026-11-16).
@@ -81,6 +90,15 @@ enum TypeAssemblee: string
     public static function natureDeduite(?string $forme, array $typesChoisis): ?string
     {
         $regles = self::reglesNatureDecision();
+        $conseil = $typesChoisis !== [] && array_filter(
+            $typesChoisis,
+            fn (string $type) => ($regles['assembleeParType'][$type] ?? null) !== self::ConseilAdministration->value,
+        ) === [];
+
+        // Une SAU a aussi un conseil : ce qu'il décide seul n'est pas une décision de l'actionnaire.
+        if ($forme !== null && ! $conseil && in_array($forme, $regles['formesActionnaireUnique'], true)) {
+            return $regles['libelles']['actionnaire_unique'];
+        }
 
         if ($forme !== null && in_array($forme, $regles['formesAssocieUnique'], true)) {
             return $regles['libelles']['associe_unique'];
@@ -109,10 +127,14 @@ enum TypeAssemblee: string
                 self::Age->value  => self::Age->label(),
                 self::Ago->value  => self::Ago->label(),
                 'associe_unique'  => self::LIBELLE_ASSOCIE_UNIQUE,
+                'actionnaire_unique' => self::LIBELLE_ACTIONNAIRE_UNIQUE,
+                self::ConseilAdministration->value => self::ConseilAdministration->label(),
+                self::SocieteMere->value => self::SocieteMere->label(),
             ],
+            'formesActionnaireUnique' => [FormeSociete::SAU->value],
             'formesAssocieUnique' => array_values(array_map(
                 fn (FormeSociete $f) => $f->value,
-                array_filter(FormeSociete::cases(), fn (FormeSociete $f) => $f->exigeAssocieUnique()),
+                array_filter(FormeSociete::cases(), fn (FormeSociete $f) => $f->exigeAssocieUnique() && $f !== FormeSociete::SAU),
             )),
             'assembleeParType' => collect(TypeModificationStatutaire::cases())
                 ->mapWithKeys(fn (TypeModificationStatutaire $t) => [$t->label() => $t->assemblee()->value])

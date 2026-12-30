@@ -41,6 +41,9 @@ class ActesGeneratorService
     /** Le versement que constate la quittance en cours, s'il est enregistré (module Vente, lot 5). */
     private ?\App\Models\VersementPrix $versementEnCours = null;
 
+    /** @var array<int, array>|null Statuts mis à jour : les articles à reprendre à la main. */
+    private ?array $articlesAReprendre = null;
+
     /** @var array<int, string> Ce que `RedactionVente::preparer()` n'a pas trouvé à ôter. */
     private array $introuvables = [];
 
@@ -122,7 +125,11 @@ class ActesGeneratorService
         $chemin = $this->genererDepuisGabarit($dossier, $gabarit, Str::slug($document->nom), $referenceActe);
 
         $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
-        $document->update(['statut' => 'a_editer']);
+        $document->update([
+            'statut' => 'a_editer',
+            // Le fichier est refait : la confirmation donnée sur le précédent ne vaut plus.
+            'articles_a_reprendre' => $this->articlesAReprendre, 'articles_repris_at' => null, 'articles_repris_par_id' => null,
+        ]);
 
         return true;
     }
@@ -229,6 +236,7 @@ class ActesGeneratorService
             'numero_acte'    => $numeroActe,
             'reference_acte' => $referenceActe,
             'modele_acte_id' => $modeleId,
+            'articles_a_reprendre' => $this->articlesAReprendre,
         ]);
         $document->nouvelleVersion($chemin, 'documents/' . $dossier->reference, ['source' => $this->vierge ? \App\Models\DocumentVersion::SOURCE_VIERGE : 'genere', 'champs_vides' => $this->champsVides]);
 
@@ -293,6 +301,16 @@ class ActesGeneratorService
         }
 
         return $aProduire;
+    }
+
+    /** L'application sait-elle produire cet acte prévu ? Même décision que {@see actesAProduire()}. */
+    public function peutProduire(Dossier $dossier, array $prevu): bool
+    {
+        if ($prevu['type_document'] === 'statuts_maj' && $dossier->typeActe?->code === 'SOC-MOD' && $dossier->societe?->gabaritStatutsEnVigueur()) {
+            return true;
+        }
+
+        return $prevu['modele'] !== null;
     }
 
     /**
@@ -466,17 +484,23 @@ class ActesGeneratorService
             // constitution. Toujours préférable à un gabarit générique, dont ni les articles ni la
             // numérotation ne correspondraient à cette société.
             $enVigueur = $dossier->societe?->gabaritStatutsEnVigueur();
+            // Ce que ces statuts ne contiennent pas encore : les modifications effectives depuis, puis
+            // celle de ce dossier. Elles étaient oubliées, et l'acte sortait identique au précédent.
+            $modifications = $enVigueur
+                ? [...$dossier->societe->modificationsApres($enVigueur['depuis'] ?? null, $dossier), $dossier]
+                : [];
 
             // Statuts de constitution jamais retouchés : on les reproduit plutôt que de recopier
             // les défauts du générateur du jour où ils ont été produits (voir
             // Societe::gabaritStatutsEnVigueur()). Le fichier est temporaire, supprimé par
             // genererDepuisGabarit() une fois les statuts mis à jour écrits.
-            if (isset($enVigueur['reproduire']) && ($reproduit = $this->reproduireActe($enVigueur['reproduire'])) !== null) {
+            if (isset($enVigueur['reproduire']) && ($reproduit = $this->reproduireActe($enVigueur['reproduire'], $modifications)) !== null) {
                 return [
                     'absolu'     => $reproduit,
                     'herite'     => true,
                     'origine'    => $enVigueur['origine'] . ', reproduits depuis son questionnaire',
                     'temporaire' => true,
+                    'modifications' => $modifications,
                 ];
             }
 
@@ -485,6 +509,7 @@ class ActesGeneratorService
                     'absolu'  => $enVigueur['absolu'],
                     'herite'  => true,
                     'origine' => $enVigueur['origine'],
+                    'modifications' => $modifications,
                 ];
             }
         }
@@ -975,6 +1000,7 @@ class ActesGeneratorService
     {
         $this->champsVides = [];
         $this->vierge = false;
+        $this->articlesAReprendre = null;
 
         // Convention unifiée avec les documents téléversés manuellement (voir DocumentFichier /
         // plan GED) — auparavant ce service écrivait dans 'dossiers/{id}/', un dossier distinct
@@ -1061,6 +1087,10 @@ class ActesGeneratorService
 
         if (! empty($gabarit['temporaire'])) {
             @unlink($templateAbsPath);
+        }
+
+        if (! empty($gabarit['modifications'])) {
+            $this->articlesAReprendre = \App\Support\StatutsMisAJour::aReprendre($gabarit['modifications'], $outputAbsolutePath) ?: null;
         }
 
         if ($gabarit['herite']) {
@@ -1278,13 +1308,31 @@ class ActesGeneratorService
      * même questionnaire, même référence d'acte, et **même date d'acte** : celle de la version
      * reproduite, non celle du jour — des statuts datés du jour de la modification seraient faux.
      * Aucune trace n'est écrite dans le journal du dossier d'origine : il n'est pas modifié.
+     *
+     * `$modifications` : les dossiers dont les nouvelles valeurs remplacent celles de l'origine — dans
+     * une **copie en mémoire** du questionnaire, qui reste l'instantané de la constitution.
+     *
+     * @param array<int, Dossier> $modifications
      */
-    private function reproduireActe(DocumentFichier $acte): ?string
+    private function reproduireActe(DocumentFichier $acte, array $modifications = []): ?string
     {
         $dossier = $acte->documentable;
 
         if (! $dossier instanceof Dossier) {
             return null;
+        }
+
+        $nouvelles = [];
+        foreach ($modifications as $modification) {
+            $nouvelles = [...$nouvelles, ...\App\Support\StatutsMisAJour::valeurs(
+                \App\Support\StatutsMisAJour::types($modification),
+                $modification->questionnaire?->donnees ?? [],
+            )];
+        }
+        if ($nouvelles !== [] && $dossier->questionnaire) {
+            $questionnaire = $dossier->questionnaire->replicate();
+            $questionnaire->donnees = [...$dossier->questionnaire->donnees, ...$nouvelles];
+            $dossier = (clone $dossier)->setRelation('questionnaire', $questionnaire);
         }
 
         $modele = ModeleActe::pourTypeActe($dossier->type_acte_id)

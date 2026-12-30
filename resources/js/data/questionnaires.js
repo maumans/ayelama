@@ -1,4 +1,5 @@
 import { anneePremierExercice } from '@/lib/dates';
+import { FORME_SUCCURSALE, champSelonForme } from '@/lib/vocabulaireSociete';
 
 // Configurations des questionnaires par type de dossier.
 // Clé = identifiant frontend (utilisé dans Create.jsx et Show.jsx).
@@ -744,6 +745,10 @@ const DEPOT_SAU_FIELDS = [
 // chacun leur copie de sept valeurs, et les deux formes ajoutées n'y sont jamais entrées.
 export const FORMES_SOCIETE = ['SA', 'SAU', 'SARL', 'SARLU', 'SAS', 'SASU', 'SNC', 'SCS', 'GIE'];
 
+// Ce que le registre et une modification admettent : une succursale n'est pas une forme de société
+// (elle ne se constitue pas), mais elle a une fiche et se modifie. Miroir de Societe::formesAdmises().
+export const FORMES_REGISTRE = [...FORMES_SOCIETE, FORME_SUCCURSALE];
+
 // ─── Blocs de la modification de société ─────────────────────────────────────
 
 // Identité d'une personne dans un bloc répétable, sans donnée propre à l'acte.
@@ -789,8 +794,19 @@ const SOUSCRIPTEUR_SCHEMA = schemaPersonne([
 // TypeModificationStatutaire::impacteStatuts() qui le porte, pas le formulaire.
 const SHOW_IF_GERANT = {
     field: 'modif.types',
-    includesAny: ['Changement de gérant statutaire', 'Changement de gérant non statutaire'],
+    // Un seul bloc pour tous les changements de dirigeant : le serveur les rend exclusifs l'un de l'autre.
+    includesAny: [
+        'Changement de gérant statutaire', 'Changement de gérant non statutaire',
+        "Changement de président du conseil d'administration", "Changement d'administrateur",
+        'Changement de directeur général', "Changement d'administrateur général",
+        'Succursale — changement de représentant légal',
+    ],
 };
+const SI_SOCIETE = { field: 'soc.forme', equals: FORME_SUCCURSALE, not: true };
+const SI_SUCCURSALE = { field: 'soc.forme', equals: FORME_SUCCURSALE };
+const SI_COMMISSAIRE = { field: 'modif.types', includes: 'Changement de commissaire aux comptes' };
+const SI_SOCIETE_MERE = { field: 'modif.types', includes: 'Succursale — changement de la société mère' };
+const SI_FERMETURE = { field: 'modif.types', includes: 'Succursale — fermeture' };
 
 // Gérant entrant — bloc scalaire préfixé, rattachable à une fiche client (c'est lui dont
 // les pièces d'identité sont exigées). Dérivé de GER_FIELDS pour ne pas redéclarer les
@@ -2015,7 +2031,7 @@ export const QUESTIONNAIRES = {
 
         { id: 'soc.denomination', label: 'Dénomination sociale', type: 'text', placeholder: 'Raison sociale exacte', required: true, publicIntake: true },
         { id: 'soc.sigle', label: 'Sigle', type: 'text', placeholder: 'Ex : FD', required: false, publicIntake: true },
-        { id: 'soc.forme', label: 'Forme juridique', type: 'select', options: FORMES_SOCIETE, required: true, publicIntake: true },
+        { id: 'soc.forme', label: 'Forme juridique', type: 'select', options: FORMES_REGISTRE, required: true, publicIntake: true },
         { id: 'soc.rccm', label: 'Numéro RCCM actuel', type: 'text', placeholder: 'GN-CON-2020-B-XXXX', required: true, mono: true, publicIntake: true },
         { id: 'soc.nif', label: 'NIF', type: 'text', placeholder: '000123456', required: false, mono: true, publicIntake: true },
         // Précisé le 2026-09-29 : c'est la date d'**immatriculation au RCCM**, celle que l'acte
@@ -2023,13 +2039,14 @@ export const QUESTIONNAIRES = {
         // court la durée statutaire. Elle se remplit désormais toute seule au retour de la
         // formalité APIP — voir App\Enums\DonneeAuRetour::RccmDate.
         { id: 'soc.date_constitution', label: "Date d'immatriculation au RCCM", type: 'date', placeholder: '15/03/2020', required: false, publicIntake: true },
-        { id: 'soc.capital_chiffres', label: 'Capital social actuel (GNF)', type: 'number', placeholder: '50 000 000', required: true, mono: true, publicIntake: true },
-        { id: 'soc.nombre_parts', label: 'Nombre de parts actuel', type: 'number', placeholder: '100', required: false, mono: true, publicIntake: true },
+        { id: 'soc.capital_chiffres', label: 'Capital social actuel (GNF)', type: 'number', placeholder: '50 000 000', required: true, mono: true, publicIntake: true, showIf: SI_SOCIETE },
+        { id: 'soc.nombre_parts', label: 'Nombre de parts actuel', type: 'number', placeholder: '100', required: false, mono: true, publicIntake: true, showIf: SI_SOCIETE },
         // `readonly` comme dans les six questionnaires de création : c'est un quotient
         // (capital ÷ parts), pas une donnée. Il ne l'était pas ici, et le calcul n'existait
         // que dans l'assistant de création — une modification pouvait donc porter une valeur
         // nominale qui ne divisait pas son propre capital. Voir valeurNominaleCalculee().
-        { id: 'soc.valeur_nominale_chiffres', label: "Valeur nominale d'une part (GNF)", type: 'number', placeholder: '500 000', required: false, mono: true, readonly: true, publicIntake: true },
+        { id: 'soc.valeur_nominale_chiffres', label: "Valeur nominale d'une part (GNF)", type: 'number', placeholder: '500 000', required: false, mono: true, readonly: true, publicIntake: true, showIf: SI_SOCIETE },
+        { id: 'mere.denomination', label: 'Société mère actuelle', type: 'text', placeholder: 'KOUMI INVESTMENTS LTD', required: true, publicIntake: true, showIf: SI_SUCCURSALE },
         { id: 'soc.siege_ville', label: 'Ville du siège actuel', type: 'text', placeholder: 'Conakry', required: true, publicIntake: true },
         { id: 'soc.siege_commune', label: 'Commune du siège actuel', type: 'text', placeholder: 'Kaloum', required: true, publicIntake: true },
         { id: 'soc.siege_quartier', label: 'Quartier du siège actuel', type: 'text', placeholder: 'Almamya', required: true, publicIntake: true },
@@ -2075,6 +2092,17 @@ export const QUESTIONNAIRES = {
             'Modification de dénomination',
             'Modification de forme juridique',
             'Décision de gestion',
+            "Changement de président du conseil d'administration",
+            "Changement d'administrateur",
+            'Changement de directeur général',
+            "Changement d'administrateur général",
+            'Changement de commissaire aux comptes',
+            'Succursale — changement de représentant légal',
+            'Succursale — transfert du siège',
+            'Succursale — changement de dénomination',
+            'Succursale — modification des activités',
+            'Succursale — changement de la société mère',
+            'Succursale — fermeture',
           ],
           note: 'Détermine les actes à produire, les formalités à engager et les droits à percevoir.' },
 
@@ -2083,7 +2111,8 @@ export const QUESTIONNAIRES = {
         // séance sont de simples mentions de l'acte : ils ne fournissent aucune pièce,
         // donc pas de `clientRole` ni de fiche client à rattacher.
         { id: 'ag.type', label: "Nature de la décision", type: 'select', required: true, section: 'Assemblée générale',
-          options: ['Assemblée générale extraordinaire', 'Assemblée générale ordinaire', "Décision de l'associé unique"] },
+          options: ['Assemblée générale extraordinaire', 'Assemblée générale ordinaire', "Décision de l'associé unique",
+            "Décision de l'actionnaire unique", "Décision du conseil d'administration", 'Décision de la société mère'] },
         { id: 'ag.date', label: "Date de l'assemblée", type: 'date', placeholder: '01/08/2026', required: true },
         // `time` et obligatoire depuis le 2026-11-16 (retour R02) : texte libre jusque-là, six PV en
         // portaient six graphies (« 10H », « 10h00 »…). Balises dérivées `ag.heure_lettres`
@@ -2096,7 +2125,7 @@ export const QUESTIONNAIRES = {
         // « sur N parts (x %) » (`surTotal`), plafonné par PLAFONDS, et prérempli à la création
         // avec le total (`defautDepuis`) — l'assemblée d'une SARLU réunit toutes les parts.
         { id: 'ag.parts_representees', label: 'Parts présentes ou représentées', type: 'number', placeholder: '100', required: false, mono: true,
-          surTotal: 'soc.nombre_parts', defautDepuis: 'soc.nombre_parts' },
+          surTotal: 'soc.nombre_parts', defautDepuis: 'soc.nombre_parts', showIf: SI_SOCIETE },
         // Coché d'office à la création (retour R04, 2026-11-16) : un PV ne se dresse que si
         // l'assemblée a pu délibérer. `defaut` n'est lu qu'à la création (initRepeatableFields).
         //
@@ -2108,7 +2137,11 @@ export const QUESTIONNAIRES = {
         // par convocation, effet d'une seconde convocation) n'est pas arbitrée — question Q8 du
         // suivi. Une contrainte inventée serait pire qu'une contrainte absente.
         { id: 'ag.quorum_atteint', label: 'Quorum atteint', type: 'checkbox', required: false, defaut: true,
-          showIf: { field: 'ag.type', equals: "Décision de l'associé unique", not: true },
+          showIf: { all: [
+              { field: 'ag.type', equals: "Décision de l'associé unique", not: true },
+              { field: 'ag.type', equals: "Décision de l'actionnaire unique", not: true },
+              { field: 'ag.type', equals: 'Décision de la société mère', not: true },
+          ] },
           avertir: { si: false, message: "Le quorum n'est pas atteint : l'assemblée ne peut en principe pas délibérer valablement. Vérifiez qu'il s'agit d'une seconde convocation." } },
         // Souvent différente de la date d'assemblée (effet différé, ou rétroactif au
         // premier jour de l'exercice) : c'est elle qui figure aux statuts mis à jour.
@@ -2142,16 +2175,16 @@ export const QUESTIONNAIRES = {
         // Documents établis : statuts mis à jour et procès-verbal.
         { id: 'modif.siege_nouveau_ville', section: 'Transfert du siège social', label: 'Nouvelle ville', type: 'text', placeholder: 'Conakry', required: true,
           compareA: 'soc.siege_ville',
-          showIf: { field: 'modif.types', includes: 'Transfert du siège social' } },
+          showIf: { field: 'modif.types', includesAny: ['Transfert du siège social', 'Succursale — transfert du siège'] } },
         { id: 'modif.siege_nouveau_commune', label: 'Nouvelle commune', type: 'text', placeholder: 'Kaloum', required: true,
           compareA: 'soc.siege_commune',
-          showIf: { field: 'modif.types', includes: 'Transfert du siège social' } },
+          showIf: { field: 'modif.types', includesAny: ['Transfert du siège social', 'Succursale — transfert du siège'] } },
         { id: 'modif.siege_nouveau_quartier', label: 'Nouveau quartier du siège', type: 'text', placeholder: 'Almamya', required: true,
           compareA: 'soc.siege_quartier',
-          showIf: { field: 'modif.types', includes: 'Transfert du siège social' } },
+          showIf: { field: 'modif.types', includesAny: ['Transfert du siège social', 'Succursale — transfert du siège'] } },
         { id: 'modif.siege_justificatif', label: "Titre d'occupation du nouveau siège", type: 'select',
           options: ['Bail', 'Titre foncier', 'Attestation de domiciliation', 'Autre'], required: false,
-          showIf: { field: 'modif.types', includes: 'Transfert du siège social' } },
+          showIf: { field: 'modif.types', includesAny: ['Transfert du siège social', 'Succursale — transfert du siège'] } },
 
         // ── 6. Augmentation de capital ───────────────────────────────────────
         // Une DNSV est établie pour constater le montant augmenté.
@@ -2240,38 +2273,55 @@ export const QUESTIONNAIRES = {
         // compte alors deux gérants en fonction, sans que rien ne le signale.
         { id: 'gerant_sortant.prenom_nom', label: 'Gérant sortant', type: 'select', optionsDe: 'gerantsEnFonction',
           placeholder: 'Ibrahima DIALLO', required: true, section: 'Gérant sortant', saisieLibreAutorisee: true,
-          showIf: { field: 'modif.types', includesAny: ['Changement de gérant statutaire', 'Changement de gérant non statutaire'] } },
+          showIf: SHOW_IF_GERANT },
         { id: 'gerant_sortant.motif', label: 'Motif de la cessation', type: 'select',
           options: ['Démission', 'Révocation', 'Décès', 'Fin de mandat'], required: true,
-          showIf: { field: 'modif.types', includesAny: ['Changement de gérant statutaire', 'Changement de gérant non statutaire'] } },
+          showIf: SHOW_IF_GERANT },
         { id: 'gerant_sortant.date_cessation', label: 'Date de cessation des fonctions', type: 'date', placeholder: '01/08/2026', required: false,
-          showIf: { field: 'modif.types', includesAny: ['Changement de gérant statutaire', 'Changement de gérant non statutaire'] } },
+          showIf: SHOW_IF_GERANT },
 
         // Durée du mandat et pouvoirs sont dans ce même bloc : ce sont des données de
         // l'acte, non de l'identité — elles restent donc saisissables quand une fiche
         // client est rattachée au gérant entrant.
         ...GERANT_ENTRANT_FIELDS,
 
+        // ── 8 bis. Commissaire aux comptes ───────────────────────────────────
+        // Hors du bloc des dirigeants : il ne dirige pas la société, et c'est souvent un cabinet — ni
+        // état civil ni pièce d'identité à réclamer, comme à la création d'une SA.
+        { id: 'modif.commissaire_fonction', label: 'Fonction', type: 'select', options: ['Commissaire titulaire', 'Commissaire suppléant'], required: true, section: 'Commissaire aux comptes', showIf: SI_COMMISSAIRE },
+        { id: 'modif.commissaire_sortant', label: 'Commissaire sortant', type: 'text', placeholder: 'Cabinet AUDIT GUINÉE', required: false, showIf: SI_COMMISSAIRE },
+        { id: 'modif.commissaire_entrant', label: 'Nouveau commissaire aux comptes', type: 'text', placeholder: 'Cabinet EXPERTISE CONSEIL', required: true, showIf: SI_COMMISSAIRE },
+        { id: 'modif.commissaire_adresse', label: 'Adresse du nouveau commissaire', type: 'text', placeholder: 'Almamya, Kaloum, Conakry', required: false, showIf: SI_COMMISSAIRE },
+
+        // ── 8 ter. Succursale : société mère et fermeture ────────────────────
+        { id: 'modif.mere_denomination', label: 'Nouvelle société mère', type: 'text', placeholder: 'KOUMI HOLDING LTD', required: true, section: 'Nouvelle société mère', compareA: 'mere.denomination', showIf: SI_SOCIETE_MERE },
+        { id: 'modif.mere_forme', label: 'Forme juridique', type: 'text', placeholder: 'Limited', required: false, showIf: SI_SOCIETE_MERE },
+        { id: 'modif.mere_siege', label: 'Siège social', type: 'text', placeholder: '10 King Street, Londres, Royaume-Uni', required: true, showIf: SI_SOCIETE_MERE },
+        { id: 'modif.mere_registre', label: "Numéro d'immatriculation", type: 'text', placeholder: '11223344', required: false, mono: true, showIf: SI_SOCIETE_MERE },
+        { id: 'modif.mere_representant', label: 'Représentant légal', type: 'text', placeholder: 'John SMITH', required: false, showIf: SI_SOCIETE_MERE },
+        { id: 'modif.fermeture_date', label: 'Date de fermeture', type: 'date', placeholder: '31/12/2026', required: true, section: 'Fermeture de la succursale', showIf: SI_FERMETURE },
+        { id: 'modif.fermeture_motif', label: 'Motif de la fermeture', type: 'textarea', placeholder: 'Cessation des activités en Guinée', required: false, showIf: SI_FERMETURE },
+
         // ── 9. Objet social ──────────────────────────────────────────────────
         { id: 'modif.objet_operation', label: "Nature du changement d'objet", type: 'select',
           options: ["Ajout d'activités", "Retrait d'activités", "Remplacement complet de l'objet"], required: true, section: 'Objet social',
-          showIf: { field: 'modif.types', includes: "Modification de l'objet social" } },
+          showIf: { field: 'modif.types', includesAny: ["Modification de l'objet social", 'Succursale — modification des activités'] } },
         { id: 'modif.objet_nouveau', label: 'Nouvel objet social', type: 'textarea', placeholder: "Texte complet du nouvel objet social, tel qu'il figurera aux statuts", required: true,
           // ⚠️ La note disait « L'objet actuel est repris dans la section « Société concernée »
           // ci-dessus » : elle renvoyait le clerc à une autre carte pour savoir ce qu'il
           // remplaçait, ce qui nommait exactement le défaut que `compareA` corrige.
           compareA: 'soc.objet_social',
-          showIf: { field: 'modif.types', includes: "Modification de l'objet social" } },
+          showIf: { field: 'modif.types', includesAny: ["Modification de l'objet social", 'Succursale — modification des activités'] } },
 
         // ── 10. Modification de dénomination ─────────────────────────────────
         // `compareA` fait afficher la valeur actuelle sous l'intitulé — addendum § 6.2.
         // Lu par `ChampQuestionnaire`, donc acquis aux trois moteurs de rendu d'un coup.
         { id: 'modif.denomination_nouvelle', label: 'Nouvelle dénomination sociale', type: 'text', placeholder: 'Nouvelle Raison Sociale', required: true, section: 'Modification de dénomination',
           compareA: 'soc.denomination',
-          showIf: { field: 'modif.types', includes: 'Modification de dénomination' } },
+          showIf: { field: 'modif.types', includesAny: ['Modification de dénomination', 'Succursale — changement de dénomination'] } },
         { id: 'modif.sigle_nouveau', label: 'Nouveau sigle (facultatif)', type: 'text', placeholder: 'NRS', required: false,
           compareA: 'soc.sigle',
-          showIf: { field: 'modif.types', includes: 'Modification de dénomination' } },
+          showIf: { field: 'modif.types', includesAny: ['Modification de dénomination', 'Succursale — changement de dénomination'] } },
 
         // ── 11. Modification de forme juridique ──────────────────────────────
         { id: 'modif.forme_nouvelle', label: 'Nouvelle forme juridique', type: 'select',
@@ -2321,8 +2371,13 @@ export const QUESTIONNAIRES = {
 // Résolu **ici**, seul passage commun aux moteurs de rendu et à `blocantsEtape` : l'astérisque et le
 // blocage ne peuvent pas diverger.
 export function getVisibleFields(fields, values) {
+    // Une modification se lit dans les mots de la société : « actions » pour une SA (2026-12-30). Ici et
+    // non dans un écran, pour que les trois moteurs de rendu et les blocages disent la même chose.
+    const forme = fields.some(f => f.id === 'modif.types') ? values['soc.forme'] : null;
+
     return fields
         .filter(field => estVisible(field.showIf, values))
+        .map(field => (forme ? champSelonForme(field, forme, values['modif.types']) : field))
         .map(field => (field.requisSi && estVisible(field.requisSi, values) ? { ...field, required: true } : field));
 }
 

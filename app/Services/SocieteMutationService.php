@@ -210,10 +210,10 @@ class SocieteMutationService implements EffetSurLaFicheSociete
             TypeModificationStatutaire::CapitalDiminution->value,
         ]) !== [];
 
-        $toucheGerance = array_intersect($codes, [
-            TypeModificationStatutaire::GerantStatutaire->value,
-            TypeModificationStatutaire::GerantNonStatutaire->value,
-        ]) !== [];
+        $toucheGerance = array_filter(
+            $types,
+            fn (TypeModificationStatutaire $t) => in_array($t, TypeModificationStatutaire::dirigeantsEnFonction(), true),
+        ) !== [];
 
         if (! $toucheRepartition && ! $toucheGerance) {
             return;
@@ -501,6 +501,13 @@ class SocieteMutationService implements EffetSurLaFicheSociete
                     continue;
                 }
 
+                // `direction` réunit plusieurs personnes : changer le représentant **et** la société
+                // mère d'une succursale n'est pas un conflit.
+                if ($colonne === 'direction' && isset($retenues[$colonne])) {
+                    $valeur = [...$retenues[$colonne], ...$valeur];
+                    unset($retenues[$colonne]);
+                }
+
                 if (array_key_exists($colonne, $retenues) && !$this->identiques($retenues[$colonne], $valeur)) {
                     $conflits[$colonne] = true;
                     continue;
@@ -552,7 +559,9 @@ class SocieteMutationService implements EffetSurLaFicheSociete
         'nombre_parts'             => 'nombre de parts',
         'valeur_nominale_chiffres' => 'valeur nominale',
         'objet_social'             => 'objet social',
-        'direction'                => 'gérance',
+        'direction'                => 'direction',
+        'statut'                   => 'statut',
+        'radiation_at'             => 'date de radiation',
     ];
 
     /**
@@ -566,6 +575,7 @@ class SocieteMutationService implements EffetSurLaFicheSociete
     private function changementsPour(TypeModificationStatutaire $type, array $donnees, Societe $societe): array
     {
         return match ($type) {
+            TypeModificationStatutaire::SuccDenomination,
             TypeModificationStatutaire::DenominationSociale => array_filter([
                 'denomination' => $donnees['modif.denomination_nouvelle'] ?? null,
                 'sigle'        => $donnees['modif.sigle_nouveau'] ?? null,
@@ -575,8 +585,13 @@ class SocieteMutationService implements EffetSurLaFicheSociete
                 'forme' => $donnees['modif.forme_nouvelle'] ?? null,
             ], fn ($v) => $v !== null && $v !== ''),
 
-            TypeModificationStatutaire::DecisionGestion => [],
+            TypeModificationStatutaire::DecisionGestion,
+            // Ni l'administrateur ni le commissaire n'ont de place au registre : le leur dire ici,
+            // plutôt que de les y inscrire comme dirigeants.
+            TypeModificationStatutaire::Administrateur,
+            TypeModificationStatutaire::CommissaireComptes => [],
 
+            TypeModificationStatutaire::SuccSiege,
             TypeModificationStatutaire::SiegeSocial => [
                 'siege_quartier' => $donnees['modif.siege_nouveau_quartier'] ?? null,
                 'siege_commune'  => $donnees['modif.siege_nouveau_commune'] ?? null,
@@ -601,6 +616,7 @@ class SocieteMutationService implements EffetSurLaFicheSociete
                 ),
             ],
 
+            TypeModificationStatutaire::SuccActivites,
             TypeModificationStatutaire::ObjetSocial => [
                 'objet_social' => $donnees['modif.objet_nouveau'] ?? null,
             ],
@@ -608,8 +624,33 @@ class SocieteMutationService implements EffetSurLaFicheSociete
             // Statutaire ou non, le gérant change au registre : la distinction porte sur les
             // statuts (impacteStatuts()), pas sur l'identité du dirigeant en exercice.
             TypeModificationStatutaire::GerantStatutaire,
-            TypeModificationStatutaire::GerantNonStatutaire => [
+            TypeModificationStatutaire::GerantNonStatutaire,
+            TypeModificationStatutaire::PresidentConseil,
+            TypeModificationStatutaire::AdministrateurGeneral,
+            TypeModificationStatutaire::SuccRepresentant => [
                 'direction' => $this->direction($donnees, $societe),
+            ],
+
+            // Le directeur général d'une SA n'en est pas le représentant légal : `gerant` désigne ce
+            // dernier (Societe::gerantActuel()), qu'il ne doit pas remplacer.
+            TypeModificationStatutaire::DirecteurGeneral => [
+                'direction' => filled($donnees['gerant_entrant.prenom_nom'] ?? null)
+                    ? [...($societe->direction ?? []), 'directeur_general' => $donnees['gerant_entrant.prenom_nom']]
+                    : null,
+            ],
+
+            TypeModificationStatutaire::SuccSocieteMere => [
+                'direction' => filled($donnees['modif.mere_denomination'] ?? null)
+                    ? ['societe_mere' => $donnees['modif.mere_denomination']] + ($societe->direction ?? [])
+                    : null,
+            ],
+
+            // Appliquée à l'entrée en Expédition, donc une fois la déclaration revenue du RCCM.
+            TypeModificationStatutaire::SuccFermeture => [
+                'statut'       => \App\Enums\StatutSociete::Radiee,
+                'radiation_at' => \App\Support\Normalisation::datesEnISO(
+                    ['d' => $donnees['modif.fermeture_date'] ?? null], ['d'],
+                )['d'] ?? null,
             ],
 
             // Une cession de parts change les **associés**, pas les caractéristiques de la
@@ -668,6 +709,10 @@ class SocieteMutationService implements EffetSurLaFicheSociete
     {
         if (is_array($avant) || is_array($apres)) {
             return $avant == $apres;
+        }
+
+        if ($avant instanceof \BackedEnum || $apres instanceof \BackedEnum) {
+            return $avant === $apres;
         }
 
         if (is_numeric($avant) && is_numeric($apres)) {

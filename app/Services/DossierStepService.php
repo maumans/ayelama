@@ -40,6 +40,7 @@ class DossierStepService
         private ReglesRepresentationService $reglesRepresentation,
         private CompteurPagesActes $pagesActes,
         private NumerotationActes $numerotation,
+        private ActesRequisService $actesRequis,
     ) {}
 
     /**
@@ -367,6 +368,9 @@ class DossierStepService
         if ($dossier->documents->where('categorie', '!=', 'accord_client')->isEmpty()) {
             $errors['documents'] = ['Au moins un acte doit avoir été produit avant de passer à la certification.'];
         }
+        foreach ($this->actesRequis->blocages($dossier) as ['cle' => $cle, 'texte' => $texte]) {
+            $errors[$cle][] = $texte;
+        }
 
         if (!empty($errors)) {
             throw ValidationException::withMessages($errors);
@@ -421,6 +425,10 @@ class DossierStepService
             return SuiviPrixVente::blocages($dossier);
         }
 
+        if ($dossier->etape === EtapeDossier::Revision) {
+            return $this->actesRequis->blocages($dossier);
+        }
+
         if (! in_array($dossier->etape, [EtapeDossier::Initialisation, EtapeDossier::Edition], true)) {
             return [];
         }
@@ -443,7 +451,10 @@ class DossierStepService
             }
         }
 
-        return $blocants;
+        // Les actes n'existent qu'à partir de l'Édition : ne rien réclamer avant.
+        return $dossier->etape === EtapeDossier::Edition
+            ? [...$blocants, ...$this->actesRequis->blocages($dossier)]
+            : $blocants;
     }
 
     /**

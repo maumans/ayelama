@@ -370,6 +370,8 @@ class ReglesSocieteService
             $this->verifierCession($dossier, $types),
             $this->verifierCapital($dossier, $types),
             $this->verifierGerance($dossier, $types),
+            $this->verifierFormeConcernee($dossier, $types),
+            $this->verifierSuccursaleEtCommissaire($dossier, $types),
         );
     }
 
@@ -801,8 +803,11 @@ class ReglesSocieteService
      */
     private function verifierGerance(Dossier $dossier, array $types): array
     {
-        $concerne = $this->contient($types, TypeModificationStatutaire::GerantStatutaire)
-            || $this->contient($types, TypeModificationStatutaire::GerantNonStatutaire);
+        $concerne = array_filter($types, fn ($t) => $t !== TypeModificationStatutaire::CommissaireComptes && in_array(
+            $t,
+            [...TypeModificationStatutaire::dirigeants(), TypeModificationStatutaire::SuccRepresentant],
+            true,
+        )) !== [];
 
         if (!$concerne) {
             return [];
@@ -813,8 +818,56 @@ class ReglesSocieteService
         }
 
         return ['modif_gerant' => [
-            'Le gérant entrant doit être identifié : il est nommé au procès-verbal et ses pièces sont exigées.',
+            $this->contient($types, TypeModificationStatutaire::GerantStatutaire) || $this->contient($types, TypeModificationStatutaire::GerantNonStatutaire)
+                ? 'Le gérant entrant doit être identifié : il est nommé au procès-verbal et ses pièces sont exigées.'
+                : 'Le nouveau dirigeant doit être identifié : la décision le nomme et ses pièces sont exigées.',
         ]];
+    }
+
+    /**
+     * Une succursale se modifie par la décision de sa société mère, une société par celle de ses
+     * associés : les documents attendus n'ont rien de commun. Une modification de l'autre famille
+     * annoncerait des « statuts mis à jour » à une succursale (SOC-2026-0023, 2026-12-30).
+     *
+     * Le choix d'un « gérant » pour une SA n'est, lui, plus proposé mais reste accepté : un dossier
+     * ouvert avant cette date doit pouvoir aller à son terme.
+     *
+     * @param array<int, TypeModificationStatutaire> $types
+     */
+    private function verifierFormeConcernee(Dossier $dossier, array $types): array
+    {
+        $forme      = $this->donnee($dossier, 'soc.forme') ?: $dossier->societe?->forme;
+        $succursale = trim((string) $forme) === \App\Models\Societe::FORME_SUCCURSALE;
+        $etrangers  = array_filter($types, fn ($t) => $t->concerneSuccursale() !== $succursale);
+
+        if ($etrangers === []) {
+            return [];
+        }
+
+        return ['modif_forme' => [sprintf(
+            $succursale
+                ? '%s ne concerne pas une succursale : choisissez une modification « Succursale — … ».'
+                : '%s ne concerne que les succursales : vérifiez la forme juridique ou la modification choisie.',
+            implode(', ', array_map(fn ($t) => "« {$t->label()} »", $etrangers)),
+        )]];
+    }
+
+    /** @param array<int, TypeModificationStatutaire> $types */
+    private function verifierSuccursaleEtCommissaire(Dossier $dossier, array $types): array
+    {
+        $erreurs = [];
+
+        foreach ([
+            ['modif_commissaire', TypeModificationStatutaire::CommissaireComptes, 'modif.commissaire_entrant', 'Le nouveau commissaire aux comptes doit être nommé.'],
+            ['modif_societe_mere', TypeModificationStatutaire::SuccSocieteMere, 'modif.mere_denomination', 'La nouvelle société mère doit être nommée.'],
+            ['modif_fermeture', TypeModificationStatutaire::SuccFermeture, 'modif.fermeture_date', 'La date de fermeture de la succursale doit être renseignée.'],
+        ] as [$code, $type, $cle, $message]) {
+            if ($this->contient($types, $type) && blank($this->donnee($dossier, $cle))) {
+                $erreurs[$code] = [$message];
+            }
+        }
+
+        return $erreurs;
     }
 
     /**

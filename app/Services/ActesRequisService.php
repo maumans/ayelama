@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\DocumentFichier;
+use App\Models\DocumentVersion;
+use App\Models\Dossier;
+use App\Models\ModeleActe;
+use App\Support\DocumentsVente;
+use App\Support\VariantesTypeActe;
+use App\Support\VocabulaireSociete;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Les actes qu'un dossier de société exige et qui n'y sont pas, **avec la raison** (2026-12-30).
+ *
+ * L'encart « actes manquants » ne montrait que ce que l'application savait produire. Un acte sans modèle
+ * — le procès-verbal d'une modification, le premier conseil d'une SAU — n'apparaissait donc nulle part,
+ * et le dossier se certifiait sans lui (SOC-2026-0018, 0021 à 0023).
+ *
+ * Sont concernés les types d'actes **déclinés**, seuls à avoir une liste attendue : ailleurs, les actes
+ * sont par définition ceux des modèles actifs. Les ventes ont leur propre écran.
+ */
+class ActesRequisService
+{
+    /** Où l'absence arrête la certification. La dissolution est signalée sans bloquer : rien ne l'a demandé. */
+    private const BLOQUANTS = ['SOC-MOD', 'SOC-SAU', 'SOC-SUC'];
+
+    public function __construct(private ActesGeneratorService $generateur) {}
+
+    /**
+     * @return array<int, array{nom: string, libelle: string, type_document: string, raison: string, productible: bool, document_id: ?int}>
+     */
+    public function absents(Dossier $dossier): array
+    {
+        $code = $dossier->typeActe?->code;
+        if (! VariantesTypeActe::existePour($code) || DocumentsVente::concerne($code)) {
+            return [];
+        }
+
+        $dossier->loadMissing('documents.versionActuelle', 'questionnaire', 'typeActe', 'societe');
+        $prevus  = $this->generateur->actesPrevusPour($dossier);
+        $noms    = array_column($prevus, 'nom');
+        $forme   = $this->forme($dossier);
+        $absents = [];
+
+        foreach ($prevus as $prevu) {
+            $candidats = $dossier->documents->filter(fn (DocumentFichier $d) => $d->nom === $prevu['nom']
+                // Déposé à la main sous un autre nom, son type le désigne — sauf s'il porte celui d'un
+                // autre acte prévu : deux bulletins ne se remplacent pas.
+                || ($d->categorie === $prevu['type_document'] && ! in_array($d->nom, $noms, true)));
+
+            if ($candidats->contains(fn (DocumentFichier $d) => self::aUnFichier($d))) {
+                continue;
+            }
+
+            $productible = $candidats->isEmpty() && $this->generateur->peutProduire($dossier, $prevu);
+
+            $absents[] = [
+                'nom'           => $prevu['nom'],
+                'libelle'       => VocabulaireSociete::selonForme($prevu['nom'], $forme),
+                'type_document' => $prevu['type_document'],
+                'raison'        => match (true) {
+                    $candidats->isNotEmpty() => "Le document est vierge ou n'a pas de fichier : déposez l'acte.",
+                    $productible             => "Pas encore produit : utilisez « Produire les actes manquants ».",
+                    default                  => $this->raison($dossier, $prevu['type_document'], $prevu['nom']),
+                },
+                'productible'   => $productible,
+                'document_id'   => $candidats->first()?->id,
+            ];
+        }
+
+        return $absents;
+    }
+
+    /**
+     * Ce qui interdit de certifier, en phrases. Partagé par l'avancement, le panneau et la certification.
+     *
+     * @return array<int, array{cle: string, texte: string}>
+     */
+    public function blocages(Dossier $dossier): array
+    {
+        $blocages = [];
+
+        if (in_array($dossier->typeActe?->code, self::BLOQUANTS, true)) {
+            foreach ($this->absents($dossier) as $absent) {
+                $blocages[] = ['cle' => 'actes_requis', 'texte' => "Acte requis absent — « {$absent['libelle']} ». {$absent['raison']}"];
+            }
+        }
+
+        foreach ($dossier->documents as $document) {
+            if ($document->articlesEnAttente() !== []) {
+                $blocages[] = ['cle' => 'statuts_a_reprendre', 'texte' => sprintf(
+                    '« %s » à compléter à la main : %s. Déposez la version corrigée, puis confirmez.',
+                    $document->nom,
+                    implode(' ; ', array_unique(array_column($document->articlesEnAttente(), 'article'))),
+                )];
+            }
+        }
+
+        return $blocages;
+    }
+
+    /** Types de document que l'étude peut déposer elle-même sur ce dossier. @return array<int, string> */
+    public function typesDeposables(Dossier $dossier): array
+    {
+        return array_values(array_unique(array_column($this->absents($dossier), 'type_document')));
+    }
+
+    private function raison(Dossier $dossier, string $type, string $nom): string
+    {
+        if ($type === 'statuts_maj') {
+            return "Les statuts en vigueur de la société sont introuvables ou ne sont pas au format Word : déposez les statuts mis à jour.";
+        }
+
+        $modele = ModeleActe::pourTypeActe($dossier->type_acte_id)->where('type_document', $type)->get()
+            ->sortByDesc(fn (ModeleActe $m) => $m->nom === $nom)->first();
+
+        if (! $modele) {
+            return "Aucun modèle n'a été fourni par l'étude : déposez l'acte établi à la main.";
+        }
+
+        $chemin = (string) $modele->chemin_fichier;
+        $existe = $chemin !== '' && Storage::disk('local')->exists(str_starts_with($chemin, 'modeles/') ? $chemin : 'modeles/' . $chemin);
+
+        return $existe
+            ? "Le modèle existe mais n'est pas activé : il doit être relu par l'étude. D'ici là, déposez l'acte établi à la main."
+            : "Aucun modèle n'a été fourni par l'étude : déposez l'acte établi à la main.";
+    }
+
+    private function forme(Dossier $dossier): ?string
+    {
+        return $dossier->questionnaire?->donnees['soc.forme']
+            ?? \App\Enums\FormeSociete::depuisCodeTypeActe($dossier->typeActe?->code)?->value
+            ?? $dossier->societe?->forme;
+    }
+
+    private static function aUnFichier(DocumentFichier $document): bool
+    {
+        $version = $document->versionActuelle;
+
+        return $version
+            && $version->source !== DocumentVersion::SOURCE_VIERGE
+            && filled($version->chemin_fichier)
+            && Storage::disk('public')->exists($version->chemin_fichier);
+    }
+}

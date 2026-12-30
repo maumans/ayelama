@@ -23,7 +23,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'libelles-'));
 let modules;
 try {
     fs.writeFileSync(path.join(temp, 'package.json'), '{"type":"module"}');
-    for (const f of ['resources/js/lib/dates.js', 'resources/js/data/questionnaires.js']) {
+    for (const f of ['resources/js/lib/dates.js', 'resources/js/lib/vocabulaireSociete.js', 'resources/js/data/questionnaires.js']) {
         fs.writeFileSync(
             path.join(temp, path.basename(f)),
             fs.readFileSync(path.join(RACINE, f), 'utf8').replace(/'@\/lib\/([a-zA-Z]+)'/g, "'./$1.js'"),

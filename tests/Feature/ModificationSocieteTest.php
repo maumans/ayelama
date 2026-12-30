@@ -201,10 +201,15 @@ class ModificationSocieteTest extends TestCase
         // Un gérant est nommé aux statuts ou il ne l'est pas : cocher les deux faisait produire
         // des statuts mis à jour (impacteStatuts() étant une union) que le cas non statutaire ne
         // justifie pas.
-        $this->assertSame(
-            [TypeModificationStatutaire::GerantNonStatutaire],
-            TypeModificationStatutaire::GerantStatutaire->incompatiblesAvec(),
-        );
+        $this->assertContains(TypeModificationStatutaire::GerantNonStatutaire, TypeModificationStatutaire::GerantStatutaire->incompatiblesAvec());
+
+        // Une seule carte « entrant / sortant » au questionnaire : un seul dirigeant par dossier.
+        foreach (TypeModificationStatutaire::dirigeants() as $type) {
+            $this->assertEqualsCanonicalizing(
+                array_values(array_filter(TypeModificationStatutaire::dirigeants(), fn ($t) => $t !== $type)),
+                $type->incompatiblesAvec(),
+            );
+        }
     }
 
     public function test_les_cinq_autres_types_nexcluent_rien(): void

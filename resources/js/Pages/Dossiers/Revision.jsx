@@ -41,7 +41,7 @@ function buildInitialEtats(documents, savedPoints) {
 }
 
 export default function Revision() {
-    const { dossier, documents, revision, can } = usePage().props;
+    const { dossier, documents, revision, can, blocages = [] } = usePage().props;
 
     const [etats, setEtats] = useState(() => buildInitialEtats(documents, revision?.points));
     const [showRenvoyerDialog, setShowRenvoyerDialog] = useState(false);
@@ -63,7 +63,7 @@ export default function Revision() {
     const docACorrigerSansCommentaire = Object.values(etats)
         .some(e => e.etat === 'a_corriger' && !e.commentaire?.trim());
     const pctProgress  = docList.length > 0 ? Math.round((docEvalues / docList.length) * 100) : 0;
-    const canValidate  = docACorriger === 0 && docEvalues === docList.length && docList.length > 0;
+    const canValidate  = blocages.length === 0 && docACorriger === 0 && docEvalues === docList.length && docList.length > 0;
     const tousEvalues  = docEvalues === docList.length;
     const canRenvoyer  = docACorriger > 0 && !docACorrigerSansCommentaire && tousEvalues;
 
@@ -159,6 +159,20 @@ export default function Revision() {
                         </motion.div>
                     )}
                 </AnimatePresence>
+
+                {blocages.length > 0 && (
+                    <div className="flex gap-3 rounded-lg border border-red-200 bg-danger-bg p-4">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" />
+                        <div>
+                            <p className="text-sm font-medium text-danger-text">
+                                Ce dossier ne peut pas encore être certifié
+                            </p>
+                            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-danger-text">
+                                {blocages.map(b => <li key={b}>{b}</li>)}
+                            </ul>
+                        </div>
+                    </div>
+                )}
 
                 {/* En-tête */}
                 <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>

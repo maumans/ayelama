@@ -43,6 +43,8 @@ class DocumentController extends Controller
             'categorie' => ['required', \Illuminate\Validation\Rule::in([
                 'acte_principal', 'statuts', 'dnsv', 'annexe', 'procedure', 'lettre', 'recepisse', 'procuration', 'pv_societe',
                 ...(\App\Support\DocumentsVente::concerne($dossier->typeActe?->code) ? ['page_garde', ...\App\Support\DocumentsVente::FACULTATIFS] : []),
+                // Un acte requis que l'application ne sait pas produire se dépose sous son type (2026-12-30).
+                ...app(\App\Services\ActesRequisService::class)->typesDeposables($dossier),
             ])],
             'fichier'   => ['nullable', 'file', 'max:20480', 'mimes:pdf,doc,docx,odt,xlsx,xls'],
         ]);
@@ -116,6 +118,36 @@ class DocumentController extends Controller
         );
 
         return back()->with('success', "Version corrigée de « {$document->nom} » enregistrée.");
+    }
+
+    /**
+     * L'étude confirme avoir repris les articles que l'application ne sait pas réécrire.
+     *
+     * Exige une version déposée : confirmer sur le fichier produit laisserait des statuts inchangés, et
+     * la modification suivante repartirait d'eux ({@see \App\Models\Societe::gabaritStatutsEnVigueur()}).
+     */
+    public function confirmerArticles(DocumentFichier $document)
+    {
+        $this->refuserSiPieceDeRegistre($document);
+        $this->authorize('corriger', $document);
+        abort_if($document->articlesEnAttente() === [], 422, 'Aucun article à reprendre sur ce document.');
+
+        if (in_array($document->versionActuelle?->source, ['genere', \App\Models\DocumentVersion::SOURCE_VIERGE, null], true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'articles' => ["Déposez d'abord la version corrigée de « {$document->nom} » : le fichier actuel est celui produit par l'application."],
+            ]);
+        }
+
+        $document->update(['articles_repris_at' => now(), 'articles_repris_par_id' => auth()->id()]);
+
+        JournalActivite::enregistrer(
+            $document->documentable,
+            \Illuminate\Support\Str::limit("Articles repris à la main dans « {$document->nom} » : confirmé", 240),
+            'modification',
+            ['document_id' => $document->id, 'articles' => $document->articles_a_reprendre],
+        );
+
+        return back()->with('success', 'Statuts confirmés.');
     }
 
     public function destroy(DocumentFichier $document)

@@ -102,6 +102,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Historique des versions (liste, téléchargement, restauration) retiré le 2026-11-17 : la
     // restauration contredisait le retrait de la régénération. Les versions restent en base.
     Route::post('/documents/{document}/corriger', [DocumentController::class, 'corriger'])->name('documents.corriger');
+    Route::post('/documents/{document}/confirmer-articles', [DocumentController::class, 'confirmerArticles'])->name('documents.confirmer_articles');
     Route::post('/documents/{document}/televerser-signe', [DocumentController::class, 'televerserSigne'])->name('documents.televerser_signe');
 
     // GED (vue transversale de tous les documents, tous dossiers confondus)

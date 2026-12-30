@@ -27,22 +27,24 @@ class OperationSocieteTest extends TestCase
         $this->seed(ReglesGestionOperationsSeeder::class);
     }
 
-    public function test_le_catalogue_contient_les_14_operations_dont_12_actives(): void
+    public function test_le_catalogue_contient_les_25_operations_dont_23_actives(): void
     {
         // 12 actives et non 11 : la diminution de capital est absente de la spécification mais
         // pratiquée par l'étude — cochable au questionnaire, dotée d'un bloc et d'un barème.
         // La laisser inactive aurait fait dire au catalogue l'inverse de ce que le formulaire
         // propose. Les deux restantes (prorogation, annulation) ne sont nulle part dans le dépôt.
-        $this->assertSame(14, OperationSociete::count());
-        $this->assertSame(12, OperationSociete::actives()->count());
+        // S'y ajoutent onze opérations le 2026-12-30 : cinq dirigeants et contrôleurs de SA et de SAU,
+        // six modifications de succursale.
+        $this->assertSame(25, OperationSociete::count());
+        $this->assertSame(23, OperationSociete::actives()->count());
         $this->assertSame(2, OperationSociete::where('est_actif', false)->count());
     }
 
     public function test_les_operations_sont_reparties_par_type_dacte(): void
     {
-        // 9 actives + 3 inactives = 12 pour SOC-MOD
-        $this->assertSame(12, OperationSociete::pourTypeActe('SOC-MOD')->count());
-        $this->assertSame(10, OperationSociete::pourTypeActe('SOC-MOD')->actives()->count());
+        // 21 actives + 2 inactives = 23 pour SOC-MOD
+        $this->assertSame(23, OperationSociete::pourTypeActe('SOC-MOD')->count());
+        $this->assertSame(21, OperationSociete::pourTypeActe('SOC-MOD')->actives()->count());
 
         // 2 actives pour SOC-DIS (DISSOLUTION, CLOTURE_LIQUIDATION)
         $this->assertSame(2, OperationSociete::pourTypeActe('SOC-DIS')->count());
@@ -109,7 +111,7 @@ class OperationSocieteTest extends TestCase
     public function test_le_seeder_est_idempotent(): void
     {
         $this->seed(ReglesGestionOperationsSeeder::class);
-        $this->assertSame(14, OperationSociete::count());
+        $this->assertSame(25, OperationSociete::count());
     }
 
     public function test_les_operations_de_dissolution_sont_exclusives(): void
@@ -208,8 +210,8 @@ class OperationSocieteTest extends TestCase
             ->get('/parametres/types-actes')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->has('operations', 14)
-                ->has('assemblees', 3)
+                ->has('operations', 25)
+                ->has('assemblees', count(TypeAssemblee::cases()))
                 // L'écart doit remonter jusqu'à l'écran : une règle réglée sans que l'écart se
                 // voie, c'est le réglage qu'on ne sait plus annuler.
                 ->where('operations.1.code', 'MOD_SIEGE')

@@ -431,7 +431,7 @@ function PartDuTotal({ field, valeurs }) {
 
     return (
         <p className="text-xs text-slate-500">
-            sur <span className="font-medium text-slate-600">{total.toLocaleString('fr-FR')}</span> parts
+            sur <span className="font-medium text-slate-600">{total.toLocaleString('fr-FR')}</span> {field.unite ?? 'part'}s
             {pourcentage !== null && <span className="text-slate-400"> ({pourcentage.toLocaleString('fr-FR')} %)</span>}
         </p>
     );
@@ -470,16 +470,17 @@ function PrixUnitaire({ field, valeurs }) {
     const unitaire = montant / parts;
     const montantFr = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
     const ecart = unitaire / nominale;
+    const la = field.unite === 'action' ? "l'action" : 'la part';
 
     if (Math.abs(unitaire - nominale) < 0.5) {
-        return <p className="text-xs text-slate-500">au pair : {montantFr(nominale)} GNF la part</p>;
+        return <p className="text-xs text-slate-500">au pair : {montantFr(nominale)} GNF {la}</p>;
     }
 
     if (unitaire < nominale) {
         return (
             <p className="text-xs text-warning-text">
-                {montantFr(unitaire)} GNF la part, <span className="font-medium">en dessous de la
-                valeur nominale</span> ({montantFr(nominale)}) — une part ne s{"'"}émet pas sous sa
+                {montantFr(unitaire)} GNF {la}, <span className="font-medium">en dessous de la
+                valeur nominale</span> ({montantFr(nominale)}) — une {field.unite ?? 'part'} ne s{"'"}émet pas sous sa
                 valeur nominale.
             </p>
         );
@@ -487,7 +488,7 @@ function PrixUnitaire({ field, valeurs }) {
 
     return (
         <p className="text-xs text-slate-500">
-            {montantFr(unitaire)} GNF la part, soit {montantFr(ecart)} fois la valeur nominale
+            {montantFr(unitaire)} GNF {la}, soit {montantFr(ecart)} fois la valeur nominale
             <span className="text-slate-400"> (prime d{"'"}émission)</span>
         </p>
     );

@@ -59,6 +59,7 @@ trait HasTypeDocumentLabel
         'pv_modification'  => "Procès-verbal de l'assemblée",
         'statuts_maj'      => 'Statuts mis à jour',
         'declaration_rccm' => 'Déclaration de modification RCCM',
+        'decision_societe_mere' => 'Décision de la société mère',
         // Vente (module Vente, lot 2) : des documents que l'on choisit dossier par dossier, d'où un
         // type chacun — `App\Support\DocumentsVente` les présélectionne par ce type.
         'procuration'            => 'Procuration',
