@@ -12,6 +12,7 @@
 import { groupFieldsBySection, roleRepresentant } from '@/lib/partiesPayload';
 import { CONTRAINTES_DATES, EFFECTIFS, PAIRES_DATES, PLAFONDS, PLANCHERS, SOMMES, getVisibleFields, roleGeo } from '@/data/questionnaires';
 import { estChampIdentite, identiteMasquee, personneDuChamp, representantLibreDeLigne } from '@/lib/clientFields';
+import { anomaliesSuccession } from '@/lib/successionVente';
 import { incoherenceOrdre, incoherencePassee, incoherencesTriplet } from '@/lib/coherenceDates';
 
 export const OBJET_LONGUEUR_MIN = 10;
@@ -211,6 +212,18 @@ function blocantsCoherence(visibleFields, formValues) {
         });
     }
 
+    // Les liens entre les lignes d'une succession : branche, représentant, homonymes.
+    for (const { bloc, idx, champ, raison } of anomaliesSuccession(formValues)) {
+        const field = parId.get(bloc);
+        if (!field) continue;
+        const ancre = `${bloc}.${idx}.${champ}`;
+        const sous = (field.fields ?? []).find(f => f.id === champ);
+        blocants.push({
+            cle: ancre, section: sectionDe.get(bloc) ?? 'Informations générales',
+            label: `${field.label} ${idx + 1} — ${sous?.label ?? champ}`, raison, ancre,
+        });
+    }
+
     return blocants;
 }
 
@@ -363,6 +376,14 @@ export function blocantsEtape({ step, categorie, typeActe, visibleFields = [], f
                  */
                 for (const { champ, valeur, message } of field.exige ?? []) {
                     if (nb > 0 && effectifDuBloc(items, champ, valeur) === 0) {
+                        blocants.push({ cle: field.id, section, label: field.label, raison: message, ancre: field.id });
+                    }
+                }
+
+                // L'inverse : une réponse que peu de lignes peuvent porter (l'administrateur d'une
+                // succession). `EFFECTIFS` ne lit que du texte ; ici c'est une case.
+                for (const { champ, valeur, max, message } of field.auPlus ?? []) {
+                    if (effectifDuBloc(items, champ, valeur) > max) {
                         blocants.push({ cle: field.id, section, label: field.label, raison: message, ancre: field.id });
                     }
                 }

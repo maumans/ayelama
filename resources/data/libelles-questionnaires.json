@@ -4262,6 +4262,10 @@
       "label": "Date de naissance"
      },
      {
+      "id": "pp.annee_naissance",
+      "label": "Année de naissance, si elle seule est connue"
+     },
+     {
       "id": "pp.nationalite",
       "label": "Nationalité"
      },
@@ -4511,6 +4515,10 @@
        {
         "id": "date_naissance",
         "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
        },
        {
         "id": "nationalite",
@@ -4782,6 +4790,351 @@
     ]
    },
    {
+    "section": "Défunt",
+    "role": null,
+    "champs": [
+     {
+      "id": "succ.defunt_civilite",
+      "label": "Civilité du défunt"
+     },
+     {
+      "id": "succ.defunt_nom",
+      "label": "Nom et prénoms du défunt"
+     },
+     {
+      "id": "succ.defunt_profession",
+      "label": "Profession"
+     },
+     {
+      "id": "succ.defunt_domicile",
+      "label": "Dernier domicile"
+     },
+     {
+      "id": "succ.deces_date",
+      "label": "Date du décès"
+     },
+     {
+      "id": "succ.deces_lieu",
+      "label": "Lieu du décès"
+     },
+     {
+      "id": "succ.deces_cause",
+      "label": "Cause du décès (facultatif)"
+     }
+    ]
+   },
+   {
+    "section": "Jugement d'hérédité",
+    "role": null,
+    "champs": [
+     {
+      "id": "succ.jugement_numero",
+      "label": "Numéro du jugement d'hérédité"
+     },
+     {
+      "id": "succ.jugement_tribunal",
+      "label": "Tribunal"
+     },
+     {
+      "id": "succ.jugement_date",
+      "label": "Date de l'audience"
+     }
+    ]
+   },
+   {
+    "section": "Branches d'héritiers décédés",
+    "role": null,
+    "champs": [
+     {
+      "id": "succ.branches",
+      "label": "Branche",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité de l'héritier décédé"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "jugement_numero",
+        "label": "Numéro de son jugement d'hérédité"
+       },
+       {
+        "id": "jugement_tribunal",
+        "label": "Tribunal"
+       },
+       {
+        "id": "jugement_date",
+        "label": "Date de l'audience"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Héritiers",
+    "role": "heritier",
+    "champs": [
+     {
+      "id": "succ.heritiers",
+      "label": "Héritier",
+      "champs": [
+       {
+        "id": "branche",
+        "label": "Place dans la succession"
+       },
+       {
+        "id": "lien",
+        "label": "Lien avec le défunt"
+       },
+       {
+        "id": "lien_precision",
+        "label": "Précisez le lien"
+       },
+       {
+        "id": "administrateur",
+        "label": "Administrateur de la succession",
+        "case": true
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité de l'héritier"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms de l'héritier"
+       },
+       {
+        "id": "pere_nom",
+        "label": "Nom du père"
+       },
+       {
+        "id": "mere_nom",
+        "label": "Nom de la mère"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "circonscription",
+        "label": "Circonscription"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce"
+       },
+       {
+        "id": "piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_autorite",
+        "label": "Délivrée par"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "email",
+        "label": "Email"
+       },
+       {
+        "id": "present",
+        "label": "Présent en personne",
+        "case": true
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte",
+        "case": true
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_qui",
+        "label": "Représenté par"
+       },
+       {
+        "id": "repr_heritier",
+        "label": "Héritier qui le représente"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       },
+       {
+        "id": "repr_piece_autorite",
+        "label": "Pièce du représentant délivrée par"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Conseil de famille",
+    "role": null,
+    "champs": [
+     {
+      "id": "pvf.origine",
+      "label": "Procès-verbal du conseil de famille"
+     },
+     {
+      "id": "pvf.date",
+      "label": "Date du procès-verbal"
+     },
+     {
+      "id": "pvf.forme",
+      "label": "Forme"
+     },
+     {
+      "id": "pvf.depot_notaire",
+      "label": "Notaire chez qui il est déposé"
+     },
+     {
+      "id": "pvf.depot_adresse",
+      "label": "Adresse de l'office"
+     },
+     {
+      "id": "pvf.depot_date",
+      "label": "Date du dépôt"
+     }
+    ]
+   },
+   {
     "section": "Acquéreur",
     "role": "acheteur",
     "champs": [
@@ -4812,6 +5165,10 @@
      {
       "id": "acq.date_naissance",
       "label": "Date de naissance"
+     },
+     {
+      "id": "acq.annee_naissance",
+      "label": "Année de naissance, si elle seule est connue"
      },
      {
       "id": "acq.nationalite",
@@ -5063,6 +5420,10 @@
        {
         "id": "date_naissance",
         "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
        },
        {
         "id": "nationalite",
@@ -5382,6 +5743,22 @@
       "label": "Superficie (m²)"
      },
      {
+      "id": "bien.magasins_chiffres",
+      "label": "Nombre de magasins"
+     },
+     {
+      "id": "bien.description_libre",
+      "label": "Description du bien"
+     },
+     {
+      "id": "bien.plan_copie_par",
+      "label": "Copie du plan de masse certifiée conforme par"
+     },
+     {
+      "id": "bien.plan_copie_date",
+      "label": "Date de cette certification"
+     },
+     {
       "id": "bien.pcp",
       "label": "PCP (Plan de Codification Parcellaire)"
      },
@@ -5424,6 +5801,24 @@
      {
       "id": "bien.limite_ouest",
       "label": "Limite Ouest"
+     }
+    ]
+   },
+   {
+    "section": "Origine de propriété",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.arrete_numero",
+      "label": "Numéro de l'arrêté d'attribution"
+     },
+     {
+      "id": "bien.arrete_autorite",
+      "label": "Autorité qui a pris l'arrêté"
+     },
+     {
+      "id": "bien.arrete_date",
+      "label": "Date de l'arrêté"
      }
     ]
    },
@@ -5580,6 +5975,28 @@
       "label": "Provision réclamée (GNF)"
      }
     ]
+   },
+   {
+    "section": "Paiement du prix aux héritiers",
+    "role": null,
+    "champs": [
+     {
+      "id": "prix.beneficiaire",
+      "label": "Bénéficiaire du prix"
+     },
+     {
+      "id": "prix.mode",
+      "label": "Mode de paiement"
+     },
+     {
+      "id": "prix.banque",
+      "label": "Banque"
+     },
+     {
+      "id": "prix.compte_intitule",
+      "label": "Intitulé du compte"
+     }
+    ]
    }
   ],
   "vente_sans_titre": [
@@ -5614,6 +6031,10 @@
      {
       "id": "pp.date_naissance",
       "label": "Date de naissance"
+     },
+     {
+      "id": "pp.annee_naissance",
+      "label": "Année de naissance, si elle seule est connue"
      },
      {
       "id": "pp.nationalite",
@@ -5865,6 +6286,10 @@
        {
         "id": "date_naissance",
         "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
        },
        {
         "id": "nationalite",
@@ -6136,6 +6561,351 @@
     ]
    },
    {
+    "section": "Défunt",
+    "role": null,
+    "champs": [
+     {
+      "id": "succ.defunt_civilite",
+      "label": "Civilité du défunt"
+     },
+     {
+      "id": "succ.defunt_nom",
+      "label": "Nom et prénoms du défunt"
+     },
+     {
+      "id": "succ.defunt_profession",
+      "label": "Profession"
+     },
+     {
+      "id": "succ.defunt_domicile",
+      "label": "Dernier domicile"
+     },
+     {
+      "id": "succ.deces_date",
+      "label": "Date du décès"
+     },
+     {
+      "id": "succ.deces_lieu",
+      "label": "Lieu du décès"
+     },
+     {
+      "id": "succ.deces_cause",
+      "label": "Cause du décès (facultatif)"
+     }
+    ]
+   },
+   {
+    "section": "Jugement d'hérédité",
+    "role": null,
+    "champs": [
+     {
+      "id": "succ.jugement_numero",
+      "label": "Numéro du jugement d'hérédité"
+     },
+     {
+      "id": "succ.jugement_tribunal",
+      "label": "Tribunal"
+     },
+     {
+      "id": "succ.jugement_date",
+      "label": "Date de l'audience"
+     }
+    ]
+   },
+   {
+    "section": "Branches d'héritiers décédés",
+    "role": null,
+    "champs": [
+     {
+      "id": "succ.branches",
+      "label": "Branche",
+      "champs": [
+       {
+        "id": "civilite",
+        "label": "Civilité de l'héritier décédé"
+       },
+       {
+        "id": "nom",
+        "label": "Nom et prénoms"
+       },
+       {
+        "id": "jugement_numero",
+        "label": "Numéro de son jugement d'hérédité"
+       },
+       {
+        "id": "jugement_tribunal",
+        "label": "Tribunal"
+       },
+       {
+        "id": "jugement_date",
+        "label": "Date de l'audience"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Héritiers",
+    "role": "heritier",
+    "champs": [
+     {
+      "id": "succ.heritiers",
+      "label": "Héritier",
+      "champs": [
+       {
+        "id": "branche",
+        "label": "Place dans la succession"
+       },
+       {
+        "id": "lien",
+        "label": "Lien avec le défunt"
+       },
+       {
+        "id": "lien_precision",
+        "label": "Précisez le lien"
+       },
+       {
+        "id": "administrateur",
+        "label": "Administrateur de la succession",
+        "case": true
+       },
+       {
+        "id": "civilite",
+        "label": "Civilité de l'héritier"
+       },
+       {
+        "id": "prenom_nom",
+        "label": "Nom et prénoms de l'héritier"
+       },
+       {
+        "id": "pere_nom",
+        "label": "Nom du père"
+       },
+       {
+        "id": "mere_nom",
+        "label": "Nom de la mère"
+       },
+       {
+        "id": "ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
+       },
+       {
+        "id": "nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "situation_matrimoniale",
+        "label": "Situation matrimoniale"
+       },
+       {
+        "id": "regime_matrimonial",
+        "label": "Régime matrimonial"
+       },
+       {
+        "id": "demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "circonscription",
+        "label": "Circonscription"
+       },
+       {
+        "id": "pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "piece_type",
+        "label": "Type de pièce"
+       },
+       {
+        "id": "piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "piece_autorite",
+        "label": "Délivrée par"
+       },
+       {
+        "id": "piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "email",
+        "label": "Email"
+       },
+       {
+        "id": "present",
+        "label": "Présent en personne",
+        "case": true
+       },
+       {
+        "id": "est_represente",
+        "label": "Se fait représenter à l'acte",
+        "case": true
+       },
+       {
+        "id": "representation_motif",
+        "label": "À quel titre"
+       },
+       {
+        "id": "repr_qui",
+        "label": "Représenté par"
+       },
+       {
+        "id": "repr_heritier",
+        "label": "Héritier qui le représente"
+       },
+       {
+        "id": "repr_civilite",
+        "label": "Civilité du représentant"
+       },
+       {
+        "id": "repr_prenom_nom",
+        "label": "Nom et prénoms du représentant"
+       },
+       {
+        "id": "repr_ne_a",
+        "label": "Né(e) à"
+       },
+       {
+        "id": "repr_date_naissance",
+        "label": "Date de naissance"
+       },
+       {
+        "id": "repr_nationalite",
+        "label": "Nationalité"
+       },
+       {
+        "id": "repr_demeurant_ville",
+        "label": "Ville (résidence)"
+       },
+       {
+        "id": "repr_commune",
+        "label": "Commune (résidence)"
+       },
+       {
+        "id": "repr_quartier",
+        "label": "Quartier (résidence)"
+       },
+       {
+        "id": "repr_pays",
+        "label": "Pays de résidence"
+       },
+       {
+        "id": "repr_piece_type",
+        "label": "Type de pièce d'identité"
+       },
+       {
+        "id": "repr_piece_numero",
+        "label": "Numéro de pièce"
+       },
+       {
+        "id": "repr_piece_delivree_le",
+        "label": "Pièce délivrée le"
+       },
+       {
+        "id": "repr_piece_delivree_a",
+        "label": "Délivrée à"
+       },
+       {
+        "id": "repr_piece_expire_le",
+        "label": "Expire le"
+       },
+       {
+        "id": "repr_telephone",
+        "label": "Téléphone"
+       },
+       {
+        "id": "repr_email",
+        "label": "Email"
+       },
+       {
+        "id": "repr_titre_forme",
+        "label": "Forme de la procuration"
+       },
+       {
+        "id": "repr_titre_date",
+        "label": "Date de la procuration"
+       },
+       {
+        "id": "repr_titre_autorite",
+        "label": "Établie par"
+       },
+       {
+        "id": "repr_qualite",
+        "label": "Qualité du représentant"
+       },
+       {
+        "id": "repr_titre_reference",
+        "label": "Décision qui institue la mesure"
+       },
+       {
+        "id": "repr_piece_autorite",
+        "label": "Pièce du représentant délivrée par"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "section": "Conseil de famille",
+    "role": null,
+    "champs": [
+     {
+      "id": "pvf.origine",
+      "label": "Procès-verbal du conseil de famille"
+     },
+     {
+      "id": "pvf.date",
+      "label": "Date du procès-verbal"
+     },
+     {
+      "id": "pvf.forme",
+      "label": "Forme"
+     },
+     {
+      "id": "pvf.depot_notaire",
+      "label": "Notaire chez qui il est déposé"
+     },
+     {
+      "id": "pvf.depot_adresse",
+      "label": "Adresse de l'office"
+     },
+     {
+      "id": "pvf.depot_date",
+      "label": "Date du dépôt"
+     }
+    ]
+   },
+   {
     "section": "Acquéreur",
     "role": "acheteur",
     "champs": [
@@ -6166,6 +6936,10 @@
      {
       "id": "acq.date_naissance",
       "label": "Date de naissance"
+     },
+     {
+      "id": "acq.annee_naissance",
+      "label": "Année de naissance, si elle seule est connue"
      },
      {
       "id": "acq.nationalite",
@@ -6417,6 +7191,10 @@
        {
         "id": "date_naissance",
         "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
        },
        {
         "id": "nationalite",
@@ -6736,6 +7514,22 @@
       "label": "Superficie (m²)"
      },
      {
+      "id": "bien.magasins_chiffres",
+      "label": "Nombre de magasins"
+     },
+     {
+      "id": "bien.description_libre",
+      "label": "Description du bien"
+     },
+     {
+      "id": "bien.plan_copie_par",
+      "label": "Copie du plan de masse certifiée conforme par"
+     },
+     {
+      "id": "bien.plan_copie_date",
+      "label": "Date de cette certification"
+     },
+     {
       "id": "bien.autorisation_occuper",
       "label": "Acte d'acquisition du vendeur"
      },
@@ -6750,6 +7544,24 @@
      {
       "id": "bien.plan_date",
       "label": "Date du plan de masse"
+     }
+    ]
+   },
+   {
+    "section": "Origine de propriété",
+    "role": null,
+    "champs": [
+     {
+      "id": "bien.arrete_numero",
+      "label": "Numéro de l'arrêté d'attribution"
+     },
+     {
+      "id": "bien.arrete_autorite",
+      "label": "Autorité qui a pris l'arrêté"
+     },
+     {
+      "id": "bien.arrete_date",
+      "label": "Date de l'arrêté"
      }
     ]
    },
@@ -6906,6 +7718,28 @@
       "label": "Provision réclamée (GNF)"
      }
     ]
+   },
+   {
+    "section": "Paiement du prix aux héritiers",
+    "role": null,
+    "champs": [
+     {
+      "id": "prix.beneficiaire",
+      "label": "Bénéficiaire du prix"
+     },
+     {
+      "id": "prix.mode",
+      "label": "Mode de paiement"
+     },
+     {
+      "id": "prix.banque",
+      "label": "Banque"
+     },
+     {
+      "id": "prix.compte_intitule",
+      "label": "Intitulé du compte"
+     }
+    ]
    }
   ],
   "vente_meubles": [
@@ -6940,6 +7774,10 @@
      {
       "id": "pp.date_naissance",
       "label": "Date de naissance"
+     },
+     {
+      "id": "pp.annee_naissance",
+      "label": "Année de naissance, si elle seule est connue"
      },
      {
       "id": "pp.nationalite",
@@ -7191,6 +8029,10 @@
        {
         "id": "date_naissance",
         "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
        },
        {
         "id": "nationalite",
@@ -7494,6 +8336,10 @@
       "label": "Date de naissance"
      },
      {
+      "id": "acq.annee_naissance",
+      "label": "Année de naissance, si elle seule est connue"
+     },
+     {
       "id": "acq.nationalite",
       "label": "Nationalité"
      },
@@ -7743,6 +8589,10 @@
        {
         "id": "date_naissance",
         "label": "Date de naissance"
+       },
+       {
+        "id": "annee_naissance",
+        "label": "Année de naissance, si elle seule est connue"
        },
        {
         "id": "nationalite",

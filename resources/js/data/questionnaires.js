@@ -72,7 +72,8 @@ export const PIECES_TYPES = [
     'Passeport',
     'Extrait de naissance',
     'Carte Consulaire',
-    'Permis de conduire'
+    'Permis de conduire',
+    "Carte d'électeur",
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1203,6 +1204,11 @@ function partieVente(prefixe, { section = null, clientRole = null, quoi }) {
         personne('mere_nom', 'Nom de la mère', { placeholder: 'Fatoumata BAH' }),
         personne('ne_a', 'Né(e) à', { placeholder: 'Conakry' }),
         personne('date_naissance', 'Date de naissance', { type: 'date', placeholder: '15/03/1985' }),
+        // Beaucoup d'actes de naissance anciens ne portent que l'année (2026-12-30). Hors de
+        // `SUFFIXES_IDENTITE` : la fiche client n'a pas cette donnée, elle reste donc saisie ici.
+        { ...personne('annee_naissance', 'Année de naissance, si elle seule est connue', { type: 'year', placeholder: '1960', mono: true,
+            note: "L'acte écrit alors « en mille neuf cent soixante »." }),
+          showIf: { all: [PHYSIQUE, { field: cle('date_naissance'), not: true }] } },
         personne('nationalite', 'Nationalité', { placeholder: 'Guinéenne' }),
         personne('situation_matrimoniale', 'Situation matrimoniale', { type: 'select', options: SITUATIONS_MATRIMONIALES }),
         personne('regime_matrimonial', 'Régime matrimonial', { type: 'select', options: REGIMES_MATRIMONIAUX }),
@@ -1268,6 +1274,21 @@ function pvVente(prefixe, MORALE, section = null) {
     ];
 }
 
+/** Troisième nature du vendeur : ses héritiers. Miroir de `App\Support\SuccessionVente::NATURE`. */
+export const NATURE_HERITIERS = 'Héritiers (succession)';
+
+const SI_HERITIERS = { field: 'pp.type_personne', equals: NATURE_HERITIERS };
+const SAUF_HERITIERS = { ...SI_HERITIERS, not: true };
+
+/**
+ * Le vendeur d'un immeuble, qui peut aussi être une succession : ce choix retire tout ce qui décrit
+ * **un** vendeur, sinon une identité à moitié saisie resterait dans l'acte à côté des héritiers.
+ */
+const vendeurOuHeritiers = (champs) => champs.map((f, i) => (i === 0
+    // Qualifier la vente revient à l'étude : le choix n'est pas offert sur le lien public.
+    ? { ...f, options: [...f.options, NATURE_HERITIERS], optionsInternes: [NATURE_HERITIERS] }
+    : { ...f, showIf: f.showIf ? { all: [SAUF_HERITIERS, f.showIf] } : SAUF_HERITIERS }));
+
 /** Un côté de la vente : la partie principale, les personnes ajoutées, le procès-verbal. */
 function coteVente(prefixe, { section, clientRole, quoi, autres }) {
     return [
@@ -1282,6 +1303,116 @@ function coteVente(prefixe, { section, clientRole, quoi, autres }) {
 const VENDEUR_VENTE = coteVente('pp', { section: 'Vendeur', clientRole: 'vendeur', quoi: 'du vendeur',
     autres: { section: 'Autres vendeurs', label: 'Autre vendeur', clientRole: 'co_vendeur' } });
 
+/** Un héritier est représenté par un autre héritier, déjà saisi, ou par quelqu'un d'extérieur. */
+export const REPRESENTANT_HERITIER = 'Un autre héritier';
+export const HERITIER_DIRECT = 'Héritier direct';
+
+/** Une ligne du bloc des héritiers : l'identité d'un vendeur, plus sa place dans la succession. */
+function champsHeritier() {
+    const TIERS = { field: 'repr_qui', equals: REPRESENTANT_HERITIER, not: true };
+    // Le titre décrit le pouvoir, pas la personne : il reste dû quand un autre héritier représente.
+    const duTitre = (id) => /^repr_(titre_|qualite$)/.test(id);
+
+    const identite = partieVente(null, { quoi: "de l'héritier" })
+        .filter(f => f.showIf?.equals !== 'Personne morale' || f.showIf.not)
+        .filter(f => !['type_personne', 'part', 'est_represente', 'representation_motif'].includes(f.id) && !f.id.startsWith('repr_'))
+        .map(({ showIf, ...f }) => ({
+            ...f,
+            ...(f.id === 'civilite' ? { options: ['M.', 'Mme', 'Mlle'] } : {}),
+            ...(f.id === 'annee_naissance' ? { showIf: { field: 'date_naissance', not: true } } : {}),
+        }));
+
+    const representation = blocRepresentation(null, { vente: true })
+        .filter(f => f.id !== 'repr_pouvoir_encaisser')
+        .flatMap((f) => {
+            if (f.id === 'representation_motif') return [
+                // Un héritier est une personne : jamais le représentant légal d'une société.
+                { ...f, options: MOTIFS_REPRESENTATION.slice(0, 2) },
+                { id: 'repr_qui', label: 'Représenté par', type: 'select', options: [REPRESENTANT_HERITIER, 'Un tiers'], required: true, showIf: EST_REPRESENTE(null) },
+                { id: 'repr_heritier', label: 'Héritier qui le représente', type: 'select', optionsDe: 'heritiersSuccession', required: true,
+                  showIf: { all: [EST_REPRESENTE(null), { field: 'repr_qui', equals: REPRESENTANT_HERITIER }] } },
+            ];
+
+            return [f.id.startsWith('repr_') && !duTitre(f.id) ? { ...f, showIf: { all: [f.showIf, TIERS] } } : f];
+        });
+
+    return [
+        { id: 'branche', label: 'Place dans la succession', type: 'select', optionsDe: 'branchesSuccession', required: false, interne: true,
+          note: "Laissez vide pour un héritier direct. Une branche se crée au-dessus." },
+        { id: 'lien', label: 'Lien avec le défunt', type: 'select', options: LIENS_HERITIER, required: true },
+        { id: 'lien_precision', label: 'Précisez le lien', type: 'text', placeholder: 'petit-fils', required: true, showIf: { field: 'lien', equals: 'Autre' } },
+        { id: 'administrateur', label: 'Administrateur de la succession', type: 'checkbox', required: false, interne: true,
+          note: 'Une seule personne : elle signe la vente pour tous les héritiers.' },
+        ...identite,
+        { id: 'present', label: 'Présent en personne', type: 'checkbox', required: false, interne: true, showIf: { ...EST_REPRESENTE(null), not: true } },
+        ...representation,
+    ];
+}
+
+/** Miroir de `App\Support\SuccessionVente::LIENS`. */
+export const LIENS_HERITIER = ['Fils', 'Fille', 'Veuf', 'Veuve', 'Autre'];
+
+/** Qui a rédigé le procès-verbal du conseil de famille. Miroir de `SuccessionVente::PV_*`. */
+export const ORIGINES_PV_FAMILLE = ["Établi par l'étude", 'Fourni par la famille'];
+
+const SI_PV_FOURNI = { all: [SI_HERITIERS, { field: 'pvf.origine', equals: ORIGINES_PV_FAMILLE[1] }] };
+
+/** Le jugement sert aussi à une vente ordinaire dont le vendeur tient le bien d'un héritage. */
+const SI_JUGEMENT = { any: [SI_HERITIERS, { field: 'bien.origine_mode', equals: 'Héritage' }] };
+
+/** La succession qui vend : le défunt, le jugement, les branches, les héritiers, le conseil de famille. */
+const SUCCESSION_VENTE = [
+    { id: 'succ.defunt_civilite', label: 'Civilité du défunt', type: 'select', options: ['M.', 'Mme', 'Mlle'], required: true, section: 'Défunt', showIf: SI_HERITIERS },
+    { id: 'succ.defunt_nom', label: 'Nom et prénoms du défunt', type: 'text', placeholder: 'Mamadou BAH', required: true, showIf: SI_HERITIERS },
+    { id: 'succ.defunt_profession', label: 'Profession', type: 'text', placeholder: 'Commerçant', required: false, showIf: SI_HERITIERS },
+    { id: 'succ.defunt_domicile', label: 'Dernier domicile', type: 'text', placeholder: 'Quartier, Commune, Ville', required: false, showIf: SI_HERITIERS },
+    { id: 'succ.deces_date', label: 'Date du décès', type: 'date', required: true, showIf: SI_HERITIERS },
+    { id: 'succ.deces_lieu', label: 'Lieu du décès', type: 'text', placeholder: 'Conakry', required: false, showIf: SI_HERITIERS },
+    { id: 'succ.deces_cause', label: 'Cause du décès (facultatif)', type: 'text', placeholder: 'des suites de maladie', required: false, showIf: SI_HERITIERS },
+
+    { id: 'succ.jugement_numero', label: "Numéro du jugement d'hérédité", type: 'text', placeholder: '1234', required: false, requisSi: SI_HERITIERS, mono: true, section: "Jugement d'hérédité", showIf: SI_JUGEMENT },
+    { id: 'succ.jugement_tribunal', label: 'Tribunal', type: 'text', placeholder: 'Tribunal de Première Instance de Dixinn', required: false, requisSi: SI_HERITIERS, showIf: SI_JUGEMENT },
+    { id: 'succ.jugement_date', label: "Date de l'audience", type: 'date', required: false, requisSi: SI_HERITIERS, showIf: SI_JUGEMENT },
+
+    { id: 'succ.branches', label: 'Branche', type: 'repeatable', required: false, section: "Branches d'héritiers décédés", min: 0, max: 100, boutonAjout: "Ajouter la branche d'un héritier décédé", showIf: SI_HERITIERS,
+      note: "Un héritier décédé est remplacé par ses propres héritiers : créez sa branche ici, puis rattachez-y ses membres dans la liste des héritiers.",
+      fields: [
+          { id: 'civilite', label: "Civilité de l'héritier décédé", type: 'select', options: ['M.', 'Mme', 'Mlle'], required: true },
+          { id: 'nom', label: 'Nom et prénoms', type: 'text', placeholder: 'Ousmane BAH', required: true },
+          { id: 'jugement_numero', label: "Numéro de son jugement d'hérédité", type: 'text', placeholder: '1234', required: true, mono: true },
+          { id: 'jugement_tribunal', label: 'Tribunal', type: 'text', placeholder: 'Tribunal de Première Instance de Dixinn', required: true },
+          { id: 'jugement_date', label: "Date de l'audience", type: 'date', required: true },
+      ] },
+
+    // Sans limite pratique : les blocs du formulaire s'arrêtaient à dix lignes.
+    { id: 'succ.heritiers', label: 'Héritier', type: 'repeatable', required: true, section: 'Héritiers', clientRole: 'heritier', min: 1, max: 500, boutonAjout: 'Ajouter un héritier', showIf: SI_HERITIERS,
+      exige: [{ champ: 'administrateur', valeur: true, message: "Désignez l'administrateur de la succession parmi les héritiers" }],
+      auPlus: [{ champ: 'administrateur', valeur: true, max: 1, message: "Une succession n'a qu'un administrateur" }],
+      fields: champsHeritier() },
+
+    { id: 'pvf.origine', label: 'Procès-verbal du conseil de famille', type: 'select', options: ORIGINES_PV_FAMILLE, required: true, section: 'Conseil de famille', showIf: SI_HERITIERS,
+      note: "Établi par l'étude, il est produit avec la feuille de présence." },
+    { id: 'pvf.date', label: 'Date du procès-verbal', type: 'date', required: false, requisSi: SI_PV_FOURNI, showIf: SI_HERITIERS },
+    { id: 'pvf.forme', label: 'Forme', type: 'text', placeholder: 'sous seing privé', datalist: ['sous seing privé', 'authentique'], required: false, showIf: SI_PV_FOURNI },
+    { id: 'pvf.depot_notaire', label: 'Notaire chez qui il est déposé', type: 'text', placeholder: 'Maître …', required: false, showIf: SI_PV_FOURNI },
+    { id: 'pvf.depot_adresse', label: "Adresse de l'office", type: 'text', placeholder: 'Quartier, Commune, Ville', required: false, showIf: SI_PV_FOURNI },
+    { id: 'pvf.depot_date', label: 'Date du dépôt', type: 'date', required: false, showIf: SI_PV_FOURNI },
+];
+
+/** Comment le prix est payé. Miroir des libellés de `App\Enums\MoyenPaiement`. */
+export const MODES_PAIEMENT_PRIX = ['Espèces', 'Chèque', 'Virement', 'Mobile money'];
+
+/** À qui et comment le prix d'une succession est payé. */
+const PAIEMENT_SUCCESSION = [
+    { id: 'prix.beneficiaire', label: 'Bénéficiaire du prix', type: 'text', placeholder: "L'administrateur de la succession", required: false, section: 'Paiement du prix aux héritiers', showIf: SI_HERITIERS,
+      note: "Laissé vide, c'est l'administrateur." },
+    { id: 'prix.mode', label: 'Mode de paiement', type: 'select', options: MODES_PAIEMENT_PRIX, required: false, showIf: SI_HERITIERS },
+    { id: 'prix.banque', label: 'Banque', type: 'text', placeholder: 'Ecobank Guinée SA', required: false, datalist: BANQUES, showIf: SI_HERITIERS },
+    { id: 'prix.compte_intitule', label: 'Intitulé du compte', type: 'text', placeholder: 'Succession Mamadou BAH', required: false, showIf: SI_HERITIERS },
+];
+
+const VENDEUR_IMMEUBLE = [...vendeurOuHeritiers(VENDEUR_VENTE), ...SUCCESSION_VENTE];
+
 const ACQUEREUR_VENTE = coteVente('acq', { section: 'Acquéreur', clientRole: 'acheteur', quoi: "de l'acquéreur",
     autres: { section: 'Autres acquéreurs', label: 'Autre acquéreur', clientRole: 'co_acheteur' } });
 
@@ -1290,7 +1421,7 @@ export const ISSUES_OCCUPATION = ['Le locataire part', 'Le bail continue', 'Le v
 
 /** Réponses dont dépendent la variante et les documents d'une vente. Miroir de `DocumentsVente::CLES`. */
 export const CHAMPS_CHOIX_VENTE = [
-    'pp.type_personne', 'acq.type_personne', 'procuration.par_etude', 'bien.occupe', 'bien.occupation_issue',
+    'pp.type_personne', 'acq.type_personne', 'procuration.par_etude', 'bien.occupe', 'bien.occupation_issue', 'pvf.origine',
 ];
 
 const SI_ISSUE = (...issues) => ({ all: [
@@ -1320,7 +1451,12 @@ const OCCUPATION_VENTE = [
 export const ORIGINES_BIEN = ['Achat', 'Héritage', 'Donation', 'Autre'];
 
 const ORIGINE_VENTE = [
-    { id: 'bien.origine_mode', label: 'Comment le vendeur a-t-il eu le bien ?', type: 'select', options: ORIGINES_BIEN, required: false, section: 'Origine de propriété',
+    // Des héritiers tiennent le bien du défunt : la question ne se pose plus, c'est le titre de
+    // celui-ci qu'on décrit. L'une ou l'autre ouvre la section, jamais les deux.
+    { id: 'bien.arrete_numero', label: "Numéro de l'arrêté d'attribution", type: 'text', placeholder: '1234/MUH/CAB', required: false, mono: true, section: 'Origine de propriété', showIf: SI_HERITIERS },
+    { id: 'bien.arrete_autorite', label: "Autorité qui a pris l'arrêté", type: 'text', placeholder: "Ministre de l'Urbanisme et de l'Habitat", required: false, showIf: SI_HERITIERS },
+    { id: 'bien.arrete_date', label: "Date de l'arrêté", type: 'date', required: false, showIf: SI_HERITIERS },
+    { id: 'bien.origine_mode', label: 'Comment le vendeur a-t-il eu le bien ?', type: 'select', options: ORIGINES_BIEN, required: false, section: 'Origine de propriété', showIf: SAUF_HERITIERS,
       avertir: { si: ['Héritage', 'Donation', 'Autre'], message: "Le texte de l'acte ne convient qu'à un vendeur qui a acheté le bien : demandez à l'étude la rédaction à employer." } },
     { id: 'bien.ancien_proprietaire_civilite', label: "Civilité de l'ancien propriétaire", type: 'select', options: ['Monsieur', 'Madame'], required: false },
     { id: 'bien.ancien_proprietaire_nom', label: "Nom de l'ancien propriétaire", type: 'text', placeholder: 'Mamadou BAH', required: false },
@@ -1363,6 +1499,11 @@ const immeubleVente = ({ parcelleRequise, lieu }) => [
     { id: 'bien.nature_terrain', label: 'Nature du terrain', type: 'text', placeholder: 'un terrain urbain bâti, comportant des constructions', required: true, publicIntake: true },
     { id: 'bien.usage', label: 'Usage', type: 'select', options: USAGES_BIEN, required: true, publicIntake: true },
     { id: 'bien.superficie', label: 'Superficie (m²)', type: 'number', placeholder: '500', required: true, mono: true, publicIntake: true },
+    // Demandés pour la vente par des héritiers seulement : les ventes ordinaires ne changent pas.
+    { id: 'bien.magasins_chiffres', label: 'Nombre de magasins', type: 'number', placeholder: '12', required: false, mono: true, showIf: SI_HERITIERS },
+    { id: 'bien.description_libre', label: 'Description du bien', type: 'textarea', placeholder: 'douze magasins et une cour', required: false, showIf: SI_HERITIERS },
+    { id: 'bien.plan_copie_par', label: 'Copie du plan de masse certifiée conforme par', type: 'text', placeholder: 'le Directeur du cadastre', required: false, showIf: SI_HERITIERS },
+    { id: 'bien.plan_copie_date', label: 'Date de cette certification', type: 'date', required: false, showIf: SI_HERITIERS },
 ];
 
 /**
@@ -1812,7 +1953,7 @@ export const QUESTIONNAIRES = {
 
     // ── Vente immobilière avec titre foncier ────────────────────────────────
     vente_immeuble: [
-        ...VENDEUR_VENTE,
+        ...VENDEUR_IMMEUBLE,
         ...ACQUEREUR_VENTE,
         ...immeubleVente({ parcelleRequise: false,
             lieu: { id: 'bien.lieu_de', label: 'Situé à', type: 'text', placeholder: 'Quartier, Commune, Ville', required: true, publicIntake: true } }),
@@ -1834,11 +1975,12 @@ export const QUESTIONNAIRES = {
         ...prixVente(),
         { id: 'transaction.taxe_plusvalue_chiffres', label: 'Taxe de plus-value (GNF)', type: 'number', placeholder: '0', required: false, mono: true },
         { id: 'transaction.provision_chiffres', label: 'Provision réclamée (GNF)', type: 'number', placeholder: '5000000', required: false, mono: true },
+        ...PAIEMENT_SUCCESSION,
     ],
 
     // ── Vente immobilière sans titre foncier ────────────────────────────────
     vente_sans_titre: [
-        ...VENDEUR_VENTE,
+        ...VENDEUR_IMMEUBLE,
         ...ACQUEREUR_VENTE,
         ...immeubleVente({ parcelleRequise: true,
             lieu: { id: 'bien.lieu_de', label: 'Lotissement', type: 'text', placeholder: 'Kaporo Rails', required: true, publicIntake: true } }),
@@ -1856,6 +1998,7 @@ export const QUESTIONNAIRES = {
         ...prixVente({ noteEcheancier: "Le contrat sans titre foncier dit que le prix entier est déjà payé : relisez-le si vous prévoyez un acompte." }),
         { id: 'transaction.taxe_plusvalue_chiffres', label: 'Taxe de plus-value (GNF)', type: 'number', placeholder: '0', required: false, mono: true },
         { id: 'transaction.provision_chiffres', label: 'Provision réclamée (GNF)', type: 'number', placeholder: '5000000', required: false, mono: true },
+        ...PAIEMENT_SUCCESSION,
     ],
 
     // ── Vente de biens meubles ──────────────────────────────────────────────
@@ -2362,6 +2505,8 @@ export const QUESTIONNAIRES = {
 // showIf: { field: 'fieldId', includesAny: [...] }  → visible si le tableau contient au moins
 //                                                     l'une des valeurs
 //
+// showIf: { all: [c1, c2] } / { any: [c1, c2] }     → toutes / au moins une des conditions
+//
 // `includes` / `includesAny` servent aux champs multi-choix (type `checkbox_group`), dont la
 // valeur est un tableau de libellés : c'est ce qui rend les blocs de la modification de
 // société conditionnels au type de modification décidé, sans logique ad hoc dans le rendu.
@@ -2400,6 +2545,9 @@ function estVisible(showIf, values) {
 
     if (showIf.all !== undefined) {
         return showIf.all.every(condition => estVisible(condition, values));
+    }
+    if (showIf.any !== undefined) {
+        return showIf.any.some(condition => estVisible(condition, values));
     }
 
     {
@@ -2636,6 +2784,12 @@ export const CONTRAINTES_DATES = [
         genre: 'ordre',
         apres: 'bien.preavis_debut',
         message: 'La fin du préavis ne peut pas précéder son début.',
+    },
+    {
+        champ: 'vente.date_acte',
+        genre: 'ordre',
+        apres: 'pvf.date',
+        message: "L'acte ne peut pas précéder le procès-verbal du conseil de famille.",
     },
 ];
 

@@ -141,7 +141,7 @@ class ClientProjectionService
             // Sous-espace du représentant + phrase de comparution. Le séparateur suit la forme
             // de l'hôte : pointé dans une section scalaire (`pp.repr_nom`), plat dans un item
             // de bloc (`repr_nom`) — c'est la convention déjà en vigueur pour le reste.
-            $valeurs += $this->valeursRepresentation($partie, $this->emplacement($donnees, $partie));
+            $valeurs += $this->valeursRepresentation($partie, $this->emplacement($donnees, $partie), $donnees);
 
             if ($valeurs === []) {
                 continue;
@@ -396,9 +396,10 @@ class ClientProjectionService
      * recalculées sur cette identité, jamais relues : elles ne peuvent pas survivre à leur source.
      *
      * @param  array<string, mixed>  $saisie  ce que porte déjà l'emplacement, clés à plat
+     * @param  array<string, mixed>  $donnees le questionnaire entier : un représentant peut y avoir sa propre place
      * @return array<string, string>
      */
-    private function valeursRepresentation(Partie $partie, array $saisie = []): array
+    private function valeursRepresentation(Partie $partie, array $saisie = [], array $donnees = []): array
     {
         // Table rase : toutes les clés du sous-espace, vides. Ce qui suit les repeuple.
         $valeurs = array_fill_keys(self::suffixesRepresentation(), '');
@@ -408,6 +409,14 @@ class ClientProjectionService
             $valeurs['comparution'] = $this->mentions->pour($partie);
 
             return $valeurs;
+        }
+
+        // Un héritier représenté par un autre héritier (2026-12-30) : l'identité du représentant est
+        // celle de **sa** ligne, pas une saisie dans celle du représenté — l'étude ne la retape pas.
+        $parUneLigne = $representant->estLocalisee();
+        if ($parUneLigne) {
+            $saisie = collect($this->emplacement($donnees, $representant))
+                ->mapWithKeys(fn ($v, $cle) => [self::PREFIXE_REPRESENTANT . $cle => $v])->all();
         }
 
         $identite = $this->identiteDuRepresentant($representant, $saisie);
@@ -420,6 +429,11 @@ class ClientProjectionService
         if ($representant->client === null) {
             // Dossiers antérieurs et demandes client : l'adresse n'y est connue qu'en une ligne.
             $valeurs['repr_adresse'] = $valeurs['repr_adresse'] ?: (string) $representant->adresse;
+        }
+
+        if ($parUneLigne) {
+            // Le formulaire le désigne par son nom : une fiche corrigée doit y suivre.
+            $valeurs['repr_heritier'] = $valeurs['repr_prenom_nom'];
         }
 
         $valeurs['repr_motif']            = $partie->representation_motif?->label() ?? '';

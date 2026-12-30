@@ -178,7 +178,7 @@ class Partie extends Model
     ];
 
     /** Rôles des ventes : leurs pièces ne sont exigées que des dossiers ouverts depuis le lot 3. */
-    public const ROLES_VENTE = ['vendeur', 'acheteur', 'co_vendeur', 'co_acheteur'];
+    public const ROLES_VENTE = ['vendeur', 'acheteur', 'co_vendeur', 'co_acheteur', 'heritier'];
 
     /** Type d'acte ⇒ rôle ⇒ jeu qui **s'ajoute** à celui de la personne. */
     private const PIECES_PAR_TYPE_ACTE = [
@@ -346,6 +346,8 @@ class Partie extends Model
         'acheteur'       => 'partie_vente',
         'co_vendeur'     => 'partie_vente',
         'co_acheteur'    => 'partie_vente',
+        // Vente par des héritiers (2026-12-30) : chacun apporte sa pièce d'identité.
+        'heritier'       => 'partie_vente',
     ];
 
     /**

@@ -3,6 +3,7 @@ import { typePersonneCanonique } from '@/lib/piecesRequises';
 import { MOTIF_REPRESENTATION_PAR_LIBELLE, FORME_TITRE_PAR_LIBELLE, getVisibleFields } from '@/data/questionnaires';
 import { frDateToISO } from '@/lib/dates';
 import { groupeRepresentant } from '@/lib/piecesStagees';
+import { branchesSuccession, cleNom, heritiersSuccession, representeParUnHeritier } from '@/lib/successionVente';
 
 // Regroupe les champs d'un questionnaire par section. Une nouvelle section démarre
 // à chaque champ portant `section`. Partagé entre la création et l'édition d'un
@@ -54,6 +55,8 @@ export function champsDepliantLaSection(fields) {
     const cites = (showIf, id) => {
         if (!showIf) return false;
         if (showIf.all !== undefined) return showIf.all.some(c => cites(c, id));
+        // Une alternative ne dépend d'un champ que si toutes ses branches en dépendent.
+        if (showIf.any !== undefined) return showIf.any.every(c => cites(c, id));
         return showIf.field === id;
     };
 
@@ -160,8 +163,11 @@ export function buildPartiesPayload(questionnaire, formValues, clientLinks, stag
     for (const field of questionnaire) {
         if (field.type !== 'repeatable' || !field.clientRole) continue;
         const items = formValues[field.id] ?? [];
+        // Les clés d'avance : un héritier peut être représenté par une ligne qui vient après lui.
+        const nomDe = (item) => item.nom || item.prenom_nom || item.denomination;
+        const cles = items.map((item) => (nomDe(item) ? cle() : null));
         items.forEach((item, idx) => {
-            const nom = item.nom || item.prenom_nom || item.denomination;
+            const nom = nomDe(item);
             if (!nom) return;
 
             const piecesGroup = stagedPieces[field.id] ?? {};
@@ -210,7 +216,7 @@ export function buildPartiesPayload(questionnaire, formValues, clientLinks, stag
 
             parties.push({
                 nom,
-                cle_locale: cle(),
+                cle_locale: cles[idx],
                 role: field.clientRole,
                 partie_id: item.partie_id ?? undefined,
                 client_id: item.client?.id ?? item.client_id ?? undefined,
@@ -229,6 +235,9 @@ export function buildPartiesPayload(questionnaire, formValues, clientLinks, stag
                 pieces: Object.keys(itemPieces).length > 0 ? itemPieces : undefined,
                 pieces_brouillon: Object.keys(itemPiecesBrouillon).length > 0 ? itemPiecesBrouillon : undefined,
                 ...representationDuRepresente(item, null, cle, parties, {
+                    cleDeLigne: representeParUnHeritier(item)
+                        ? cles[items.findIndex((l) => l !== item && cleNom(l.prenom_nom) === cleNom(item.repr_heritier))] ?? null
+                        : undefined,
                     client: item.representant_client ?? null,
                     partieId: item.representant_partie_id ?? undefined,
                     stagedPieces: reprPieces,
@@ -320,7 +329,10 @@ export function attachPartieIds(fields, values, parties) {
             const partie =
                 parIndex.get(i) ??
                 (parIndex.size === 0 ? partiesDuRole[i] : undefined);
-            const representant = partieDuRepresentant(partie, parties);
+            // Représenté par un autre héritier : c'est une **ligne** du bloc, pas un représentant à
+            // rouvrir ici — le reprendre recopierait son identité et sa fiche dans `repr_*`.
+            const designe = partieDuRepresentant(partie, parties);
+            const representant = designe && designe.role !== ROLE_REPRESENTANT ? null : designe;
             return {
                 ...item,
                 representant_partie_id: representant?.id ?? undefined,
@@ -361,11 +373,14 @@ export function roleRepresentant(clientRole) {
  *
  * @param {object}  valeurs  `formValues` pour une section scalaire, l'item pour un bloc
  * @param {?string} prefixe  `'pp'`… pour une section scalaire, `null` dans un bloc
+ * `cleDeLigne` : le représentant est une autre ligne du même bloc — déjà une partie, avec ses
+ * propres pièces. On ne pose que le lien ; `null` si la ligne désignée n'existe plus.
  */
-function representationDuRepresente(valeurs, prefixe, cle, parties, { client = null, partieId, stagedPieces = {}, piecesBrouillon = {} } = {}) {
+function representationDuRepresente(valeurs, prefixe, cle, parties, { cleDeLigne, client = null, partieId, stagedPieces = {}, piecesBrouillon = {} } = {}) {
     const lire = (suffixe) => valeurs[prefixe ? `${prefixe}.${suffixe}` : suffixe];
 
     if (!lire('est_represente')) return {};
+    if (cleDeLigne !== undefined) return cleDeLigne ? titreDeRepresentation(lire, cleDeLigne) : {};
 
     const nom = client
         ? (client.type === 'physique' ? client.prenom_nom : client.denomination)
@@ -397,6 +412,11 @@ function representationDuRepresente(valeurs, prefixe, cle, parties, { client = n
         pieces_brouillon: Object.keys(brouillon).length > 0 ? brouillon : undefined,
     });
 
+    return titreDeRepresentation(lire, cleMandataire);
+}
+
+/** Ce que le représenté porte de son mandat, quel que soit le représentant. */
+function titreDeRepresentation(lire, cleMandataire) {
     return {
         represente_par_cle: cleMandataire,
         representation_motif: MOTIF_REPRESENTATION_PAR_LIBELLE[lire('representation_motif')] ?? undefined,
@@ -445,6 +465,11 @@ function conditionsInternes(showIf, ids) {
         const restantes = showIf.all.map(c => conditionsInternes(c, ids)).filter(Boolean);
         if (restantes.length === 0) return null;
         return restantes.length === 1 ? restantes[0] : { all: restantes };
+    }
+    // Une alternative dont une branche échappe au client est déjà tranchée par l'étude.
+    if (showIf.any !== undefined) {
+        const toutes = showIf.any.map(c => conditionsInternes(c, ids));
+        return toutes.every(Boolean) ? { any: toutes } : null;
     }
 
     return ids.has(showIf.field) ? showIf : null;
@@ -704,7 +729,7 @@ export function personnesDuDossier({ etatSociete = null, formValues = {} } = {})
  * moyen de comprendre pourquoi. Le contrôle H de `verifier-sections-questionnaire.mjs`
  * vérifie que chaque `optionsDe` déclaré figure dans cette liste.
  */
-export const SOURCES_OPTIONS_DYNAMIQUES = ['personnesDuDossier', 'gerantsEnFonction'];
+export const SOURCES_OPTIONS_DYNAMIQUES = ['personnesDuDossier', 'gerantsEnFonction', 'branchesSuccession', 'heritiersSuccession'];
 
 /**
  * Les gérants que le registre dit en fonction.
@@ -736,6 +761,8 @@ export function optionsDynamiques(contexte) {
     return {
         personnesDuDossier: personnesDuDossier(contexte),
         gerantsEnFonction:  gerantsEnFonction(contexte),
+        branchesSuccession: branchesSuccession(contexte),
+        heritiersSuccession: heritiersSuccession(contexte),
     };
 }
 
@@ -843,7 +870,9 @@ export function getPublicIntakeFields(questionnaire, clientRole) {
     // partagé, et une édition ultérieure le réexposerait en silence. Un test l'affirme pour les
     // 16 questionnaires et les 19 rôles.
     // `interne` : une donnée que l'étude tient, sans être une représentation (la part de chacun).
-    roleFields = roleFields.filter(f => !estChampRepresentation(f.id) && !f.interne);
+    roleFields = roleFields.filter(f => !estChampRepresentation(f.id) && !f.interne)
+        // Un choix que seule l'étude peut faire (vente par une succession).
+        .map(f => (f.optionsInternes ? { ...f, options: f.options.filter(o => !f.optionsInternes.includes(o)) } : f));
 
     // Les conditions résiduelles sont celles que le client peut réellement satisfaire —
     // typiquement « cette personne est-elle physique ou morale ». Voir conditionsInternes().

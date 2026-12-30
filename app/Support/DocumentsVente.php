@@ -41,7 +41,7 @@ final class DocumentsVente
     /** Réponses dont dépendent les documents. Miroir de `CHAMPS_CHOIX_VENTE` (questionnaires.js). */
     public const CLES = [
         VarianteVente::CLE_VENDEUR, VarianteVente::CLE_ACQUEREUR,
-        self::CLE_PROCURATION, self::CLE_OCCUPE, self::CLE_ISSUE,
+        self::CLE_PROCURATION, self::CLE_OCCUPE, self::CLE_ISSUE, SuccessionVente::CLE_PV,
     ];
 
     /** Seule origine que le texte de l'étude sait raconter. Miroir de `ORIGINES_BIEN` (questionnaires.js). */

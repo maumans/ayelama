@@ -402,6 +402,10 @@ class FicheRecueilPdfService
         foreach (['vendeur' => 'Signature du vendeur', 'acheteur' => "Signature de l'acquéreur"] as $role => $titre) {
             // Avec les personnes ajoutées du même côté (`co_vendeur`, `co_acheteur`).
             $noms = $dossier->parties->whereIn('role', [$role, "co_{$role}"])->sortByDesc(fn ($p) => $p->role === $role)->pluck('nom')->filter()->values()->all() ?: [null];
+            // Une succession vend par son administrateur.
+            if ($role === 'vendeur' && \App\Support\SuccessionVente::concerne($dossier->typeActe->code, $dossier->questionnaire?->donnees ?? [])) {
+                $noms = \App\Support\SuccessionVente::vendeurs($dossier)->pluck('nom')->filter()->values()->all() ?: [null];
+            }
             foreach ($noms as $nom) {
                 $lignes[] = ['titre' => $titre, 'nom' => $nom, 'signature' => null];
             }

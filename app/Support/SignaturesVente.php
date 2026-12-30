@@ -33,7 +33,13 @@ final class SignaturesVente
         // Les vendeurs d'abord, comme dans l'acte.
         $ordre = array_flip(['vendeur', 'co_vendeur', 'acheteur', 'co_acheteur']);
 
-        return $dossier->parties->whereIn('role', Partie::ROLES_VENTE)->sortBy(fn (Partie $p) => [$ordre[$p->role], $p->id])
+        // Une succession vend par son administrateur : les autres héritiers ont signé au conseil de famille.
+        $cotes = $dossier->parties->whereIn('role', array_keys($ordre))->sortBy(fn (Partie $p) => [$ordre[$p->role], $p->id]);
+        if (SuccessionVente::concerne($dossier->typeActe->code, $dossier->questionnaire?->donnees ?? [])) {
+            $cotes = SuccessionVente::vendeurs($dossier)->concat($cotes);
+        }
+
+        return $cotes
             ->map(fn (Partie $p) => $parties->get($p->represente_par_partie_id) ?? $p)
             ->unique('id')->values();
     }
@@ -93,7 +99,8 @@ final class SignaturesVente
 
     private static function qualite(Dossier $dossier, Partie $signataire): string
     {
-        $libelles = ['vendeur' => 'Vendeur', 'co_vendeur' => 'Vendeur', 'acheteur' => 'Acquéreur', 'co_acheteur' => 'Acquéreur'];
+        $libelles = ['vendeur' => 'Vendeur', 'co_vendeur' => 'Vendeur', 'acheteur' => 'Acquéreur', 'co_acheteur' => 'Acquéreur',
+            SuccessionVente::ROLE => 'Vendeur, administrateur de la succession'];
         $representes = $dossier->parties->where('represente_par_partie_id', $signataire->id)->pluck('nom')->implode(', ');
 
         return implode(' · ', array_filter([

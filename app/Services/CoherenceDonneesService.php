@@ -101,6 +101,12 @@ class CoherenceDonneesService
             'apres'   => 'bien.preavis_debut',
             'message' => 'La fin du préavis ne peut pas précéder son début.',
         ],
+        [
+            'champ'   => 'vente.date_acte',
+            'genre'   => 'ordre',
+            'apres'   => 'pvf.date',
+            'message' => "L'acte ne peut pas précéder le procès-verbal du conseil de famille.",
+        ],
     ];
 
     /**
@@ -432,6 +438,13 @@ class CoherenceDonneesService
 
         if ($naissance && $naissance->year < 1900) {
             $erreurs[$cle($groupe['naissance'])] = 'La date de naissance semble erronée (avant 1900).';
+        }
+
+        // L'année seule, quand le jour est inconnu (2026-12-30) : jugée comme la date.
+        $champAnnee = str_replace('date_naissance', 'annee_naissance', $groupe['naissance']);
+        $annee      = $source[$champAnnee] ?? null;
+        if (! $naissance && is_scalar($annee) && filled($annee) && ((int) $annee < 1900 || (int) $annee > Carbon::today()->year)) {
+            $erreurs[$cle($champAnnee)] = "L'année de naissance doit être comprise entre 1900 et cette année.";
         }
 
         if ($delivree && $delivree->startOfDay()->gt(Carbon::today())) {

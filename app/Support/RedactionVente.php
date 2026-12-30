@@ -413,6 +413,9 @@ final class RedactionVente
     /** Tous les noms d'un côté, comme dans l'acte : « Monsieur A et LA SOCIETE B ». `null` si rien n'est saisi. */
     public static function noms(array $donnees, string $prefixe): ?string
     {
+        if ($prefixe === 'pp' && SuccessionVente::vendeurEstUneSuccession($donnees)) {
+            return SuccessionVente::designation($donnees);
+        }
         $principal = [];
         foreach ($donnees as $cle => $valeur) {
             if (is_string($cle) && str_starts_with($cle, "{$prefixe}.")) {

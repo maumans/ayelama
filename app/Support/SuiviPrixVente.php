@@ -112,7 +112,8 @@ final class SuiviPrixVente
             'reste'        => self::reste($dossier),
             'obligatoire'  => self::obligatoire($dossier),
             'natures'      => VersementPrix::NATURES,
-            'beneficiaire' => $dossier->parties->whereIn('role', ['vendeur', 'co_vendeur'])->sortBy('id')->pluck('nom')->implode(', '),
+            'beneficiaire' => SuccessionVente::vendeurEstUneSuccession($donnees) ? (string) SuccessionVente::beneficiaire($donnees)
+                : $dossier->parties->whereIn('role', ['vendeur', 'co_vendeur'])->sortBy('id')->pluck('nom')->implode(', '),
             'echeancier'   => self::echeancier($dossier),
             'versements'   => $dossier->versementsPrix->map(fn (VersementPrix $v) => [
                 ...$v->versArray(),

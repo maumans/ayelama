@@ -77,9 +77,10 @@ const urlQuestionnaires = copier('resources/js/data/questionnaires.js', (t) => t
 ));
 const urlParties = copier('resources/js/lib/partiesPayload.js');
 copier('resources/js/lib/coherenceDates.js');
+const urlSuccession = copier('resources/js/lib/successionVente.js');
 const urlBlocants = copier('resources/js/lib/blocantsEtape.js');
 
-const { QUESTIONNAIRES, getVisibleFields } = await import(urlQuestionnaires);
+const { QUESTIONNAIRES, getVisibleFields, purgerChampsInvisibles } = await import(urlQuestionnaires);
 const { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, rolesARattacherDoffice,
         ROLE_REPRESENTANT,
         lignesDeRepartitionDepuisRegistre, repartitionEstVierge,
@@ -88,6 +89,7 @@ const { groupFieldsBySection, champsDepliantLaSection, buildPartiesPayload, role
         roleRepresentant, initialClientLinks, attachPartieIds, personnesDesignees, natureDuRole, natureAttendue, amorceDeFiche } = await import(urlParties);
 const { suffixesIdentite, mapClientToPrefixedFields, mapClientToRepeatableItem } = await import(urlChampsClient);
 const { blocantsEtape } = await import(urlBlocants);
+const { anomaliesSuccession } = await import(urlSuccession);
 const { quantiteEnLettres, completerLigne } = await import(copier('resources/js/lib/articlesVente.js'));
 
 fs.rmSync(tmp, { recursive: true, force: true });
@@ -728,10 +730,10 @@ for (const [nom, champs] of Object.entries(QUESTIONNAIRES)) {
         const ids = new Set(groupe.fields.map(f => f.id));
         // Mesure : décocher cette case laisse-t-elle la section à un seul champ ?
         const replient = groupe.fields.filter(f => {
-            if (f.type !== 'checkbox') return false;
-            const sansElle = { ...toutVrai, [f.id]: false };
-            const restants = getVisibleFields(champs, sansElle).filter(c => ids.has(c.id));
-            return restants.length <= 1;
+            // Une liste aussi peut replier sa section : « Héritiers (succession) » retire le vendeur.
+            const reponses = f.type === 'checkbox' ? [false] : f.type === 'select' ? (f.options ?? []) : [];
+            return reponses.some(reponse =>
+                getVisibleFields(champs, { ...toutVrai, [f.id]: reponse }).filter(c => ids.has(c.id)).length <= 1);
         }).map(f => f.id);
 
         const reconnues = champsDepliantLaSection(groupe.fields).map(f => f.id);
@@ -1272,4 +1274,74 @@ console.log(`N. ${champsN} champ(s) de ligne — ${BRANCHES.size} type(s) rendus
         process.exit(1);
     }
     console.log(`S. ${representesS} partie(s) représentable(s) — le représentant garde sa fiche et ses pièces à la réouverture.`);
+}
+
+// ── T. Une vente par des héritiers part au serveur comme elle s'affiche ───────────────────────
+//
+// Le choix « Héritiers (succession) » retire le vendeur du formulaire **et** de l'envoi ; un héritier
+// représenté par un autre ne crée pas une seconde personne ; et rien n'est perdu à la réouverture.
+{
+    const ecartsT = [];
+    const attendre = (condition, message) => { if (!condition) ecartsT.push(`  ${message}`); };
+    const heritier = (nom, plus = {}) => ({ prenom_nom: nom, civilite: 'M.', lien: 'Fils', ...plus });
+
+    for (const nomQ of ['vente_immeuble', 'vente_sans_titre']) {
+        const champs = QUESTIONNAIRES[nomQ];
+        const valeurs = {
+            'pp.type_personne': 'Héritiers (succession)', 'pp.prenom_nom': 'Zz ANCIEN', co_vendeurs: [{ prenom_nom: 'Zz AUTRE' }],
+            'succ.branches': [{ civilite: 'M.', nom: 'Zz BRANCHE' }],
+            'succ.heritiers': [
+                // Représenté par une ligne qui vient **après** lui.
+                heritier('Zz UN', { est_represente: true, repr_qui: 'Un autre héritier', repr_heritier: 'Zz DEUX', representation_motif: 'Procuration', repr_titre_date: '01/02/2026' }),
+                heritier('Zz DEUX', { administrateur: true }),
+                heritier('Zz TROIS', { branche: 'Zz BRANCHE', est_represente: true, repr_qui: 'Un tiers', repr_prenom_nom: 'Zz TIERS', representation_motif: 'Procuration' }),
+            ],
+        };
+        const visibles = getVisibleFields(champs, valeurs);
+        const vus = new Set(visibles.map((f) => f.id));
+        attendre(!vus.has('pp.prenom_nom') && !vus.has('co_vendeurs') && !vus.has('pp.pv_date') && vus.has('pp.type_personne'), `${nomQ} : la carte du vendeur ordinaire reste affichée`);
+        attendre(vus.has('succ.jugement_numero') && !vus.has('bien.origine_mode'), `${nomQ} : jugement absent ou origine redemandée`);
+        const sections = groupFieldsBySection(visibles);
+        for (const [section, premier] of [['Origine de propriété', 'bien.arrete_numero'], ['Paiement du prix aux héritiers', 'prix.beneficiaire'], ['Défunt', 'succ.defunt_civilite']]) {
+            attendre(sections.find((s) => s.name === section)?.fields[0].id === premier, `${nomQ} : la carte « ${section} » ne s'ouvre pas sur ${premier}`);
+        }
+        attendre(sections.every((s) => s.name !== 'Paiement du prix aux héritiers' || s.fields.every((f) => f.id.startsWith('prix.'))), `${nomQ} : un champ étranger dans la carte du paiement`);
+
+        const ordinaire = new Set(getVisibleFields(champs, {}).map((f) => f.id));
+        attendre(![...ordinaire].some((id) => /^(succ|pvf|prix)\./.test(id)), `${nomQ} : une vente ordinaire montre la succession`);
+        attendre(getVisibleFields(champs, { 'bien.origine_mode': 'Héritage' }).some((f) => f.id === 'succ.jugement_numero'), `${nomQ} : le jugement n'est pas demandé pour un héritage`);
+
+        const envoi = purgerChampsInvisibles(champs, valeurs);
+        attendre(envoi['pp.prenom_nom'] === undefined && envoi.co_vendeurs === undefined, `${nomQ} : l'ancien vendeur part au serveur`);
+        const parties = buildPartiesPayload(champs, envoi, {});
+        const de = (nom) => parties.find((p) => p.nom === nom);
+        attendre(parties.map((p) => p.role).sort().join() === 'heritier,heritier,heritier,mandataire', `${nomQ} : parties envoyées [${parties.map((p) => p.role)}]`);
+        attendre(de('Zz UN')?.represente_par_cle && de('Zz UN').represente_par_cle === de('Zz DEUX')?.cle_locale, `${nomQ} : le représentant héritier n'est pas relié`);
+        attendre(de('Zz UN')?.representation_titre_date === '2026-02-01', `${nomQ} : la date de la procuration se perd`);
+        attendre(de('Zz TROIS')?.represente_par_cle === de('Zz TIERS')?.cle_locale, `${nomQ} : le représentant tiers n'est pas relié`);
+
+        // Réouverture : la ligne garde sa partie, sans reprendre l'autre héritier comme représentant.
+        const enBase = [
+            { id: 1, role: 'heritier', donnees_index: 0, representation: { representant_id: 2 } },
+            { id: 2, role: 'heritier', donnees_index: 1, client: { id: 9, type: 'physique', prenom_nom: 'Zz DEUX' } },
+        ];
+        const rouvert = attachPartieIds(champs, valeurs, enBase)['succ.heritiers'][0];
+        attendre(rouvert.partie_id === 1 && !rouvert.representant_partie_id && !rouvert.representant_client, `${nomQ} : la réouverture prend l'héritier pour un mandataire`);
+
+        attendre(anomaliesSuccession(valeurs).length === 0, `${nomQ} : une succession correcte est refusée`);
+        const bloque = (heritiers, branches, cle) => blocantsEtape({ ...BASE_M, visibleFields: visibles, formValues: { ...valeurs, 'succ.heritiers': heritiers, 'succ.branches': branches } }).some((b) => b.cle === cle);
+        attendre(bloque([heritier('Zz A')], [], 'succ.heritiers'), `${nomQ} : aucun administrateur ne bloque pas`);
+        attendre(bloque([heritier('Zz A', { administrateur: true }), heritier('Zz B', { administrateur: true })], [], 'succ.heritiers'), `${nomQ} : deux administrateurs ne bloquent pas`);
+        attendre(!bloque([heritier('Zz A', { administrateur: true })], [], 'succ.heritiers'), `${nomQ} : un administrateur bloque`);
+        attendre(bloque([heritier('Zz A', { branche: 'Zz PERDUE' })], [], 'succ.heritiers.0.branche'), `${nomQ} : une branche inconnue passe`);
+        attendre(bloque([heritier('Zz A'), heritier('zz  a')], [], 'succ.heritiers.1.prenom_nom'), `${nomQ} : deux homonymes passent`);
+        attendre(bloque([heritier('Zz A')], [{ nom: 'Zz VIDE' }], 'succ.branches.0.nom'), `${nomQ} : une branche vide passe`);
+    }
+    attendre(!QUESTIONNAIRES.vente_meubles[0].options.includes('Héritiers (succession)'), 'vente_meubles propose les héritiers');
+
+    if (ecartsT.length > 0) {
+        console.error(`\nVente par des héritiers, écarts :\n\n${ecartsT.join('\n')}`);
+        process.exit(1);
+    }
+    console.log('T. Vente par des héritiers : cartes, envoi, représentation et réouverture justes.');
 }

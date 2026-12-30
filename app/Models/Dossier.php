@@ -212,7 +212,7 @@ class Dossier extends Model
         // dossier de modification s'affichait sans nom de client dans la liste.
         'cessionnaire', 'gerant_entrant', 'cedant', 'souscripteur',
         'vendeur', 'locataire', 'creancier',
-        'co_acheteur', 'co_vendeur',
+        'co_acheteur', 'co_vendeur', 'heritier',
         'administrateur', 'membre',
     ];
 

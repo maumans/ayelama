@@ -13,6 +13,7 @@ import { mapClientToRepeatableItem, estChampIdentite, identiteMasquee, personneD
 import { manquantsPourFiche, interditsPourRepresentant, natureAttendue, amorceDeFiche } from '@/lib/partiesPayload';
 import { normaliserHeure } from '@/lib/heures';
 import { completerLigne } from '@/lib/articlesVente';
+import { representeParUnHeritier } from '@/lib/successionVente';
 import { getVisibleFields, libelleRepresentant, MOTIF_REPRESENTATION_PAR_LIBELLE } from '@/data/questionnaires';
 import { PieceGedRow } from '@/Components/Formalites/PieceGedRow';
 import { PieceStagedRow } from '@/Components/ui/PieceStagedRow';
@@ -590,7 +591,7 @@ export function RepeatableGroup({ fieldDef, value = [], onChange, readOnly = fal
                                     qu'il est un mode de comparution de cette personne-là, et non
                                     une ligne de plus au bloc : ajouter un associé et lui donner un
                                     mandataire sont deux gestes différents. */}
-                                {item.est_represente && (
+                                {item.est_represente && !representeParUnHeritier(item) && (
                                     <div className="mt-3 border-l-2 border-seal/25 pl-3">
                                         <ClientRoleSection
                                             roleLabel={libelleRepresentant(item.representation_motif)}
