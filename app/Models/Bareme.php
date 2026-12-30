@@ -70,6 +70,13 @@ class Bareme extends Model
         return $this->belongsTo(TypeActe::class);
     }
 
+    /** Le même prix à la page chez les autres types d'acte : « Timbres fiscaux », « Timbres Fiscaux »… */
+    public function memeTarifALaPage(): \Illuminate\Database\Eloquent\Builder
+    {
+        return self::query()->whereKeyNot($this->id)->where('par_page', true)
+            ->whereRaw('LOWER(libelle) = ?', [mb_strtolower((string) $this->libelle)]);
+    }
+
     public function dependDe()
     {
         return $this->belongsTo(Bareme::class, 'depend_de_bareme_id');

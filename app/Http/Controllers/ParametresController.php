@@ -949,7 +949,10 @@ class ParametresController extends Controller
             'pieces_requises.*' => ['string', 'max:200'],
             'donnees_au_retour'   => ['sometimes', 'nullable', 'array'],
             'donnees_au_retour.*' => [Rule::enum(\App\Enums\DonneeAuRetour::class)],
+            'partout'             => ['sometimes', 'boolean'],
         ]);
+        $partout = (bool) ($data['partout'] ?? false);
+        unset($data['partout']);
 
         if (array_key_exists('depend_de_bareme_id', $data) && $data['depend_de_bareme_id'] === (int) $bareme->id) {
             throw \Illuminate\Validation\ValidationException::withMessages([
@@ -961,9 +964,18 @@ class ParametresController extends Controller
             $this->assertDependanceMemeTypeActe($bareme->type_acte_id, $data['depend_de_bareme_id']);
         }
 
-        $bareme->update($data);
+        // Un prix à la page est le même pour tous les actes : le timbre valait 2 000 sur une succursale
+        // et 3 000 sur une SA, faute de pouvoir le changer partout à la fois (2026-12-30).
+        $autres = $partout && $bareme->par_page ? $bareme->memeTarifALaPage()->get() : collect();
 
-        return back()->with('success', 'Barème mis à jour.');
+        \Illuminate\Support\Facades\DB::transaction(function () use ($bareme, $data, $autres) {
+            $bareme->update($data);
+            $autres->each(fn (Bareme $b) => $b->update(['montant_fixe' => $bareme->montant_fixe]));
+        });
+
+        return back()->with('success', $autres->isEmpty()
+            ? 'Barème mis à jour.'
+            : "Barème mis à jour, et le même tarif appliqué à {$autres->count()} autre(s) type(s) d'acte.");
     }
 
     /**

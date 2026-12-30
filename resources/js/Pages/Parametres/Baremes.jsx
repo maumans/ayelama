@@ -89,6 +89,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                 delai_heures:     bareme.delai_heures ?? '',
                 pieces_requises:  bareme.pieces_requises ?? [],
                 donnees_au_retour: bareme.donnees_au_retour ?? [],
+                partout:          !!bareme.par_page,
             } : {
                 // Ouverte depuis la carte d'un type d'acte : ce type est pré-coché, les autres
                 // restent cochables (un même barème peut valoir pour plusieurs types).
@@ -127,7 +128,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
     };
 
     const submit = () => {
-        const { applicable_tous, type_acte_ids, nature, ...rest } = form;
+        const { applicable_tous, type_acte_ids, nature, partout, ...rest } = form;
         const payload = {
             ...rest,
             // Vide = déduite de l'organisme par le serveur (Bareme::booted) ; jamais envoyée vide.
@@ -139,7 +140,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
             taux_reduit: form.taux_reduit !== '' ? parseFloat(form.taux_reduit) : null,
             delai_heures: form.delai_heures !== '' ? parseInt(form.delai_heures, 10) : null,
             depend_de_bareme_id: form.depend_de_bareme_id !== '' ? parseInt(form.depend_de_bareme_id, 10) : null,
-            ...(isEdit ? {} : { applicable_tous, type_acte_ids }),
+            ...(isEdit ? { partout: !!(bareme.par_page && partout) } : { applicable_tous, type_acte_ids }),
         };
         const opts = { onSuccess: () => onClose(), onError: setErrors };
         if (isEdit) {
@@ -321,11 +322,29 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                             <span className="font-medium text-slate-700">Quantité = nombre de pages des actes</span>
                             <span className="block text-xs text-slate-500">
                                 Pour les timbres fiscaux et les rôles. La quantité est alors comptée
-                                sur les statuts et la DNSV à l'entrée en Édition, et la quantité par
+                                sur les statuts, la DNSV et l'acte de dépôt à l'entrée en Édition, et la quantité par
                                 défaut ci-dessus est ignorée.
                             </span>
                         </span>
                     </label>
+
+                    {isEdit && bareme.par_page && (
+                        <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 p-3">
+                            <input
+                                type="checkbox"
+                                className="mt-0.5"
+                                checked={!!form.partout}
+                                onChange={e => setForm(f => ({ ...f, partout: e.target.checked }))}
+                            />
+                            <span className="text-sm">
+                                <span className="font-medium text-slate-700">Même tarif pour tous les types d'acte</span>
+                                <span className="block text-xs text-slate-500">
+                                    Le montant de « {bareme.libelle} » sera le même partout. Les factures
+                                    existantes ne changent pas.
+                                </span>
+                            </span>
+                        </label>
+                    )}
 
                     {/* Nature (2026-11-23) : ce qui fonde la comptabilité des dossiers — l'étude
                         garde un honoraire, elle reverse un débours. Liste servie par le serveur. */}
@@ -821,6 +840,18 @@ export default function ParametresBaremes() {
     // lui tout tombait sous « Autre ».
     const allTypesActes = typesActes.map(t => ({ id: t.id, label: t.label, categorieLabel: t.categorieLabel }));
 
+    // Un timbre à 2 000 ici et à 3 000 là : l'écart se dit, l'étude tranche (2026-12-30).
+    const tarifsDivergents = useMemo(() => {
+        const parLibelle = {};
+        typesActes.forEach(t => (t.baremes ?? []).filter(b => b.actif && b.par_page).forEach(b => {
+            const cle = b.libelle.toLowerCase();
+            parLibelle[cle] ??= { libelle: b.libelle, montants: new Set() };
+            parLibelle[cle].montants.add(Number(b.montant_fixe));
+        }));
+        return Object.values(parLibelle).filter(x => x.montants.size > 1)
+            .map(x => ({ libelle: x.libelle, montants: [...x.montants].sort((a, b) => a - b) }));
+    }, [typesActes]);
+
     const ouvrirCreation = (typeActeId = null) => setModal({ open: true, bareme: null, typeActeId });
 
     return (
@@ -828,6 +859,13 @@ export default function ParametresBaremes() {
             <Head title="Barèmes — Ayelema" />
 
             <div className="p-6 max-w-[1000px] mx-auto space-y-5">
+                {tarifsDivergents.map(t => (
+                    <p key={t.libelle} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        « {t.libelle} » n'a pas le même tarif partout :{' '}
+                        {t.montants.map(m => `${m.toLocaleString('fr-FR')} GNF`).join(', ')} par page. Modifiez-en un et
+                        gardez « Même tarif pour tous les types d'acte » coché.
+                    </p>
+                ))}
 
                 {/* En-tête */}
                 <div>

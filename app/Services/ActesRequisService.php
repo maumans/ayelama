@@ -101,6 +101,29 @@ class ActesRequisService
         return $blocages;
     }
 
+    /**
+     * Les lignes de la proforma qui facturent l'enregistrement d'un acte absent : une modification
+     * citait un procès-verbal et une DNSV que l'application ne produit pas, sans que la note le dise.
+     * Signalées, jamais retirées : le droit reste dû si l'étude dépose l'acte elle-même.
+     *
+     * @return array<int, string>
+     */
+    public function lignesSansActe(Dossier $dossier): array
+    {
+        $note = $dossier->factures()->principales()->latest('id')->with('lignes')->first();
+        if (! $note?->estProforma()) {
+            return [];
+        }
+
+        $absents = array_column($this->absents($dossier), 'type_document');
+        $manque  = fn (string $debut) => array_filter($absents, fn (string $t) => str_starts_with($t, $debut)) !== [];
+
+        return $note->lignes->pluck('designation')
+            ->filter(fn (?string $d) => (preg_match('/proc[èe]s[- ]verbal|\bPV\b/iu', (string) $d) && $manque('pv'))
+                || (preg_match('/DNSV|d[ée]claration (notari[ée]e )?de souscription/iu', (string) $d) && $manque('dnsv')))
+            ->unique()->values()->all();
+    }
+
     /** Types de document que l'étude peut déposer elle-même sur ce dossier. @return array<int, string> */
     public function typesDeposables(Dossier $dossier): array
     {

@@ -4745,7 +4745,7 @@ function ModalEnteteFacture({ open, onClose, facture, vente = null }) {
                                 placeholder="ex. 11"
                             />
                             <p className="text-xs text-slate-500">
-                                {vente ? "Pour une vente : pages du contrat," : "Pour une constitution : pages des statuts et de la DNSV,"}{" "}
+                                {vente ? "Pour une vente : pages du contrat," : "Pour une société : pages des statuts, de la DNSV et de l'acte de dépôt,"}{" "}
                                 <strong>sans les pages de garde</strong>. Elles donnent la quantité des
                                 timbres fiscaux et des rôles.
                             </p>
@@ -5220,6 +5220,16 @@ Les remises, l'en-tête et les lignes ajoutées à la main sont conservés.`,
                             )}
                         </div>
                     </div>
+
+                    {facture.estProforma && (dossier.lignesSansActe?.length ?? 0) > 0 && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                            <p className="font-medium">Ces lignes portent sur un acte absent du dossier :</p>
+                            <ul className="list-disc pl-4">
+                                {dossier.lignesSansActe.map((l) => <li key={l}>{l}</li>)}
+                            </ul>
+                            <p>Déposez l'acte, ou retirez la ligne s'il n'est pas dû.</p>
+                        </div>
+                    )}
 
                     {/* Tableau des lignes */}
                     <div className="border rounded-lg overflow-hidden">

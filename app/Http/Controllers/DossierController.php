@@ -944,6 +944,7 @@ class DossierController extends Controller
                     app(\App\Services\ActesRequisService::class)->absents($dossier),
                     fn (array $a) => ! $a['productible'],
                 )),
+                'lignesSansActe' => app(\App\Services\ActesRequisService::class)->lignesSansActe($dossier),
                 'documentsVente' => DocumentsVente::pourDossier($dossier, $this->typesProductibles($dossier)),
                 'suiviPrix'      => \App\Support\SuiviPrixVente::pourEcran($dossier),
                 'signataires'    => SignaturesVente::pourEcran($dossier),

@@ -55,6 +55,9 @@ class CompteurPagesActes
      * statut » sans désigner tout le reste. Le type a donc été créé (voir
      * {@see \App\Concerns\HasTypeDocumentLabel}), et une migration a rangé l'existant.
      *
+     * `depot_actes` depuis le 2026-12-30 : une succursale n'a que lui, et ses timbres restaient à 0 ;
+     * une SAU avec conseil ne comptait que sa DNSV (3 pages) sans les 5 de son dépôt.
+     *
      * Ce qui en est **délibérément absent** : l'insertion au JORG, le RCCM, l'attestation de
      * dépôt et les déclarations — des formulaires d'organisme, que l'étude n'a pas nommés ; et
      * l'accord client, qui n'est pas un acte.
@@ -65,6 +68,7 @@ class CompteurPagesActes
         'statuts',
         'statuts_maj',
         'dnsv',
+        'depot_actes',
     ];
 
     /**
