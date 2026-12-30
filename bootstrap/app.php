@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -40,4 +41,27 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        /**
+         * Enregistrer après l'expiration de la session (2026-12-30).
+         *
+         * `auth` passe avant le middleware d'Inertia : son 302 n'est donc jamais converti en 303, et
+         * le navigateur, qui garde la méthode d'un PATCH sur un 302, demandait `PATCH /login` — page
+         * 405. En POST la redirection aboutissait, mais l'écran de connexion remplaçait la saisie.
+         *
+         * Un enregistrement Inertia reçoit donc un 401 sans redirection : la page reste en place et
+         * `lib/sessionExpiree.js` propose de se reconnecter dans un autre onglet. La déconnexion
+         * n'a rien à préserver, elle mène à l'écran de connexion comme un formulaire ordinaire.
+         */
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->isMethodSafe() || $request->expectsJson()) {
+                return null;
+            }
+
+            if ($request->header('X-Inertia') && ! $request->routeIs('logout')) {
+                return response()->json(['message' => 'Votre session a expiré.'], 401);
+            }
+
+            return redirect()->guest($e->redirectTo($request) ?? route('login'))->setStatusCode(303);
+        });
     })->create();

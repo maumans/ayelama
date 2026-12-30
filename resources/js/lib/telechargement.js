@@ -18,6 +18,7 @@
 // Le témoin ne paraît qu'au-delà de `DELAI_TEMOIN` : un téléchargement rapide ne doit pas faire
 // clignoter un message, ce qui est plus pénible que pas de message du tout.
 
+import { signalerSessionExpiree } from '@/lib/sessionExpiree';
 import { toast } from '@/lib/toast';
 
 /** Le serveur a-t-il renvoyé une page web là où un fichier était attendu ? */
@@ -76,11 +77,18 @@ export async function telechargerFichier(url, nomParDefaut = null) {
             headers: { Accept: 'application/pdf,application/octet-stream,*/*' },
         });
 
+        // Un téléchargement est un GET : sans session, il est redirigé vers l'écran de connexion.
+        const versConnexion = reponse.redirected && new URL(reponse.url).pathname === '/login';
+
+        if (versConnexion || reponse.status === 419 || reponse.status === 401) {
+            signalerSessionExpiree();
+
+            return false;
+        }
+
         if (!reponse.ok) {
             toast.error(
-                reponse.status === 419 || reponse.status === 401
-                    ? 'Votre session a expiré — rechargez la page et reconnectez-vous.'
-                    : `Le fichier n'a pas pu être produit (erreur ${reponse.status}).`,
+                `Le fichier n'a pas pu être produit (erreur ${reponse.status}).`,
             );
 
             return false;
