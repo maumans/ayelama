@@ -7,6 +7,7 @@ use App\Models\Dossier;
 use App\Models\ModeleActe;
 use App\Models\Partie;
 use App\Models\Questionnaire;
+use App\Models\Societe;
 use App\Models\TypeActe;
 use App\Models\User;
 use App\Services\ActesGeneratorService;
@@ -215,6 +216,33 @@ class CreationSaSauTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\b(ledit|lequel) requérant\b/iu', $femme);
     }
 
+    public function test_les_statuts_mis_a_jour_gardent_les_accords_de_la_constitution(): void
+    {
+        $dossier = $this->dossier('SOC-SAU', [
+            'soc.mode_administration' => 'Administrateur Général', 'soc.denomination' => 'BAOBAB',
+            'soc.siege_quartier' => 'Kipé', 'soc.siege_commune' => 'Ratoma', 'soc.siege_ville' => 'Conakry',
+            'actionnaires' => [['nom' => 'KORA', 'type_personne' => 'Personne morale']],
+        ]);
+        Storage::disk('local')->put('modeles/statuts.docx', file_get_contents(base_path(self::SAU . 'statuts-sau.docx')));
+        ModeleActe::create(['nom' => 'Statuts', 'type_document' => 'statuts', 'chemin_fichier' => 'modeles/statuts.docx', 'est_actif' => true])
+            ->typesActes()->sync([$dossier->type_acte_id]);
+        app(ActesGeneratorService::class)->genererActesDepuisModeles($dossier);
+        $dossier->update(['etape' => EtapeDossier::Cloture]);
+
+        $societe = Societe::create(['denomination' => 'BAOBAB', 'forme' => 'SAU', 'dossier_id' => $dossier->id]);
+        $modif   = $this->dossier('SOC-MOD', [
+            'modif.types' => ['Transfert du siège social'], 'soc.forme' => 'SAU', 'modif.siege_nouveau_quartier' => 'Taouyah',
+            'modif.siege_nouveau_commune' => 'Dixinn', 'modif.siege_nouveau_ville' => 'Conakry',
+        ]);
+        $modif->update(['societe_id' => $societe->id]);
+        app(ActesGeneratorService::class)->genererActesDepuisModeles($modif->fresh());
+
+        $statuts = $modif->documents()->where('categorie', 'statuts_maj')->sole();
+        $texte   = $this->texteDe($statuts->versionActuelle->chemin_fichier);
+        $this->assertStringContainsString('TAOUYAH', $texte);
+        $this->assertStringContainsString('LAQUELLE, conformément', $texte);
+    }
+
     public function test_lacte_de_depot_dune_succursale_saccorde_au_requerant(): void
     {
         $modele = base_path('Documents reçus/Modèles succursale 2026-12-24/depot-actes-succursale.docx');
@@ -272,6 +300,11 @@ class CreationSaSauTest extends TestCase
         Storage::disk('local')->put('modeles/essai.docx', file_get_contents($modele));
         $chemin = app(ActesGeneratorService::class)->genererDocument($this->dossier($code, $donnees), 'essai.docx', 'essai');
 
+        return $this->texteDe($chemin);
+    }
+
+    private function texteDe(string $chemin): string
+    {
         $zip = new \ZipArchive();
         $this->assertTrue($zip->open(storage_path('app/public/' . $chemin)));
         $xml = $zip->getFromName('word/document.xml');

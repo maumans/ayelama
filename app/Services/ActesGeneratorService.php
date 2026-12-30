@@ -1356,6 +1356,11 @@ class ActesGeneratorService
         $sortie = $base . '.docx';
         @unlink($base);
 
+        // Des statuts de constitution, même repris pour une modification : sans leur type d'origine, les
+        // accords propres aux statuts se perdaient (« LAQUELLE » redevenait « LEQUEL », 2026-12-30).
+        $typeEnCours = $this->typeEnCours;
+        $this->typeEnCours = $acte->categorie;
+
         try {
             $tp = $this->remplirGabarit($dossier, $source, $acte->reference_acte, $acte->versionActuelle?->created_at);
             $this->effacerMacrosResiduelles($tp, $dossier);
@@ -1364,6 +1369,8 @@ class ActesGeneratorService
             @unlink($sortie);
 
             return null;
+        } finally {
+            $this->typeEnCours = $typeEnCours;
         }
 
         return $sortie;
