@@ -60,7 +60,7 @@ final class DocumentsVente
 
     /** Documents facultatifs, dans l'ordre d'affichage. Tout autre type est présélectionné toujours. */
     public const FACULTATIFS = [
-        'bordereau', 'procuration', 'pv_societe', 'preavis', 'notification_locataire', 'engagement_liberation',
+        'bordereau', 'procuration', 'pv_societe', 'pv_conseil_famille', 'feuille_presence', 'preavis', 'notification_locataire', 'engagement_liberation',
     ];
 
     /** La vente relève d'un cas de faveur de l'article 534 : droits d'enregistrement au taux réduit. */
@@ -90,6 +90,7 @@ final class DocumentsVente
             'procuration'   => [self::estVrai($donnees[self::CLE_PROCURATION] ?? null), "Une partie est représentée et l'étude rédige la procuration"],
             // Le texte de l'étude autorise un **achat** : il ne convient pas à une société qui vend.
             'pv_societe'    => [VarianteVente::estSociete($donnees[VarianteVente::CLE_ACQUEREUR] ?? null), "L'acheteur est une société"],
+            'pv_conseil_famille', 'feuille_presence' => [SuccessionVente::pvParEtude($donnees), "Des héritiers vendent et l'étude établit le procès-verbal"],
             self::QUITTANCE => [false, 'À la demande, une par versement'],
             default         => [true, 'Toujours'],
         };
@@ -111,6 +112,8 @@ final class DocumentsVente
 
         // `modele_acte_id` n'existe pas sur les plus anciens : leur nom est alors celui du modèle.
         return $duType->contains(fn ($d) => $d->modele_acte_id !== null)
+            // Le conseil de famille ne se tient qu'une fois : déposé sous n'importe quel nom, il est là.
+            || ($type === 'pv_conseil_famille' && $duType->isNotEmpty())
             || ($duType->isNotEmpty() && ModeleActe::pourTypeActe($dossier->type_acte_id)
                 ->where('type_document', $type)->whereIn('nom', $duType->pluck('nom'))->exists());
     }

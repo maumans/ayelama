@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 use App\Contracts\VarianteTypeActe;
+use App\Support\SuccessionVente;
 
 /**
  * Qui vend, qui achète — variante des ventes d'immeuble, avec ou sans titre foncier, et de biens
@@ -21,6 +22,10 @@ enum VarianteVente: string implements VarianteTypeActe
     case SocietePersonne  = 'societe_personne';
     case SocieteSociete   = 'societe_societe';
 
+    /** Des héritiers vendent (2026-12-30) : les ventes d'immeuble seulement. */
+    case HeritiersPersonne = 'heritiers_personne';
+    case HeritiersSociete  = 'heritiers_societe';
+
     public const CLE_VENDEUR   = 'pp.type_personne';
     public const CLE_ACQUEREUR = 'acq.type_personne';
 
@@ -36,6 +41,8 @@ enum VarianteVente: string implements VarianteTypeActe
             self::PersonneSociete  => 'Vendeur personne, acheteur société',
             self::SocietePersonne  => 'Vendeur société, acheteur personne',
             self::SocieteSociete   => 'Vendeur société, acheteur société',
+            self::HeritiersPersonne => 'Vendeurs héritiers, acheteur personne',
+            self::HeritiersSociete  => 'Vendeurs héritiers, acheteur société',
         };
     }
 
@@ -49,8 +56,23 @@ enum VarianteVente: string implements VarianteTypeActe
     public static function depuisQuestionnaire(array $donnees): array
     {
         $cote = fn (string $cle) => self::estSociete($donnees[$cle] ?? null) ? 'societe' : 'personne';
+        $vendeur = SuccessionVente::vendeurEstUneSuccession($donnees) ? 'heritiers' : $cote(self::CLE_VENDEUR);
 
-        return [self::from($cote(self::CLE_VENDEUR) . '_' . $cote(self::CLE_ACQUEREUR))];
+        return [self::from($vendeur . '_' . $cote(self::CLE_ACQUEREUR))];
+    }
+
+    public function vendeurHeritiers(): bool
+    {
+        return match ($this) {
+            self::HeritiersPersonne, self::HeritiersSociete => true,
+            self::PersonnePersonne, self::PersonneSociete, self::SocietePersonne, self::SocieteSociete => false,
+        };
+    }
+
+    /** @return array<int, self> celles dont l'étude a fourni les modèles le 2026-12-28 */
+    public static function ordinaires(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $v) => ! $v->vendeurHeritiers()));
     }
 
     public static function estSociete(mixed $nature): bool

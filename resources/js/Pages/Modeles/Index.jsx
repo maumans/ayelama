@@ -64,6 +64,7 @@ const PRESENTATION_TYPE_DOC = {
     declaration_rccm: { icon: Building2,     color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
     procuration:            { icon: FileCheck,     color: 'bg-ink/10 text-ink border-ink/20' },
     pv_societe:             { icon: ClipboardList, color: 'bg-teal-50 text-teal-700 border-teal-200' },
+    pv_conseil_famille:     { icon: ClipboardList, color: 'bg-teal-50 text-teal-700 border-teal-200' },
     preavis:                { icon: Mail,          color: 'bg-purple-50 text-purple-700 border-purple-200' },
     notification_locataire: { icon: Mail,          color: 'bg-purple-50 text-purple-700 border-purple-200' },
     engagement_liberation:  { icon: PenLine,       color: 'bg-amber-50 text-amber-700 border-amber-200' },

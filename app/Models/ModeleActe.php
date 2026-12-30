@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Concerns\HasTypeDocumentLabel;
+use App\Enums\VarianteVente;
+use App\Support\CheminModele;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ModeleActe extends Model
 {
@@ -132,13 +135,39 @@ class ModeleActe extends Model
             return false;
         }
 
-        if ($this->applicable_tous) {
-            return true;
+        $rattachements = $this->applicable_tous ? collect() : $this->rattachements->where('type_acte_id', $typeActe->id);
+
+        // Des héritiers vendent (2026-12-30) : un modèle écrit pour « toutes » les ventes l'a été avant
+        // eux, pour **un** vendeur. Mieux vaut un modèle à téléverser qu'un acte au mauvais vendeur.
+        if (VarianteVente::tryFrom((string) $variante)?->vendeurHeritiers() && ! $rattachements->contains('variante', $variante)) {
+            return ($this->applicable_tous || $rattachements->contains('variante', null)) && ! $this->decritLeVendeur();
         }
 
-        return $this->rattachements
-            ->where('type_acte_id', $typeActe->id)
-            ->contains(fn (ModeleActeRattachement $r) => $r->couvre($variante));
+        return $this->applicable_tous || $rattachements->contains(fn (ModeleActeRattachement $r) => $r->couvre($variante));
+    }
+
+    /** Actes qui présentent toujours le vendeur, même quand son nom y est écrit sans balise. */
+    private const TYPES_AVEC_VENDEUR = ['acte_principal', 'page_garde', 'quittance'];
+
+    private ?bool $vendeurMemo = null;
+
+    /** Ce modèle cite-t-il un vendeur unique ? Dans le doute — fichier absent ou illisible — oui. */
+    private function decritLeVendeur(): bool
+    {
+        return $this->vendeurMemo ??= (function () {
+            if (in_array($this->type_document, self::TYPES_AVEC_VENDEUR, true) || ! CheminModele::existe($this->chemin_fichier)) {
+                return true;
+            }
+            $zip = new \ZipArchive;
+            if ($zip->open(Storage::disk('local')->path(CheminModele::relatif($this->chemin_fichier))) !== true) {
+                return true;
+            }
+            // Word coupe parfois une balise en morceaux : on lit le texte, pas le XML.
+            $texte = strip_tags((string) $zip->getFromName('word/document.xml'));
+            $zip->close();
+
+            return $texte === '' || preg_match('/\$\{\s*(pp\.|\/?co_vendeurs)/', $texte) === 1;
+        })();
     }
 
     /**

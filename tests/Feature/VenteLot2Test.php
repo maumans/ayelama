@@ -97,7 +97,7 @@ class VenteLot2Test extends TestCase
         ModelesVenteSeeder::installer();
 
         foreach (['VTE-SAN', 'VTE-MEU'] as $code) {
-            foreach (VarianteVente::cases() as $variante) {
+            foreach (VarianteVente::ordinaires() as $variante) {
                 [$v, $a] = array_map(fn ($n) => $n === 'societe' ? self::SOCIETE : 'Personne physique', explode('_', $variante->value));
                 $dossier = $this->dossier($code, ['pp.type_personne' => $v, 'acq.type_personne' => $a]);
                 app(ActesGeneratorService::class)->produireActes($dossier);

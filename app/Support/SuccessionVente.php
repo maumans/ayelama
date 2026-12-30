@@ -126,6 +126,12 @@ final class SuccessionVente
         return trim((string) ($donnees['prix.beneficiaire'] ?? '')) ?: (self::administrateur($donnees)['prenom_nom'] ?? null);
     }
 
+    /** L'étude rédige le procès-verbal du conseil de famille et sa feuille de présence. */
+    public static function pvParEtude(array $donnees): bool
+    {
+        return self::vendeurEstUneSuccession($donnees) && ($donnees[self::CLE_PV] ?? null) === self::PV_ETUDE;
+    }
+
     /** Un nom tel qu'on le compare : ni casse ni espaces doubles. Miroir de `cleNom()`. */
     public static function cleNom(mixed $nom): string
     {

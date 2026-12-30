@@ -3669,6 +3669,9 @@ function ModalDeposerActe({ dossier, ouvert, onClose }) {
                             </option>
                             <option value="procuration">Procuration</option>
                             <option value="pv_societe">Procès-verbal d'une société</option>
+                            {dossier.documentsVente && (
+                                <option value="pv_conseil_famille">Procès-verbal de conseil de famille</option>
+                            )}
                             <option value="annexe">Annexe</option>
                             <option value="procedure">Procédure</option>
                             <option value="lettre">Lettre</option>

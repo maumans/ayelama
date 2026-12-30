@@ -14,6 +14,7 @@ use App\Models\RevisionPoint;
 use App\Models\TypeActe;
 use App\Support\CheminModele;
 use App\Support\DocumentsVente;
+use App\Support\SuccessionVente;
 use App\Support\VariantesTypeActe;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;

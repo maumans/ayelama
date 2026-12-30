@@ -64,6 +64,7 @@ trait HasTypeDocumentLabel
         // type chacun — `App\Support\DocumentsVente` les présélectionne par ce type.
         'procuration'            => 'Procuration',
         'pv_societe'             => "Procès-verbal autorisant l'achat",
+        'pv_conseil_famille'     => 'Procès-verbal de conseil de famille',
         'preavis'                => 'Lettre de préavis',
         'notification_locataire' => 'Notification au locataire',
         'engagement_liberation'  => 'Engagement de libérer les lieux',

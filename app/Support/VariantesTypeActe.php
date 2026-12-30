@@ -48,7 +48,9 @@ final class VariantesTypeActe
     {
         $enum = self::REGISTRE[$codeTypeActe] ?? null;
 
-        return $enum ? $enum::cases() : [];
+        // Des héritiers vendent un immeuble, jamais des meubles : ne pas en proposer la variante.
+        return array_values(array_filter($enum ? $enum::cases() : [], fn (VarianteTypeActe $v) => ! $v instanceof VarianteVente
+            || ! $v->vendeurHeritiers() || in_array($codeTypeActe, SuccessionVente::TYPES_ACTES, true)));
     }
 
     /**
@@ -121,7 +123,7 @@ final class VariantesTypeActe
     {
         $enum = self::REGISTRE[$codeTypeActe] ?? null;
 
-        return $enum ? $enum::depuisQuestionnaire($donnees) : [];
+        return $enum ? array_values(array_filter($enum::depuisQuestionnaire($donnees), fn (VarianteTypeActe $v) => in_array($v, self::pour($codeTypeActe), true))) : [];
     }
 
     /**

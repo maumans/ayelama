@@ -25,6 +25,53 @@ trait VenteParHeritiers
         $this->actingAs($this->admin);
     }
 
+    /**
+     * Un petit modèle Word d'essai. Un paragraphe est un texte, ou une liste de morceaux [texte, gras ?].
+     * Aucun texte de l'étude : seulement de quoi lire les balises.
+     */
+    protected function poserModele(string $chemin, array $paragraphes): void
+    {
+        $word    = new \PhpOffice\PhpWord\PhpWord;
+        $section = $word->addSection();
+        foreach ($paragraphes as $paragraphe) {
+            $ligne = $section->addTextRun();
+            foreach (is_array($paragraphe) ? $paragraphe : [[$paragraphe, false]] as [$texte, $gras]) {
+                $ligne->addText($texte, ['bold' => $gras]);
+            }
+        }
+        \Illuminate\Support\Facades\Storage::disk('local')->makeDirectory(dirname($chemin));
+        \PhpOffice\PhpWord\IOFactory::createWriter($word, 'Word2007')->save(\Illuminate\Support\Facades\Storage::disk('local')->path($chemin));
+    }
+
+    /** Le modèle d'essai prend la place prévue pour celui de l'étude. */
+    protected function modeleHeritiers(string $type, array $paragraphes, string $code = 'VTE-IMM', string $variante = 'heritiers_personne'): ModeleActe
+    {
+        $modele = ModeleActe::where('type_document', $type)->with('rattachements.typeActe')->get()
+            ->sole(fn (ModeleActe $m) => $m->rattachements->contains(fn ($r) => $r->variante === $variante && $r->typeActe->code === $code));
+        $this->poserModele($modele->chemin_fichier, $paragraphes);
+
+        return $modele;
+    }
+
+    protected function xmlDe(\App\Models\DocumentFichier $document): string
+    {
+        $zip = new \ZipArchive;
+        self::assertTrue($zip->open(\Illuminate\Support\Facades\Storage::disk('public')->path($document->fresh()->versionActuelle->chemin_fichier)));
+        $xml = $zip->getFromName('word/document.xml');
+        $zip->close();
+
+        return $xml;
+    }
+
+    /** @return array<int, string> les paragraphes de l'acte */
+    protected function lignesDe(Dossier $dossier, string $type): array
+    {
+        $xml   = $this->xmlDe($dossier->documents()->where('categorie', $type)->sole());
+        $texte = html_entity_decode(strip_tags(str_replace('</w:p>', "\n", $xml)), ENT_QUOTES | ENT_XML1, 'UTF-8');
+
+        return array_values(array_filter(array_map(trim(...), explode("\n", str_replace(["\u{A0}", "\u{202F}"], ' ', $texte)))));
+    }
+
     protected static function heritier(string $nom, array $plus = []): array
     {
         return $plus + ['prenom_nom' => $nom, 'civilite' => 'M.', 'lien' => 'Fils', 'pere_nom' => 'Zz PERE', 'mere_nom' => 'Zz MERE', 'ne_a' => 'Zzville',
@@ -99,6 +146,15 @@ trait VenteParHeritiers
             'reviseur_id' => $this->admin->id, 'client_principal_id' => $client->id, 'donnees' => $donnees, 'parties' => self::partiesDe($donnees)])->assertSessionHasNoErrors();
 
         return Dossier::latest('id')->firstOrFail();
+    }
+
+    /** La vente créée, puis ses actes demandés : l'étude les produit d'un clic, jamais à la création. */
+    protected function vendreEtProduire(array $donnees, string $code = 'VTE-IMM'): Dossier
+    {
+        $dossier = $this->creerVente($donnees, $code);
+        app(\App\Services\ActesGeneratorService::class)->produireActes($dossier);
+
+        return $dossier->fresh();
     }
 
     protected function enregistrer(Dossier $dossier, array $donnees): Dossier

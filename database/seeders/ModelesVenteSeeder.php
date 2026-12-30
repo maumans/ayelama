@@ -6,6 +6,7 @@ use App\Enums\VarianteVente;
 use App\Models\ModeleActe;
 use App\Models\ModeleActeRattachement;
 use App\Models\TypeActe;
+use App\Support\SuccessionVente;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 
@@ -78,6 +79,87 @@ class ModelesVenteSeeder extends Seeder
     {
         self::installer();
         self::remplacerAvecTitre();
+        self::preparerHeritiers();
+    }
+
+    /** Où l'étude déposera les modèles d'une vente par des héritiers. */
+    private const DEST_HERITIERS = 'modeles/vente/heritiers';
+
+    /**
+     * La vente par des héritiers (2026-12-30) : l'emplacement de chaque modèle, **sans fichier**. L'acte
+     * entre au dossier avec « Modèle à téléverser », et l'étude peut y déposer le sien.
+     *
+     * Actifs malgré l'absence de fichier : inactifs, rien n'annoncerait l'acte au dossier, et il se
+     * certifierait sans contrat.
+     *
+     * @return array<int, int> les modèles créés
+     */
+    public static function preparerHeritiers(): array
+    {
+        $types  = TypeActe::whereIn('code', SuccessionVente::TYPES_ACTES)->pluck('id', 'code');
+        $crees  = [];
+
+        foreach (self::heritiers() as $m) {
+            $rattachements = array_filter($m['rattachements'], fn (array $r) => isset($types[$r[0]]));
+            if ($rattachements === []) {
+                continue;
+            }
+            $modele = ModeleActe::firstOrCreate(['nom' => $m['nom']], [
+                'type_document' => $m['type'], 'chemin_fichier' => $m['dest'], 'version' => '1.0', 'est_actif' => true, 'applicable_tous' => false,
+            ]);
+            // Un modèle déjà là appartient à l'étude : on n'y touche plus.
+            if (! $modele->wasRecentlyCreated) {
+                continue;
+            }
+            $modele->definirRoles([$m['type']]);
+            foreach ($rattachements as [$code, $variante]) {
+                $modele->rattachements()->firstOrCreate(['type_acte_id' => $types[$code], 'variante' => $variante]);
+            }
+            $crees[] = $modele->id;
+        }
+
+        return $crees;
+    }
+
+    /** @return array<int, array{type: string, nom: string, dest: string, rattachements: array<int, array{0: string, 1: string}>}> */
+    public static function heritiers(): array
+    {
+        $variantes = array_filter(VarianteVente::cases(), fn (VarianteVente $v) => $v->vendeurHeritiers());
+        $modeles   = [];
+
+        // Le conseil de famille ne dépend ni du titre du bien, ni de l'acheteur : un modèle pour tous.
+        $partout = [];
+        foreach (SuccessionVente::TYPES_ACTES as $code) {
+            foreach ($variantes as $variante) {
+                $partout[] = [$code, $variante->value];
+            }
+        }
+        foreach (['pv_conseil_famille' => 'Procès-verbal de conseil de famille', 'feuille_presence' => 'Feuille de présence du conseil de famille'] as $type => $nom) {
+            $modeles[] = ['type' => $type, 'nom' => $nom, 'dest' => self::DEST_HERITIERS . '/' . str_replace('_', '-', $type) . '.docx', 'rattachements' => $partout];
+        }
+
+        foreach (['imm' => 'VTE-IMM', 'san' => 'VTE-SAN'] as $prefixe => $code) {
+            foreach (['contrat', 'page-garde', 'quittance'] as $document) {
+                [$type, $nom] = self::DOCUMENTS[$document];
+                foreach ($variantes as $variante) {
+                    $modeles[] = [
+                        'type' => $type,
+                        'nom'  => "{$nom} " . self::PAR_VARIANTE[$prefixe][1] . ' — ' . mb_strtolower($variante->label()),
+                        'dest' => self::DEST_HERITIERS . "/{$prefixe}-{$document}-" . str_replace('_', '-', $variante->value) . '.docx',
+                        'rattachements' => [[$code, $variante->value]],
+                    ];
+                }
+            }
+        }
+
+        return $modeles;
+    }
+
+    /** Un modèle de la vente par des héritiers ne remplace ni n'empêche ceux des autres ventes. */
+    private static function serventDesHeritiers(ModeleActe $modele): bool
+    {
+        return $modele->rattachements->isNotEmpty()
+            && $modele->rattachements->every(fn (ModeleActeRattachement $r) => (bool) VarianteVente::tryFrom((string) $r->variante)?->vendeurHeritiers());
     }
 
     /**
@@ -100,7 +182,8 @@ class ModelesVenteSeeder extends Seeder
         $nouveaux = array_values(array_filter(self::modeles(), fn (array $m) => $m['code'] === 'VTE-IMM'));
         $types = array_unique(array_column($nouveaux, 'type'));
         $anciens = ModeleActe::whereHas('rattachements', fn ($q) => $q->where('type_acte_id', $imm))->with('rattachements')
-            ->whereIn('type_document', $types)->whereNotIn('chemin_fichier', array_column($nouveaux, 'dest'))->get();
+            ->whereIn('type_document', $types)->whereNotIn('chemin_fichier', array_column($nouveaux, 'dest'))->get()
+            ->reject(fn (ModeleActe $m) => self::serventDesHeritiers($m));
 
         foreach ($nouveaux as $m) {
             $modele = ModeleActe::where('chemin_fichier', $m['dest'])->first();
@@ -167,7 +250,7 @@ class ModelesVenteSeeder extends Seeder
             }
 
             $duType = ModeleActe::whereHas('rattachements', fn ($q) => $q->where('type_acte_id', $typeActeId))
-                ->with('rattachements')->get();
+                ->with('rattachements')->get()->reject(fn (ModeleActe $x) => self::serventDesHeritiers($x));
 
             if ($duType->contains('chemin_fichier', $m['dest'])) {
                 continue; // déjà installé
@@ -220,7 +303,7 @@ class ModelesVenteSeeder extends Seeder
         foreach (self::PAR_VARIANTE as $prefixe => [$code, $complement, $documents]) {
             foreach ($documents as $document) {
                 [$type, $nom] = self::DOCUMENTS[$document];
-                foreach (VarianteVente::cases() as $variante) {
+                foreach (VarianteVente::ordinaires() as $variante) {
                     $modeles[] = self::ligne(
                         $code,
                         $type,
