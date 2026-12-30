@@ -218,6 +218,7 @@ class NumerotationActes
             'mime_type'    => $actuelle->mime_type,
             'cree_par_id'  => $user?->id,
             'champs_vides' => $actuelle->champs_vides,
+            'empreinte_donnees' => $actuelle->empreinte_donnees,
         ]);
 
         return true;

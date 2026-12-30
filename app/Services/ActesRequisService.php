@@ -155,7 +155,7 @@ class ActesRequisService
             : "Aucun modèle n'a été fourni par l'étude : déposez l'acte établi à la main.";
     }
 
-    private function forme(Dossier $dossier): ?string
+    public function forme(Dossier $dossier): ?string
     {
         return $dossier->questionnaire?->donnees['soc.forme']
             ?? \App\Enums\FormeSociete::depuisCodeTypeActe($dossier->typeActe?->code)?->value

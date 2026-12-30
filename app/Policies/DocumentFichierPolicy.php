@@ -12,8 +12,8 @@ use App\Models\User;
 use App\Support\DocumentsVente;
 
 /**
- * Ce qu'on peut faire d'**un** document : le supprimer, le corriger. (La restauration d'une
- * version a été retirée le 2026-11-17 avec l'historique des versions.)
+ * Ce qu'on peut faire d'**un** document : le supprimer, le corriger. Récupérer une version antérieure et
+ * marquer un acte vérifié suivent `corriger()` : ce sont trois façons de dire quel texte vaut.
  *
  * Retour R07 du 2026-11-16 : « retirer les boutons de suppression pour ceux qui n'y ont pas
  * droit ». Le droit était déduit, côté écran, d'un `can.genererDocuments` **global au dossier**,

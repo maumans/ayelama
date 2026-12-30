@@ -25,6 +25,9 @@ const ACTIONNAIRES = [
     ['Associé', 'Actionnaire'],
 ];
 
+// Une SAU n'a pas d'assemblée : son actionnaire unique décide. Même motif que `VocabulaireSociete::PV_ASSEMBLEE`.
+const PV_ASSEMBLEE = /Procès-verbal (?:de l'|d')assemblée(?: générale(?: (?:extraordinaire|ordinaire))?)?/gu;
+
 // Le bloc « gérant » sert tous les changements de dirigeant : son intitulé suit la personne changée.
 const PERSONNES = [
     ['Changement de président du conseil d’administration', 'président du conseil'],
@@ -59,7 +62,7 @@ export function selonForme(texte, forme, types = []) {
     let t = texte;
     if (FORMES_PAR_ACTIONS.includes(forme)) t = remplacer(t, ACTIONS);
     if (FORMES_A_ACTIONNAIRES.includes(forme)) t = remplacer(t, ACTIONNAIRES);
-    if (forme === 'SAU') t = t.replace("Procès-verbal de l'assemblée", "Procès-verbal des décisions de l'actionnaire unique");
+    if (forme === 'SAU') t = t.replace(PV_ASSEMBLEE, "Décision de l'actionnaire unique");
 
     const mot = personneChangee(forme, types);
     if (mot) {

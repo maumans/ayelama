@@ -94,6 +94,21 @@ function TypeDocBadge({ type, label, size = 'sm' }) {
     );
 }
 
+/** Un modèle sans fichier Word ne produit rien : le serveur refuse aussi de l'activer. */
+function FichierATeleverser({ modele }) {
+    if (modele.fichier_existe) return null;
+
+    return (
+        <span
+            className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-red-200 shrink-0"
+            title="Ce modèle n'a pas de fichier Word : il ne peut pas être activé, et aucun acte n'en sort."
+        >
+            <AlertTriangle className="h-2.5 w-2.5" />
+            Fichier à téléverser
+        </span>
+    );
+}
+
 function CopyPathButton({ path }) {
     const [copied, setCopied] = useState(false);
 
@@ -738,7 +753,7 @@ function GroupeTable({ categorieLabel, items, can, onEdit }) {
     const [confirmState, setConfirmState] = useState(null);
 
     const toggleActif = (m) => {
-        router.patch(`/modeles/${m.id}`, { est_actif: !m.est_actif }, { preserveScroll: true });
+        router.patch(`/modeles/${m.id}`, { est_actif: !m.est_actif }, { preserveScroll: true, onError: notifyValidationError });
     };
     const supprimer = (m) => setConfirmState({
         title: `Supprimer "${m.nom}" ?`,
@@ -822,27 +837,13 @@ function GroupeTable({ categorieLabel, items, can, onEdit }) {
                                                 <td>
                                                     <div className="flex items-center gap-1.5">
                                                         <CopyPathButton path={m.chemin_fichier} />
-                                                        {!m.fichier_existe && m.est_actif && (
-                                                            <Tooltip>
-                                                                <TooltipTrigger asChild>
-                                                                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-red-200 shrink-0">
-                                                                        <AlertTriangle className="h-2.5 w-2.5" />
-                                                                        Fichier introuvable
-                                                                    </span>
-                                                                </TooltipTrigger>
-                                                                <TooltipContent>
-                                                                    Ce modèle est actif mais son fichier .docx est introuvable sur le
-                                                                    disque — les dossiers utilisant ce type d'acte généreront un texte
-                                                                    de secours au lieu du document réel.
-                                                                </TooltipContent>
-                                                            </Tooltip>
-                                                        )}
+                                                        <FichierATeleverser modele={m} />
                                                     </div>
                                                 </td>
                                                 <td className="text-slate-400 text-xs">{m.updated_at}</td>
                                                 <td className="text-center">
                                                     {can.administrer ? (
-                                                        <Switch checked={m.est_actif} onCheckedChange={() => toggleActif(m)} />
+                                                        <Switch checked={m.est_actif} disabled={!m.est_actif && !m.fichier_existe} onCheckedChange={() => toggleActif(m)} />
                                                     ) : (
                                                         m.est_actif
                                                             ? <CheckCircle2 className="h-4 w-4 text-success mx-auto" />
@@ -900,7 +901,7 @@ function CarteModele({ modele, can, onEdit }) {
     const [confirmState, setConfirmState] = useState(null);
 
     const toggleActif = () => {
-        router.patch(`/modeles/${modele.id}`, { est_actif: !modele.est_actif }, { preserveScroll: true });
+        router.patch(`/modeles/${modele.id}`, { est_actif: !modele.est_actif }, { preserveScroll: true, onError: notifyValidationError });
     };
     const supprimer = () => setConfirmState({
         title: `Supprimer "${modele.nom}" ?`,
@@ -953,6 +954,7 @@ function CarteModele({ modele, can, onEdit }) {
                 {/* Chemin + version */}
                 <div className="mt-auto space-y-1.5">
                     <CopyPathButton path={modele.chemin_fichier} />
+                    <FichierATeleverser modele={modele} />
                     <div className="flex items-center justify-between">
                         <span className="font-ref text-seal text-xs font-semibold">v{modele.version}</span>
                         <span className="text-[10px] text-slate-300">{modele.updated_at}</span>
@@ -970,7 +972,7 @@ function CarteModele({ modele, can, onEdit }) {
                         <Copy className="h-3.5 w-3.5" />
                     </Button>
                     <div className="flex-1" />
-                    <Switch checked={modele.est_actif} onCheckedChange={toggleActif} />
+                    <Switch checked={modele.est_actif} disabled={!modele.est_actif && !modele.fichier_existe} onCheckedChange={toggleActif} />
                     <Button variant="ghost" size="icon-sm" className="text-slate-300 hover:text-danger" onClick={supprimer}>
                         <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -987,7 +989,7 @@ function TableModelesCourriers({ items, can, onEdit }) {
     const [confirmState, setConfirmState] = useState(null);
 
     const toggleActif = (m) => {
-        router.patch(`/modeles-courriers/${m.id}`, { est_actif: !m.est_actif }, { preserveScroll: true });
+        router.patch(`/modeles-courriers/${m.id}`, { est_actif: !m.est_actif }, { preserveScroll: true, onError: notifyValidationError });
     };
     const supprimer = (m) => setConfirmState({
         title: `Supprimer "${m.nom}" ?`,
@@ -1072,11 +1074,16 @@ function TableModelesCourriers({ items, can, onEdit }) {
                                     <td>
                                         <span className="font-ref text-seal text-xs font-semibold">v{m.version}</span>
                                     </td>
-                                    <td><CopyPathButton path={m.chemin_fichier} /></td>
+                                    <td>
+                                        <div className="flex items-center gap-1.5">
+                                            <CopyPathButton path={m.chemin_fichier} />
+                                            <FichierATeleverser modele={m} />
+                                        </div>
+                                    </td>
                                     <td className="text-slate-400 text-xs">{m.updated_at}</td>
                                     <td className="text-center">
                                         {can.administrer ? (
-                                            <Switch checked={m.est_actif} onCheckedChange={() => toggleActif(m)} />
+                                            <Switch checked={m.est_actif} disabled={!m.est_actif && !m.fichier_existe} onCheckedChange={() => toggleActif(m)} />
                                         ) : (
                                             m.est_actif
                                                 ? <CheckCircle2 className="h-4 w-4 text-success mx-auto" />

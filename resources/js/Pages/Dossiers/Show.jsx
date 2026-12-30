@@ -94,6 +94,7 @@ import { ClientPicker } from "@/Components/ui/client-picker";
 import { ChoixMultiple } from "@/Components/ui/choix-multiple";
 import { tableExclusionsModification } from "@/lib/exclusionsChoix";
 import { optionsMasquees, selonForme } from "@/lib/vocabulaireSociete";
+import { nommerChamps } from "@/lib/champsVides";
 import { PiecesConstitutivesCard } from "@/Components/Societes/PiecesConstitutivesCard";
 import {
     AccordClientCard,
@@ -2882,6 +2883,96 @@ function ActeAbsent({ acte, reference }) {
     );
 }
 
+/**
+ * L'étude a déposé cet acte, puis le questionnaire a changé : son fichier est gardé, à elle de dire
+ * s'il vaut encore. Avec des articles à reprendre, c'est leur confirmation qui répond.
+ */
+function ActeAVerifier({ doc, typeActeCode }) {
+    const [envoi, setEnvoi] = useState(false);
+    if (!doc.a_verifier) return null;
+    const champs = nommerChamps(doc.reponses_changees, typeActeCode);
+
+    return (
+        <div className="mt-2 rounded-md border border-amber-200 bg-warning-bg p-3">
+            <p className="text-xs font-medium text-warning-text">
+                À vérifier : le questionnaire a changé
+            </p>
+            <p className="mt-1 text-xs text-slate-700">
+                Votre fichier a été gardé.
+                {champs.length > 0 ? ` Réponses changées depuis son dépôt : ${champs.join(", ")}.` : " Comparez-le au questionnaire."}
+            </p>
+            {doc.peut_corriger && !doc.articles_a_reprendre?.length && (
+                <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-2"
+                    disabled={envoi}
+                    onClick={() => {
+                        setEnvoi(true);
+                        router.post(`/documents/${doc.id}/verifier`, {}, {
+                            preserveScroll: true,
+                            onError: notifyValidationError,
+                            onFinish: () => setEnvoi(false),
+                        });
+                    }}
+                >
+                    Le fichier est toujours bon
+                </Button>
+            )}
+        </div>
+    );
+}
+
+/** Faire revenir une version antérieure de l'acte. L'actuelle reste dans la liste : rien n'est effacé. */
+function BoutonRecuperer({ doc }) {
+    const [ouvert, setOuvert] = useState(false);
+    const [envoi, setEnvoi] = useState(false);
+    if (!doc.versions_recuperables?.length) return null;
+
+    const recuperer = (version) => {
+        setEnvoi(true);
+        router.post(`/documents/${doc.id}/restaurer`, { version_id: version.id }, {
+            preserveScroll: true,
+            onSuccess: () => setOuvert(false),
+            onError: notifyValidationError,
+            onFinish: () => setEnvoi(false),
+        });
+    };
+
+    return (
+        <>
+            <Button variant="ghost" size="icon-sm" title="Récupérer une version précédente" onClick={() => setOuvert(true)}>
+                <History className="h-3.5 w-3.5 text-slate-400" />
+            </Button>
+            <Dialog open={ouvert} onOpenChange={setOuvert}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Récupérer une version précédente</DialogTitle>
+                    </DialogHeader>
+                    <p className="text-sm text-slate-600">
+                        {doc.nom_affiche ?? doc.nom} — la version {doc.version} est en place. Elle restera récupérable.
+                    </p>
+                    <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+                        {doc.versions_recuperables.map((v) => (
+                            <li key={v.id} className="flex items-center justify-between gap-3 py-2">
+                                <div className="min-w-0 text-sm">
+                                    <p className="font-medium text-slate-800">
+                                        Version {v.numero} — {v.deposee ? "déposée par l'étude" : "produite par l'application"}
+                                    </p>
+                                    <p className="text-xs text-slate-500">{[v.date, v.par].filter(Boolean).join(" · ")}</p>
+                                </div>
+                                <Button size="sm" variant="outline" disabled={envoi} onClick={() => recuperer(v)}>
+                                    Récupérer
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}
+
 /** Articles des statuts que l'application ne sait pas réécrire : la liste, et la confirmation. */
 function ArticlesAReprendre({ doc }) {
     const [envoi, setEnvoi] = useState(false);
@@ -3300,7 +3391,7 @@ function DocumentsTab({
                                                     <div>
                                                         <div className="flex items-center gap-1.5 flex-wrap">
                                                             <span className="text-sm text-slate-800">
-                                                                {doc.nom}
+                                                                {doc.nom_affiche ?? doc.nom}
                                                             </span>
                                                             {doc.version && (
                                                                 <span className="text-[10px] text-slate-400">
@@ -3346,6 +3437,7 @@ function DocumentsTab({
                                                                 onCompleter={can?.modifierQuestionnaire ? onEditQuest : null}
                                                                 onDepot={onDepotFoncier}
                                                             />
+                                                            <ActeAVerifier doc={doc} typeActeCode={dossier.typeActe?.code} />
                                                             <ArticlesAReprendre doc={doc} />
                                                             {aCorreiger && (
                                                                 <Badge
@@ -3427,6 +3519,7 @@ function DocumentsTab({
                                                             doc={doc}
                                                         />
                                                     )}
+                                                    <BoutonRecuperer doc={doc} />
                                                     {doc.peut_supprimer && (
                                                         <Button
                                                             variant="ghost"

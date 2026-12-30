@@ -701,7 +701,7 @@ class Societe extends Model
     {
         // Un document vierge aussi : le prendre pour un texte retouché le recopierait dans chaque
         // modification de la société. Il se reproduit depuis le modèle, une fois celui-ci chargé.
-        return in_array($piece->versionActuelle?->source, ['genere', DocumentVersion::SOURCE_VIERGE], true);
+        return (bool) $piece->versionActuelle?->estTexteDeLApplication();
     }
 
     /** Chemin absolu de la version courante, si le fichier est bien présent sur le disque. */

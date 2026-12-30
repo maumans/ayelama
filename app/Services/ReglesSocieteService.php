@@ -887,27 +887,17 @@ class ReglesSocieteService
      * associés : les documents attendus n'ont rien de commun. Une modification de l'autre famille
      * annoncerait des « statuts mis à jour » à une succursale (SOC-2026-0023, 2026-12-30).
      *
-     * Le choix d'un « gérant » pour une SA n'est, lui, plus proposé mais reste accepté : un dossier
-     * ouvert avant cette date doit pouvoir aller à son terme.
+     * Même contrôle pour toutes les formes (SOC-2026-0017 à 0025, 2026-12-30) : le « gérant » d'une SA
+     * restait accepté pour laisser finir les anciens dossiers, et passait donc inaperçu.
      *
      * @param array<int, TypeModificationStatutaire> $types
      */
     private function verifierFormeConcernee(Dossier $dossier, array $types): array
     {
-        $forme      = $this->donnee($dossier, 'soc.forme') ?: $dossier->societe?->forme;
-        $succursale = trim((string) $forme) === \App\Models\Societe::FORME_SUCCURSALE;
-        $etrangers  = array_filter($types, fn ($t) => $t->concerneSuccursale() !== $succursale);
+        $forme     = $this->donnee($dossier, 'soc.forme') ?: $dossier->societe?->forme;
+        $etrangers = TypeModificationStatutaire::etrangersA($types, $forme);
 
-        if ($etrangers === []) {
-            return [];
-        }
-
-        return ['modif_forme' => [sprintf(
-            $succursale
-                ? '%s ne concerne pas une succursale : choisissez une modification « Succursale — … ».'
-                : '%s ne concerne que les succursales : vérifiez la forme juridique ou la modification choisie.',
-            implode(', ', array_map(fn ($t) => "« {$t->label()} »", $etrangers)),
-        )]];
+        return $etrangers === [] ? [] : ['modif_forme' => [TypeModificationStatutaire::refusPourForme($etrangers, $forme)]];
     }
 
     /** @param array<int, TypeModificationStatutaire> $types */

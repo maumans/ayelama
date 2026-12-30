@@ -23,6 +23,8 @@ final class VocabulaireSociete
         ['part', 'action'],
     ];
 
+    public const PV_ASSEMBLEE = "/Procès-verbal (?:de l'|d')assemblée(?: générale(?: (?:extraordinaire|ordinaire))?)?/u";
+
     public const ACTIONNAIRES = [
         ['associés', 'actionnaires'],
         ['associé', 'actionnaire'],
@@ -41,8 +43,12 @@ final class VocabulaireSociete
             $texte = preg_replace('/(?<!\p{L})' . preg_quote($de, '/') . '(?!\p{L})/u', str_replace('’', "'", $vers), $texte);
         }
 
-        return $forme === 'SAU'
-            ? str_replace("Procès-verbal de l'assemblée", "Procès-verbal des décisions de l'actionnaire unique", $texte)
-            : $texte;
+        return self::nomActe($texte, $forme);
+    }
+
+    /** Une SAU n'a pas d'assemblée : son actionnaire unique décide. Les autres noms d'actes ne bougent pas. */
+    public static function nomActe(string $nom, ?string $forme): string
+    {
+        return $forme === 'SAU' ? preg_replace(self::PV_ASSEMBLEE, "Décision de l'actionnaire unique", $nom) : $nom;
     }
 }

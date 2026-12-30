@@ -663,8 +663,8 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
 
     /**
      * Les formes à qui cette modification est proposée : une SA n'a pas de gérant, une SARL pas de
-     * conseil. N'empêche rien — {@see \App\Services\ReglesSocieteService} refuse le seul mélange qui
-     * fausse les actes, société et succursale.
+     * conseil. Le serveur s'y tient depuis le 2026-12-30 ({@see etrangersA()}) : une SA avait enregistré
+     * un « Changement de gérant statutaire » sans un mot.
      *
      * @return array<int, string>
      */
@@ -682,6 +682,39 @@ enum TypeModificationStatutaire: string implements OperationDeSociete
             self::DenominationSociale, self::FormeJuridique, self::SiegeSocial, self::CapitalAugmentation,
             self::CapitalDiminution, self::CapitalCession, self::ObjetSocial, self::DecisionGestion
                 => array_column(FormeSociete::cases(), 'value'),
+        };
+    }
+
+    /**
+     * Parmi ces modifications, celles qui n'existent pas pour cette forme.
+     *
+     * @param  array<int, self> $types
+     * @return array<int, self>
+     */
+    public static function etrangersA(array $types, ?string $forme): array
+    {
+        $forme = trim((string) $forme);
+        // Forme inconnue ou d'avant la liste fermée : on ne tranche que société contre succursale.
+        $connue = in_array($forme, \App\Models\Societe::formesAdmises(), true);
+
+        return array_values(array_filter($types, fn (self $t) => $connue
+            ? ! in_array($forme, $t->formes(), true)
+            : $t->concerneSuccursale()));
+    }
+
+    /** @param array<int, self> $etrangers */
+    public static function refusPourForme(array $etrangers, ?string $forme): string
+    {
+        $forme  = trim((string) $forme);
+        $quoi   = implode(', ', array_map(fn (self $t) => "« {$t->label()} »", $etrangers));
+        $verbe  = count($etrangers) > 1 ? 'ne concernent' : 'ne concerne';
+
+        return match (true) {
+            $forme === \App\Models\Societe::FORME_SUCCURSALE
+                => "{$quoi} {$verbe} pas une succursale : choisissez une modification « Succursale — … ».",
+            array_filter($etrangers, fn (self $t) => $t->concerneSuccursale()) !== []
+                => "{$quoi} {$verbe} que les succursales : vérifiez la forme juridique ou la modification choisie.",
+            default => "{$quoi} {$verbe} pas la forme {$forme} : vérifiez la forme juridique ou la modification choisie.",
         };
     }
 

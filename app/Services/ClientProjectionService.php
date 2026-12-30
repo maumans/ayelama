@@ -224,7 +224,8 @@ class ClientProjectionService
             JournalActivite::enregistrer(
                 $dossier,
                 "Fiche client « {$client->nomComplet()} » modifiée — questionnaire mis à jour"
-                    . ($regeneres > 0 ? ", {$regeneres} acte(s) régénéré(s)" : ''),
+                    . ($regeneres > 0 ? ", {$regeneres} acte(s) régénéré(s)" : '')
+                    . (($aVerifier = $dossier->documents->filter->aVerifier()->count()) > 0 ? ", {$aVerifier} acte(s) déposé(s) à vérifier" : ''),
                 'modification',
                 ['client_id' => $client->id, 'documents_regeneres' => $regeneres],
             );
@@ -237,6 +238,7 @@ class ClientProjectionService
 
     /**
      * Régénère les actes du dossier depuis leur modèle, en épargnant ceux qui sont
+     * déposés à la main (2026-12-30) et ceux qui sont
      * signés/cachetés — ceux-là portent la vérité du jour de la signature et sont
      * déjà verrouillés côté serveur (voir DocumentController).
      *
@@ -250,6 +252,15 @@ class ClientProjectionService
         $regeneres = 0;
         foreach ($dossier->documents as $document) {
             if ($document->est_signe_cachete) {
+                continue;
+            }
+            // Déposé par l'étude : le fichier reste. Ce qui tombe, c'est ce qu'on en avait dit — la
+            // confirmation des articles et le point de certification.
+            if ($document->deposeALaMain()) {
+                if ($document->aVerifier()) {
+                    \App\Models\RevisionPoint::perimerPour($document, $dossier);
+                    $this->generateur->revoirArticles($document);
+                }
                 continue;
             }
             if ($this->generateur->regenererDocument($document)) {

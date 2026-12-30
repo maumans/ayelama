@@ -141,7 +141,7 @@ class CompteurPagesActes
      *
      * @return string|null le message à montrer, `null` quand il n'y a rien à dire
      */
-    public function reporterSurLaNote(Dossier $dossier, ?\App\Models\User $user = null): ?string
+    public function reporterSurLaNote(Dossier $dossier, ?\App\Models\User $user = null, bool $dOffice = false): ?string
     {
         $note = $dossier->factures()->principales()->latest('id')->first();
 
@@ -162,7 +162,12 @@ class CompteurPagesActes
                 : "Pages non comptées automatiquement : LibreOffice n'est pas installé sur ce poste. "
                     . "Indiquez le nombre de pages dans « En-tête ».";
 
+            // D'office, la même raison ne se redit pas à chaque enregistrement.
+            $dejaDite = $dOffice && self::raisonPourLaNote($note->id) === $raison;
             \Illuminate\Support\Facades\Cache::put(self::cleRaison($note->id), $raison, now()->addDays(30));
+            if ($dejaDite) {
+                return null;
+            }
             \App\Models\JournalActivite::enregistrer(
                 $dossier,
                 $raison . ' (Diagnostic : php artisan actes:verifier-conversion — réglage LIBREOFFICE_BIN.)',
@@ -177,6 +182,14 @@ class CompteurPagesActes
         \Illuminate\Support\Facades\Cache::forget(self::cleRaison($note->id));
 
         if (! $note->estProforma() || $note->paiements()->exists()) {
+            return null;
+        }
+
+        // D'office, un nombre corrigé à la main par le clerc tient tant que les actes gardent leurs pages.
+        $cleComptage = "pages-comptees:{$dossier->id}";
+        $dejaCompte  = \Illuminate\Support\Facades\Cache::get($cleComptage) === $comptage['total'];
+        \Illuminate\Support\Facades\Cache::forever($cleComptage, $comptage['total']);
+        if ($dOffice && $dejaCompte && $note->nb_pages !== null) {
             return null;
         }
 
@@ -210,13 +223,34 @@ class CompteurPagesActes
         return $message;
     }
 
+    /**
+     * Un acte vient d'être déposé, rappelé ou retiré : ses pages se recomptent, s'il est timbré.
+     *
+     * Le comptage n'avait lieu qu'à l'entrée en Édition et sur « Recalculer » : l'acte de dépôt d'une
+     * succursale déposé ensuite laissait les timbres et les rôles à 0 (2026-12-30).
+     */
+    public function suivreLActe(DocumentFichier $acte): ?string
+    {
+        $dossier = $acte->documentable_type === Dossier::class ? Dossier::find($acte->documentable_id) : null;
+
+        return $dossier && in_array($acte->categorie, $this->categoriesTimbrees($dossier), true)
+            ? $this->reporterSurLaNote($dossier, auth()->user(), dOffice: true)
+            : null;
+    }
+
+    /** @return list<string> */
+    private function categoriesTimbrees(Dossier $dossier): array
+    {
+        return \App\Support\DocumentsVente::concerne($dossier->typeActe?->code)
+            ? self::CATEGORIES_TIMBREES_VENTE
+            : self::CATEGORIES_TIMBREES;
+    }
+
     /** @return \Illuminate\Support\Collection<int, DocumentFichier> */
     private function actesTimbres(Dossier $dossier)
     {
         return $dossier->documents()
-            ->whereIn('categorie', \App\Support\DocumentsVente::concerne($dossier->typeActe?->code)
-                ? self::CATEGORIES_TIMBREES_VENTE
-                : self::CATEGORIES_TIMBREES)
+            ->whereIn('categorie', $this->categoriesTimbrees($dossier))
             ->get()
             ->filter(fn (DocumentFichier $d) => $d->versionActuelle?->chemin_fichier);
     }
@@ -288,7 +322,12 @@ class CompteurPagesActes
     /** Convertit l'acte en PDF dans un dossier temporaire, puis le compte. */
     private function pagesDuDocument(DocumentFichier $acte): ?int
     {
-        return $this->pagesDuFichier(Storage::disk('public')->path($acte->versionActuelle->chemin_fichier));
+        $chemin = Storage::disk('public')->path($acte->versionActuelle->chemin_fichier);
+
+        // Un acte déposé en PDF se compte tel quel : le convertir échouait, et ôtait le total entier.
+        return strtolower(pathinfo($chemin, PATHINFO_EXTENSION)) === 'pdf'
+            ? (is_file($chemin) ? $this->compterPdf($chemin) : null)
+            : $this->pagesDuFichier($chemin);
     }
 
     /**
@@ -318,8 +357,11 @@ class CompteurPagesActes
         }
 
         $empreinte = sha1_file($source);
-        if (isset(self::$dejaComptes[$empreinte])) {
-            return self::$dejaComptes[$empreinte];
+        // Gardé aussi d'une requête à l'autre : recompter après chaque dépôt ne doit convertir que
+        // l'acte qui a changé.
+        $retenu = self::$dejaComptes[$empreinte] ?? \Illuminate\Support\Facades\Cache::get("pages-acte:{$empreinte}");
+        if ($retenu !== null) {
+            return self::$dejaComptes[$empreinte] = (int) $retenu;
         }
 
         $sortie = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ayelama-pages-' . bin2hex(random_bytes(6));
@@ -333,6 +375,7 @@ class CompteurPagesActes
             $pages = $pdf === null ? null : $this->compterPdf($pdf);
             if ($pages !== null) {
                 self::$dejaComptes[$empreinte] = $pages;
+                \Illuminate\Support\Facades\Cache::put("pages-acte:{$empreinte}", $pages, now()->addDays(90));
             }
 
             return $pages;

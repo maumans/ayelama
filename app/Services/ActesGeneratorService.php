@@ -46,6 +46,11 @@ class ActesGeneratorService
      */
     public function regenererDocument(DocumentFichier $document): bool
     {
+        // Un acte déposé à la main n'est jamais remplacé, d'où que vienne la demande (2026-12-30).
+        if ($document->deposeALaMain()) {
+            return false;
+        }
+
         $dossier = $document->documentable;
 
         // `pourTypeActe` et non un `where` sur la colonne : un modèle peut servir plusieurs types
@@ -128,6 +133,33 @@ class ActesGeneratorService
         ]);
 
         return true;
+    }
+
+    /**
+     * Statuts déposés, puis questionnaire modifié : la confirmation de l'étude tombe, et la liste des
+     * articles est refaite **sur son fichier**, avec les nouvelles valeurs.
+     */
+    public function revoirArticles(DocumentFichier $document): void
+    {
+        $dossier = $document->documentable?->fresh();
+        $chemin  = $document->versionActuelle?->chemin_fichier;
+        if ($document->categorie !== 'statuts_maj' || ! $dossier || ! $chemin) {
+            return;
+        }
+
+        $modifications = $this->modificationsAEcrire($dossier, $dossier->societe?->gabaritStatutsEnVigueur()) ?: [$dossier];
+        $document->update([
+            'articles_a_reprendre' => \App\Support\StatutsMisAJour::aReprendre($modifications, storage_path('app/public/' . $chemin)) ?: null,
+            'articles_repris_at'   => null, 'articles_repris_par_id' => null,
+        ]);
+    }
+
+    /** @return array<int, Dossier> */
+    private function modificationsAEcrire(Dossier $dossier, ?array $enVigueur): array
+    {
+        return $enVigueur
+            ? [...$dossier->societe->modificationsApres($enVigueur['depuis'] ?? null, $dossier), $dossier]
+            : [];
     }
 
     /**
@@ -499,9 +531,7 @@ class ActesGeneratorService
             $enVigueur = $dossier->societe?->gabaritStatutsEnVigueur();
             // Ce que ces statuts ne contiennent pas encore : les modifications effectives depuis, puis
             // celle de ce dossier. Elles étaient oubliées, et l'acte sortait identique au précédent.
-            $modifications = $enVigueur
-                ? [...$dossier->societe->modificationsApres($enVigueur['depuis'] ?? null, $dossier), $dossier]
-                : [];
+            $modifications = $this->modificationsAEcrire($dossier, $enVigueur);
 
             // Statuts de constitution jamais retouchés : on les reproduit plutôt que de recopier
             // les défauts du générateur du jour où ils ont été produits (voir

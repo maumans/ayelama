@@ -82,6 +82,13 @@ function variantes(champ) {
     return [champ, nu, `${nu}_chiffres`, CHAMP_SAISI[champ], repr && `repr_${repr}`].filter(Boolean);
 }
 
+/** Des champs du questionnaire, nommés comme à l'écran. Ce que le serveur en dérive seul n'est pas dit. */
+export function nommerChamps(cles, typeActeCode) {
+    const { parId } = indexer(QUESTIONNAIRES[TYPE_ACTE_CODE_MAP[typeActeCode]] ?? []);
+
+    return [...new Set((cles ?? []).map((c) => parId.get(c)?.libelle).filter(Boolean))];
+}
+
 /** Numéros reçus au dépôt : ils se saisissent dans les Formalités, pas dans le questionnaire. */
 const DU_DEPOT = /^bien\.(bordereau_numero|registre_numero|registre_date(_court)?)$/;
 export const champsDuDepot = (balises) => (balises ?? []).filter((b) => DU_DEPOT.test(b));

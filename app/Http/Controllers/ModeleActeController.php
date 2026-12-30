@@ -95,6 +95,7 @@ class ModeleActeController extends Controller
                 'type_document'   => $m->type_document,
                 'typeDocLabel'    => $m->typeDocumentLabel(),
                 'chemin_fichier'  => $m->chemin_fichier,
+                'fichier_existe'  => $this->fichierExiste($m->chemin_fichier),
                 'version'         => $m->version,
                 'est_actif'       => $m->est_actif,
                 'applicable_tous' => $m->applicable_tous,
@@ -187,14 +188,15 @@ class ModeleActeController extends Controller
         }
 
         $modele = ModeleActe::create(array_merge($data, [
-            'est_actif'  => true,
+            // Sans son fichier Word, un modèle n'est jamais en service.
+            'est_actif'  => \App\Support\CheminModele::existe($data['chemin_fichier'] ?? null),
             'updated_by' => Auth::id(),
         ]));
 
         $this->ecrireRattachements($modele, $rattachements);
         $modele->definirRoles($roles !== [] ? $roles : [$modele->type_document]);
 
-        return back()->with('success', 'Modèle créé avec succès.');
+        return back()->with('success', $modele->est_actif ? 'Modèle créé avec succès.' : 'Modèle créé, inactif : fichier à téléverser.');
     }
 
     /**
@@ -319,6 +321,8 @@ class ModeleActeController extends Controller
 
         // Un gabarit inactif n'est généré nulle part : le désactiver reste toujours possible,
         // y compris quand il est mal rattaché — c'est même le premier geste pour réparer.
+        \App\Support\CheminModele::exigerPourActiver($data['est_actif'] ?? false, $request->hasFile('fichier'), $data['chemin_fichier'] ?? $modele->chemin_fichier);
+
         if ($data['est_actif'] ?? $modele->est_actif) {
             $this->refuserUneFormeEtrangere(
                 $data['nom'] ?? $modele->nom,

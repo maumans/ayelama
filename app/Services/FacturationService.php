@@ -192,6 +192,98 @@ class FacturationService
     }
 
     /**
+     * Ce que les barèmes demandent à ce dossier, avec les réponses du moment. À relever **avant** de
+     * modifier le questionnaire, puis à confier à {@see suivreLeQuestionnaire()}.
+     *
+     * @return array{assiette: ?float, montants: array<int, float>} montants par barème
+     */
+    public function tarification(Dossier $dossier): array
+    {
+        $dossier  = $dossier->fresh(['questionnaire', 'typeActe']);
+        $assiette = $this->assiette($dossier);
+
+        return [
+            'assiette' => $assiette,
+            'montants' => Bareme::where('type_acte_id', $dossier->type_acte_id)->where('actif', true)->orderBy('ordre')->get()
+                ->filter(fn (Bareme $b) => $b->estApplicableA($dossier))
+                ->mapWithKeys(fn (Bareme $b) => [$b->id => (float) $b->calculerMontant((float) ($assiette ?? 0), $b->tauxPour($dossier))])
+                ->all(),
+        ];
+    }
+
+    /**
+     * La proforma suit un changement du questionnaire (2026-12-30) : passer d'un transfert de siège à
+     * une augmentation de capital laissait la note sans la ligne de la DNSV.
+     *
+     * Retouchée, et non refaite comme par « Recalculer » : seules bougent les lignes que ce changement
+     * touche. Un montant corrigé à la main, une ligne retirée, une remise restent. Une note émise ou
+     * déjà payée ne bouge pas, et on le dit.
+     *
+     * @param  array{assiette: ?float, montants: array<int, float>} $avant
+     * @return string|null ce qu'il faut dire à l'écran
+     */
+    public function suivreLeQuestionnaire(Dossier $dossier, array $avant): ?string
+    {
+        $apres = $this->tarification($dossier);
+        $note  = $dossier->factures()->principales()->latest('id')->first();
+        if (! $note || $apres === $avant) {
+            return null;
+        }
+
+        if (! $note->estProforma() || $note->paiements()->exists()) {
+            return $apres['montants'] === $avant['montants'] ? null
+                : "⚠ La note de frais n'a pas suivi ce changement : elle est émise ou déjà payée.";
+        }
+
+        $dossier = $dossier->fresh(['questionnaire', 'typeActe']);
+        $vente   = \App\Support\DocumentsVente::concerne($dossier->typeActe?->code);
+        $baremes = Bareme::whereKey(array_keys($apres['montants'] + $avant['montants']))->get()->keyBy('id');
+
+        $change = DB::transaction(function () use ($note, $dossier, $vente, $baremes, $avant, $apres) {
+            $change = false;
+            $note->update(['assiette_chiffres' => $apres['assiette'] ?? 0]);
+
+            foreach ($note->lignes()->get() as $ligne) {
+                $id = $ligne->bareme_id;
+                if ($id === null) {
+                    // Une ligne ajoutée à la main au taux suit le prix, comme au recalcul.
+                    if ($ligne->taux !== null && $apres['assiette'] !== $avant['assiette']) {
+                        $ligne->update(['montant' => self::montantAuTaux($apres['assiette'], (float) $ligne->taux)]);
+                        $change = true;
+                    }
+                } elseif (isset($avant['montants'][$id]) && ! isset($apres['montants'][$id])) {
+                    $ligne->delete();
+                    $change = true;
+                } elseif (isset($avant['montants'][$id], $apres['montants'][$id])
+                    && abs($avant['montants'][$id] - $apres['montants'][$id]) >= 0.01
+                    && abs((float) $ligne->montant - $avant['montants'][$id]) < 0.01) {
+                    $ligne->update([...$this->libelleEtTaux($dossier, $baremes[$id], $apres['assiette']), 'montant' => $apres['montants'][$id]]);
+                    $change = true;
+                }
+            }
+
+            foreach (array_diff_key($apres['montants'], $avant['montants']) as $id => $montant) {
+                if (($vente && $baremes[$id]->facultatif) || $note->lignes()->where('bareme_id', $id)->exists()) {
+                    continue;
+                }
+                $this->ajouterFacultative($note, $baremes[$id]);
+                $change = true;
+            }
+
+            $note->recalculerTotal();
+
+            return $change;
+        });
+
+        if (! $change) {
+            return null;
+        }
+        \App\Models\JournalActivite::enregistrer($dossier, 'Note de frais proforma mise à jour après un changement du questionnaire', 'facturation', ['facture_id' => $note->id]);
+
+        return 'La note de frais proforma a suivi.';
+    }
+
+    /**
      * Les lignes de la note principale que personne ne pourrait reconstruire : celles sans
      * barème, donc ajoutées à la main depuis l'écran du dossier.
      *

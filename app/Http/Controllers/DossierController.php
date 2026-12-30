@@ -363,6 +363,35 @@ class DossierController extends Controller
     }
 
     /**
+     * Refuse une modification qui n'existe pas pour la forme de la société : un « gérant » pour une SA.
+     *
+     * Celle que le dossier portait déjà passe, pour qu'un ancien dossier reste modifiable ; elle est
+     * alors signalée, et {@see \App\Services\ReglesSocieteService} arrête le dossier.
+     *
+     * @param  array<string, mixed> $donnees
+     */
+    private function refuserModificationEtrangere(array $donnees, ?TypeActe $typeActe, ?int $societeId, ?Dossier $dossier = null): void
+    {
+        if ($typeActe?->code !== 'SOC-MOD') {
+            return;
+        }
+
+        $forme  = filled($donnees['soc.forme'] ?? null) ? $donnees['soc.forme'] : Societe::find($societeId)?->forme;
+        $lire   = fn (array $d) => TypeModificationStatutaire::depuisLibelles($d['modif.types'] ?? $d['modif.type'] ?? null);
+        $dejaLa = $dossier ? $lire($dossier->questionnaire?->donnees ?? []) : [];
+        $refus  = array_filter(
+            blank($forme) ? [] : TypeModificationStatutaire::etrangersA($lire($donnees), $forme),
+            fn ($t) => ! in_array($t, $dejaLa, true),
+        );
+
+        if ($refus !== []) {
+            $message = TypeModificationStatutaire::refusPourForme($refus, $forme);
+
+            throw \Illuminate\Validation\ValidationException::withMessages(['donnees.modif.types' => [$message], 'modif.types' => [$message]]);
+        }
+    }
+
+    /**
      * Refuse une dénomination sociale si une société portant ce nom a déjà dépassé
      * l'étape de formalités (officiellement créée / immatriculée au RCCM ou à l'API).
      *
@@ -450,6 +479,7 @@ class DossierController extends Controller
         $this->refuserDatesIncoherentes($data['donnees'] ?? []);
         $this->refuserDenominationDejaCreee($data['donnees'] ?? [], $typeActe);
         $this->refuserFormeInconnue($data['donnees'] ?? [], $typeActe, $data['societe_id'] ?? null);
+        $this->refuserModificationEtrangere($data['donnees'] ?? [], $typeActe, $data['societe_id'] ?? null);
 
         // Brouillon dont ce dossier est l'aboutissement : il détient les pièces déjà
         // téléversées pendant la saisie. Chargé hors transaction, supprimé après
@@ -927,7 +957,7 @@ class DossierController extends Controller
             'typeActe', 'societe.dossier:id,reference', 'societe.piecesConstitutives.versionActuelle',
             'clientPrincipal',
             'redacteur', 'reviseur', 'notaire', 'formaliste',
-            'questionnaire', 'documents.versionActuelle', 'documents.signeCachetePar', 'revision.reviseur', 'revision.points',
+            'questionnaire', 'documents.versionActuelle', 'documents.versions.creePar', 'documents.signeCachetePar', 'revision.reviseur', 'revision.points',
             'formalites.pieces.versionActuelle', 'formalites.dependDe', 'formalites.dependants',
             'parties.client', 'parties.pieces.versionActuelle', 'journal.user',
             'factures.lignes', 'factures.paiements.recu', 'factures.paiements.enregistrePar',
@@ -1106,6 +1136,10 @@ class DossierController extends Controller
         $this->refuserDatesIncoherentes($validated['donnees']);
         $this->refuserDenominationDejaCreee($validated['donnees'], $dossier->typeActe, $dossier->id);
         $this->refuserFormeInconnue($validated['donnees'], $dossier->typeActe, $dossier->societe_id, $dossier);
+        $this->refuserModificationEtrangere($validated['donnees'], $dossier->typeActe, $dossier->societe_id, $dossier);
+
+        $facturation = app(\App\Services\FacturationService::class);
+        $tarifAvant  = $facturation->tarification($dossier);
 
         // ⚠️ `$projection` **doit** être capturé : il est appelé plus bas dans cette closure
         // (`reprojeter`). Son absence faisait échouer tout enregistrement du questionnaire par une
@@ -1215,7 +1249,25 @@ class DossierController extends Controller
             ? "Questionnaire mis à jour — {$regeneres} document(s) régénéré(s) automatiquement."
             : 'Questionnaire mis à jour.';
 
-        JournalActivite::enregistrer($dossier, $message, 'modification', []);
+        // Déposés par l'étude : gardés, mais le questionnaire ne dit plus la même chose qu'eux.
+        $aVerifier = $dossier->documents->map->fresh()->filter->aVerifier()->pluck('nom')
+            ->map(fn (string $nom) => \App\Support\VocabulaireSociete::nomActe($nom, app(\App\Services\ActesRequisService::class)->forme($dossier)));
+        if ($aVerifier->isNotEmpty()) {
+            $message .= " Fichier(s) déposé(s) gardé(s), à vérifier : {$aVerifier->implode(', ')}.";
+        }
+
+        JournalActivite::enregistrer($dossier, \Illuminate\Support\Str::limit($message, 240), 'modification', []);
+
+        // La proforma suit : d'abord ses lignes, puis les pages des actes refaits.
+        $note    = $facturation->suivreLeQuestionnaire($dossier, $tarifAvant);
+        $pages   = $regeneres > 0 ? app(\App\Services\CompteurPagesActes::class)->reporterSurLaNote($dossier, $request->user(), dOffice: true) : null;
+        $message = trim(implode(' ', array_filter([$message, $note, $pages])));
+
+        $forme     = $dossier->questionnaire?->donnees['soc.forme'] ?? null ?: $dossier->societe?->forme;
+        $etrangers = $dossier->typeActe?->code === 'SOC-MOD' ? TypeModificationStatutaire::etrangersA(\App\Support\StatutsMisAJour::types($dossier), $forme) : [];
+        if ($etrangers !== []) {
+            return back()->with('success', $message)->with('error', TypeModificationStatutaire::refusPourForme($etrangers, $forme));
+        }
 
         // Leur modèle a disparu : le fichier en place est gardé, mais il ne suit plus le questionnaire.
         $figes = $dossier->documents->filter(fn ($d) => ! $d->est_signe_cachete && $d->modele_acte_id && ! $d->attendSonModele())
@@ -1561,8 +1613,10 @@ class DossierController extends Controller
             [],
         );
 
+        $pages = app(\App\Services\CompteurPagesActes::class)->reporterSurLaNote($dossier, auth()->user(), dOffice: true);
+
         return $this->signalerActesVierges(
-            back()->with('success', "{$resultat['crees']} document(s) généré(s) depuis les modèles."),
+            back()->with('success', trim("{$resultat['crees']} document(s) généré(s) depuis les modèles. {$pages}")),
             $dossier,
         );
     }
@@ -1743,6 +1797,15 @@ class DossierController extends Controller
             'champs_vides'   => $doc->est_signe_cachete ? [] : ($doc->versionActuelle?->champs_vides ?? []),
             // Statuts mis à jour : ce que l'étude doit reprendre à la main, tant qu'elle ne l'a pas confirmé.
             'articles_a_reprendre' => $doc->articlesEnAttente(),
+            // Acte déposé, questionnaire changé depuis : les champs en cause (vide si on ne sait pas lesquels).
+            'a_verifier'       => $doc->aVerifier(),
+            'reponses_changees' => $doc->reponsesChangees() ?? [],
+            'versions_recuperables' => $doc->documentable_type === Dossier::class && (auth()->user()?->can('corriger', $doc) ?? false)
+                ? $doc->versionsRecuperables()->map(fn ($v) => [
+                    'id' => $v->id, 'numero' => $v->numero, 'date' => $v->created_at?->format('d/m/Y à H:i'),
+                    'par' => $v->creePar?->name, 'deposee' => ! $v->estTexteDeLApplication(),
+                ])->all()
+                : [],
             // Le numéro de l'étude (décision #198), et s'il est imprimé sur le fichier.
             'numero_etude'        => $doc->numero_etude,
             'numero_etude_appose' => (bool) $doc->numero_etude_appose,
@@ -1772,7 +1835,12 @@ class DossierController extends Controller
             // L'accord client n'est pas un acte — exclu de la liste générique (Actes &
             // documents / Certification) et exposé à part, seul InformationsTab le consomme.
             'documents'   => $d->documents->where('categorie', '!=', 'accord_client')
-                ->map(fn ($doc) => $this->documentFichierToArray($doc))->values(),
+                ->map(fn ($doc) => [
+                    ...$this->documentFichierToArray($doc),
+                    // Une SAU ne tient pas d'assemblée : le nom du modèle, commun à toutes les formes, le dirait.
+                    'nom_affiche' => \App\Support\VocabulaireSociete::nomActe($doc->nom, app(\App\Services\ActesRequisService::class)->forme($d)),
+                    'typeDocLabel' => \App\Support\VocabulaireSociete::nomActe($doc->typeDocumentLabel(), app(\App\Services\ActesRequisService::class)->forme($d)),
+                ])->values(),
             'accordClient' => ($accordClient = $d->documents->firstWhere('categorie', 'accord_client'))
                 ? [
                     ...$this->documentFichierToArray($accordClient),

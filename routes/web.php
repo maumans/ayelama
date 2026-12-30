@@ -99,8 +99,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/documents/{document}/preview',    [DocumentController::class, 'preview'])->name('documents.preview');
     // `regenerer` retiré le 2026-11-16 (retour R10) : régénérer écrasait une correction faite à la
     // main. Corriger un acte, c'est déposer sa version retravaillée (retour R19).
-    // Historique des versions (liste, téléchargement, restauration) retiré le 2026-11-17 : la
-    // restauration contredisait le retrait de la régénération. Les versions restent en base.
+    // Récupérer une version antérieure : retiré le 2026-11-17, rouvert le 2026-12-30 — l'étude a perdu
+    // des statuts corrigés, et une version rappelée n'est plus jamais refaite d'office.
+    Route::post('/documents/{document}/restaurer', [DocumentController::class, 'restaurer'])->name('documents.restaurer');
+    Route::post('/documents/{document}/verifier', [DocumentController::class, 'verifier'])->name('documents.verifier');
     Route::post('/documents/{document}/corriger', [DocumentController::class, 'corriger'])->name('documents.corriger');
     Route::post('/documents/{document}/confirmer-articles', [DocumentController::class, 'confirmerArticles'])->name('documents.confirmer_articles');
     Route::post('/documents/{document}/televerser-signe', [DocumentController::class, 'televerserSigne'])->name('documents.televerser_signe');

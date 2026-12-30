@@ -14,6 +14,30 @@ class Questionnaire extends Model
         return ['donnees' => 'array'];
     }
 
+    /**
+     * Un acte déposé avant que les empreintes existent reçoit celle des réponses **qui vont changer** :
+     * sans elle, rien ne le dirait dépassé. Ici et non dans un contrôleur : plusieurs chemins écrivent
+     * `donnees` (formulaire, fiche client, retour de formalité).
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (self $questionnaire) {
+            if (! $questionnaire->isDirty('donnees')) {
+                return;
+            }
+            $avant = \App\Support\EmpreinteDonnees::de($questionnaire->getOriginal('donnees'));
+            if ($avant === []) {
+                return;
+            }
+
+            DocumentFichier::where('documentable_type', Dossier::class)->where('documentable_id', $questionnaire->dossier_id)
+                ->whereHas('versionActuelle', fn ($q) => $q->whereNull('empreinte_donnees'))
+                ->with('versionActuelle')->get()
+                ->filter(fn (DocumentFichier $d) => $d->deposeALaMain())
+                ->each(fn (DocumentFichier $d) => $d->versionActuelle->update(['empreinte_donnees' => $avant]));
+        });
+    }
+
     public function dossier()
     {
         return $this->belongsTo(Dossier::class);

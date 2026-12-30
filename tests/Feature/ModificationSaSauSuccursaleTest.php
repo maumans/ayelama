@@ -180,7 +180,7 @@ class ModificationSaSauSuccursaleTest extends TestCase
     {
         $this->assertSame("Cession d'actions", VocabulaireSociete::selonForme('Cession de parts sociales', 'SA'));
         $this->assertSame('Cession de parts sociales', VocabulaireSociete::selonForme('Cession de parts sociales', 'SARL'));
-        $this->assertSame("Procès-verbal des décisions de l'actionnaire unique", VocabulaireSociete::selonForme("Procès-verbal de l'assemblée", 'SAU'));
+        $this->assertSame("Décision de l'actionnaire unique", VocabulaireSociete::selonForme("Procès-verbal de l'assemblée", 'SAU'));
     }
 
     public function test_le_vocabulaire_est_le_meme_des_deux_cotes(): void

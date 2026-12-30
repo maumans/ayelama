@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DocumentFichier;
+use App\Models\DocumentVersion;
 use App\Models\Dossier;
 use App\Models\JournalActivite;
 use App\Models\RevisionPoint;
@@ -58,9 +59,10 @@ class DocumentController extends Controller
 
         if ($request->hasFile('fichier')) {
             $document->nouvelleVersion($request->file('fichier'), 'documents/' . $dossier->reference);
+            $pages = $this->recompterLesPages($document);
         }
 
-        return back()->with('success', 'Document ajouté.');
+        return back()->with('success', trim('Document ajouté. ' . ($pages ?? '')));
     }
 
     public function update(Request $request, DocumentFichier $document)
@@ -117,7 +119,9 @@ class DocumentController extends Controller
             ['document_id' => $document->id, 'version' => $version->numero],
         );
 
-        return back()->with('success', "Version corrigée de « {$document->nom} » enregistrée.");
+        $pages = $this->recompterLesPages($document);
+
+        return back()->with('success', trim("Version corrigée de « {$document->nom} » enregistrée. {$pages}"));
     }
 
     /**
@@ -132,13 +136,14 @@ class DocumentController extends Controller
         $this->authorize('corriger', $document);
         abort_if($document->articlesEnAttente() === [], 422, 'Aucun article à reprendre sur ce document.');
 
-        if (in_array($document->versionActuelle?->source, ['genere', \App\Models\DocumentVersion::SOURCE_VIERGE, null], true)) {
+        if ($document->versionActuelle?->estTexteDeLApplication() ?? true) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'articles' => ["Déposez d'abord la version corrigée de « {$document->nom} » : le fichier actuel est celui produit par l'application."],
             ]);
         }
 
         $document->update(['articles_repris_at' => now(), 'articles_repris_par_id' => auth()->id()]);
+        $document->marquerVerifie();
 
         JournalActivite::enregistrer(
             $document->documentable,
@@ -148,6 +153,84 @@ class DocumentController extends Controller
         );
 
         return back()->with('success', 'Statuts confirmés.');
+    }
+
+    /** L'étude a relu un acte déposé après un changement du questionnaire : il reste bon tel quel. */
+    public function verifier(DocumentFichier $document)
+    {
+        $this->refuserSiPieceDeRegistre($document);
+        $this->authorize('corriger', $document);
+        abort_unless($document->aVerifier(), 422, 'Rien à vérifier sur ce document.');
+
+        if ($document->articlesEnAttente() !== []) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'articles' => ["« {$document->nom} » a des articles à reprendre : déposez la version corrigée, puis confirmez."],
+            ]);
+        }
+
+        $document->marquerVerifie();
+        JournalActivite::enregistrer(
+            $document->documentable,
+            \Illuminate\Support\Str::limit("« {$document->nom} » vérifié après un changement du questionnaire", 240),
+            'modification',
+            ['document_id' => $document->id],
+        );
+
+        return back()->with('success', "« {$document->nom} » est marqué comme vérifié.");
+    }
+
+    /**
+     * Faire revenir une version antérieure (2026-12-30). Elle devient une **nouvelle** version : rien
+     * n'est effacé, et l'on peut revenir en arrière du retour en arrière.
+     *
+     * Avait été retiré le 2026-11-17 parce que la régénération l'aurait aussitôt défait ; une version
+     * rappelée n'est plus jamais régénérée.
+     */
+    public function restaurer(Request $request, DocumentFichier $document)
+    {
+        $this->refuserSiPieceDeRegistre($document);
+        $this->authorize('corriger', $document);
+
+        $data    = $request->validate(['version_id' => ['required', 'integer']]);
+        $version = $document->versionsRecuperables()->firstWhere('id', $data['version_id']);
+        if (! $version) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'version_id' => ["Cette version de « {$document->nom} » ne peut pas être récupérée : son fichier est absent."],
+            ]);
+        }
+
+        $dossier = $document->documentable;
+        $disque  = Storage::disk('public');
+        $cible   = sprintf('documents/%s/%s_v%d_%s.%s', $dossier->reference, \Illuminate\Support\Str::limit(\Illuminate\Support\Str::slug($document->nom), 60, ''),
+            $document->versions()->max('numero') + 1, \Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(4)), pathinfo($version->chemin_fichier, PATHINFO_EXTENSION));
+        $disque->copy($version->chemin_fichier, $cible);
+
+        $nouvelle = $document->nouvelleVersion($cible, 'documents/' . $dossier->reference, [
+            'source'       => $version->estTexteDeLApplication() ? DocumentVersion::SOURCE_GENERE_RESTAURE : DocumentVersion::SOURCE_RESTAUREE,
+            'nom_original' => $version->nom_original,
+            'mime_type'    => $version->mime_type,
+            'champs_vides' => $version->champs_vides,
+            // Inconnue pour une version ancienne : tableau vide, « à vérifier » sans dire quoi.
+            'empreinte_donnees' => $version->empreinte_donnees ?? [],
+        ]);
+        RevisionPoint::perimerPour($document, $dossier);
+        app(\App\Services\ActesGeneratorService::class)->revoirArticles($document->fresh());
+
+        JournalActivite::enregistrer(
+            $dossier,
+            \Illuminate\Support\Str::limit("Version {$version->numero} de « {$document->nom} » récupérée (v{$nouvelle->numero})", 240),
+            'modification',
+            ['document_id' => $document->id, 'version' => $nouvelle->numero, 'depuis' => $version->numero],
+        );
+        $pages = $this->recompterLesPages($document);
+
+        return back()->with('success', trim("La version {$version->numero} de « {$document->nom} » est de nouveau en place. {$pages}"));
+    }
+
+    /** Timbres et rôles suivent les actes : un acte déposé, rappelé ou retiré change leur nombre de pages. */
+    private function recompterLesPages(DocumentFichier $document): ?string
+    {
+        return app(\App\Services\CompteurPagesActes::class)->suivreLActe($document);
     }
 
     public function destroy(DocumentFichier $document)
@@ -163,6 +246,7 @@ class DocumentController extends Controller
             ->delete();
 
         $document->supprimerAvecFichiers();
+        $this->recompterLesPages($document);
 
         return back()->with('success', 'Document supprimé.');
     }

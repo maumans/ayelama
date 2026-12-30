@@ -47,13 +47,14 @@ class ModeleCourrierController extends Controller
         }
 
         $modele = ModeleCourrier::create(array_merge($data, [
-            'est_actif'  => true,
+            // Sans son fichier Word, un modèle n'est jamais en service.
+            'est_actif'  => \App\Support\CheminModele::existe($data['chemin_fichier'] ?? null),
             'updated_by' => Auth::id(),
         ]));
 
         $modele->typesActes()->sync($typeActeIds);
 
-        return back()->with('success', 'Modèle de courrier créé avec succès.');
+        return back()->with('success', $modele->est_actif ? 'Modèle de courrier créé avec succès.' : 'Modèle créé, inactif : fichier à téléverser.');
     }
 
     public function update(Request $request, ModeleCourrier $modeleCourrier)
@@ -75,6 +76,8 @@ class ModeleCourrierController extends Controller
         }
 
         $data = $request->validate($rules, self::FICHIER_MESSAGES);
+        \App\Support\CheminModele::exigerPourActiver($data['est_actif'] ?? false, $request->hasFile('fichier'), $data['chemin_fichier'] ?? $modeleCourrier->chemin_fichier);
+
         $typeActeIds = $data['type_acte_ids'] ?? null;
         unset($data['type_acte_ids']);
 

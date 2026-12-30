@@ -61,6 +61,61 @@ class DocumentFichier extends Model
         return $this->articles_repris_at ? [] : ($this->articles_a_reprendre ?? []);
     }
 
+    /** Documents joints qui ne reprennent pas le questionnaire : rien à y vérifier quand il change. */
+    private const SANS_REPONSES = ['accord_client', 'annexe', 'procedure', 'lettre', 'recepisse', 'procuration'];
+
+    /**
+     * L'acte en place est-il celui de l'étude — déposé, ou rappelé d'une version antérieure ? Il n'est
+     * alors **jamais** refait d'office : SOC-2026-0021 a vu ses statuts corrigés (v5) remplacés par
+     * l'ancien texte (v6) au premier enregistrement du questionnaire (2026-12-30).
+     */
+    public function deposeALaMain(): bool
+    {
+        return $this->documentable_type === Dossier::class && (bool) $this->versionActuelle?->estDeposee();
+    }
+
+    /**
+     * Les réponses changées depuis que l'étude a déposé cet acte. `null` : on ne sait pas lesquelles
+     * (version rappelée d'avant l'empreinte), il faut tout relire.
+     *
+     * @return array<int, string>|null
+     */
+    public function reponsesChangees(): ?array
+    {
+        $empreinte = $this->versionActuelle?->empreinte_donnees;
+        if (! $this->deposeALaMain() || $this->est_signe_cachete || $empreinte === null
+            || in_array($this->categorie, self::SANS_REPONSES, true)) {
+            return [];
+        }
+
+        // Relu en base : le dossier porté par ce document peut dater d'avant l'enregistrement.
+        return $empreinte === []
+            ? null
+            : \App\Support\EmpreinteDonnees::changements(
+                $empreinte, Questionnaire::firstWhere('dossier_id', $this->documentable_id)?->donnees, $this->categorie,
+            );
+    }
+
+    public function aVerifier(): bool
+    {
+        return $this->reponsesChangees() !== [];
+    }
+
+    /** L'étude a relu l'acte : il vaut pour les réponses d'aujourd'hui. */
+    public function marquerVerifie(): void
+    {
+        $this->versionActuelle?->update(['empreinte_donnees' => $this->empreinteDuJour()]);
+    }
+
+    private function empreinteDuJour(): ?array
+    {
+        $donnees = $this->documentable_type === Dossier::class
+            ? Questionnaire::firstWhere('dossier_id', $this->documentable_id)?->donnees
+            : null;
+
+        return $donnees === null ? null : (\App\Support\EmpreinteDonnees::de($donnees) ?: null);
+    }
+
     /**
      * Acte de l'application resté sans fichier faute de modèle — ou portant encore l'ancien document de
      * remplacement ({@see DocumentVersion::SOURCE_VIERGE}).
@@ -128,6 +183,16 @@ class DocumentFichier extends Model
     public function versions()
     {
         return $this->hasMany(DocumentVersion::class)->orderBy('numero');
+    }
+
+    /** Les versions antérieures que l'on peut faire revenir : un vrai fichier, encore là. */
+    public function versionsRecuperables(): \Illuminate\Support\Collection
+    {
+        return $this->versions
+            ->filter(fn (DocumentVersion $v) => $v->id !== $this->version_actuelle_id
+                && ! in_array($v->source, [DocumentVersion::SOURCE_VIERGE, 'signe_cachete'], true)
+                && $v->chemin_fichier && Storage::disk('public')->exists($v->chemin_fichier))
+            ->sortByDesc('numero')->values();
     }
 
     public function versionActuelle()
@@ -211,6 +276,7 @@ class DocumentFichier extends Model
 
         $version = $this->versions()->create([
             ...$donneesVersion, 'numero' => $numero, 'cree_par_id' => $userId, 'champs_vides' => ($meta['champs_vides'] ?? null) ?: null,
+            'empreinte_donnees' => array_key_exists('empreinte_donnees', $meta) ? $meta['empreinte_donnees'] : $this->empreinteDuJour(),
         ]);
 
         $this->update([
