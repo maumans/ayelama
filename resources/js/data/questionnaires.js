@@ -1307,6 +1307,9 @@ const VENDEUR_VENTE = coteVente('pp', { section: 'Vendeur', clientRole: 'vendeur
 export const REPRESENTANT_HERITIER = 'Un autre héritier';
 export const HERITIER_DIRECT = 'Héritier direct';
 
+/** Miroir de `App\Support\SuccessionVente::LIENS`. */
+export const LIENS_HERITIER = ['Fils', 'Fille', 'Veuf', 'Veuve', 'Autre'];
+
 /** Une ligne du bloc des héritiers : l'identité d'un vendeur, plus sa place dans la succession. */
 function champsHeritier() {
     const TIERS = { field: 'repr_qui', equals: REPRESENTANT_HERITIER, not: true };
@@ -1348,9 +1351,6 @@ function champsHeritier() {
         ...representation,
     ];
 }
-
-/** Miroir de `App\Support\SuccessionVente::LIENS`. */
-export const LIENS_HERITIER = ['Fils', 'Fille', 'Veuf', 'Veuve', 'Autre'];
 
 /** Qui a rédigé le procès-verbal du conseil de famille. Miroir de `SuccessionVente::PV_*`. */
 export const ORIGINES_PV_FAMILLE = ["Établi par l'étude", 'Fourni par la famille'];
