@@ -1,14 +1,47 @@
 import React, { useMemo, useState } from "react";
-import { ChevronDown, PenSquare } from "lucide-react";
+import { ChevronDown, Landmark, PenSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { decrireChampsVides } from "@/lib/champsVides";
+import { champsDuDepot, decrireChampsVides } from "@/lib/champsVides";
 import { cn } from "@/lib/utils";
 
 /**
  * « 12 champs vides » à côté d'un acte, et leur liste au clic. Rien quand l'acte est complet.
  * Un avertissement, pas un blocage : certains champs se complètent à la main, et l'étude le sait.
+ *
+ * Les numéros du dépôt à la Conservation foncière sont dits à part : le questionnaire ne les demande
+ * pas. `onDepot` mène à leur encadré ; absent, la saisie n'est pas encore ouverte.
  */
-export default function ChampsVides({ champs, typeActeCode, onCompleter }) {
+export default function ChampsVides({ champs, typeActeCode, onCompleter, onDepot }) {
+    const depot = useMemo(() => champsDuDepot(champs), [champs]);
+    return (
+        <>
+            <ChampsDuQuestionnaire
+                champs={depot.length ? champs.filter((c) => !depot.includes(c)) : champs}
+                typeActeCode={typeActeCode}
+                onCompleter={onCompleter}
+            />
+            {depot.length > 0 && (onDepot ? (
+                <button
+                    type="button"
+                    onClick={onDepot}
+                    className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text hover:underline"
+                >
+                    <Landmark className="h-3 w-3" />
+                    Compléter le dépôt à la Conservation foncière
+                </button>
+            ) : (
+                <span
+                    className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+                    title="Numéro du bordereau, numéro et date du registre des dépôts : ils sont donnés par la Conservation foncière."
+                >
+                    {depot.length} numéro{depot.length > 1 ? "s" : ""} à compléter à l'étape Formalités
+                </span>
+            ))}
+        </>
+    );
+}
+
+function ChampsDuQuestionnaire({ champs, typeActeCode, onCompleter }) {
     const [ouvert, setOuvert] = useState(false);
     const groupes = useMemo(
         () => decrireChampsVides(champs, typeActeCode),

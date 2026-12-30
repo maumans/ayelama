@@ -37,6 +37,7 @@ const LIBELLES = {
     // Ventes : ce que l'acte écrit, ramené à ce qui se saisit.
     regime_phrase: 'Situation et régime matrimonial', articles_phrase: 'Articles vendus',
     acompte_chiffres: "Montant de l'acompte (échéancier)", solde_chiffres: 'Montant du solde (échéancier)', montant_chiffres: 'Montant du versement', nature_acte: 'Nature du versement (acompte ou solde)',
+    mode_paiement: 'Texte du moyen de paiement (Paramètres > Ventes)',
 };
 
 /** Blocs que le moteur compose à partir de ceux du questionnaire. */
@@ -80,6 +81,10 @@ function variantes(champ) {
     const repr = champ.startsWith('repr_') ? CHAMP_SAISI[champ.slice(5)] : null;
     return [champ, nu, `${nu}_chiffres`, CHAMP_SAISI[champ], repr && `repr_${repr}`].filter(Boolean);
 }
+
+/** Numéros reçus au dépôt : ils se saisissent dans les Formalités, pas dans le questionnaire. */
+const DU_DEPOT = /^bien\.(bordereau_numero|registre_numero|registre_date(_court)?)$/;
+export const champsDuDepot = (balises) => (balises ?? []).filter((b) => DU_DEPOT.test(b));
 
 /**
  * @param {string[]} balises

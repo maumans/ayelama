@@ -159,8 +159,11 @@ final class SuiviPrixVente
         $parNature = collect($quittances)->contains(fn (array $q) => mb_stripos($q['nom'], $versement->nature) !== false);
 
         return match (true) {
-            $parNature && $versement->moyen !== \App\Enums\MoyenPaiement::Cheque
-                => "La quittance avec titre foncier parle d'un chèque de l'office : corrigez-la pour un autre moyen de paiement.",
+            $parNature && $versement->moyen === null
+                => 'Moyen de paiement non précisé : la quittance le laisse en pointillés.',
+            $parNature && $versement->moyen !== \App\Enums\MoyenPaiement::Cheque && TextesQuittance::pour($versement->moyen->value) === null
+                => "Aucun texte de quittance pour ce moyen de paiement ({$versement->moyen->label()}) : la quittance le laisse en pointillés. "
+                    . "Texte à fournir par l'étude, dans Paramètres > Ventes.",
             default => null,
         };
     }

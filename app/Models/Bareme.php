@@ -14,7 +14,7 @@ class Bareme extends Model
         'description', 'source', 'a_confirmer', 'actif', 'ordre',
         'genere_formalite', 'depend_de_bareme_id', 'type_impot',
         'remise_autorisee',
-        'retour_attendu', 'delai_heures', 'pieces_requises', 'donnees_au_retour',
+        'retour_attendu', 'delai_heures', 'pieces_requises', 'pieces_au_depot', 'donnees_au_retour',
     ];
 
     protected function casts(): array
@@ -36,7 +36,8 @@ class Bareme extends Model
             // Les honoraires de l'étude se remisent, un débours non : elle verse au tiers
             // l'intégralité de ce qu'elle facture. Copié sur la ligne à la génération.
             'remise_autorisee' => 'boolean',
-            'pieces_requises'  => 'array',
+            'pieces_requises'  => 'array', // demandées au retour
+            'pieces_au_depot'  => 'array', // demandées au dépôt (2026-12-30)
             // Ce que l'autorité **délivre** au retour, par opposition à `retour_attendu` qui
             // nomme le **papier**. Voir App\Enums\DonneeAuRetour.
             'donnees_au_retour' => 'array',

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\MoyenPaiement;
 use App\Enums\VarianteVente;
 use App\Models\Dossier;
 use App\Models\VersementPrix;
@@ -116,6 +117,10 @@ final class RedactionVente
         return array_filter([
             'versement.montant_chiffres' => $versement ? (string) round((float) $versement->montant) : null,
             'versement.cheque_numero'    => $versement?->cheque_numero,
+            'versement.banque'           => $versement?->banque,
+            'versement.beneficiaire'     => $versement?->beneficiaire,
+            // Pas une balise : ce qui choisit le texte du paiement (`retouchesQuittance()`).
+            'versement.moyen'            => $versement ? ($versement->moyen?->value ?? 'inconnu') : null,
             'versement.nature_acte'      => $versement?->nature,
             'versement.elision'          => self::elision($versement ? (float) $versement->montant : null),
             'bien.bordereau_numero'      => $dossier->bordereau_numero,
@@ -281,6 +286,11 @@ final class RedactionVente
      * reçu. Elle n'atteste plus que le versement enregistré ; sans lui, des pointillés. Pour un
      * acompte, les mots sont ceux de la quittance d'acompte de l'étude (avec titre foncier).
      *
+     * Deux autres affirmations du modèle (2026-12-30) : le vendeur comparaîtrait toujours lui-même —
+     * représenté, il l'est par la mention du contrat — et le paiement serait toujours un chèque de
+     * l'office. Pour un autre moyen, le texte est celui des réglages ({@see TextesQuittance}) ; sans
+     * texte, des pointillés signalés, jamais un chèque qui n'existe pas.
+     *
      * @param  array<string, mixed>  $donnees
      * @return array<string, string>
      */
@@ -288,7 +298,27 @@ final class RedactionVente
     {
         $nature = $donnees['versement.nature_acte'] ?? null;
 
-        return [
+        $accords = [];
+        foreach (['pp', self::BLOCS['pp']] as $qui) {
+            $lignes = $qui === 'pp' ? ['' => self::sousEspace($donnees, 'pp') + ['comparution' => $donnees['pp.comparution'] ?? null]]
+                : collect(self::lignes($donnees, $qui))->keyBy(fn ($l, int $i) => '#' . ($i + 1))->all();
+            foreach ($lignes as $rang => $ligne) {
+                if (! self::estSociete($ligne) && str_starts_with((string) ($ligne['comparution'] ?? ''), 'A ce, représenté')) {
+                    $accords['/\$\{' . $qui . '\.regime_phrase' . $rang . '\} sous sa seule responsabilité(\.)/u'] = '. ${' . $qui . '.comparution' . $rang . '}.';
+                }
+            }
+        }
+        if (($moyen = $donnees['versement.moyen'] ?? null) !== null) {
+            $texte = TextesQuittance::pour($moyen);
+            if ($texte !== null || $moyen !== MoyenPaiement::Cheque->value) {
+                $accords['/Francs Guinéens (par chèque numéro .+?)\.?\s*$/u'] = $texte ?? '${versement.mode_paiement}';
+            }
+            if ($texte !== null) {
+                $accords['/DE FRANCS GUINEENS()\s*, de\s*:/u'] = ' ' . $texte;
+            }
+        }
+
+        return $accords + [
             '/(\$\{bien\.prix_elision\})/u'         => '${versement.elision}',
             '/(\$\{bien\.prix_vente_lettres\})/u'   => '${versement.montant_lettres}',
             '/(\$\{bien\.prix_vente_chiffres\})/u'  => '${versement.montant_chiffres}',

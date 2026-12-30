@@ -51,9 +51,12 @@ function ModalVersementPrix({ open, onClose, reference, suivi, versement }) {
     const moyens = usePage().props.referentiels?.moyensPaiement ?? [];
     const [form, setForm] = useState({});
     const [envoi, setEnvoi] = useState(false);
+    // Le refus se lit dans la fenêtre, à côté du champ : un message fugace en bas d'écran se rate.
+    const [erreurs, setErreurs] = useState({});
 
     useEffect(() => {
         if (!open) return;
+        setErreurs({});
         // Le prochain versement prévu au questionnaire : l'étude confirme plus souvent qu'elle ne saisit.
         const prevu = suivi.echeancier.find((e) => !e.couvert);
         setForm(versement ? {
@@ -75,14 +78,17 @@ function ModalVersementPrix({ open, onClose, reference, suivi, versement }) {
         });
     }, [open, versement?.id]);
 
-    const poser = (cle) => (v) => setForm((f) => ({ ...f, [cle]: v }));
+    const poser = (cle) => (v) => {
+        setForm((f) => ({ ...f, [cle]: v }));
+        setErreurs((e) => ({ ...e, [cle]: undefined }));
+    };
     const saisir = (cle) => (e) => poser(cle)(e.target.value);
 
     const enregistrer = (e) => {
         e.preventDefault();
         setEnvoi(true);
         const donnees = { ...form, moyen: form.moyen || null };
-        const options = { preserveScroll: true, onSuccess: onClose, onError: notifyValidationError, onFinish: () => setEnvoi(false) };
+        const options = { preserveScroll: true, onSuccess: onClose, onError: setErreurs, onFinish: () => setEnvoi(false) };
         versement
             ? router.patch(`/versements-prix/${versement.id}`, donnees, options)
             : router.post(`/dossiers/${reference}/versements-prix`, donnees, options);
@@ -95,6 +101,15 @@ function ModalVersementPrix({ open, onClose, reference, suivi, versement }) {
                     <DialogTitle>{versement ? 'Corriger le versement' : 'Enregistrer un versement du prix'}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={enregistrer} className="space-y-3">
+                    {Object.values(erreurs).some(Boolean) && (
+                        <div role="alert" className="flex items-start gap-2 rounded-lg border border-red-200 bg-danger-bg px-3 py-2 text-sm text-danger-text">
+                            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                            <div>
+                                <p className="font-medium">Versement non enregistré</p>
+                                {Object.values(erreurs).filter(Boolean).map((e) => <p key={e}>{e}</p>)}
+                            </div>
+                        </div>
+                    )}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
                             <Label htmlFor="vp-nature">Nature</Label>
@@ -104,7 +119,8 @@ function ModalVersementPrix({ open, onClose, reference, suivi, versement }) {
                         </div>
                         <div className="space-y-1.5">
                             <Label>Montant (GNF)</Label>
-                            <NumberField value={form.montant ?? ''} onValueChange={poser('montant')} placeholder="0" />
+                            <NumberField value={form.montant ?? ''} onValueChange={poser('montant')} placeholder="0"
+                                aria-invalid={!!erreurs.montant} className={erreurs.montant ? 'border-danger' : undefined} />
                         </div>
                         <div className="space-y-1.5">
                             <Label>Date du versement</Label>
@@ -333,7 +349,7 @@ export function DepotFoncierCard({ dossier, peutGerer }) {
     };
 
     return (
-        <Card>
+        <Card id="depot-foncier">
             <CardHeader className="pb-3 border-b border-slate-100">
                 <CardTitle>Dépôt à la Conservation foncière</CardTitle>
                 <p className="text-xs text-slate-500 mt-1">Ces numéros sont repris sur le bordereau analytique.</p>

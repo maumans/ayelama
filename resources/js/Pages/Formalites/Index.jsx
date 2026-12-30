@@ -61,7 +61,7 @@ function FormaliteCard({ formalite, showDossier = true }) {
     const [depotOpen, setDepotOpen] = useState(false);
     const [retourOpen, setRetourOpen] = useState(false);
     const meta = STATUT_META[formalite.statut] ?? STATUT_META.a_deposer;
-    const pieces  = formalite.pieces ?? [];
+    const pieces  = (formalite.pieces ?? []).filter(p => formalite.statut !== 'a_deposer' || p.au_depot);
     const fournis = pieces.filter(p => p.est_fourni).length;
 
     const patch = (data) =>
@@ -157,9 +157,9 @@ function FormaliteCard({ formalite, showDossier = true }) {
                 )}
             </div>
 
-            {/* row 3 — pièces : attendues au RETOUR de l'organisme, pas au dépôt. Masquées
-                tant que la formalité n'a pas été déposée (voir ModalRetourFormalite). */}
-            {pieces.length > 0 && formalite.statut !== 'a_deposer' && (
+            {/* row 3 — pièces : tant que la formalité n'est pas déposée, seulement celles à remettre au
+                dépôt ; celles du RETOUR ensuite (voir ModalRetourFormalite). */}
+            {pieces.length > 0 && (
                 <div className="px-4 py-1.5">
                     <button
                         onClick={() => setShowPieces(v => !v)}

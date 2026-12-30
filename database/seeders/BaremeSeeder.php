@@ -65,7 +65,8 @@ class BaremeSeeder extends Seeder
                     'genere_formalite' => true,
                     'retour_attendu'   => 'Titre foncier mis à jour',
                     'delai_heures'     => 240,
-                    'pieces_requises'  => ['Titre foncier original', 'Certificat de situation juridique'],
+                    'pieces_au_depot'  => ['Titre foncier original'],
+                    'pieces_requises'  => ['Titre foncier mis à jour', 'Certificat de situation juridique'],
                 ],
                 [
                     'organisme'    => 'Conservation',

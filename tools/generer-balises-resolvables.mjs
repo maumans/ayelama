@@ -304,7 +304,7 @@ for (const b of ['vente.acompte_chiffres', 'vente.solde_chiffres', 'versement.mo
 ajouter('vente.solde_date', 'date');
 for (const b of ['versements_suivants', 'versements_suivants.rang', 'versements_suivants.echeance', 'vente.acompte_echeance', 'vente.solde_rang', 'vente.solde_echeance']) balises.add(b);
 // Lot 5 — miroir de App\Support\RedactionVente::suivi() : ces valeurs viennent du dossier.
-for (const b of ['versement.cheque_numero', 'versement.nature_acte', 'versement.elision', 'bien.bordereau_numero', 'bien.registre_numero', 'bien.registre_date_court']) balises.add(b);
+for (const b of ['versement.cheque_numero', 'versement.banque', 'versement.beneficiaire', 'versement.nature_acte', 'versement.elision', 'bien.bordereau_numero', 'bien.registre_numero', 'bien.registre_date_court']) balises.add(b);
 
 // La forme en toutes lettres — FormeSociete::libelleLong(), posée par
 // ActesGeneratorService::deriverPersonnesParDefaut() d'après le type d'acte ou `soc.forme`.

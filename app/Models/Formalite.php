@@ -240,6 +240,7 @@ class Formalite extends Model
                 'id'             => $p->id,
                 'label'          => $p->nom,
                 'est_fourni'     => (bool) $p->est_fourni,
+                'au_depot'       => (bool) $p->au_depot,
                 'nom_original'   => $p->versionActuelle?->nom_original,
                 'televerse_at'   => $p->versionActuelle?->created_at?->format('d/m/Y H:i'),
                 'aUnFichier'     => (bool) $p->versionActuelle,

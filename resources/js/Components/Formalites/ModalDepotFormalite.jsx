@@ -9,6 +9,7 @@ import { DateField } from '@/components/ui/date-field';
 import { NumberField } from '@/components/ui/number-field';
 import { isoDateToFR, frDateToISO } from '@/lib/dates';
 import { notifyValidationError } from '@/lib/toast';
+import { PieceGedRow } from '@/Components/Formalites/PieceGedRow';
 
 const fmt = (n) => n ? Number(n).toLocaleString('fr-FR') : '0';
 
@@ -50,7 +51,8 @@ export function ModalDepotFormalite({ open, onClose, formalite }) {
 
     if (!formalite) return null;
 
-    const peutConfirmer = true;
+    const pieces = (formalite.pieces ?? []).filter(p => p.au_depot);
+    const manquantes = pieces.filter(p => !p.est_fourni).length;
 
     const submit = (e) => {
         e.preventDefault();
@@ -74,11 +76,25 @@ export function ModalDepotFormalite({ open, onClose, formalite }) {
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4 pt-1">
-                    {/* Les pièces justificatives ne sont PAS listées ici : elles sont
-                        attendues à l'enregistrement du **retour** de l'organisme, pas au
-                        dépôt (voir ModalRetourFormalite, « Pièces requises pour le retour »).
-                        Les afficher aux deux moments laissait croire qu'il fallait les
-                        téléverser dès le dépôt. */}
+                    {/* Seulement les pièces **à remettre au dépôt**. Celles du retour ne sont pas
+                        listées ici (voir ModalRetourFormalite) : les afficher aux deux moments
+                        laissait croire qu'il fallait les téléverser dès le dépôt. */}
+                    {pieces.length > 0 && (
+                        <div className="rounded-lg border border-slate-200">
+                            <div className="px-3 py-2 border-b border-slate-100 text-xs font-medium text-slate-500 uppercase tracking-wide">
+                                Pièces à remettre au dépôt
+                            </div>
+                            <div className="px-2 py-1 divide-y divide-slate-50">
+                                {pieces.map(p => <PieceGedRow key={p.id} piece={p} peutGerer={true} />)}
+                            </div>
+                            {manquantes > 0 && (
+                                <div className="flex items-center gap-2 px-3 py-2 border-t border-amber-100 bg-amber-50 text-xs text-amber-800">
+                                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                    {manquantes} pièce{manquantes > 1 ? 's' : ''} non téléversée{manquantes > 1 ? 's' : ''}. Le dépôt reste possible.
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     <div className="flex items-center gap-2 bg-warning-bg border border-amber-200 rounded-lg px-3 py-2">
                         <Banknote className="h-4 w-4 text-warning-text shrink-0" />

@@ -78,13 +78,16 @@ class FormaliteGenerationService
                 // mais s'appuyer là-dessus, c'est laisser un piège armé.
                 $formalite->update(['donnees_au_retour' => $bareme->donnees_au_retour]);
 
-                foreach ($bareme->pieces_requises ?? [] as $label) {
-                    $formalite->pieces()->create([
-                        'nom'        => $label,
-                        'categorie'  => 'piece_justificative',
-                        'est_requis' => true,
-                        'est_fourni' => false,
-                    ]);
+                foreach ([[$bareme->pieces_au_depot, true], [$bareme->pieces_requises, false]] as [$libelles, $auDepot]) {
+                    foreach ($libelles ?? [] as $label) {
+                        $formalite->pieces()->create([
+                            'nom'        => $label,
+                            'categorie'  => 'piece_justificative',
+                            'est_requis' => true,
+                            'est_fourni' => false,
+                            'au_depot'   => $auDepot,
+                        ]);
+                    }
                 }
             }
 

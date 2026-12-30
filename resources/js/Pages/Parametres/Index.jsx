@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AppLayout from '@/Layouts/AppLayout';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -1039,6 +1039,7 @@ function TabSecurite({ securite = {} }) {
 function TabVentes({ ventes }) {
     const [form, setForm] = useState(ventes);
     const [saving, setSaving] = useState(false);
+    const moyens = usePage().props.referentiels?.moyensPaiement ?? [];
 
     const save = (e) => {
         e.preventDefault();
@@ -1062,6 +1063,26 @@ function TabVentes({ ventes }) {
                 </div>
                 {champ('vente_enregistrement_jours', "Délai d'enregistrement de l'acte aux impôts (jours après la signature)", 1, 365)}
                 {champ('vente_alerte_avant_jours', "Prévenir combien de jours avant une échéance", 0, 90)}
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div>
+                    <h3 className="text-sm font-semibold text-ink">Moyen de paiement dans les quittances</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                        Texte de l'étude, écrit après le montant reçu. Vous pouvez y mettre [numéro], [banque] et [bénéficiaire] :
+                        ils sont remplis d'après le versement. Pour le chèque, sans texte ici, la quittance garde celui du modèle.
+                        Pour les autres, elle laisse des pointillés.
+                    </p>
+                </div>
+                {moyens.map(m => {
+                    const cle = `vente_quittance_${m.valeur}`;
+                    return (
+                        <div key={cle} className="space-y-1.5">
+                            <Label htmlFor={cle}>{m.label}</Label>
+                            <Input id={cle} value={form[cle] ?? ''} maxLength={1000} placeholder="par …"
+                                onChange={(e) => setForm(p => ({ ...p, [cle]: e.target.value }))} />
+                        </div>
+                    );
+                })}
             </div>
             <Button type="submit" variant="seal" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
         </form>

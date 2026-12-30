@@ -45,7 +45,7 @@ export function ModalRetourFormalite({ open, onClose, formalite }) {
 
     if (!formalite) return null;
 
-    const pieces = formalite.pieces ?? [];
+    const pieces = (formalite.pieces ?? []).filter(p => !p.au_depot);
     const piecesManquantes = pieces.filter(p => !p.est_fourni).length;
     // Un **rejet** n'apporte pas les pièces attendues : l'exiger le rendrait inenregistrable.
     const peutConfirmer = resultat === 'rejete'

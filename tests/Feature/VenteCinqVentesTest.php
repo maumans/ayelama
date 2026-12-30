@@ -22,6 +22,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\StockageIsole;
 use Tests\TestCase;
 
 /**
@@ -32,18 +33,16 @@ use Tests\TestCase;
  */
 class VenteCinqVentesTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, StockageIsole;
 
     private User $admin;
-
-    private ?string $reference = null;
 
     protected function setUp(): void
     {
         parent::setUp();
         Carbon::setTestNow('2027-03-10 10:00');
         config(['actes.conversion_pdf.pages_a_la_generation' => false, 'actes.conversion_pdf.binaire' => '']);
-        Storage::fake('local');
+        $this->isolerLeStockage();
         $this->admin = User::factory()->create(['actif' => true]);
         $this->admin->syncRoles([RoleUtilisateur::Administrateur, RoleUtilisateur::Notaire, RoleUtilisateur::Reviseur]);
         $this->admin->forceFill(['initiales' => 'ZZ'])->save();
@@ -54,16 +53,6 @@ class VenteCinqVentesTest extends TestCase
         ModeleActe::query()->delete();
         (new ModelesVenteSeeder)->run();
         $this->actingAs($this->admin);
-    }
-
-    protected function tearDown(): void
-    {
-        if ($this->reference) {
-            foreach (['documents', 'formalites'] as $dossier) {
-                File::deleteDirectory(storage_path("app/public/{$dossier}/{$this->reference}"));
-            }
-        }
-        parent::tearDown();
     }
 
     private static function personne(string $civilite, string $nom, array $plus = []): array
@@ -184,7 +173,6 @@ class VenteCinqVentesTest extends TestCase
             'reviseur_id' => $this->admin->id, 'client_principal_id' => $client->id, 'donnees' => $vendeur[0] + $acheteur[0] + $bien, 'parties' => [...$vendeur[1], ...$acheteur[1]]])
             ->assertSessionHasNoErrors();
         $dossier = Dossier::latest('id')->firstOrFail();
-        $this->reference = $dossier->reference;
 
         // ── Initialisation : pièces et accord
         foreach ($dossier->parties as $partie) {
@@ -220,12 +208,21 @@ class VenteCinqVentesTest extends TestCase
         $this->assertEquals($note, $facture->lignes->mapWithKeys(fn ($l) => [$l->cle => $l->total()])->all());
         $this->assertEquals(array_sum($note), $facture->total_chiffres);
 
-        // ── Certification
+        // ── Certification — cas 2 : le certificateur change en cours de route (test du 2026-12-30)
+        $complet = str_starts_with($this->dataName(), '2');
         $this->avancer($dossier, EtapeDossier::Revision);
+        if ($complet) {
+            $autre = User::factory()->create(['actif' => true, 'name' => 'Zz CERTIFICATRICE']);
+            $autre->syncRoles([RoleUtilisateur::Reviseur]);
+            $this->patch("/dossiers/{$dossier->reference}", ['reviseur_id' => $autre->id])->assertSessionHasNoErrors();
+            $this->actingAs($autre);
+        }
         $points = $dossier->fresh()->revision->documentsACertifier()->pluck('id')->mapWithKeys(fn ($id) => [$id => ['etat' => 'ok']])->all();
         $this->put("/dossiers/{$dossier->reference}/revision", ['points' => $points])->assertSessionHasNoErrors();
         $this->post("/dossiers/{$dossier->reference}/revision/valider")->assertSessionHasNoErrors();
         $this->assertSame(EtapeDossier::Signature, $dossier->fresh()->etape);
+        $this->assertSame($complet ? 'Zz CERTIFICATRICE' : $this->admin->name, $dossier->fresh()->revision->reviseur->name);
+        $this->actingAs($this->admin);
 
         // ── Signature
         $signataires = array_fill_keys(array_column(\App\Support\SignaturesVente::pourEcran($dossier->fresh()), 'id'), '2027-03-10');
@@ -234,8 +231,12 @@ class VenteCinqVentesTest extends TestCase
 
         // ── Prix et quittances
         $versements = $code === 'VTE-IMM' ? [['Acompte', 300_000_000], ['Acompte', 200_000_000], ['Solde', 400_000_000]] : [['Solde', 900_000_000]];
-        foreach ($versements as [$nature, $montant]) {
-            $this->post("/dossiers/{$dossier->reference}/versements-prix", ['nature' => $nature, 'montant' => $montant, 'date_versement' => '2027-03-10', 'moyen' => 'cheque', 'cheque_numero' => 'CHQ-1'])->assertSessionHasNoErrors();
+        if ($complet) {
+            \App\Models\Setting::set('vente_quittance_virement', 'par texte fictif de virement sur [banque]');
+        }
+        foreach ($versements as $i => [$nature, $montant]) {
+            $this->post("/dossiers/{$dossier->reference}/versements-prix", ['nature' => $nature, 'montant' => $montant, 'date_versement' => '2027-03-10']
+                + ($complet && $i === 0 ? ['moyen' => 'virement', 'banque' => 'ZZ BANQUE'] : ['moyen' => 'cheque', 'cheque_numero' => 'CHQ-1']))->assertSessionHasNoErrors();
         }
         foreach (SuiviPrixVente::pourEcran($dossier->fresh())['versements'] as $versement) {
             foreach (array_slice($versement['modeles'], 0, 1) as $modele) {
@@ -246,6 +247,16 @@ class VenteCinqVentesTest extends TestCase
         $this->assertCount(['VTE-IMM' => 3, 'VTE-SAN' => 1, 'VTE-MEU' => 0][$code], $quittances);
         foreach ($quittances as $quittance) {
             $this->assertSame([], $quittance->versionActuelle->champs_vides ?? [], $quittance->nom);
+        }
+
+        if ($complet) {
+            $textes = $quittances->map(fn ($q) => self::texte(Storage::disk('public')->path($q->versionActuelle->chemin_fichier)));
+            foreach ($textes as $texte) {
+                $this->assertMatchesRegularExpression('/A ce, représenté par [^\n]*Zz MANDATAIRE/u', $texte);
+            }
+            $this->assertStringContainsString('par texte fictif de virement sur ZZ BANQUE', $textes[0]);
+            $this->assertStringNotContainsStringIgnoringCase('chèque', $textes[0]);
+            $this->assertStringContainsString('par chèque numéro CHQ-1', $textes[1]);
         }
 
         // ── Formalités
@@ -273,8 +284,12 @@ class VenteCinqVentesTest extends TestCase
             file_put_contents("{$dans}/facture.xlsx", app(FactureVenteService::class)->classeur($facture->fresh()));
         }
 
-        // ── Expédition et archivage
+        // ── Expédition et archivage — les deux lettres n'ont pas de modèle : aucun courrier
+        foreach ($complet ? ['Transmission vente bien immeuble', 'Réquisition conservation foncière'] : [] as $nom) {
+            \App\Models\ModeleCourrier::create(['nom' => $nom, 'type_document' => 'lettre', 'chemin_fichier' => 'courrier/' . \Illuminate\Support\Str::slug($nom) . '.docx', 'version' => 1, 'est_actif' => true, 'applicable_tous' => true]);
+        }
         $this->avancer($dossier, EtapeDossier::Expedition);
+        $this->assertSame(0, \App\Models\Courrier::count());
         $this->avancer($dossier, EtapeDossier::Cloture);
     }
 }

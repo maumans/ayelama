@@ -198,8 +198,8 @@ class FormaliteController extends Controller
 
         abort_if($formalite->estBloquee(), 422, 'Cette démarche est bloquée par une dépendance non résolue.');
 
-        // Les pièces justificatives sont désormais téléversées lors du retour, 
-        // on ne bloque plus le dépôt si elles sont manquantes.
+        // Les pièces du dépôt (`au_depot`) sont demandées dans la fenêtre, celles du retour au retour.
+        // Une pièce manquante ne bloque pas le dépôt : le formaliste l'a déjà fait quand il le note ici.
 
         $data = $request->validate([
             'date_depot'       => ['nullable', 'date'],
@@ -308,7 +308,7 @@ class FormaliteController extends Controller
         }
 
         // ── Retour positif ───────────────────────────────────────────────────
-        if ($formalite->pieces()->where('est_fourni', false)->exists()) {
+        if ($formalite->pieces()->where('au_depot', false)->where('est_fourni', false)->exists()) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'pieces' => ['Toutes les pièces requises doivent être marquées fournies avant d\'enregistrer le retour.'],
             ]);

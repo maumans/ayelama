@@ -45,6 +45,7 @@ final class AlertesVente
             ...self::occupation($dossier, $delais['vente_alerte_avant_jours']),
             self::prix($dossier, $delais['vente_alerte_avant_jours']),
             self::facture($dossier),
+            self::dateActe($dossier),
             self::provision($dossier),
             FacturationVente::ecart($dossier),
         ]));
@@ -124,6 +125,20 @@ final class AlertesVente
         return $suivi && $dossier->derniereSignature()
             ? ['cle' => 'solde', 'texte' => "Prix de vente : {$montant} GNF restent à verser.", 'notifier' => false]
             : null;
+    }
+
+    /** L'acte prend la date de la dernière signature : le contrat déjà produit peut en porter une autre. */
+    private static function dateActe(Dossier $dossier): ?array
+    {
+        $signature = $dossier->derniereSignature();
+        $acte = SuiviPrixVente::date($dossier->questionnaire?->donnees[RedactionVente::CLE_DATE] ?? null);
+
+        return $signature && $acte && ! $acte->isSameDay($signature) ? [
+            'cle'      => 'date_acte',
+            'texte'    => "Date de l'acte prévue le {$acte->format('d/m/Y')}, mais dernière signature le {$signature->format('d/m/Y')}. "
+                . 'Vérifiez la date écrite dans le contrat signé.',
+            'notifier' => false,
+        ] : null;
     }
 
     /** Rien d'encaissé alors que l'on signe : l'étude avancerait les droits. À dire, pas à bloquer. */

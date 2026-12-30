@@ -29,7 +29,7 @@ const EMPTY_BAREME_FORM = {
     remise_autorisee: false, taux_reduit: '', facultatif: false,
     nature: '',
     genere_formalite: false, depend_de_bareme_id: '',
-    type_impot: '', retour_attendu: '', delai_heures: '', pieces_requises: [],
+    type_impot: '', retour_attendu: '', delai_heures: '', pieces_requises: [], pieces_au_depot: [],
     donnees_au_retour: [],
 };
 
@@ -39,6 +39,50 @@ const FILTRES_VIDES = {
 };
 
 /** Un barème passe-t-il les filtres portant sur le barème lui-même (pas sur son type d'acte) ? */
+/** Une liste de pièces d'une démarche : au dépôt, ou au retour. */
+function ListePieces({ titre, exemple, pieces, onChange }) {
+    const [nouvelle, setNouvelle] = useState('');
+    const ajouter = () => {
+        const label = nouvelle.trim();
+        if (!label) return;
+        onChange([...pieces, label]);
+        setNouvelle('');
+    };
+
+    return (
+        <div className="space-y-1.5">
+            <Label>
+                {titre}
+                {pieces.length > 0 && (
+                    <span className="ml-2 text-xs font-normal text-slate-400">
+                        {pieces.length} pièce{pieces.length > 1 ? 's' : ''}
+                    </span>
+                )}
+            </Label>
+            {pieces.length > 0 && (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 flex flex-col gap-1.5">
+                    {pieces.map((label, i) => (
+                        <div key={i} className="flex items-center gap-2 bg-white rounded-md border border-slate-200 px-2.5 py-1.5">
+                            <span className="flex-1 text-sm text-slate-700">{label}</span>
+                            <button type="button" aria-label={`Retirer ${label}`} onClick={() => onChange(pieces.filter((_, idx) => idx !== i))}
+                                className="text-slate-300 hover:text-red-500 transition-colors">
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
+            <div className="flex gap-2">
+                <Input value={nouvelle} onChange={e => setNouvelle(e.target.value)} placeholder={exemple}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); ajouter(); } }} />
+                <Button type="button" variant="outline" size="sm" onClick={ajouter} disabled={!nouvelle.trim()} className="shrink-0">
+                    <Plus className="h-3.5 w-3.5 mr-1" /> Ajouter
+                </Button>
+            </div>
+        </div>
+    );
+}
+
 function baremeCorrespond(b, f) {
     if (f.organisme && b.organisme !== f.organisme) return false;
     if (f.statut === 'actifs' && !b.actif) return false;
@@ -62,7 +106,6 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
     const isEdit = Boolean(bareme);
     const naturesLigne = usePage().props.referentiels?.naturesLigne ?? [];
     const [form, setForm] = useState(EMPTY_BAREME_FORM);
-    const [nouvellePiece, setNouvellePiece] = useState('');
     const [errors, setErrors] = useState({});
 
     useEffect(() => {
@@ -88,6 +131,7 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                 retour_attendu:   bareme.retour_attendu ?? '',
                 delai_heures:     bareme.delai_heures ?? '',
                 pieces_requises:  bareme.pieces_requises ?? [],
+                pieces_au_depot:  bareme.pieces_au_depot ?? [],
                 donnees_au_retour: bareme.donnees_au_retour ?? [],
                 partout:          !!bareme.par_page,
             } : {
@@ -97,7 +141,6 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                 type_acte_ids: typeActePreselection ? [String(typeActePreselection)] : [],
             });
             setErrors({});
-            setNouvellePiece('');
         }
     }, [open, bareme?.id, typeActePreselection]);
 
@@ -108,14 +151,6 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
         ? (typesActesAvecBaremes?.find(t => String(t.id) === String(bareme.type_acte_id))?.baremes ?? [])
             .filter(b => b.genere_formalite && String(b.id) !== String(bareme.id))
         : [];
-
-    const ajouterPiece = () => {
-        const label = nouvellePiece.trim();
-        if (!label) return;
-        setForm(f => ({ ...f, pieces_requises: [...f.pieces_requises, label] }));
-        setNouvellePiece('');
-    };
-    const retirerPiece = (i) => setForm(f => ({ ...f, pieces_requises: f.pieces_requises.filter((_, idx) => idx !== i) }));
 
     const toggleTypeActe = (id) => {
         const key = String(id);
@@ -432,41 +467,10 @@ function ModalAjouterBareme({ open, onClose, bareme = null, typeActePreselection
                                     </div>
                                 )}
 
-                                <div className="space-y-1.5">
-                                    <Label>
-                                        Pièces requises
-                                        {form.pieces_requises.length > 0 && (
-                                            <span className="ml-2 text-xs font-normal text-slate-400">
-                                                {form.pieces_requises.length} pièce{form.pieces_requises.length > 1 ? 's' : ''}
-                                            </span>
-                                        )}
-                                    </Label>
-                                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 min-h-[56px] flex flex-col gap-1.5">
-                                        {form.pieces_requises.length === 0 && (
-                                            <p className="text-xs text-slate-400 text-center my-auto py-3">
-                                                Aucune pièce ajoutée — saisissez ci-dessous
-                                            </p>
-                                        )}
-                                        {form.pieces_requises.map((label, i) => (
-                                            <div key={i} className="flex items-center gap-2 bg-white rounded-md border border-slate-200 px-2.5 py-1.5 group">
-                                                <span className="flex-1 text-sm text-slate-700">{label}</span>
-                                                <button type="button" onClick={() => retirerPiece(i)}
-                                                    className="text-slate-300 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100">
-                                                    <X className="h-3.5 w-3.5" />
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <Input value={nouvellePiece} onChange={e => setNouvellePiece(e.target.value)}
-                                            placeholder="ex : Copie CNI vendeur, Titre foncier original…"
-                                            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); ajouterPiece(); } }} />
-                                        <Button type="button" variant="outline" size="sm" onClick={ajouterPiece}
-                                            disabled={!nouvellePiece.trim()} className="shrink-0">
-                                            <Plus className="h-3.5 w-3.5 mr-1" /> Ajouter
-                                        </Button>
-                                    </div>
-                                </div>
+                                <ListePieces titre="Pièces à remettre au dépôt" exemple="ex : Titre foncier original"
+                                    pieces={form.pieces_au_depot} onChange={v => setForm(f => ({ ...f, pieces_au_depot: v }))} />
+                                <ListePieces titre="Pièces demandées au retour" exemple="ex : Titre foncier mis à jour"
+                                    pieces={form.pieces_requises} onChange={v => setForm(f => ({ ...f, pieces_requises: v }))} />
 
                                 {/* ── Données délivrées par l'autorité ──────────────────
                                     Distinct des pièces requises, qui sont des **fichiers** :

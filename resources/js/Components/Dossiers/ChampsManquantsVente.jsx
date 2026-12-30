@@ -8,7 +8,7 @@ import ChampsVides from '@/Components/ChampsVides';
  * Le serveur remplit les modèles sans rien enregistrer : la liste est celle des actes eux-mêmes.
  * Un avertissement, pas un blocage. Relue à chaque retour du dossier, donc après une correction.
  */
-export default function ChampsManquantsVente({ dossier, reference, onCompleter, className = '' }) {
+export default function ChampsManquantsVente({ dossier, reference, onCompleter, onDepot, className = '' }) {
     const [actes, setActes] = useState([]);
     const [echec, setEchec] = useState(false);
     const vente = Boolean(dossier.documentsVente);
@@ -38,7 +38,7 @@ export default function ChampsManquantsVente({ dossier, reference, onCompleter, 
                         {incomplets.map((a) => (
                             <li key={a.nom} className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
                                 <span>{a.nom}</span>
-                                <ChampsVides champs={a.champs} typeActeCode={dossier.typeActe?.code} onCompleter={onCompleter} />
+                                <ChampsVides champs={a.champs} typeActeCode={dossier.typeActe?.code} onCompleter={onCompleter} onDepot={onDepot} />
                             </li>
                         ))}
                     </ul>
